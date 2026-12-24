@@ -326,6 +326,7 @@ function App() {
   const [aim, point] = useState<{
     xy: [number, number];
     zoomFactor?: number;
+    spotlight?: boolean;
   }>();
   const [scale, stretch] = useState(6),
     [opacity, fade] = useState(53),
@@ -386,6 +387,7 @@ function App() {
     ? filter(site).filter((r) => !depth || r.interval_id === depth)
     : [];
   const latest = history.at(-1);
+  const terrain = aim?.spotlight ? Math.min(12, opacity) : opacity;
   const selectedScreen = screens.find((s) => s.interval_id === depth);
   function choose(s?: Site, fly = false) {
     select(s?.id || "");
@@ -415,7 +417,7 @@ function App() {
   const pickMap = useRef<(s: Site) => void>(() => {});
   pickMap.current = (s) => {
     choose(s);
-    if (split && linked && view !== "Underground") point({ xy: s.xy });
+    if (split && linked) point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
   function fromGlobe(id: string, d: string) {
     select(id);
@@ -723,6 +725,7 @@ function App() {
               title="Follow 2D navigation in 3D and center picks across views. Underground stays on its interval."
               onClick={() => {
                 link(!linked);
+                point(undefined);
                 if (!linked && site && view !== "Underground")
                   point({ xy: site.xy });
               }}
@@ -796,7 +799,9 @@ function App() {
                 site={id}
                 selected={depth}
                 scale={scale}
-                opacity={opacity}
+                opacity={terrain}
+                analyte={analyte}
+                clearFocus={() => point(undefined)}
                 levels={levels}
                 visible={visible}
                 sat={sat}
@@ -847,13 +852,16 @@ function App() {
                     ))}
                   </div>
                   <label>
-                    Terrain opacity · {opacity}%
+                    Terrain opacity · {terrain}%
                     <input
                       type="range"
                       min="0"
                       max="100"
-                      value={opacity}
-                      onChange={(e) => fade(+e.target.value)}
+                      value={terrain}
+                      onChange={(e) => {
+                        if (aim?.spotlight) point(undefined);
+                        fade(+e.target.value);
+                      }}
                     />
                   </label>
                   <label>

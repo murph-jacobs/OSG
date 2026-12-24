@@ -148,7 +148,15 @@ map. Open the site name or pin to inspect depths and history. Search moves
 both views. An outline labeled No result or Non-detect hidden locates a
 filtered interval without assigning it a concentration.
 
-With **Cameras linked** enabled, a map pan or zoom moves Network or
+With **Cameras linked** enabled, picking a map location with interval data
+brings its selected depth into focus. A white and teal ring and a peak
+result label follow that interval. Nearby locations remain visible at
+reduced opacity. Focus caps terrain opacity at 12%. Select another depth
+in the profile to move the ring without moving the camera. Press Escape
+or use **Exit focus** to restore the prior 3D view and terrain opacity.
+Picking another location first keeps the original return view.
+
+A linked map pan or zoom moves Network or
 Oblique as you navigate. A 3D pick centers the map. Orbiting
 changes the direction arrow on the map and keeps the map stationary.
 Underground stays focused on the selected depth. Turn linking off for

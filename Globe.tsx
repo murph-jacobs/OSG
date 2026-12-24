@@ -24,7 +24,9 @@ export type Screen = {
 };
 type Props = {
   split: boolean;
-  aim?: { xy: [number, number]; zoomFactor?: number };
+  aim?: { xy: [number, number]; zoomFactor?: number; spotlight?: boolean };
+  analyte: string;
+  clearFocus: () => void;
   surfaceSites: { id: string; xy: [number, number] }[];
   screens: Screen[];
   selected?: string;
@@ -138,11 +140,71 @@ function screenGlyph(css: string, selected: boolean) {
   return canvas;
 }
 const pivot = -28.4;
+function midpoint(C: Cesium, g: Grid, s: Screen, scale: number) {
+  const elevation = (s.top_m_ngvd29 + s.bottom_m_ngvd29) / 2;
+  return C.Cartesian3.fromDegrees(
+    s.longitude,
+    s.latitude,
+    pivot + (elevation + g.offsets[s.site_id] - pivot) * scale,
+  );
+}
+// Project the callout after each frame so translucent terrain cannot wash it out.
+function pinInterval(
+  C: Cesium,
+  scene: Engine.Scene,
+  el: HTMLDivElement,
+  position: Engine.Cartesian3,
+) {
+  return scene.postRender.addEventListener(() => {
+    const pt = C.SceneTransforms.worldToWindowCoordinates(scene, position);
+    const { clientWidth: w, clientHeight: h } = scene.canvas;
+    el.hidden = !pt || pt.x < 0 || pt.x > w || pt.y < 0 || pt.y > h;
+    if (el.hidden || !pt) return;
+    el.style.transform = "translate(" + pt.x + "px," + pt.y + "px)";
+    const shift = w - pt.x >= 248 ? 137 : pt.x >= 248 ? -137 : 0;
+    el.style.setProperty(
+      "--shift",
+      Math.max(110 - pt.x, Math.min(shift, w - 110 - pt.x)) + "px",
+    );
+    el.classList.toggle("below", pt.y < 120);
+  });
+}
 export function Globe(p: Props) {
-  const followMap = useRef((aim: NonNullable<Props["aim"]>) => {});
+  const followMap = useRef(
+    (aim: NonNullable<Props["aim"]>, screen?: Screen, scale?: number) => {},
+  );
+  const trackDepth = useRef((s: Screen, scale: number) => {});
+  const restore = useRef<null | (() => void)>(null);
+  const locator = useRef<HTMLDivElement>(null);
   const navigate = useRef((turn: number, zoom: number, reset = false) => {});
   const [isolate, limit] = useState(false);
+  const previousIsolation = useRef(isolate);
+  if (!p.aim?.spotlight) previousIsolation.current = isolate;
   const target = p.screens.find((s) => s.interval_id === p.selected);
+  const focused = !!(p.aim?.spotlight && target && p.visible);
+  const result = target && p.results.get(target.interval_id);
+  const exit = () => {
+    limit(previousIsolation.current);
+    restore.current?.();
+    restore.current = null;
+    p.clearFocus();
+  };
+  useEffect(() => {
+    if (!focused) return;
+    const escape = (e: KeyboardEvent) => {
+      if (
+        e.key === "Escape" &&
+        !(
+          e.target instanceof HTMLInputElement &&
+          e.target.type === "text" &&
+          e.target.value
+        )
+      )
+        exit();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  });
   const isolated = isolate && target && p.view !== "Network";
 
   const heading = useRef<HTMLSpanElement>(null);
@@ -352,13 +414,31 @@ export function Globe(p: Props) {
         b: Engine.Cartesian3;
         top: number;
         bottom: number;
+        highlight: boolean;
       }
     >();
+    const dim = focused ? 0.3 : 1;
+    const active = (s: Screen) =>
+      focused &&
+      target &&
+      s.longitude === target.longitude &&
+      s.latitude === target.latitude;
+    const bright = C.Material.fromType("Color", {
+      color: C.Color.fromCssColorString("#a6fff5").withAlpha(0.95),
+    });
+    const brightDash = C.Material.fromType("PolylineDash", {
+      color: C.Color.WHITE,
+      dashLength: 10,
+    });
     const casing = C.Material.fromType("Color", {
-      color: C.Color.fromCssColorString("#bad6e6").withAlpha(p.alpha / 100),
+      color: C.Color.fromCssColorString("#bad6e6").withAlpha(
+        (dim * p.alpha) / 100,
+      ),
     });
     const guideLine = C.Material.fromType("PolylineDash", {
-      color: C.Color.fromCssColorString("#c1dbe8").withAlpha(p.alpha / 100),
+      color: C.Color.fromCssColorString("#c1dbe8").withAlpha(
+        (dim * p.alpha) / 100,
+      ),
       dashLength: 10,
     });
     const paths = new Map<string, Screen>();
@@ -394,18 +474,28 @@ export function Globe(p: Props) {
       const a = pos(s.top_m_ngvd29),
         b = pos(s.bottom_m_ngvd29);
       const land = pos(s.top_m_ngvd29 + s.top_ft * 0.3048);
+      const highlight = active(s);
+      const intensity = highlight ? 1 : dim;
       const selected = s.interval_id === p.selected;
       const result = p.results.get(s.interval_id)!;
       const css = result.color;
       const center = C.Cartesian3.midpoint(a, b, new C.Cartesian3());
       if (paths.get([s.longitude, s.latitude].join()) === s && p.alpha > 0) {
         if (p.measured && p.pathMode === "scientific")
-          tube(s, land, a, p.width * 0.26, "#b9d9eb", p.alpha / 100, 2800);
+          tube(
+            s,
+            land,
+            a,
+            p.width * (highlight ? 0.42 : 0.26),
+            highlight ? "#a6fff5" : "#b9d9eb",
+            highlight ? 0.95 : (dim * p.alpha) / 100,
+            2800,
+          );
         else
           connectors.add({
             positions: [land, center],
-            width: Math.max(1, 2.4 * p.width),
-            material: casing,
+            width: Math.max(1, 2.4 * p.width) + (highlight ? 2 : 0),
+            material: highlight ? bright : casing,
             id: s,
             distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2800),
           });
@@ -421,6 +511,7 @@ export function Globe(p: Props) {
           b,
           top: s.top_m_ngvd29,
           bottom: s.bottom_m_ngvd29,
+          highlight: !!active(s),
         };
         if (s.top_m_ngvd29 > guide.top) {
           guide.a = a;
@@ -439,7 +530,7 @@ export function Globe(p: Props) {
           b,
           p.width * (selected ? 0.58 : 0.44),
           css,
-          result.value < 0 ? 0.63 : 1,
+          intensity * (result.value < 0 ? 0.63 : 1),
           2800,
         );
       const key = css + selected;
@@ -449,7 +540,9 @@ export function Globe(p: Props) {
         position: center,
         width: size,
         height: size * 1.65,
-        color: C.Color.WHITE.withAlpha(result.value < 0 ? 0.72 : 1),
+        color: C.Color.WHITE.withAlpha(
+          intensity * (result.value < 0 ? 0.72 : 1),
+        ),
         distanceDisplayCondition: new C.DistanceDisplayCondition(
           p.measured ? 2800 : 0,
           40000,
@@ -459,7 +552,7 @@ export function Globe(p: Props) {
         id: s,
       });
       symbol.setImage(key, glyphs.get(key)!);
-      if (selected)
+      if (selected && !focused)
         labels.add({
           position: center,
           text: result.name,
@@ -490,12 +583,12 @@ export function Globe(p: Props) {
           });
       }
     }
-    for (const { a, b, top, bottom } of guides.values()) {
+    for (const { a, b, top, bottom, highlight } of guides.values()) {
       if (top > bottom)
         connectors.add({
           positions: [a, b],
-          width: 1.5,
-          material: guideLine,
+          width: highlight ? 3.5 : 1.5,
+          material: highlight ? brightDash : guideLine,
           distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2800),
         });
     }
@@ -513,7 +606,7 @@ export function Globe(p: Props) {
         );
     }
     // Keep a locator for a filtered selection without drawing a result.
-    if (p.split && p.visible && target && !shown.includes(target)) {
+    if (!focused && p.split && p.visible && target && !shown.includes(target)) {
       const z = (target.top_m_ngvd29 + target.bottom_m_ngvd29) / 2;
       const position = C.Cartesian3.fromDegrees(
         target.longitude,
@@ -614,8 +707,18 @@ export function Globe(p: Props) {
           id: { site_id: id, interval_id: "" },
         });
       }
+    const unpin =
+      focused && target
+        ? pinInterval(
+            C,
+            scene,
+            locator.current!,
+            midpoint(C, g, target, p.scale),
+          )
+        : undefined;
     scene.requestRender();
     return () => {
+      unpin?.();
       if (widget.isDestroyed()) return;
       scene.primitives.remove(group);
     };
@@ -640,6 +743,7 @@ export function Globe(p: Props) {
     p.visible,
     p.levels,
     isolated,
+    focused,
   ]);
   useEffect(() => {
     if (!state) return;
@@ -679,7 +783,72 @@ export function Globe(p: Props) {
       scene.requestRender();
     }
     const home = center;
-    followMap.current = ({ xy, zoomFactor }) => {
+    trackDepth.current = (interval, scale) => {
+      if (!underground) return;
+      center = midpoint(C, g, interval, scale);
+      draw();
+    };
+    let frame = 0;
+    const stop = () => cancelAnimationFrame(frame);
+    canvas.addEventListener("pointerdown", stop);
+    canvas.addEventListener("wheel", stop);
+    const cleanup = () => {
+      stop();
+      canvas.removeEventListener("pointerdown", stop);
+      canvas.removeEventListener("wheel", stop);
+      restore.current = null;
+    };
+    followMap.current = ({ xy, zoomFactor, spotlight }, screen, scale = 1) => {
+      stop();
+      if (spotlight && screen) {
+        if (!restore.current) {
+          const saved = { center, heading, pitch, distance };
+          const destination = camera.positionWC.clone();
+          const orientation = {
+            direction: camera.directionWC.clone(),
+            up: camera.upWC.clone(),
+          };
+          restore.current = () => {
+            stop();
+            ({ center, heading, pitch, distance } = saved);
+            camera.setView({ destination, orientation });
+            scene.requestRender();
+          };
+        }
+        const end = midpoint(C, g, screen, scale);
+        const start = camera.positionWC.clone();
+        const direction = camera.directionWC.clone();
+        const initial = C.Cartesian3.distance(start, center);
+        const range = underground
+          ? Math.max(65, scale * 14)
+          : Math.min(
+              initial,
+              Math.max(220, scale * screen.bottom_ft * 0.3048 * 1.8),
+            );
+        const from = C.Cartesian3.add(
+          start,
+          C.Cartesian3.multiplyByScalar(direction, initial, new C.Cartesian3()),
+          new C.Cartesian3(),
+        );
+        heading = camera.heading;
+        pitch = camera.pitch;
+        const begin = performance.now();
+        const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : 550;
+        const step = () => {
+          const t = duration
+            ? Math.min(1, (performance.now() - begin) / duration)
+            : 1;
+          const ease = t * t * (3 - 2 * t);
+          center = C.Cartesian3.lerp(from, end, ease, new C.Cartesian3());
+          distance = initial + (range - initial) * ease;
+          draw();
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+        step();
+        return;
+      }
       if (underground) return;
       heading = camera.heading;
       pitch = Math.max(-1.53, Math.min(-0.04, camera.pitch));
@@ -693,6 +862,7 @@ export function Globe(p: Props) {
       draw();
     };
     navigate.current = (turn, zoom, reset = false) => {
+      stop();
       if (reset) {
         center = home;
         heading = 0.45;
@@ -710,7 +880,7 @@ export function Globe(p: Props) {
       draw();
     };
     draw();
-    if (!underground) return;
+    if (!underground) return cleanup;
     controller.enableInputs = false;
     let previous: PointerEvent | undefined;
     function down(e: PointerEvent) {
@@ -744,6 +914,7 @@ export function Globe(p: Props) {
     canvas.addEventListener("lostpointercapture", end);
     canvas.addEventListener("wheel", wheel, { passive: false });
     return () => {
+      cleanup();
       if (!widget.isDestroyed()) controller.enableInputs = true;
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", drag);
@@ -752,20 +923,45 @@ export function Globe(p: Props) {
     };
     // Only Underground tracks the selected depth. Keep the free camera and
     // its navigation pivot until an explicit preset, search or reset.
-  }, [
-    state,
-    p.focus,
-    p.view,
-    p.view === "Underground" ? p.scale : null,
-    p.view === "Underground" ? p.selected : null,
-    p.view === "Underground" ? p.site : null,
-  ]);
+  }, [state, p.focus, p.view, p.view === "Underground" ? p.scale : null]);
   useEffect(() => {
-    if (state && p.aim) followMap.current(p.aim);
+    if (p.view === "Underground" && target && !p.aim?.spotlight)
+      trackDepth.current(target, p.scale);
+  }, [p.selected]);
+  useEffect(() => {
+    if (!p.aim?.spotlight) restore.current = null;
+    if (state && p.aim) followMap.current(p.aim, target, p.scale);
   }, [state, p.aim]);
   return (
     <>
       <div id="earth" ref={host} />
+      {focused && target && result && (
+        <>
+          <div className="focusPin" ref={locator} hidden>
+            <div className="focusCard">
+              <strong>{result.name}</strong>
+              <span>
+                {target.top_ft}–{target.bottom_ft} ft below land
+              </span>
+              <b>
+                Peak {p.analyte} ·{" "}
+                {result.value === -2
+                  ? "No result"
+                  : result.value === -1
+                    ? "Below limit"
+                    : result.value + " µmol/L"}
+              </b>
+            </div>
+          </div>
+          <button
+            className="exitFocus"
+            onClick={exit}
+            title="Return to previous view (Esc)"
+          >
+            Exit focus
+          </button>
+        </>
+      )}
       <div className="identify" ref={tip} hidden />
       <div className="orientation">
         {p.split && "3D · " + p.view}
@@ -794,7 +990,10 @@ export function Globe(p: Props) {
           </button>
           <button
             title="Reset camera"
-            onClick={() => navigate.current(0, 1, true)}
+            onClick={() => {
+              p.clearFocus();
+              navigate.current(0, 1, true);
+            }}
           >
             <Crosshair />
             Reset

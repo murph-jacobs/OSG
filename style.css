@@ -875,3 +875,69 @@ footer {
     padding: 7px 5px;
   }
 }
+.scene {
+  overflow: hidden;
+}
+.focusPin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.focusPin:after {
+  content: "";
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow:
+    0 0 0 4px #009c96,
+    0 0 0 10px #1ce6ca44,
+    0 2px 15px #091f32;
+  transform: translate(-50%, -50%);
+}
+.focusCard {
+  position: absolute;
+  bottom: 34px;
+  left: var(--shift);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 205px;
+  background: #092633;
+  color: white;
+  border: 1px solid #90ede1;
+  border-radius: 10px;
+  padding: 9px 12px;
+  box-shadow: 0 4px 18px #05192166;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.focusPin.below .focusCard {
+  bottom: auto;
+  top: 34px;
+}
+.focusCard strong {
+  font-size: 13px;
+}
+.focusCard b {
+  display: block;
+  color: #83f3df;
+}
+.exitFocus {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: white;
+  color: #075953;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  box-shadow: 0 2px 8px #0003;
+}
+@container (max-width:400px) {
+  .scene:has(.exitFocus) .orientation {
+    left: 10px;
+    transform: none;
+  }
+}
