@@ -941,3 +941,132 @@ footer {
     transform: none;
   }
 }
+.focusPin:before {
+  content: "";
+  position: absolute;
+  width: 1.5px;
+  height: 15px;
+  background: #b9fff5;
+  bottom: 21px;
+  transform-origin: bottom;
+  box-shadow: 0 0 2px #102834;
+}
+.focusPin[data-side="right"]:before,
+.focusPin[data-side="left"]:before {
+  height: 52px;
+  bottom: 13px;
+  left: 13px;
+  transform: rotate(45deg);
+}
+.focusPin[data-side="left"]:before {
+  left: -13px;
+  transform: rotate(-45deg);
+}
+.focusPin.below:before {
+  scale: 1 -1;
+  translate: 0 42px;
+}
+.focusPin.below:not([data-side="center"]):before {
+  translate: 0 26px;
+}
+main:has(.drawing) :is(.filters, .base, .mapBadge) {
+  display: none;
+}
+.drawing canvas {
+  cursor: crosshair !important;
+}
+.vertex {
+  display: grid;
+  place-items: center;
+  background: #10394b;
+  color: white;
+  border: 2px solid #ffdf72;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  box-shadow: 0 2px 5px #0005;
+  cursor: grab;
+}
+.vertex.insert {
+  width: 21px;
+  height: 21px;
+  background: white;
+  color: #10394b;
+  cursor: pointer;
+}
+.vertex:disabled {
+  pointer-events: none;
+}
+.vertex:hover {
+  color: #007f7c;
+  background: white;
+}
+.drawBar {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96%;
+  padding: 10px 14px;
+  background: white;
+  border-radius: 12px;
+  font:
+    13px "Inter Variable",
+    sans-serif;
+  box-shadow: 0 2px 14px #0003;
+  text-align: center;
+}
+.drawBar strong,
+.drawBar div {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.drawBar small {
+  display: block;
+  margin-top: 4px;
+}
+.drawBar button {
+  margin-top: 7px;
+  padding: 7px;
+  border-radius: 6px;
+  background: #edf2f3;
+}
+.drawBar button:last-child {
+  background: #007f7c;
+  color: white;
+}
+.drawBar button:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 760px) {
+  .base .transectBtn {
+    font-size: 11px;
+    padding: 10px 6px;
+    gap: 3px;
+  }
+  main:has(.drawing) .info {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .base .transectBtn {
+    position: absolute;
+    right: 0;
+    top: 44px;
+    white-space: nowrap;
+  }
+  .split:has(.drawing) .info {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .split .base .transectBtn {
+    position: absolute;
+    left: 0;
+    bottom: 48px;
+    white-space: nowrap;
+  }
+}

@@ -184,3 +184,19 @@ at a shared coordinate by type. They imply no physical casing or continuity
 of chemistry. The Measured lengths option draws cylinders between the actual endpoints
 with exaggerated widths. Both modes use midpoint markers beyond 2.8 km.
 Grid labels show local NGVD29 elevations in meters.
+
+### Draw a transect
+
+In 2D or Split, choose **Draw transect**, then click the map from A to B.
+Continue clicking to extend the line. The distance is the sum of horizontal
+segment lengths in meters. Drag a point to move it, click a point to
+remove it or use **+** to insert a bend. Undo removes the last point.
+Choose **Done** to keep the line or **Cancel** to discard edits.
+**Edit transect** reopens the line and **Clear** removes it.
+One transect is kept while you switch views in this tab. Reloading clears it.
+Cross-section plotting is a separate step.
+
+Linked focus frames the selected well from land surface to screen bottom
+at the current vertical exaggeration. Neighboring intervals retain 40%
+of their normal opacity. Run `node checktransect.mjs` against the dev server
+to exercise drawing and editing.

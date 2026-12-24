@@ -167,6 +167,7 @@ function pinInterval(
       Math.max(110 - pt.x, Math.min(shift, w - 110 - pt.x)) + "px",
     );
     el.classList.toggle("below", pt.y < 120);
+    el.dataset.side = shift > 0 ? "right" : shift < 0 ? "left" : "center";
   });
 }
 export function Globe(p: Props) {
@@ -417,7 +418,7 @@ export function Globe(p: Props) {
         highlight: boolean;
       }
     >();
-    const dim = focused ? 0.3 : 1;
+    const dim = focused ? 0.4 : 1;
     const active = (s: Screen) =>
       focused &&
       target &&
@@ -815,16 +816,29 @@ export function Globe(p: Props) {
             scene.requestRender();
           };
         }
-        const end = midpoint(C, g, screen, scale);
+        // Fit a sphere around land surface and screen bottom in the narrower
+        // dimension, including the current vertical exaggeration and UI margins.
+        const height = screen.bottom_ft * 0.3048 * scale;
+        const bottom =
+          pivot +
+          (screen.bottom_m_ngvd29 + g.offsets[screen.site_id] - pivot) * scale;
+        const end = C.Cartesian3.fromDegrees(
+          screen.longitude,
+          screen.latitude,
+          bottom + height / 2,
+        );
         const start = camera.positionWC.clone();
         const direction = camera.directionWC.clone();
         const initial = C.Cartesian3.distance(start, center);
-        const range = underground
-          ? Math.max(65, scale * 14)
-          : Math.min(
-              initial,
-              Math.max(220, scale * screen.bottom_ft * 0.3048 * 1.8),
-            );
+        const frustum = camera.frustum as Engine.PerspectiveFrustum;
+        const half = Math.atan(
+          Math.tan(frustum.fovy! / 2) *
+            Math.min(1, canvas.clientWidth / canvas.clientHeight),
+        );
+        const range = Math.max(
+          underground ? 65 : 220,
+          (height * 0.72) / Math.sin(half),
+        );
         const from = C.Cartesian3.add(
           start,
           C.Cartesian3.multiplyByScalar(direction, initial, new C.Cartesian3()),

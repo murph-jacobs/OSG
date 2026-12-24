@@ -1,3 +1,4 @@
+import { Transect } from "./Transect";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Globe, type PathMode, type Screen } from "./Globe";
 import { useMemo, useEffect, useRef, useState } from "react";
@@ -351,6 +352,7 @@ function App() {
     [open, toggle] = useState(innerWidth > 760),
     [ready, loaded] = useState(false),
     [error, warn] = useState("");
+  const [editing, edit] = useState(false);
   const map = useRef<maplibre.Map | null>(null);
   const site = sites.get(id);
   const depth = interval || site?.intervals[0];
@@ -416,6 +418,7 @@ function App() {
   // MapLibre installs listeners once. Always use the current year and analyte.
   const pickMap = useRef<(s: Site) => void>(() => {});
   pickMap.current = (s) => {
+    if (editing) return;
     choose(s);
     if (split && linked) point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
@@ -653,6 +656,7 @@ function App() {
               className={layout === v ? "active" : ""}
               onClick={() => {
                 if (layout !== v) {
+                  if (v === "3D") edit(false);
                   if (v === "3D" || !planar) loaded(false);
                   if (v === "Split") {
                     toggle(false);
@@ -1026,9 +1030,14 @@ function App() {
           >
             <LocateFixed />
           </button>
+          <Transect
+            map={ready && planar ? map.current : null}
+            editing={editing}
+            edit={edit}
+          />
         </div>
         {error && <div className="error">{error}</div>}
-        {site && (!split || details) && (
+        {site && (!editing || split) && (!split || details) && (
           <section key={String(site.xy)} className="info">
             <div className="row">
               <strong>
