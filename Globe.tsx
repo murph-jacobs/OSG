@@ -23,6 +23,8 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  split: boolean;
+  aim?: { xy: [number, number]; zoomFactor?: number };
   surfaceSites: { id: string; xy: [number, number] }[];
   screens: Screen[];
   selected?: string;
@@ -137,6 +139,7 @@ function screenGlyph(css: string, selected: boolean) {
 }
 const pivot = -28.4;
 export function Globe(p: Props) {
+  const followMap = useRef((aim: NonNullable<Props["aim"]>) => {});
   const navigate = useRef((turn: number, zoom: number, reset = false) => {});
   const [isolate, limit] = useState(false);
   const target = p.screens.find((s) => s.interval_id === p.selected);
@@ -211,7 +214,14 @@ export function Globe(p: Props) {
     if (!state) return;
     const { widget, C } = state;
     const scene = widget.scene;
+    const panes = host.current?.closest<HTMLElement>(".panes");
+    const resize = new ResizeObserver(() => {
+      widget.resize();
+      scene.requestRender();
+    });
+    resize.observe(scene.canvas.parentElement!);
     const stop = scene.postRender.addEventListener(() => {
+      panes?.style.setProperty("--bearing", widget.camera.heading + "rad");
       if (heading.current)
         heading.current.style.transform =
           "rotate(" + -widget.camera.heading + "rad)";
@@ -258,6 +268,7 @@ export function Globe(p: Props) {
     canvas.addEventListener("pointerleave", leave);
     return () => {
       leave();
+      resize.disconnect();
       stop();
       canvas.removeEventListener("pointermove", hover);
       canvas.removeEventListener("pointerleave", leave);
@@ -399,7 +410,11 @@ export function Globe(p: Props) {
             distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2800),
           });
       }
-      if (p.pathMode === "scientific" && p.alpha > 0 && ["M", "C", "D"].includes(s.site_type)) {
+      if (
+        p.pathMode === "scientific" &&
+        p.alpha > 0 &&
+        ["M", "C", "D"].includes(s.site_type)
+      ) {
         const key = [s.longitude, s.latitude, s.site_type].join();
         const guide = guides.get(key) ?? {
           a,
@@ -497,6 +512,34 @@ export function Globe(p: Props) {
           }),
         );
     }
+    // Keep a locator for a filtered selection without drawing a result.
+    if (p.split && p.visible && target && !shown.includes(target)) {
+      const z = (target.top_m_ngvd29 + target.bottom_m_ngvd29) / 2;
+      const position = C.Cartesian3.fromDegrees(
+        target.longitude,
+        target.latitude,
+        pivot + (z + g.offsets[target.site_id] - pivot) * p.scale,
+      );
+      const result = p.results.get(target.interval_id)!;
+      points.add({
+        position,
+        pixelSize: 14,
+        color: C.Color.TRANSPARENT,
+        outlineColor: C.Color.WHITE,
+        outlineWidth: 2,
+        id: target,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      });
+      labels.add({
+        position,
+        text: result.value === -1 ? "Non-detect hidden" : "No result",
+        font: "12px sans-serif",
+        showBackground: true,
+        pixelOffset: new C.Cartesian2(0, -24),
+        id: target,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      });
+    }
     if (p.grid && target && p.view === "Underground") {
       const frame = C.Transforms.eastNorthUpToFixedFrame(
         C.Cartesian3.fromDegrees(
@@ -593,6 +636,7 @@ export function Globe(p: Props) {
     p.water,
     p.selected,
     p.site,
+    p.split,
     p.visible,
     p.levels,
     isolated,
@@ -610,7 +654,7 @@ export function Globe(p: Props) {
           pivot) *
           p.scale
       : 0;
-    const center = overview
+    let center = overview
       ? C.Cartesian3.fromDegrees(-70.544, 41.637, 0)
       : s
         ? C.Cartesian3.fromDegrees(s.longitude, s.latitude, z)
@@ -634,8 +678,23 @@ export function Globe(p: Props) {
       camera.lookAtTransform(C.Matrix4.IDENTITY);
       scene.requestRender();
     }
+    const home = center;
+    followMap.current = ({ xy, zoomFactor }) => {
+      if (underground) return;
+      heading = camera.heading;
+      pitch = Math.max(-1.53, Math.min(-0.04, camera.pitch));
+      const next = C.Cartesian3.fromDegrees(...xy, 0);
+      const current = C.Cartesian3.distance(camera.positionWC, center);
+      distance =
+        zoomFactor == null
+          ? Math.max(300, Math.min(2200, current))
+          : Math.max(5, Math.min(23000, current * zoomFactor));
+      center = next;
+      draw();
+    };
     navigate.current = (turn, zoom, reset = false) => {
       if (reset) {
+        center = home;
         heading = 0.45;
         pitch = defaultPitch;
         distance = range;
@@ -691,8 +750,8 @@ export function Globe(p: Props) {
       canvas.removeEventListener("lostpointercapture", end);
       canvas.removeEventListener("wheel", wheel);
     };
-  // Only Underground tracks the selected depth. Keep the free camera and
-  // its navigation pivot until an explicit preset, search or reset.
+    // Only Underground tracks the selected depth. Keep the free camera and
+    // its navigation pivot until an explicit preset, search or reset.
   }, [
     state,
     p.focus,
@@ -701,11 +760,15 @@ export function Globe(p: Props) {
     p.view === "Underground" ? p.selected : null,
     p.view === "Underground" ? p.site : null,
   ]);
+  useEffect(() => {
+    if (state && p.aim) followMap.current(p.aim);
+  }, [state, p.aim]);
   return (
     <>
       <div id="earth" ref={host} />
       <div className="identify" ref={tip} hidden />
       <div className="orientation">
+        {p.split && "3D · " + p.view}
         <span ref={heading}>↑ N</span>
         {p.view === "Underground" && p.grid && target && "Elevation · m NGVD29"}
       </div>

@@ -6,6 +6,8 @@ import * as maplibre from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@fontsource-variable/inter";
 import {
+  Link2,
+  Link2Off,
   Layers,
   Search,
   X,
@@ -314,13 +316,24 @@ function App() {
     [markers, setMarkers] = useState(false),
     [grid, setGrid] = useState(true);
 
-  const [three, mode] = useState(false),
-    [scale, stretch] = useState(6),
+  const [layout, mode] = useState("2D");
+  const split = layout === "Split",
+    three = layout !== "2D",
+    planar = layout !== "3D";
+  const [linked, link] = useState(true);
+  const [details, inspect] = useState(innerWidth >= 1100);
+  const [ratio, divide] = useState(50);
+  const [aim, point] = useState<{
+    xy: [number, number];
+    zoomFactor?: number;
+  }>();
+  const [scale, stretch] = useState(6),
     [opacity, fade] = useState(53),
     [levels, showWater] = useState(false),
     [view, setView] = useState("Oblique"),
     [focus, move] = useState(0);
   function camera(v: string) {
+    point(undefined);
     setView(v);
     move((x) => x + 1);
     if (v === "Underground") fade(0);
@@ -386,16 +399,71 @@ function App() {
     if (three && fly)
       camera(view === "Underground" && s?.intervals.length ? view : "Oblique");
     if (s && fly)
-      map.current?.flyTo({
-        center: s.xy,
-        zoom: 15,
-        duration: 700,
-        offset: innerWidth <= 760 ? [0, -innerHeight * 0.15] : [0, 0],
-      });
-    if (innerWidth <= 760) toggle(false);
+      map.current?.flyTo(
+        {
+          center: s.xy,
+          zoom: 15,
+          duration: 700,
+          offset:
+            !split && innerWidth <= 760 ? [0, -innerHeight * 0.15] : [0, 0],
+        },
+        { fromViewer: true },
+      );
+    if (split || innerWidth <= 760) toggle(false);
+  }
+  // MapLibre installs listeners once. Always use the current year and analyte.
+  const pickMap = useRef<(s: Site) => void>(() => {});
+  pickMap.current = (s) => {
+    choose(s);
+    if (split && linked && view !== "Underground") point({ xy: s.xy });
+  };
+  function fromGlobe(id: string, d: string) {
+    select(id);
+    setIntervalId(d);
+    const s = sites.get(id);
+    if (split && linked && s)
+      map.current?.easeTo(
+        { center: s.xy, duration: 300 },
+        { fromViewer: true },
+      );
+    if (split || innerWidth <= 760) toggle(false);
   }
   useEffect(() => {
-    if (three) return;
+    const m = map.current;
+    if (!split || !ready || !m) return;
+    const resize = new ResizeObserver(() => m.resize());
+    resize.observe(m.getContainer());
+    // Follow gestures at the user's current 3D scale. Camera moves caused
+    // by search, resize or a 3D pick must never echo back into Cesium.
+    let lastZoom = m.getZoom();
+    let lastCenter = m.getCenter();
+    const track = (e: maplibre.MapLibreEvent) => {
+      const center = m.getCenter();
+      const current = m.getZoom();
+      if (
+        current === lastZoom &&
+        center.lng === lastCenter.lng &&
+        center.lat === lastCenter.lat
+      )
+        return;
+      lastCenter = center;
+      const zoomFactor = 2 ** (lastZoom - current);
+      lastZoom = current;
+      if (linked && view !== "Underground" && !("fromViewer" in e)) {
+        point({ xy: center.toArray(), zoomFactor });
+      }
+    };
+    m.on("move", track);
+    return () => {
+      resize.disconnect();
+      m.off("move", track);
+    };
+  }, [split, ready, linked, view]);
+  useEffect(() => {
+    if (ready) map.current?.resize();
+  }, [split, ready, details]);
+  useEffect(() => {
+    if (!planar) return;
     let m: maplibre.Map;
     try {
       m = new maplibre.Map({
@@ -443,7 +511,7 @@ function App() {
         },
       });
       m.on("click", "dots", (e) =>
-        choose(sites.get(e.features![0].properties.id)),
+        pickMap.current(sites.get(e.features![0].properties.id)!),
       );
       m.on(
         "mouseenter",
@@ -461,7 +529,7 @@ function App() {
       m.remove();
       map.current = null;
     };
-  }, [three]);
+  }, [planar]);
   useEffect(() => {
     if (!ready) return;
     const m = map.current!;
@@ -531,6 +599,40 @@ function App() {
         )
         .slice(0, 8)
     : [];
+  const chemistry = (
+    <>
+      {" "}
+      {!split && <div className="label">Analyte</div>}
+      <div className="tabs">
+        {["nitrate", "chloride"].map((a) => (
+          <button
+            key={a}
+            className={a === analyte ? "active" : ""}
+            onClick={() => setAnalyte(a)}
+          >
+            {a}
+          </button>
+        ))}
+      </div>
+      <label>
+        {!split && "Sampling year"}
+        <select
+          aria-label="Sampling year"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+        >
+          {[
+            "All years",
+            ...Array.from({ length: 24 }, (_, i) => String(2017 - i)),
+          ].map((y) => (
+            <option key={y}>{y}</option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+  const clamp = (x: number) => divide(Math.max(30, Math.min(70, x)));
+  const stacked = () => window.matchMedia("(max-width: 760px)").matches;
   const title = analyte === "nitrate" ? "Nitrate" : "Chloride";
   return (
     <>
@@ -543,15 +645,28 @@ function App() {
           Cape Cod <small>Massachusetts</small>
         </span>
         <div className="tabs modes">
-          {["2D", "3D"].map((v, i) => (
+          {["2D", "3D", "Split"].map((v) => (
             <button
               key={v}
-              className={three === !!i ? "active" : ""}
+              className={layout === v ? "active" : ""}
               onClick={() => {
-                if (three !== !!i) {
-                  loaded(false);
+                if (layout !== v) {
+                  if (v === "3D" || !planar) loaded(false);
+                  if (v === "Split") {
+                    toggle(false);
+                    if (linked && site)
+                      map.current?.jumpTo(
+                        { center: site.xy },
+                        { fromViewer: true },
+                      );
+                    if (linked && site && view !== "Underground")
+                      point({ xy: site.xy });
+                  } else {
+                    point(undefined);
+                    if (split) toggle(innerWidth > 760);
+                  }
                   warn("");
-                  mode(!!i);
+                  mode(v);
                 }
               }}
             >
@@ -598,39 +713,112 @@ function App() {
           <ExternalLink size={14} />
         </a>
       </header>
-      <main>
-        {three ? (
-          <Globe
-            surfaceSites={surfaceSites}
-            screens={screens}
-            site={id}
-            selected={depth}
-            scale={scale}
-            opacity={opacity}
-            levels={levels}
-            visible={visible}
-            sat={sat}
-            results={results}
-            pathMode={pathMode}
-            measured={measured}
-            width={width}
-            alpha={alpha}
-            missing={missing}
-            censored={censored}
-            markers={markers}
-            grid={grid}
-            water={waters}
-            view={view}
-            focus={focus}
-            onPick={(s, d) => {
-              select(s);
-              setIntervalId(d);
-              if (innerWidth <= 760) toggle(false);
-            }}
-          />
-        ) : (
-          <div id="map" />
+      <main className={split ? "split" : ""}>
+        {split && (
+          <div className="syncbar">
+            {chemistry}
+            <button
+              aria-pressed={linked}
+              aria-label="Link cameras"
+              title="Follow 2D navigation in 3D and center picks across views. Underground stays on its interval."
+              onClick={() => {
+                link(!linked);
+                if (!linked && site && view !== "Underground")
+                  point({ xy: site.xy });
+              }}
+            >
+              {linked ? <Link2 /> : <Link2Off />}
+              <span>{linked ? "Cameras linked" : "Link cameras"}</span>
+            </button>
+            {site && (
+              <button
+                className="summary"
+                aria-label={"Details for " + site.name}
+                aria-expanded={details}
+                onClick={() => inspect(!details)}
+              >
+                <MapPin />
+                <span>{site.name}</span>
+                <ChevronDown />
+              </button>
+            )}
+          </div>
         )}
+        <div
+          className="panes"
+          style={{ "--ratio": ratio + "%" } as React.CSSProperties}
+        >
+          {planar && <div id="map" />}
+          {split && (
+            <>
+              <div className="mapBadge">
+                2D · Peak by location <span title="3D camera direction">↑</span>
+              </div>
+              <div
+                role="separator"
+                aria-label="Resize views"
+                tabIndex={0}
+                aria-orientation={stacked() ? "horizontal" : "vertical"}
+                aria-valuemin={30}
+                aria-valuemax={70}
+                aria-valuenow={Math.round(ratio)}
+                className="divider"
+                onDoubleClick={() => divide(50)}
+                onPointerDown={(e) =>
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                }
+                onPointerMove={(e) => {
+                  if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                  const box =
+                    e.currentTarget.parentElement!.getBoundingClientRect();
+                  clamp(
+                    100 *
+                      (stacked()
+                        ? (e.clientY - box.top) / box.height
+                        : (e.clientX - box.left) / box.width),
+                  );
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") divide(50);
+                  if (e.key.startsWith("Arrow")) {
+                    e.preventDefault();
+                    clamp(ratio + (/Right|Down/.test(e.key) ? 5 : -5));
+                  }
+                }}
+              />
+            </>
+          )}
+          {three && (
+            <div className="scene">
+              <Globe
+                surfaceSites={surfaceSites}
+                screens={screens}
+                site={id}
+                selected={depth}
+                scale={scale}
+                opacity={opacity}
+                levels={levels}
+                visible={visible}
+                sat={sat}
+                results={results}
+                pathMode={pathMode}
+                measured={measured}
+                width={width}
+                alpha={alpha}
+                missing={missing}
+                censored={censored}
+                markers={markers}
+                grid={grid}
+                water={waters}
+                view={view}
+                focus={focus}
+                aim={split ? aim : undefined}
+                split={split}
+                onPick={fromGlobe}
+              />
+            </div>
+          )}
+        </div>
         <section className="filters">
           <div className="row">
             <button onClick={() => toggle(!open)}>
@@ -784,30 +972,7 @@ function App() {
                   <hr />
                 </div>
               )}
-              <div className="label">Analyte</div>
-              <div className="tabs">
-                {["nitrate", "chloride"].map((a) => (
-                  <button
-                    key={a}
-                    className={a === analyte ? "active" : ""}
-                    onClick={() => setAnalyte(a)}
-                  >
-                    {a}
-                  </button>
-                ))}
-              </div>
-              <label>
-                Sampling year
-                <select value={year} onChange={(e) => setYear(e.target.value)}>
-                  {[
-                    "All years",
-                    ...Array.from({ length: 24 }, (_, i) => String(2017 - i)),
-                  ].map((y) => (
-                    <option key={y}>{y}</option>
-                  ))}
-                </select>
-              </label>
-              <hr />
+              {!split && chemistry} <hr />
               <strong>
                 Peak {analyte} <small>µmol/L</small>
               </strong>
@@ -819,7 +984,9 @@ function App() {
               ))}
               <p>
                 {three
-                  ? "Peak per interval · blue water levels"
+                  ? split
+                    ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Network and Oblique."
+                    : "Peak per interval · blue water levels"
                   : "Highest detection across all depths at each coordinate."}
               </p>
               <hr />
@@ -837,30 +1004,33 @@ function App() {
           </button>
           <button
             title="Fit monitoring network"
-            onClick={() =>
-              three
-                ? camera("Network")
-                : map.current?.fitBounds(
-                    [
-                      [-70.574, 41.577],
-                      [-70.513, 41.697],
-                    ],
-                    { padding: 50 },
-                  )
-            }
+            onClick={() => {
+              if (three) camera("Network");
+              map.current?.fitBounds(
+                [
+                  [-70.574, 41.577],
+                  [-70.513, 41.697],
+                ],
+                { padding: 50 },
+                { fromViewer: true },
+              );
+            }}
           >
             <LocateFixed />
           </button>
         </div>
         {error && <div className="error">{error}</div>}
-        {site && (
+        {site && (!split || details) && (
           <section key={String(site.xy)} className="info">
             <div className="row">
               <strong>
                 <MapPin />
                 {kinds[site.type]}
               </strong>
-              <button aria-label="Close inspector" onClick={() => choose()}>
+              <button
+                aria-label="Close inspector"
+                onClick={() => (split ? inspect(false) : choose())}
+              >
                 <X />
               </button>
             </div>
@@ -950,7 +1120,7 @@ function App() {
           {sat
             ? "Imagery © Esri and contributors"
             : "© OpenStreetMap contributors © CARTO"}{" "}
-          · {three ? "CesiumJS" : "MapLibre"}
+          · {split ? "MapLibre + CesiumJS" : three ? "CesiumJS" : "MapLibre"}
         </footer>
       </main>
     </>

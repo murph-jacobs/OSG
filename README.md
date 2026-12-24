@@ -133,11 +133,30 @@ Use Isolate site to show only co-located intervals. Reset restores the
 current preset. In Network and Oblique views use Ctrl + drag to orbit,
 wheel to zoom, and drag to pan. Start at 6× vertical exaggeration and
 53% terrain opacity. Use 100% for surface inspection. Pick a screen to
-update the profile or select a row to move the camera. Site, interval,
+update the profile. Selecting a row keeps the free camera in place. Site, interval,
 analyte and year carry between views. The 3D scale and opacity controls
-are in Map layers. White lines depict monitoring well paths only.
+are in Map layers.
 The five sites without measured intervals have surface markers only.
 Run `node check3.mjs` against the development server for a 3D round trip.
+
+### Exploring both views
+
+Choose **Split** to see the map and subsurface together. Pick a dot to
+select the interval with the highest detection for the current analyte and
+year at that location. Pick a 3D interval to highlight its location on the
+map. Open the site name or pin to inspect depths and history. Search moves
+both views. An outline labeled No result or Non-detect hidden locates a
+filtered interval without assigning it a concentration.
+
+With **Cameras linked** enabled, a map pan or zoom moves Network or
+Oblique as you navigate. A 3D pick centers the map. Orbiting
+changes the direction arrow on the map and keeps the map stationary.
+Underground stays focused on the selected depth. Turn linking off for
+independent navigation with a shared selection and filters.
+
+Drag the divider or focus it and use arrow keys. Double-click it or
+press Enter to restore equal sizes. On phones the map sits above 3D.
+Run `node checksplit.mjs` with the development server running.
 
 ### Reading the 3D symbols
 
