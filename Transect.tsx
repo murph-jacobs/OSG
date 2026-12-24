@@ -19,16 +19,24 @@ const distance = (a: XY, b: XY) =>
 
 export function Transect({
   map,
+  saved,
+  save,
+  radius,
   editing,
   edit,
 }: {
   map: Map | null;
+  saved: XY[];
+  save: (p: XY[]) => void;
+  radius: number;
   editing: boolean;
   edit: (value: boolean) => void;
 }) {
-  const [saved, save] = useState<XY[]>([]);
   const [draft, set] = useState<XY[]>([]);
   const points = editing ? draft : saved;
+  useEffect(() => {
+    if (editing) set(saved);
+  }, [editing, saved]);
   const length = points
     .slice(1)
     .reduce((n, p, i) => n + distance(points[i], p), 0);
@@ -44,23 +52,53 @@ export function Transect({
   useEffect(() => {
     if (!map) return;
     map.addSource("transect", { type: "geojson", data: line([]) });
+    map.addLayer(
+      {
+        id: "transect-band",
+        type: "line",
+        source: "transect",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#ffdf72", "line-opacity": 0.22 },
+      },
+      "dots",
+    );
     for (const [id, color, width] of [
       ["edge", "#102f40", 6],
       ["line", "#ffdf72", 3],
     ] as const)
-      map.addLayer({
-        id: "transect-" + id,
-        type: "line",
-        source: "transect",
-        paint: { "line-color": color, "line-width": width },
-      });
+      map.addLayer(
+        {
+          id: "transect-" + id,
+          type: "line",
+          source: "transect",
+          paint: { "line-color": color, "line-width": width },
+        },
+        "dots",
+      );
     return () => {
       if (!map.getContainer().isConnected || !map.getStyle()) return;
-      for (const id of ["line", "edge"])
+      for (const id of ["line", "edge", "band"])
         if (map.getLayer("transect-" + id)) map.removeLayer("transect-" + id);
       if (map.getSource("transect")) map.removeSource("transect");
     };
   }, [map]);
+  useEffect(() => {
+    if (!map) return;
+    // Mercator pixels per metre at the transect latitude.
+    const latitude = points[0]?.[1] ?? 41.63;
+    const full =
+      (2 * radius * 512) /
+      (40075016.686 * Math.cos((latitude * Math.PI) / 180));
+    map.setPaintProperty("transect-band", "line-width", [
+      "interpolate",
+      ["exponential", 2],
+      ["zoom"],
+      0,
+      full,
+      22,
+      full * 2 ** 22,
+    ]);
+  }, [map, radius, points]);
   useEffect(() => {
     if (!map) return;
     const source = map.getSource("transect") as GeoJSONSource;

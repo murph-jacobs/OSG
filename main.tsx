@@ -1,3 +1,5 @@
+import { Section } from "./Section";
+import { projectSection, type XY } from "./sectionData";
 import { Transect } from "./Transect";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Globe, type PathMode, type Screen } from "./Globe";
@@ -352,6 +354,18 @@ function App() {
     [open, toggle] = useState(innerWidth > 760),
     [ready, loaded] = useState(false),
     [error, warn] = useState("");
+  const [line, saveLine] = useState<XY[]>([]);
+  const [section, showSection] = useState(false);
+  const [radius, setRadius] = useState(100);
+  const projected = useMemo(() => projectSection(line, screens), [line]);
+  const included = useMemo(
+    () => projected.rows.filter((s) => s.offset <= radius),
+    [projected, radius],
+  );
+  const corridor = useMemo(
+    () => (line.length ? new Set(included.map((s) => s.site_id)) : undefined),
+    [included, line],
+  );
   const [editing, edit] = useState(false);
   const map = useRef<maplibre.Map | null>(null);
   const site = sites.get(id);
@@ -375,16 +389,21 @@ function App() {
       ),
     [year, analyte],
   );
-  const waters = useMemo(() => {
-    const values = new Map<string, number>();
+  const waterRecords = useMemo(() => {
+    const values = new Map<string, Water>();
     for (const [id, rows] of waterBySite) {
       const w = rows
         .filter((r) => year === "All years" || r.measured.startsWith(year))
         .at(-1);
-      if (w) values.set(id, w.elevation_ft_ngvd29);
+      if (w) values.set(id, w);
     }
     return values;
   }, [year]);
+  const waters = useMemo(
+    () =>
+      new Map([...waterRecords].map(([id, w]) => [id, w.elevation_ft_ngvd29])),
+    [waterRecords],
+  );
   const history = site
     ? filter(site).filter((r) => !depth || r.interval_id === depth)
     : [];
@@ -511,8 +530,15 @@ function App() {
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 3, 15, 7],
           "circle-color": ["get", "color"],
-          "circle-stroke-width": 1.2,
-          "circle-stroke-color": "white",
+          "circle-opacity": ["case", ["get", "outside"], 0.25, 1],
+          "circle-stroke-opacity": ["case", ["get", "outside"], 0.4, 1],
+          "circle-stroke-width": ["case", ["get", "inside"], 3, 1.2],
+          "circle-stroke-color": [
+            "case",
+            ["get", "inside"],
+            "#ffe385",
+            "white",
+          ],
         },
       });
       m.on("click", "dots", (e) =>
@@ -578,14 +604,19 @@ function App() {
       return {
         type: "Feature" as const,
         geometry: { type: "Point" as const, coordinates: best.s.xy },
-        properties: { id: best.s.id, color: color(best.n) },
+        properties: {
+          id: best.s.id,
+          color: color(best.n),
+          inside: !!corridor && !editing && g.some((s) => corridor.has(s.id)),
+          outside: !!corridor && !editing && !g.some((s) => corridor.has(s.id)),
+        },
       };
     });
     source.setData({
       type: "FeatureCollection",
       features: visible ? features : [],
     });
-  }, [ready, analyte, year, visible]);
+  }, [ready, analyte, year, visible, corridor, editing]);
   useEffect(() => {
     if (!ready || !site || !visible) return;
     const el = document.createElement("div");
@@ -680,6 +711,11 @@ function App() {
             </button>
           ))}
         </div>
+        {!!line.length && !editing && (
+          <button className="viewSection" onClick={() => showSection(true)}>
+            Section
+          </button>
+        )}
         <div className="search">
           <Search />
           <input
@@ -800,6 +836,8 @@ function App() {
               <Globe
                 surfaceSites={surfaceSites}
                 screens={screens}
+                transect={line}
+                corridor={editing ? undefined : corridor}
                 site={id}
                 selected={depth}
                 scale={scale}
@@ -1031,6 +1069,17 @@ function App() {
             <LocateFixed />
           </button>
           <Transect
+            saved={line}
+            radius={radius}
+            save={(path) => {
+              saveLine(path);
+              showSection(!!path.length);
+              if (path.length) {
+                point(undefined);
+                show(true);
+                toggle(false);
+              }
+            }}
             map={ready && planar ? map.current : null}
             editing={editing}
             edit={edit}
@@ -1132,6 +1181,38 @@ function App() {
               <p>No {analyte} result for this selection.</p>
             )}
           </section>
+        )}
+        {section && (
+          <Section
+            rows={included}
+            length={projected.length}
+            nearest={Math.min(...projected.rows.map((s) => s.offset))}
+            radius={radius}
+            setRadius={setRadius}
+            results={results}
+            water={waterRecords}
+            chemistry={chemistry}
+            analyte={analyte}
+            colors={colors}
+            labels={labels}
+            selected={depth}
+            close={() => showSection(false)}
+            edit={
+              planar
+                ? () => {
+                    showSection(false);
+                    edit(true);
+                  }
+                : undefined
+            }
+            pick={(s) => {
+              select(s.site_id);
+              setIntervalId(s.interval_id);
+              const xy: XY = [s.longitude, s.latitude];
+              map.current?.jumpTo({ center: xy }, { fromViewer: true });
+              if (three && (!split || linked)) point({ xy, spotlight: true });
+            }}
+          />
         )}
         <footer>
           {sat

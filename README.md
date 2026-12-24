@@ -194,7 +194,32 @@ remove it or use **+** to insert a bend. Undo removes the last point.
 Choose **Done** to keep the line or **Cancel** to discard edits.
 **Edit transect** reopens the line and **Clear** removes it.
 One transect is kept while you switch views in this tab. Reloading clears it.
-Cross-section plotting is a separate step.
+
+**Done** opens the full-screen cross section. Reopen it with **Section**.
+The default corridor reaches 100 m on either side, with rounded ends.
+Each sampling interval projects once to its closest segment using a local
+east/north approximation. Distance from A accumulates along the line.
+Offsets and segment lengths use MapLibre spherical distances. The shaded
+map band uses local Mercator scale. Yellow rings and brighter paths mark
+included locations. The translucent 3D plane spans the corridor elevation
+range and serves as a guide. It hides during focus and isolation.
+
+**Expand** hides setup controls. Use + to spread out dense locations,
+Height to stretch the elevation axis and Fit to reset the plot. The
+displayed vertical scale is the ratio of vertical to horizontal pixels
+per meter. Very short screen marks have a six-pixel minimum. The table
+and interval arrows expose coincident measurements individually. Select
+a row or mark and use **Show on map** to locate that interval.
+
+The section includes surveyed intervals even if chemistry is absent.
+Surface-only sites have no interval to project. Elevations are meters
+NGVD29. Land marks use screen top elevation plus its depth below land.
+Blue triangles use the latest available well reading within the filter.
+These readings need not be simultaneous with chemistry or one another.
+Colors use the peak detection per interval in the selected period, with
+separate classes for non-detects and missing results. No values are
+interpolated between sampling points. Run `node checksection.mjs`
+against the development server for the cross-section browser checks.
 
 Linked focus frames the selected well from land surface to screen bottom
 at the current vertical exaggeration. Neighboring intervals retain 40%

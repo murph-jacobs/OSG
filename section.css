@@ -1,0 +1,310 @@
+dialog.sectionView[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: #f5f8fa;
+  color: #183542;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  line-height: 1.4;
+}
+.sectionView::backdrop {
+  background: white;
+}
+.sectionView button,
+.viewSection {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 9px 12px;
+  gap: 6px;
+  background: white;
+  border: 1px solid #ccdce1;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sectionView button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.sectionView .sectPrimary,
+.viewSection,
+.sectionView button.active {
+  background: #007d79;
+  color: white;
+  border-color: #007d79;
+}
+.sectionView .sectPrimary:hover,
+.viewSection:hover {
+  background: #006963;
+}
+.sectHead,
+.sectTools,
+.sectActions,
+.sectFilters,
+.sectLegend,
+.sectRead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sectHead,
+.sectTools,
+.sectLegend,
+.sectRead,
+.sectNote {
+  padding: 12px 24px;
+}
+.sectHead {
+  background: white;
+  justify-content: space-between;
+  color: #506977;
+  font-size: 13px;
+  border-bottom: 1px solid #dae4e8;
+}
+.sectHead h1 {
+  font-size: 24px;
+  margin: 0 0 2px;
+  color: #142e3e;
+  letter-spacing: -0.6px;
+}
+.sectHead h1 span {
+  color: #007b76;
+  margin-left: 8px;
+}
+.sectTools {
+  justify-content: space-between;
+}
+.sectActions {
+  gap: 5px;
+}
+.sectFilters .label {
+  display: none;
+}
+.sectFilters .tabs button:not(.active) {
+  background: transparent;
+  border-color: transparent;
+}
+.sectTools label,
+.sectTools select {
+  margin: 0;
+  display: flex;
+  width: auto;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.sectTools input {
+  width: clamp(100px, 12vw, 245px);
+  margin: 0;
+  accent-color: #008983;
+}
+.sectLegend {
+  background: white;
+  border-block: 1px solid #dbe6ea;
+  font-size: 13px;
+  gap: 8px 18px;
+}
+.sectLegend span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.sectLegend i,
+.sectPlot td i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #142e3e29;
+}
+.groundKey {
+  color: #835521;
+}
+.waterKey {
+  color: #0069ba;
+}
+.sectPlot {
+  background: white;
+  position: relative;
+  flex: 1 0 405px;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  isolation: isolate;
+}
+.sectPlot svg {
+  flex: none;
+  font-size: 13px;
+  fill: #385462;
+}
+.sectAxis {
+  background: white;
+  position: sticky;
+  left: 0;
+  order: -1;
+  z-index: 1;
+  margin-right: -62px;
+  pointer-events: none;
+}
+.sectInterval {
+  cursor: pointer;
+}
+.sectInterval:hover {
+  stroke: #002f3e;
+  stroke-width: 2;
+}
+.sectPlot table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sectPlot th {
+  background: #e5f1f0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.sectPlot th,
+.sectPlot td {
+  padding: 11px 13px;
+  border-bottom: 1px solid #e1eaed;
+}
+.sectPlot td button {
+  color: #006e6b;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.sectPlot td i {
+  margin-right: 6px;
+}
+.sectPlot tr {
+  cursor: pointer;
+}
+.sectPlot tr:hover,
+.sectPlot tr[aria-selected="true"] {
+  background: #dbf6f3;
+}
+.sectRead {
+  border-top: 1px solid #d1e2e7;
+  background: #eff8f8;
+}
+.sectRead small {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.sectRead .sectPrimary {
+  margin-left: auto;
+}
+.sectNote {
+  color: #536c78;
+  font-size: 12px;
+  padding-block: 7px;
+}
+.sectEmpty {
+  margin: auto;
+  text-align: center;
+  padding: 24px;
+}
+.sectEmpty p {
+  font-size: 15px;
+}
+@media (max-width: 950px) {
+  .sectHead,
+  .sectTools,
+  .sectLegend,
+  .sectRead,
+  .sectNote {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .sectPlot {
+    flex-basis: 65dvh;
+    min-height: 410px;
+  }
+  .sectLegend {
+    font-size: 12px;
+  }
+  .sectTools button,
+  .sectTools select {
+    padding: 7px;
+  }
+  .sectHead h1 {
+    font-size: 20px;
+  }
+  .viewSection {
+    padding: 7px;
+  }
+  header:has(.viewSection) .project,
+  header:has(.viewSection) a {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  header:has(.viewSection) .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .sectHead .sectActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sectionView .sectRead strong {
+    display: block;
+  }
+  .sectRead .sectPrimary {
+    margin: 0;
+  }
+  .sectHead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .sectTools {
+    gap: 10px;
+  }
+  .sectTools input {
+    width: 45vw;
+  }
+}
+.expandedPlot .sectHead,
+.expandedPlot .sectFilters,
+.expandedPlot .sectTools > label,
+.expandedPlot .sectNote {
+  display: none;
+}
+.expandedPlot .sectTools {
+  padding: 6px 12px;
+  justify-content: center;
+}
+.expandedPlot .sectLegend {
+  padding: 6px 12px;
+}
+@media (max-width: 560px) {
+  .expandedPlot .sectLegend {
+    display: none;
+  }
+  .expandedPlot .sectTools button,
+  .expandedPlot .sectTools select {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .expandedPlot .sectRead small {
+    font-size: 11px;
+  }
+}

@@ -24,6 +24,8 @@ export type Screen = {
 };
 type Props = {
   split: boolean;
+  corridor?: Set<string>;
+  transect: [number, number][];
   aim?: { xy: [number, number]; zoomFactor?: number; spotlight?: boolean };
   analyte: string;
   clearFocus: () => void;
@@ -194,6 +196,7 @@ export function Globe(p: Props) {
     if (!focused) return;
     const escape = (e: KeyboardEvent) => {
       if (
+        !document.querySelector("dialog[open]") &&
         e.key === "Escape" &&
         !(
           e.target instanceof HTMLInputElement &&
@@ -418,12 +421,72 @@ export function Globe(p: Props) {
         highlight: boolean;
       }
     >();
-    const dim = focused ? 0.4 : 1;
+    // The curtain marks the transect, not a concentration or water surface.
+    if (p.visible && p.corridor?.size && !isolated && !focused) {
+      const members = p.screens.filter((s) => p.corridor!.has(s.site_id));
+      const low = Math.min(
+        ...members.map((s) => s.bottom_m_ngvd29 + g.offsets[s.site_id]),
+      );
+      const high = Math.max(
+        ...members.map(
+          (s) => s.top_m_ngvd29 + s.top_ft * 0.3048 + g.offsets[s.site_id],
+        ),
+      );
+      const base = pivot + (low - pivot) * p.scale;
+      const top = pivot + (high - pivot) * p.scale;
+      const positions = p.transect.map(([x, y]) =>
+        C.Cartesian3.fromDegrees(x, y, top),
+      );
+      const yellow = C.Color.fromCssColorString("#ffdf72");
+      group.add(
+        new C.Primitive({
+          geometryInstances: new C.GeometryInstance({
+            geometry: C.WallGeometry.fromConstantHeights({
+              positions,
+              minimumHeight: base,
+              maximumHeight: top,
+              vertexFormat: C.PerInstanceColorAppearance.VERTEX_FORMAT,
+            }),
+            attributes: {
+              color: C.ColorGeometryInstanceAttribute.fromColor(
+                yellow.withAlpha(0.12),
+              ),
+            },
+          }),
+          asynchronous: false,
+          allowPicking: false,
+          appearance: new C.PerInstanceColorAppearance({
+            translucent: true,
+            closed: false,
+            faceForward: true,
+          }),
+        }),
+      );
+      connectors.add({
+        positions,
+        width: 2,
+        material: C.Material.fromType("Color", { color: yellow }),
+      });
+      for (const [i, text] of [
+        [0, "A"],
+        [positions.length - 1, "B"],
+      ] as const)
+        labels.add({
+          text,
+          position: positions[i],
+          showBackground: true,
+          fillColor: yellow,
+          font: "bold 16px sans-serif",
+        });
+    }
+    const dim = focused ? 0.4 : p.corridor ? 0.16 : 1;
     const active = (s: Screen) =>
-      focused &&
-      target &&
-      s.longitude === target.longitude &&
-      s.latitude === target.latitude;
+      !focused && p.corridor
+        ? p.corridor.has(s.site_id)
+        : focused &&
+          target &&
+          s.longitude === target.longitude &&
+          s.latitude === target.latitude;
     const bright = C.Material.fromType("Color", {
       color: C.Color.fromCssColorString("#a6fff5").withAlpha(0.95),
     });
@@ -730,6 +793,8 @@ export function Globe(p: Props) {
     p.alpha,
     p.width,
     p.pathMode,
+    p.corridor,
+    p.transect,
     p.measured,
     p.missing,
     p.censored,

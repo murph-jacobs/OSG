@@ -82,7 +82,7 @@ a:hover,
 summary:hover {
   color: #008782;
 }
-svg:not(.plot):not(.brand svg) {
+svg:not(.plot):not(.brand svg):not(.sectPlot svg) {
   width: 18px;
   height: 18px;
 }
