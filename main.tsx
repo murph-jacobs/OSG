@@ -305,6 +305,7 @@ function Profile({
 let screens: Screen[] = [];
 let surfaceSites: Site[] = [];
 function App() {
+  const [measured, setMeasured] = useState(false);
   const [width, setWidth] = useState(1.5),
     [alpha, setAlpha] = useState(28),
     [missing, setMissing] = useState(false),
@@ -609,6 +610,7 @@ function App() {
             visible={visible}
             sat={sat}
             results={results}
+            measured={measured}
             width={width}
             alpha={alpha}
             missing={missing}
@@ -682,6 +684,21 @@ function App() {
                     />{" "}
                     Water levels · latest per well
                   </label>
+                  <label>
+                    Interval display
+                    <select
+                      value={measured ? "length" : "symbol"}
+                      onChange={(e) => setMeasured(e.target.value === "length")}
+                    >
+                      <option value="symbol">Uniform markers</option>
+                      <option value="length">Measured lengths</option>
+                    </select>
+                  </label>
+                  <p>
+                    {measured
+                      ? "Screen lengths follow the vertical scale."
+                      : "Markers show interval centers. Solid paths show wells. Dashes group sampling depths."}
+                  </p>
                   <details className="geometry">
                     <summary>Well display</summary>
                     <label>
@@ -696,7 +713,7 @@ function App() {
                       />
                     </label>
                     <label>
-                      Casing opacity · {alpha}%
+                      Path opacity · {alpha}%
                       <input
                         type="range"
                         min="0"

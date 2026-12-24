@@ -20,6 +20,8 @@ await p.locator(".controls input").nth(1).fill("10");
 await p.locator(".controls input").nth(2).check();
 await p.getByText("Underground", { exact: true }).click();
 assert.equal(await p.locator(".controls input").first().inputValue(), "0");
+await p.getByLabel("Interval display").selectOption("length");
+await p.getByLabel("Interval display").selectOption("symbol");
 await p.getByText("Isolate site").click();
 await p.getByTitle("Orbit left").click();
 await p.getByTitle("Zoom out").click();
@@ -32,14 +34,14 @@ await p.getByText("Show all", { exact: true }).click();
 await p.locator(".ports button").first().click();
 await p.locator(".info h2").filter({ hasText: "577-0051" }).waitFor();
 await p.getByRole("button", { name: "chloride" }).click();
-await p.locator(".filters select").selectOption("1995");
+await p.getByLabel("Sampling year").selectOption("1995");
 const record = await p.locator(".info h2").innerText();
 assert.match(record, /577-0051/);
 assert.equal(await p.locator(".error").count(), 0);
 await p.getByText("2D", { exact: true }).click();
 await p.locator(".selected").waitFor({ state: "attached" });
 assert.equal(await p.locator(".info h2").innerText(), record);
-assert.equal(await p.locator(".filters select").inputValue(), "1995");
+assert.equal(await p.getByLabel("Sampling year").inputValue(), "1995");
 assert.match(
   await p.locator(".filters .tabs .active").innerText(),
   /chloride/i,

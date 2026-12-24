@@ -147,9 +147,10 @@ results start visible, including censored measurements. Screening colors
 show the peak detection for the interval and filter. Hover for the site,
 depth and peak. A hidden interval can still be selected from the profile.
 
-The model draws shaded intervals at their measured elevations within
-2.8 km and monitoring-well paths within 1.9 km. Midpoint symbols take
-over with distance and remain visible for short intervals. Overlapping
-well casings share a visual path to the deepest screen top. Widths are
-exaggerated for legibility. Grid labels are local NGVD29 elevations,
-independent of the displayed vertical scale.
+Uniform markers use the midpoint of each interval. Marker height is symbolic.
+Solid paths trace monitoring wells to the deepest visible screen midpoint.
+Dashed guides group multilevel, multichannel or direct-push observations
+at a shared coordinate by type. They imply no physical casing or continuity
+of chemistry. The Measured lengths option draws cylinders between the actual endpoints
+with exaggerated widths. Both modes use midpoint markers beyond 2.8 km.
+Grid labels show local NGVD29 elevations in meters.

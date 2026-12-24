@@ -32,6 +32,7 @@ type Props = {
   visible: boolean;
   sat: boolean;
   results: Map<string, { name: string; color: string; value: number }>;
+  measured: boolean;
   width: number;
   alpha: number;
   missing: boolean;
@@ -109,6 +110,28 @@ function terrain(C: Cesium, g: Grid, data: Float32Array) {
       return samples;
     },
   });
+}
+// One texture per concentration class, shared by all midpoint symbols.
+function screenGlyph(css: string, selected: boolean) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 48;
+  canvas.height = 80;
+  const ctx = canvas.getContext("2d")!;
+  ctx.beginPath();
+  ctx.roundRect(3, 3, 42, 74, 10);
+  ctx.fillStyle = css;
+  ctx.fill();
+  const shade = ctx.createLinearGradient(3, 0, 45, 0);
+  shade.addColorStop(0, "#0005");
+  shade.addColorStop(0.32, "#fff6");
+  shade.addColorStop(0.52, "#fff0");
+  shade.addColorStop(1, "#0007");
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.lineWidth = selected ? 6 : 3;
+  ctx.strokeStyle = selected ? "white" : "#102630cc";
+  ctx.stroke();
+  return canvas;
 }
 const pivot = -28.4;
 export function Globe(p: Props) {
@@ -306,6 +329,25 @@ export function Globe(p: Props) {
       });
       (alpha === 1 ? solid : glass).push(mesh);
     }
+    const symbols = group.add(new C.BillboardCollection({ scene }));
+    const glyphs = new Map<string, HTMLCanvasElement>();
+    const connectors = group.add(new C.PolylineCollection());
+    const guides = new Map<
+      string,
+      {
+        a: Engine.Cartesian3;
+        b: Engine.Cartesian3;
+        top: number;
+        bottom: number;
+      }
+    >();
+    const casing = C.Material.fromType("Color", {
+      color: C.Color.fromCssColorString("#bad6e6").withAlpha(p.alpha / 100),
+    });
+    const guideLine = C.Material.fromType("PolylineDash", {
+      color: C.Color.fromCssColorString("#c1dbe8").withAlpha(p.alpha / 100),
+      dashLength: 10,
+    });
     const paths = new Map<string, Screen>();
     const shown = p.visible
       ? p.screens.filter((s) => {
@@ -342,35 +384,63 @@ export function Globe(p: Props) {
       const result = p.results.get(s.interval_id)!;
       const css = result.color;
       const center = C.Cartesian3.midpoint(a, b, new C.Cartesian3());
-      if (paths.get([s.longitude, s.latitude].join()) === s)
-        tube(s, land, a, p.width * 0.26, "#b9d9eb", p.alpha / 100, 1900);
-      tube(
-        s,
-        a,
-        b,
-        p.width * (selected ? 0.58 : 0.44),
-        css,
-        result.value < 0 ? 0.63 : 1,
-        2800,
-      );
-      points.add({
+      if (paths.get([s.longitude, s.latitude].join()) === s && p.alpha > 0) {
+        if (p.measured)
+          tube(s, land, a, p.width * 0.26, "#b9d9eb", p.alpha / 100, 2800);
+        else
+          connectors.add({
+            positions: [land, center],
+            width: Math.max(1, 2.4 * p.width),
+            material: casing,
+            id: s,
+            distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2800),
+          });
+      }
+      if (!p.measured && p.alpha > 0 && ["M", "C", "D"].includes(s.site_type)) {
+        const key = [s.longitude, s.latitude, s.site_type].join();
+        const guide = guides.get(key) ?? {
+          a,
+          b,
+          top: s.top_m_ngvd29,
+          bottom: s.bottom_m_ngvd29,
+        };
+        if (s.top_m_ngvd29 > guide.top) {
+          guide.a = a;
+          guide.top = s.top_m_ngvd29;
+        }
+        if (s.bottom_m_ngvd29 < guide.bottom) {
+          guide.b = b;
+          guide.bottom = s.bottom_m_ngvd29;
+        }
+        guides.set(key, guide);
+      }
+      if (p.measured)
+        tube(
+          s,
+          a,
+          b,
+          p.width * (selected ? 0.58 : 0.44),
+          css,
+          result.value < 0 ? 0.63 : 1,
+          2800,
+        );
+      const key = css + selected;
+      if (!glyphs.has(key)) glyphs.set(key, screenGlyph(css, selected));
+      const size = (selected ? 1.35 : 1) * Math.max(6, p.width * 6);
+      const symbol = symbols.add({
         position: center,
-        pixelSize: selected ? 13 : 7,
-        color: C.Color.fromCssColorString(css).withAlpha(
-          result.value < 0 ? 0.58 : 1,
-        ),
-        outlineWidth: selected ? 2 : 1,
-        outlineColor: selected
-          ? C.Color.WHITE
-          : C.Color.fromCssColorString("#122636"),
+        width: size,
+        height: size * 1.65,
+        color: C.Color.WHITE.withAlpha(result.value < 0 ? 0.72 : 1),
         distanceDisplayCondition: new C.DistanceDisplayCondition(
-          selected ? 0 : Math.min(400, C.Cartesian3.distance(a, b) * 55),
+          p.measured ? 2800 : 0,
           40000,
         ),
-        scaleByDistance: new C.NearFarScalar(600, 1.1, 15000, 0.65),
-        translucencyByDistance: new C.NearFarScalar(1000, 1, 18000, 0.55),
+        scaleByDistance: new C.NearFarScalar(400, 1.1, 5000, 0.55),
+        translucencyByDistance: new C.NearFarScalar(1000, 1, 18000, 0.58),
         id: s,
       });
+      symbol.setImage(key, glyphs.get(key)!);
       if (selected)
         labels.add({
           position: center,
@@ -401,6 +471,15 @@ export function Globe(p: Props) {
             id: s,
           });
       }
+    }
+    for (const { a, b, top, bottom } of guides.values()) {
+      if (top > bottom)
+        connectors.add({
+          positions: [a, b],
+          width: 1.5,
+          material: guideLine,
+          distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2800),
+        });
     }
     for (const batch of [solid, glass]) {
       if (batch.length)
@@ -500,6 +579,7 @@ export function Globe(p: Props) {
     p.results,
     p.alpha,
     p.width,
+    p.measured,
     p.missing,
     p.censored,
     p.markers,
