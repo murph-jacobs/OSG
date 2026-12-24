@@ -148,7 +148,10 @@ show the peak detection for the interval and filter. Hover for the site,
 depth and peak. A hidden interval can still be selected from the profile.
 
 Uniform markers use the midpoint of each interval. Marker height is symbolic.
-Solid paths trace monitoring wells to the deepest visible screen midpoint.
+Path display defaults to Uniform, with one solid guide from land surface to
+the deepest visible interval midpoint at each coordinate. These guides do
+not indicate casing. Chemistry only hides paths and keeps interval symbols.
+In Scientific mode solid paths trace monitoring wells.
 Dashed guides group multilevel, multichannel or direct-push observations
 at a shared coordinate by type. They imply no physical casing or continuity
 of chemistry. The Measured lengths option draws cylinders between the actual endpoints

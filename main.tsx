@@ -1,5 +1,5 @@
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { Globe, type Screen } from "./Globe";
+import { Globe, type PathMode, type Screen } from "./Globe";
 import { useMemo, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as maplibre from "maplibre-gl";
@@ -305,6 +305,7 @@ function Profile({
 let screens: Screen[] = [];
 let surfaceSites: Site[] = [];
 function App() {
+  const [pathMode, setPathMode] = useState<PathMode>("uniform");
   const [measured, setMeasured] = useState(false);
   const [width, setWidth] = useState(1.5),
     [alpha, setAlpha] = useState(28),
@@ -610,6 +611,7 @@ function App() {
             visible={visible}
             sat={sat}
             results={results}
+            pathMode={pathMode}
             measured={measured}
             width={width}
             alpha={alpha}
@@ -697,7 +699,25 @@ function App() {
                   <p>
                     {measured
                       ? "Screen lengths follow the vertical scale."
-                      : "Markers show interval centers. Solid paths show wells. Dashes group sampling depths."}
+                      : "Markers show interval centers."}
+                  </p>
+                  <label>
+                    Path display
+                    <select
+                      value={pathMode}
+                      onChange={(e) => setPathMode(e.target.value as PathMode)}
+                    >
+                      <option value="uniform">Uniform</option>
+                      <option value="scientific">Scientific</option>
+                      <option value="chemistry">Chemistry only</option>
+                    </select>
+                  </label>
+                  <p>
+                    {pathMode === "uniform"
+                      ? "Solid guides group depths at each location. They don’t indicate casing."
+                      : pathMode === "scientific"
+                        ? "Solid paths show wells. Dashes group other sampling depths."
+                        : "Sampling intervals shown without paths."}
                   </p>
                   <details className="geometry">
                     <summary>Well display</summary>
@@ -718,6 +738,7 @@ function App() {
                         type="range"
                         min="0"
                         max="100"
+                        disabled={pathMode === "chemistry"}
                         value={alpha}
                         onChange={(e) => setAlpha(+e.target.value)}
                       />

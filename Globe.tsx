@@ -10,6 +10,7 @@ type Grid = {
   north: number;
   offsets: Record<string, number>;
 };
+export type PathMode = "uniform" | "scientific" | "chemistry";
 export type Screen = {
   interval_id: string;
   site_id: string;
@@ -32,6 +33,7 @@ type Props = {
   visible: boolean;
   sat: boolean;
   results: Map<string, { name: string; color: string; value: number }>;
+  pathMode: PathMode;
   measured: boolean;
   width: number;
   alpha: number;
@@ -365,7 +367,8 @@ export function Globe(p: Props) {
       : [];
     // Co-located casings share one symbolic path to avoid stacking transparency.
     for (const s of shown) {
-      if (s.site_type !== "W") continue;
+      if (p.pathMode === "chemistry" || !p.alpha) break;
+      if (p.pathMode === "scientific" && s.site_type !== "W") continue;
       const key = [s.longitude, s.latitude].join();
       if ((paths.get(key)?.top_ft ?? -1) < s.top_ft) paths.set(key, s);
     }
@@ -385,7 +388,7 @@ export function Globe(p: Props) {
       const css = result.color;
       const center = C.Cartesian3.midpoint(a, b, new C.Cartesian3());
       if (paths.get([s.longitude, s.latitude].join()) === s && p.alpha > 0) {
-        if (p.measured)
+        if (p.measured && p.pathMode === "scientific")
           tube(s, land, a, p.width * 0.26, "#b9d9eb", p.alpha / 100, 2800);
         else
           connectors.add({
@@ -396,7 +399,7 @@ export function Globe(p: Props) {
             distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2800),
           });
       }
-      if (!p.measured && p.alpha > 0 && ["M", "C", "D"].includes(s.site_type)) {
+      if (p.pathMode === "scientific" && p.alpha > 0 && ["M", "C", "D"].includes(s.site_type)) {
         const key = [s.longitude, s.latitude, s.site_type].join();
         const guide = guides.get(key) ?? {
           a,
@@ -579,6 +582,7 @@ export function Globe(p: Props) {
     p.results,
     p.alpha,
     p.width,
+    p.pathMode,
     p.measured,
     p.missing,
     p.censored,

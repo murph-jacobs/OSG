@@ -36,6 +36,14 @@ await p.locator(".info h2").filter({ hasText: "577-0051" }).waitFor();
 await p.getByRole("button", { name: "chloride" }).click();
 await p.getByLabel("Sampling year").selectOption("1995");
 const record = await p.locator(".info h2").innerText();
+const paths = p.getByLabel("Path display");
+assert.equal(await paths.inputValue(), "uniform");
+for (const mode of ["scientific", "chemistry", "uniform"]) {
+  await paths.selectOption(mode);
+  assert.equal(await p.getByLabel(/Path opacity/).isDisabled(), mode === "chemistry");
+  assert.equal(await p.locator(".info h2").innerText(), record);
+  assert.equal(await p.getByLabel("Sampling year").inputValue(), "1995");
+}
 assert.match(record, /577-0051/);
 assert.equal(await p.locator(".error").count(), 0);
 await p.getByText("2D", { exact: true }).click();
