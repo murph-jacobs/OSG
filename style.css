@@ -530,3 +530,46 @@ footer {
     max-height: 36%;
   }
 }
+.orbit {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 3px 16px #0003;
+  padding: 4px;
+  white-space: nowrap;
+}
+.orbit button {
+  padding: 9px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.orbit button:hover {
+  background: #eef7f7;
+}
+.orbit button[aria-pressed="true"] {
+  background: #007f7c;
+  color: white;
+}
+@media (max-width: 1060px) {
+  .orbit {
+    bottom: 18px;
+  }
+  .base {
+    bottom: 67px;
+  }
+}
+@media (max-width: 760px) {
+  .orbit {
+    bottom: 39%;
+  }
+  .orbit button {
+    padding: 7px;
+  }
+  main:has(.orbit) .base {
+    bottom: auto;
+  }
+}

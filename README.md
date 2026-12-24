@@ -128,7 +128,9 @@ The blue dashed line shows the selected site's latest measured water depth
 in the filter period. Its date may differ from the chemistry sample date.
 
 In 3D, choose Network for context, Oblique to focus on the selected interval
-or Underground to look across its midpoint. Use Ctrl + drag to orbit,
+or Underground to hide terrain and orbit the interval with a simple drag.
+Use Isolate site to show only co-located intervals. Reset restores the
+current preset. In Network and Oblique views use Ctrl + drag to orbit,
 wheel to zoom, and drag to pan. Start at 6× vertical exaggeration and
 53% terrain opacity. Use 100% for surface inspection. Pick a screen to
 update the profile or select a row to move the camera. Site, interval,

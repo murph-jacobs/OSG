@@ -1,3 +1,4 @@
+import { RotateCcw, RotateCw, Plus, Minus, Crosshair } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type * as Engine from "cesium";
 type Cesium = typeof Engine;
@@ -104,6 +105,11 @@ function terrain(C: Cesium, g: Grid, data: Float32Array) {
 }
 const pivot = -28.4;
 export function Globe(p: Props) {
+  const navigate = useRef((turn: number, zoom: number, reset = false) => {});
+  const [isolate, limit] = useState(false);
+  const target = p.screens.find((s) => s.interval_id === p.selected);
+  const isolated = isolate && target && p.view !== "Network";
+
   const host = useRef<HTMLDivElement>(null);
   const [state, set] = useState<{
     C: Cesium;
@@ -179,6 +185,7 @@ export function Globe(p: Props) {
   useEffect(() => {
     if (!state) return;
     const { scene } = state.widget;
+    scene.globe.show = p.opacity > 0;
     const t = scene.globe.translucency;
     t.enabled = p.opacity < 100;
     t.frontFaceAlpha = t.backFaceAlpha = p.opacity / 100;
@@ -213,6 +220,11 @@ export function Globe(p: Props) {
     }
     if (p.visible)
       for (const s of p.screens) {
+        if (
+          isolated &&
+          (s.longitude !== target.longitude || s.latitude !== target.latitude)
+        )
+          continue;
         const id = s.site_id;
         const pos = (h: number) =>
           C.Cartesian3.fromDegrees(
@@ -255,7 +267,7 @@ export function Globe(p: Props) {
           });
         }
       }
-    if (p.visible)
+    if (p.visible && !isolated)
       for (const {
         id,
         xy: [x, y],
@@ -289,6 +301,7 @@ export function Globe(p: Props) {
     p.site,
     p.visible,
     p.levels,
+    isolated,
   ]);
   useEffect(() => {
     if (!state) return;
@@ -314,22 +327,114 @@ export function Globe(p: Props) {
       : underground
         ? Math.max(65, p.scale * 14)
         : Math.max(2200, 180 * p.scale);
-    widget.camera.flyToBoundingSphere(new C.BoundingSphere(center, 1), {
-      duration:
-        p.focus > 0 && widget.camera.positionCartographic.height < 30000
-          ? 0.7
-          : 0,
-      offset: new C.HeadingPitchRange(
-        0.45,
-        overview ? -1.2 : underground ? -0.045 : -0.6,
-        range,
-      ),
-    });
-    widget.scene.requestRender();
-  }, [state, p.focus, p.scale, p.view]);
+    const { camera, scene } = widget;
+    const controller = scene.screenSpaceCameraController;
+    const canvas = scene.canvas;
+    const defaultPitch = overview ? -1.2 : underground ? -0.07 : -0.6;
+    let heading = 0.45,
+      pitch = defaultPitch,
+      distance = range;
+    function draw() {
+      camera.cancelFlight();
+      camera.lookAt(center, new C.HeadingPitchRange(heading, pitch, distance));
+      camera.lookAtTransform(C.Matrix4.IDENTITY);
+      scene.requestRender();
+    }
+    navigate.current = (turn, zoom, reset = false) => {
+      if (reset) {
+        heading = 0.45;
+        pitch = defaultPitch;
+        distance = range;
+      } else {
+        if (!underground) {
+          heading = camera.heading;
+          pitch = Math.max(-1.53, Math.min(-0.04, camera.pitch));
+          distance = C.Cartesian3.distance(camera.positionWC, center);
+        }
+        heading += turn;
+        distance = Math.max(5, Math.min(23000, distance * zoom));
+      }
+      draw();
+    };
+    draw();
+    if (!underground) return;
+    controller.enableInputs = false;
+    let previous: PointerEvent | undefined;
+    function down(e: PointerEvent) {
+      if (e.isPrimary) {
+        previous = e;
+        canvas.setPointerCapture(e.pointerId);
+      }
+    }
+    function drag(e: PointerEvent) {
+      if (!previous || previous.pointerId !== e.pointerId || !e.buttons) return;
+      heading -= (e.clientX - previous.clientX) * 0.006;
+      pitch = Math.max(
+        -1.5,
+        Math.min(1.5, pitch + (e.clientY - previous.clientY) * 0.006),
+      );
+      previous = e;
+      draw();
+    }
+    function end() {
+      previous = undefined;
+    }
+    function wheel(e: WheelEvent) {
+      e.preventDefault();
+      navigate.current(
+        0,
+        Math.exp(Math.max(-0.4, Math.min(0.4, e.deltaY * 0.002))),
+      );
+    }
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", drag);
+    canvas.addEventListener("lostpointercapture", end);
+    canvas.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      if (!widget.isDestroyed()) controller.enableInputs = true;
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", drag);
+      canvas.removeEventListener("lostpointercapture", end);
+      canvas.removeEventListener("wheel", wheel);
+    };
+  }, [state, p.focus, p.scale, p.view, p.selected, p.site]);
   return (
     <>
       <div id="earth" ref={host} />
+      {state && (
+        <nav aria-label="3D camera" className="orbit">
+          <button
+            title="Orbit left"
+            onClick={() => navigate.current(-Math.PI / 8, 1)}
+          >
+            <RotateCcw />
+          </button>
+          <button
+            title="Orbit right"
+            onClick={() => navigate.current(Math.PI / 8, 1)}
+          >
+            <RotateCw />
+          </button>
+          <button title="Zoom out" onClick={() => navigate.current(0, 1.4)}>
+            <Minus />
+          </button>
+          <button title="Zoom in" onClick={() => navigate.current(0, 1 / 1.4)}>
+            <Plus />
+          </button>
+          <button
+            title="Reset camera"
+            onClick={() => navigate.current(0, 1, true)}
+          >
+            <Crosshair />
+            Reset
+          </button>
+          {target && p.view !== "Network" && (
+            <button aria-pressed={!!isolated} onClick={() => limit(!isolate)}>
+              {isolated ? "Show all" : "Isolate site"}
+            </button>
+          )}
+        </nav>
+      )}
       {error ? (
         <div className="error">
           3D unavailable. Switch to 2D or reload with WebGL 2.

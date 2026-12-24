@@ -314,7 +314,8 @@ function App() {
   function camera(v: string) {
     setView(v);
     move((x) => x + 1);
-    if (v === "Underground") fade(18);
+    if (v === "Underground") fade(0);
+    else if (opacity === 0) fade(53);
   }
 
   const [id, select] = useState("413818070323706"),
@@ -376,7 +377,8 @@ function App() {
       : undefined;
     setIntervalId(best?.interval_id || "");
     setSearch("");
-    if (three && fly) camera("Oblique");
+    if (three && fly)
+      camera(view === "Underground" && s?.intervals.length ? view : "Oblique");
     if (s && fly)
       map.current?.flyTo({
         center: s.xy,
@@ -670,7 +672,11 @@ function App() {
                     />{" "}
                     Water levels · latest per well
                   </label>
-                  <p>Drag to pan · right drag to zoom · Ctrl + drag to orbit</p>
+                  <p>
+                    {view === "Underground" && depth
+                      ? "Drag to orbit the interval · scroll to zoom"
+                      : "Drag to pan · scroll to zoom · Ctrl + drag to orbit"}
+                  </p>
                   <hr />
                 </div>
               )}
@@ -775,7 +781,7 @@ function App() {
               onPick={(s, d) => {
                 select(s.id);
                 setIntervalId(d);
-                if (three) camera(view === "Network" ? "Oblique" : view);
+                if (three && view === "Network") camera("Oblique");
               }}
             />
             <hr />
