@@ -26,15 +26,34 @@ const bounds = await dialog.locator(".sectPlot svg").first().boundingBox();
 assert.ok(bounds.width > 1300 && bounds.height > 450);
 assert.ok(original > 0);
 assert.match(await dialog.locator(".sectRead").innerText(), /1240 µmol/);
+await click("Layers");
+await dialog.getByLabel("Land profile").check();
+await dialog.getByLabel("Water profile").check();
+await dialog.getByLabel("Well labels").check();
+assert.ok(await dialog.locator(".landGuide").getAttribute("d"));
+assert.ok(await dialog.locator(".waterGuide").getAttribute("d"));
+assert.ok((await dialog.locator(".stationName").count()) > 0);
+const picker = dialog.getByLabel("Overlapping intervals");
+await picker.selectOption({ index: 1 });
+await dialog.getByLabel("Missing results").selectOption("Fade");
+assert.ok((await dialog.locator('.sectInterval[opacity="0.18"]').count()) > 0);
+await dialog.getByLabel("Missing results").selectOption("Hide");
+assert.ok((await count()) < original);
+await dialog.getByLabel("Missing results").selectOption("Show");
+await click("Layers");
+if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE });
 await click("Expand");
 await dialog.getByLabel("Zoom in horizontally").click();
 await p.waitForFunction(
   () => document.querySelector(".sectPlot").scrollLeft > 0,
 );
-await dialog.getByLabel("Vertical stretch").selectOption("2");
-assert.ok(
-  (await dialog.locator(".sectPlot svg").first().boundingBox()).height > 900,
-);
+for (const factor of [1, 2, 5, 10]) {
+  await dialog.getByLabel("Vertical exaggeration").selectOption(String(factor));
+  assert.match(
+    await dialog.locator(".sectLegend").textContent(),
+    new RegExp("Vertical scale " + factor + "×"),
+  );
+}
 await click("Fit");
 await click("Controls");
 await dialog.getByLabel("Distance each side in meters").fill("350");

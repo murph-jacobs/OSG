@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { campaigns, profile, type Reading } from "./sectionProfiles";
+import { useMemo, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,7 +21,9 @@ type Props = {
   radius: number;
   setRadius: (r: number) => void;
   results: Map<string, { name: string; color: string; value: number }>;
-  water: Map<string, { elevation_ft_ngvd29: number; measured: string }>;
+  water: Map<string, Reading>;
+  records: Map<string, Reading[]>;
+  year: string;
   chemistry: ReactNode;
   analyte: string;
   colors: string[];
@@ -39,13 +42,47 @@ function ticks(span: number, target: number) {
   return [1, 2, 2.5, 5, 10].find((n) => n * order >= step)! * order;
 }
 export function Section(p: Props) {
-  const { rows, length, results, water } = p;
+  const { length, results } = p;
+  const [layers, setLayers] = useState(false);
+  const [terrain, setTerrain] = useState(false);
+  const [groundwater, setGroundwater] = useState(false);
+  const [labels, setLabels] = useState(false);
+  const [missing, setMissing] = useState("Show");
+  const [day, setDay] = useState("");
+  const sites = useMemo(
+    () => [...new Map(p.rows.map((s) => [s.site_id, s])).values()],
+    [p.rows],
+  );
+  const dates = useMemo(
+    () => campaigns(sites, p.records, p.year),
+    [sites, p.year, p.records],
+  );
+  const campaign = dates.find(([d]) => d === day) ?? dates[0];
+  const water = groundwater
+    ? (campaign?.[1] ?? new Map<string, Reading>())
+    : p.water;
+  const ground = useMemo(() => profile(sites, (s) => s.land), [sites]);
+  const surface = useMemo(
+    () =>
+      profile(sites, (s) => {
+        const w = water.get(s.site_id);
+        return w ? w.elevation_ft_ngvd29 * 0.3048 : undefined;
+      }),
+    [sites, water],
+  );
+  const rows = useMemo(
+    () =>
+      missing === "Hide"
+        ? p.rows.filter((s) => results.get(s.interval_id)!.value !== -2)
+        : p.rows,
+    [p.rows, results, missing],
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const viewer = useRef<HTMLDivElement>(null);
   const [expanded, expand] = useState(false);
   const [table, setTable] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const [height, stretch] = useState(1);
+  const [height, stretch] = useState(0);
   const [size, resize] = useState([1000, 510]);
   const [hover, preview] = useState<Station>();
   useEffect(() => {
@@ -63,20 +100,34 @@ export function Section(p: Props) {
   const index = rows.findIndex((s) => s.interval_id === p.selected);
   const selected = rows[index];
   const current = hover && rows.includes(hover) ? hover : selected;
-  const width = Math.max(720, size[0] - 2) * zoom,
-    H = Math.max(390, size[1] - 4) * height;
-  const levels = [...new Set(rows.map((s) => s.site_id))].flatMap((id) => {
-    const w = water.get(id);
+  const levels = sites.flatMap((s) => {
+    const w = water.get(s.site_id);
     return w ? [w.elevation_ft_ngvd29 * 0.3048] : [];
   });
-  const low = Math.min(0, ...rows.map((s) => s.bottom_m_ngvd29), ...levels);
-  const high = Math.max(1, ...rows.map((s) => s.land), ...levels);
-  const step = ticks(high - low, (H - 90) / 55);
-  const min = Math.floor(low / step) * step,
-    max = Math.ceil(high / step) * step;
+  const low = Math.min(0, ...p.rows.map((s) => s.bottom_m_ngvd29), ...levels);
+  const high = Math.max(1, ...p.rows.map((s) => s.land), ...levels);
+  const pad = labels ? 119 : 36;
+  const available = Math.max(390, size[1] - 4) - pad - 69;
+  const rounding = ticks(high - low, available / 55);
+  const min = Math.floor(low / rounding) * rounding,
+    max = Math.ceil(high / rounding) * rounding;
+  // At fixed exaggeration, zoom both axes together. Grow the drawing to
+  // fill the viewport without distorting the requested metres-per-pixel ratio.
+  const baseWidth = Math.max(720, size[0] - 2) - 120;
+  const px = height
+    ? Math.max(baseWidth / length, available / ((max - min) * height)) * zoom
+    : (baseWidth * zoom) / length;
+  const width = px * length + 120;
+  const plotHeight = height ? px * height * (max - min) : available;
+  const H = plotHeight + pad + 69;
+  const step = ticks(max - min, Math.min(160, plotHeight / 55));
+  const grid = Array.from(
+    { length: Math.ceil(max / step) - Math.ceil(min / step) + 1 },
+    (_, i) => (Math.ceil(min / step) + i) * step,
+  ).filter((v) => v <= max + 1e-6);
   const x = (d: number) => 82 + (d / length) * (width - 120);
-  const y = (h: number) => 36 + ((max - h) / (max - min)) * (H - 105);
-  const dx = ticks(length, (width - 120) / 105);
+  const y = (h: number) => pad + ((max - h) / (max - min)) * plotHeight;
+  const dx = ticks(length, Math.min(500, (width - 120) / 105));
   const name = (s: Station) => results.get(s.interval_id)!.name;
   const locations = new Set(rows.map((s) => [s.latitude, s.longitude].join()))
     .size;
@@ -126,7 +177,41 @@ export function Section(p: Props) {
       top: y((target.top_m_ngvd29 + target.bottom_m_ngvd29) / 2) - size[1] / 2,
     });
   }, [zoom, height, table, width, H]);
-  const sites = new Map(rows.map((s) => [s.site_id, s]));
+  const midY = (s: Station) => y((s.top_m_ngvd29 + s.bottom_m_ngvd29) / 2);
+  const halfMark = (s: Station) =>
+    Math.max(3, (y(s.bottom_m_ngvd29) - y(s.top_m_ngvd29)) / 2);
+  // Include coincident columns and marks that visually overlap in both axes.
+  const overlaps = selected
+    ? rows
+        .filter((s) => {
+          const gap = Math.abs(x(s.station) - x(selected.station));
+          return (
+            gap <= 1 ||
+            (gap <= 11 &&
+              Math.abs(midY(s) - midY(selected)) <=
+                halfMark(s) + halfMark(selected) + 1)
+          );
+        })
+        .sort(
+          (a, b) =>
+            Math.abs(midY(a) - midY(selected)) -
+            Math.abs(midY(b) - midY(selected)),
+        )
+    : [];
+  // Reserve a lane for the selection before thinning crowded labels.
+  const named: Station[] = [];
+  if (labels)
+    for (const s of selected ? [selected, ...sites] : sites) {
+      if (!named.some((a) => Math.abs(x(a.station) - x(s.station)) < 19))
+        named.push(s);
+    }
+  const guide = (pairs: ReturnType<typeof profile>) =>
+    pairs
+      .map(
+        ([a, b]) => "M" + x(a.d) + "," + y(a.z) + "L" + x(b.d) + "," + y(b.z),
+      )
+      .join(" ");
+
   return (
     <dialog
       ref={dialog}
@@ -170,6 +255,13 @@ export function Section(p: Props) {
           />
         </label>
         <div className="sectActions">
+          <button
+            aria-pressed={layers}
+            aria-expanded={layers}
+            onClick={() => setLayers(!layers)}
+          >
+            Layers
+          </button>
           <button aria-pressed={expanded} onClick={() => expand(!expanded)}>
             {expanded ? (
               <>
@@ -195,7 +287,7 @@ export function Section(p: Props) {
               <button
                 onClick={() => {
                   setZoom(1);
-                  stretch(1);
+                  stretch(0);
                 }}
               >
                 Fit
@@ -208,13 +300,14 @@ export function Section(p: Props) {
                 <Plus />
               </button>
               <select
-                aria-label="Vertical stretch"
+                aria-label="Vertical exaggeration"
                 value={height}
                 onChange={(e) => stretch(+e.target.value)}
               >
-                {[1, 2, 3, 5].map((n) => (
+                <option value={0}>Auto scale</option>
+                {[1, 2, 5, 10].map((n) => (
                   <option key={n} value={n}>
-                    Height {n}×
+                    Vertical {n}×
                   </option>
                 ))}
               </select>
@@ -246,6 +339,79 @@ export function Section(p: Props) {
           </button>
         </div>
       </div>
+      {layers && (
+        <div className="sectLayers">
+          <label>
+            <input
+              type="checkbox"
+              checked={terrain}
+              onChange={(e) => setTerrain(e.target.checked)}
+            />
+            Land profile
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={groundwater}
+              onChange={(e) => setGroundwater(e.target.checked)}
+            />
+            Water profile
+          </label>
+          {groundwater && campaign && (
+            <select
+              aria-label="Water measurement date"
+              value={campaign[0]}
+              onChange={(e) => setDay(e.target.value)}
+            >
+              {dates.map(([d, w]) => (
+                <option key={d} value={d}>
+                  {d} · {w.size} {w.size === 1 ? "well" : "wells"}
+                </option>
+              ))}
+            </select>
+          )}
+          <label>
+            <input
+              type="checkbox"
+              checked={labels}
+              onChange={(e) => setLabels(e.target.checked)}
+            />
+            Well labels
+          </label>
+          <label>
+            Missing results
+            <select
+              value={missing}
+              onChange={(e) => setMissing(e.target.value)}
+            >
+              {["Show", "Fade", "Hide"].map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+          <button onClick={() => p.setRadius(20)}>Narrow to ±20 m</button>
+        </div>
+      )}
+      {(terrain || groundwater) && (
+        <div className="guideNote">
+          {terrain && (
+            <span>
+              Land · {ground.length ? "projected profile" : "no nearby pairs"}
+            </span>
+          )}
+          {groundwater && (
+            <span>
+              Water ·{" "}
+              {campaign
+                ? campaign[0] +
+                  " · " +
+                  (surface.length ? "interpreted profile" : "no nearby pairs")
+                : "no readings in this period"}
+            </span>
+          )}
+          <span>Dashed guides connect station medians up to 250 m apart.</span>
+        </div>
+      )}
       <div className="sectLegend">
         <strong>Peak {p.analyte} · µmol/L</strong>
         {p.labels.map((label, i) => (
@@ -255,13 +421,15 @@ export function Section(p: Props) {
           </span>
         ))}
         <span className="groundKey">━ Land surface</span>
-        <span className="waterKey">▼ Latest water level</span>
+        <span className="waterKey">
+          ▼ {groundwater ? "Dated water level" : "Latest water level"}
+        </span>
         {!table && rows.length > 0 && (
           <span title="Vertical scale relative to horizontal scale">
             Vertical scale{" "}
             {Number(
               (
-                (length * (H - 105)) /
+                (length * plotHeight) /
                 ((max - min) * (width - 120))
               ).toPrecision(3),
             )}
@@ -274,7 +442,14 @@ export function Section(p: Props) {
         ref={viewer}
         onMouseLeave={() => preview(undefined)}
       >
-        {!rows.length ? (
+        {!rows.length && p.rows.length ? (
+          <div className="sectEmpty">
+            <h2>No results for this filter</h2>
+            <button onClick={() => setMissing("Show")}>
+              Show missing intervals
+            </button>
+          </div>
+        ) : !rows.length ? (
           <div className="sectEmpty">
             <h2>No intervals within {p.radius} m</h2>
             <p>
@@ -354,15 +529,12 @@ export function Section(p: Props) {
           >
             <rect
               x={62}
-              y={24}
+              y={pad - 12}
               width={width - 81}
-              height={H - 80}
+              height={plotHeight + 24}
               fill="#f2f8f9"
             />
-            {Array.from(
-              { length: Math.round((max - min) / step) + 1 },
-              (_, i) => min + i * step,
-            ).map((v) => (
+            {grid.map((v) => (
               <g key={v}>
                 <line
                   x1={62}
@@ -381,7 +553,7 @@ export function Section(p: Props) {
                   <line
                     x1={x(v)}
                     x2={x(v)}
-                    y1={24}
+                    y1={pad - 12}
                     y2={H - 56}
                     stroke="#dce8eb"
                   />
@@ -397,7 +569,56 @@ export function Section(p: Props) {
             <text x={width / 2} y={H - 9} textAnchor="middle">
               Distance along transect (m)
             </text>
-            {[...sites.values()].map((s) => (
+            {terrain && (
+              <path
+                className="landGuide"
+                d={guide(ground)}
+                fill="none"
+                stroke="#916531"
+                strokeWidth="2"
+                strokeDasharray="6 4"
+              />
+            )}
+            {groundwater && (
+              <path
+                className="waterGuide"
+                d={guide(surface)}
+                fill="none"
+                stroke="#087ddd"
+                strokeWidth="2"
+                strokeDasharray="6 4"
+              />
+            )}
+            {named.map((s) => (
+              <g
+                key={s.site_id}
+                className="stationName"
+                onClick={() => {
+                  const first = rows.find((r) => r.site_id === s.site_id);
+                  if (first) select(first);
+                }}
+              >
+                <line
+                  x1={x(s.station)}
+                  x2={x(s.station)}
+                  y1={pad - 12}
+                  y2={y(s.land)}
+                  stroke="#b7c6cc"
+                  strokeDasharray="2 4"
+                />
+                <text
+                  transform={`translate(${x(s.station) + 4} ${pad - 16}) rotate(-90)`}
+                  fill={s.site_id === selected?.site_id ? "#007d79" : "#39576a"}
+                >
+                  {name(s)
+                    .split(" (")[0]
+                    .replace(/^MA-\w+ /, "")
+                    .slice(0, 13)}
+                  <title>{name(s)}</title>
+                </text>
+              </g>
+            ))}
+            {sites.map((s) => (
               <line
                 key={s.site_id}
                 x1={x(s.station)}
@@ -408,19 +629,21 @@ export function Section(p: Props) {
                 opacity=".35"
               />
             ))}
-            {rows.map((s) => {
-              const r = results.get(s.interval_id)!,
-                top = y(s.top_m_ngvd29),
-                bottom = y(s.bottom_m_ngvd29);
+            {(selected
+              ? [...rows.filter((s) => s !== selected), selected]
+              : rows
+            ).map((s) => {
+              const r = results.get(s.interval_id)!;
               return (
                 <rect
                   className="sectInterval"
                   key={s.interval_id}
                   x={x(s.station) - 5}
                   width={10}
-                  y={(top + bottom) / 2 - Math.max(6, bottom - top) / 2}
-                  height={Math.max(6, bottom - top)}
+                  y={midY(s) - halfMark(s)}
+                  height={halfMark(s) * 2}
                   rx={2}
+                  opacity={r.value === -2 && missing === "Fade" ? 0.18 : 1}
                   fill={r.color}
                   stroke="#254655"
                   strokeWidth={0.7}
@@ -431,7 +654,7 @@ export function Section(p: Props) {
                 </rect>
               );
             })}
-            {[...sites.values()].map((s) => {
+            {sites.map((s) => {
               const w = water.get(s.site_id),
                 pos = x(s.station);
               return (
@@ -481,10 +704,7 @@ export function Section(p: Props) {
             >
               Elevation (m NGVD29)
             </text>
-            {Array.from(
-              { length: Math.round((max - min) / step) + 1 },
-              (_, i) => min + i * step,
-            ).map((v) => (
+            {grid.map((v) => (
               <text key={v} x={54} y={y(v) + 4} textAnchor="end">
                 {+v.toFixed(2)}
               </text>
@@ -493,6 +713,23 @@ export function Section(p: Props) {
         )}
       </div>
       <div className="sectRead">
+        {!table && selected && overlaps.length > 1 && (
+          <select
+            className="stackPicker"
+            aria-label="Overlapping intervals"
+            value={selected.interval_id}
+            onChange={(e) =>
+              stepTo(rows.findIndex((s) => s.interval_id === e.target.value))
+            }
+          >
+            {overlaps.map((s) => (
+              <option key={s.interval_id} value={s.interval_id}>
+                {s === selected ? overlaps.length + " stacked · " : ""}
+                {desc(s)} · {fmt(s.offset)} m off line
+              </option>
+            ))}
+          </select>
+        )}
         <div className="sectActions">
           <button
             disabled={index <= 0}
@@ -548,9 +785,14 @@ export function Section(p: Props) {
         )}
       </div>
       <div className="sectNote">
-        Measured locations projected onto the line · Short screens enlarged for
-        visibility · Water levels use the latest reading per site in the filter
-        period · No interpolation
+        Short screens enlarged for visibility ·{" "}
+        {groundwater
+          ? "Water levels use one measurement date"
+          : "Latest water reading per site in the period"}{" "}
+        · Chemistry shown only at measured intervals
+        {labels
+          ? " · Crowded labels simplified. Zoom or select a well for details."
+          : ""}
       </div>
     </dialog>
   );

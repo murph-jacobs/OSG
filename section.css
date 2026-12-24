@@ -308,3 +308,69 @@ dialog.sectionView[open] {
     font-size: 11px;
   }
 }
+.sectLayers,
+.guideNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 9px 24px;
+  font-size: 13px;
+  background: #edf6f5;
+  border-top: 1px solid #daebe8;
+}
+.sectLayers label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #244b52;
+}
+.sectLayers select,
+.sectLayers input,
+.stackPicker {
+  width: auto;
+  margin: 0;
+  accent-color: #007d79;
+}
+.sectLayers input {
+  width: 16px;
+  height: 16px;
+}
+.sectLayers button,
+.sectLayers select,
+.stackPicker {
+  padding: 6px 8px;
+}
+.stackPicker {
+  max-width: min(225px, 90vw);
+}
+.sectionView button[aria-pressed="true"] {
+  background: #d6f3ed;
+  color: #005a56;
+  border-color: #79bfb5;
+}
+.guideNote {
+  font-size: 12px;
+  background: #f5fafa;
+  color: #275d6a;
+  padding-block: 6px;
+}
+.stationName text {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.stationName line,
+.landGuide,
+.waterGuide {
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .sectLayers,
+  .guideNote {
+    padding: 8px 12px;
+    gap: 8px 14px;
+  }
+}

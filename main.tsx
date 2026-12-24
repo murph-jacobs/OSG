@@ -1191,6 +1191,8 @@ function App() {
             setRadius={setRadius}
             results={results}
             water={waterRecords}
+            records={waterBySite}
+            year={year}
             chemistry={chemistry}
             analyte={analyte}
             colors={colors}

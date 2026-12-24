@@ -205,19 +205,32 @@ included locations. The translucent 3D plane spans the corridor elevation
 range and serves as a guide. It hides during focus and isolation.
 
 **Expand** hides setup controls. Use + to spread out dense locations,
-Height to stretch the elevation axis and Fit to reset the plot. The
+choose 1×, 2×, 5× or 10× for fixed vertical exaggeration and use Fit to
+reset the plot. Zoom scales both axes when exaggeration is fixed. The
 displayed vertical scale is the ratio of vertical to horizontal pixels
 per meter. Very short screen marks have a six-pixel minimum. The table
 and interval arrows expose coincident measurements individually. Select
-a row or mark and use **Show on map** to locate that interval.
+a row or mark and use **Show on map** to locate that interval. Select a
+crowded mark to access the stacked interval list with depth and offset.
+
+Under **Layers**, enable rotated site labels, fade or hide missing results,
+or narrow the corridor to ±20 m. Non-detects remain separate. Land and
+water guides connect medians at stations rounded to 0.01 m. Dashed lines
+indicate interpretation between projected measurements. A display cutoff
+of 250 m breaks longer gaps. The land guide uses well elevations and may
+include off-line relief. The water guide uses readings from one date in
+the selected period, defaulting to the date with the most reporting wells
+and preferring the latest in a tie. The table follows the selected date.
+Different completion depths can represent different hydraulic heads.
+The guide does not establish a continuous water table or flow direction.
 
 The section includes surveyed intervals even if chemistry is absent.
 Surface-only sites have no interval to project. Elevations are meters
 NGVD29. Land marks use screen top elevation plus its depth below land.
-Blue triangles use the latest available well reading within the filter.
+By default, blue triangles use the latest available well reading within the filter.
 These readings need not be simultaneous with chemistry or one another.
 Colors use the peak detection per interval in the selected period, with
-separate classes for non-detects and missing results. No values are
+separate classes for non-detects and missing results. No chemistry values are
 interpolated between sampling points. Run `node checksection.mjs`
 against the development server for the cross-section browser checks.
 
