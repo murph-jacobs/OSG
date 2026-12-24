@@ -74,3 +74,7 @@ sample and paired well measurements. Raw and processed directories stay local.
 |---|---|---:|---:|---:|---:|
 | Nitrate | 1994-11-29 through 2017-06-30 | 16,165 | 3,241 | 1,912 | 1,383 |
 | Chloride | 1995-09-07 through 2017-06-30 | 15,723 | 56 | 1,883 | 1,378 |
+* water_level.json contains 8,290 dated well readings. For each matched
+  site, subtract signed depth to water from land altitude to obtain feet
+  NGVD29. The inspector shows the latest dated reading in the selected
+  period, using the highest source ID to resolve same-day ties.

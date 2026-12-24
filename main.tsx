@@ -162,6 +162,145 @@ function Chart({ rows }: { rows: Row[] }) {
     </svg>
   );
 }
+type Water = {
+  site_id: string;
+  measured: string;
+  depth_ft: number;
+  elevation_ft_ngvd29: number;
+};
+const waterBySite = new Map<string, Water[]>();
+
+function Profile({
+  site,
+  depth,
+  filter,
+  year,
+  onPick,
+}: {
+  site: Site;
+  depth?: string;
+  filter: (s: Site) => Row[];
+  year: string;
+  onPick: (s: Site, d: string) => void;
+}) {
+  const neighbors = groups.get(String(site.xy))!;
+  const entries = neighbors
+    .flatMap((s) => {
+      const rows = filter(s);
+      return (s.intervals.length ? s.intervals : [""]).map((d) => {
+        const [, top, bottom] = d.split("/").map(Number);
+        const value = peak(rows.filter((r) => (r.interval_id ?? "") === d));
+        return {
+          s,
+          d,
+          top,
+          bottom,
+          value,
+          active: site === s && d === (depth ?? ""),
+        };
+      });
+    })
+    .sort((a, b) => (a.top ?? Infinity) - (b.top ?? Infinity));
+  const water = waterBySite
+    .get(site.id)
+    ?.filter((w) => year === "All years" || w.measured.startsWith(year))
+    .at(-1);
+  const floor =
+    Math.ceil(
+      Math.max(10, water?.depth_ft ?? 0, ...entries.map((e) => e.bottom ?? 0)) /
+        10,
+    ) * 10;
+  const selected = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const row = selected.current;
+    if (row && row.parentElement)
+      row.parentElement.scrollTop =
+        row.offsetTop -
+        row.parentElement.clientHeight / 2 +
+        row.clientHeight / 2;
+  }, [site, depth]);
+  return (
+    <div className="profile">
+      <div className="row">
+        <strong>Depth profile</strong>
+        <small>
+          {neighbors.length} {neighbors.length === 1 ? "site" : "sites"} ·{" "}
+          {entries.filter((e) => e.d).length} intervals
+        </small>
+      </div>
+      <div className="row units">
+        <small>ft below land surface</small>
+        <small>Peak · µmol/L</small>
+      </div>
+      <div className="profileBody">
+        <div className="ruler">
+          {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+            <span key={t} style={{ top: t * 100 + "%" }}>
+              {floor * t}
+            </span>
+          ))}
+          {entries.map(
+            ({ s, d, top, bottom, value, active }) =>
+              d && (
+                <button
+                  key={d}
+                  aria-label={s.name + " " + top + " to " + bottom + " ft"}
+                  title={s.name + " · " + top + "–" + bottom + " ft"}
+                  aria-pressed={active}
+                  onClick={() => onPick(s, d)}
+                  style={{
+                    top: (top / floor) * 100 + "%",
+                    height: ((bottom - top) / floor) * 100 + "%",
+                    background: color(value),
+                  }}
+                />
+              ),
+          )}
+          {water && water.depth_ft >= 0 && (
+            <div
+              className="waterline"
+              style={{ top: (water.depth_ft / floor) * 100 + "%" }}
+            />
+          )}
+        </div>
+        <div className="ports">
+          {entries.map(({ s, d, top, bottom, value, active }) => (
+            <button
+              key={d || s.id}
+              ref={active ? selected : null}
+              aria-pressed={active}
+              onClick={() => onPick(s, d)}
+            >
+              <i style={{ background: color(value) }} />
+              <div>
+                {d ? top + "–" + bottom : "Unknown depth"}
+                <small>{s.name}</small>
+              </div>
+              <b>
+                {value === -2
+                  ? "No data"
+                  : value === -1
+                    ? "Below limit"
+                    : value}
+              </b>
+            </button>
+          ))}
+        </div>
+      </div>
+      {water ? (
+        <p className="water">
+          Water level · {format(water.measured)}
+          <br />
+          {Math.abs(water.depth_ft)} ft {water.depth_ft < 0 ? "above" : "below"}{" "}
+          land · {water.elevation_ft_ngvd29} ft NGVD29
+        </p>
+      ) : (
+        <p>No water level for this site and period.</p>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [id, select] = useState("413818070323706"),
     [interval, setIntervalId] = useState(""),
@@ -466,7 +605,7 @@ function App() {
         </div>
         {error && <div className="error">{error}</div>}
         {site && (
-          <section key={id} className="info">
+          <section key={String(site.xy)} className="info">
             <div className="row">
               <strong>
                 <MapPin />
@@ -478,39 +617,16 @@ function App() {
             </div>
             <h2>{site.name}</h2>
             <small>USGS {id}</small>
-            <label>
-              Site at this coordinate
-              <select
-                value={id}
-                onChange={(e) => choose(sites.get(e.target.value))}
-              >
-                {groups.get(String(site.xy))!.map((s) => (
-                  <option value={s.id} key={s.id}>
-                    {s.name} ·{" "}
-                    {peak(filter(s)) < 0
-                      ? peak(filter(s)) === -1
-                        ? "below limit"
-                        : "no result"
-                      : peak(filter(s)) + " µmol/L peak"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {depth && (
-              <label>
-                Interval · ft below land surface
-                <select
-                  value={depth}
-                  onChange={(e) => setIntervalId(e.target.value)}
-                >
-                  {site.intervals.map((d) => (
-                    <option value={d} key={d}>
-                      {d.split("/").slice(1).join(" – ")} ft
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <Profile
+              site={site}
+              depth={depth}
+              filter={filter}
+              year={year}
+              onPick={(s, d) => {
+                select(s.id);
+                setIntervalId(d);
+              }}
+            />
             <hr />
             <div className="row">
               <strong>
@@ -560,9 +676,14 @@ function App() {
 }
 const root = createRoot(document.getElementById("root")!);
 async function start() {
-  const [geo, intervals, rows] = await Promise.all(
-    ["locations.geojson", "screen_interval.json", "result.json"].map(
-      async (f) => (await fetch(import.meta.env.BASE_URL + "cape/" + f)).json(),
+  const [geo, intervals, rows, water] = await Promise.all(
+    [
+      "locations.geojson",
+      "screen_interval.json",
+      "result.json",
+      "water_level.json",
+    ].map(async (f) =>
+      (await fetch(import.meta.env.BASE_URL + "cape/" + f)).json(),
     ),
   );
   for (const f of geo.features) {
@@ -578,6 +699,10 @@ async function start() {
     const key = String(s.xy);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(s);
+  }
+  for (const w of water) {
+    if (!waterBySite.has(w.site_id)) waterBySite.set(w.site_id, []);
+    waterBySite.get(w.site_id)!.push(w);
   }
   for (const i of intervals)
     sites.get(i.site_id)!.intervals.push(i.interval_id);

@@ -372,3 +372,110 @@ footer {
     width: min(200px, 60vw);
   }
 }
+@media (min-width: 761px) {
+  .info {
+    width: 368px;
+  }
+}
+.profile {
+  margin-top: 16px;
+  border-top: 1px solid #e3e8eb;
+  padding-top: 14px;
+}
+.units {
+  margin: 9px 0;
+}
+.profileBody {
+  display: flex;
+  gap: 8px;
+}
+.ruler {
+  position: relative;
+  width: 72px;
+  flex: none;
+  margin: 9px 0;
+  background: linear-gradient(
+    to right,
+    transparent 38px,
+    #e2e9ed 38px 57px,
+    transparent 57px
+  );
+}
+.ruler span {
+  position: absolute;
+  width: 100%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: #61747e;
+}
+.ruler span:after {
+  content: "";
+  position: absolute;
+  left: 30px;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid #c3cfd7;
+}
+.ruler button {
+  position: absolute;
+  left: 38px;
+  width: 19px;
+  min-height: 3px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px white;
+}
+.ruler button:is(:hover, [aria-pressed="true"]) {
+  outline: 2px solid #145055;
+  z-index: 1;
+}
+.waterline {
+  position: absolute;
+  left: 26px;
+  right: 0;
+  border-top: 2px dashed #1887c8;
+  pointer-events: none;
+}
+.ports {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  min-height: 140px;
+  max-height: 212px;
+}
+.ports button {
+  width: 100%;
+  font-size: 12px;
+  padding: 7px 6px;
+  text-align: left;
+  gap: 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.ports button:hover {
+  background: #f4f8fa;
+}
+.ports button[aria-pressed="true"] {
+  background: #e8f7f5;
+  border-color: #55afa7;
+  color: #006962;
+}
+.ports small {
+  display: block;
+  font-size: 10px;
+  margin-top: 2px;
+}
+.ports i {
+  flex: none;
+}
+.ports b {
+  margin-left: auto;
+  font-weight: 620;
+}
+.water {
+  color: #196a97;
+  background: #eff8ff;
+  padding: 7px 10px;
+  border-radius: 6px;
+}

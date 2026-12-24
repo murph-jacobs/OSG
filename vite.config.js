@@ -5,6 +5,7 @@ for (const file of [
   "locations.geojson",
   "result.json",
   "screen_interval.json",
+  "water_level.json",
 ]) {
   copyFileSync("data/processed/" + file, "public/cape/" + file);
 }

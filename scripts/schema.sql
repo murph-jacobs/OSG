@@ -57,3 +57,11 @@ create view interval_history as
 select interval_id, analyte_id, count(*) observations, count(distinct sampled) sampling_days,
        min(sampled) first_date, max(sampled) last_date
 from result where interval_id is not null group by all;
+
+create view water_level as
+select site_id, ID::integer reading_id,
+       strptime(Date,'%m/%d/%Y %H:%M:%S')::date measured,
+       DepthToWater_ftbls::double depth_ft,
+       round(land_ft_ngvd29-depth_ft,2) elevation_ft_ngvd29
+from raw.WellWaterLevelData join location on identifier(SiteID)=site_id
+where DepthToWater_ftbls is not null;

@@ -103,7 +103,7 @@ The goal is discovery, not a production release deadline. Build something compel
 
 Build the local exports following [INGESTION.md](INGESTION.md). With Node
 24.22 and npm installed, run `npm ci && npm run dev` in the repository root.
-Use `npm run build` for the static site. Vite copies the three required
+Use `npm run build` for the static site. Vite copies the four required
 exports into public/cape at startup. Restart after rebuilding the data.
 
 Search by USGS ID or site name, or select a marker. Each marker represents
@@ -119,3 +119,10 @@ system certificates. Static builds request tiles directly. Internet access
 and WebGL 2 are required for the basemaps. For the browser smoke test, run
 `node test.mjs` with Chromium installed at /usr/bin/chromium and the
 development server on port 5173.
+
+The depth profile groups exact coordinate matches and orders intervals by
+depth below each site's land surface. Select a colored mark or its list
+entry to see the corresponding chemistry history. Thin intervals have a
+minimum display thickness. The list distinguishes overlapping marks.
+The blue dashed line shows the selected site's latest measured water depth
+in the filter period. Its date may differ from the chemistry sample date.

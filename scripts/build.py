@@ -74,7 +74,8 @@ with tempfile.TemporaryDirectory(dir=output) as directory:
                                  geometry=dict(type="Point", coordinates=[lon, lat])))
         (stage / "locations.geojson").write_text(json.dumps(
             dict(type="FeatureCollection", features=features), allow_nan=False))
-        for view, order in [("screen_interval", "interval_id"),
+        for view, order in [("water_level", "measured,reading_id"),
+                            ("screen_interval", "interval_id"),
                             ("result", "sampled,sample_id,analyte_id"),
                             ("interval_history", "interval_id,analyte_id")]:
             db.execute(f"copy (select * from {view} order by {order}) to ? (format json, array true)",

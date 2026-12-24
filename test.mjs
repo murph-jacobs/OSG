@@ -16,6 +16,19 @@ await p.goto("http://localhost:5173");
 import assert from "node:assert/strict";
 await p.locator(".selected").waitFor({ state: "attached" });
 assert.match(await p.locator("h1").innerText(), /23.4/);
+assert.equal(await p.locator(".ports button").count(), 8);
+assert.match(await p.locator(".water").innerText(), /46.75 ft NGVD29/);
+await p.locator(".ports button").first().click();
+assert.match(await p.locator(".info h2").innerText(), /577-0051/);
+await p.locator("input").fill("413826070324601");
+await p.locator("input").press("Enter");
+await p.getByText("USGS 413826070324601").waitFor();
+assert.equal(await p.locator(".ports button").count(), 27);
+await p.locator(".ports button").last().click();
+assert.equal(
+  await p.locator(".ports button").last().getAttribute("aria-pressed"),
+  "true",
+);
 await p.getByRole("button", { name: "chloride" }).click();
 await p.locator(".filters select").selectOption("1995");
 await p.locator("input").fill("413818070324008");
