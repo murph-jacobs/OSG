@@ -4,7 +4,7 @@
 
 OSG is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
 
-**Status:** The Cape Cod 2D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
+**Status:** The Cape Cod 2D and 3D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
 
 ## What we want to build
 
@@ -101,9 +101,9 @@ The goal is discovery, not a production release deadline. Build something compel
 
 ## Run the Cape Cod map
 
-Build the local exports following [INGESTION.md](INGESTION.md). With Node
+Build the local exports including the Cesium terrain step following [INGESTION.md](INGESTION.md). With Node
 24.22 and npm installed, run `npm ci && npm run dev` in the repository root.
-Use `npm run build` for the static site. Vite copies the four required
+Use `npm run build` for the static site. Vite copies the six required
 exports into public/cape at startup. Restart after rebuilding the data.
 
 Search by USGS ID or site name, or select a marker. Each marker represents
@@ -126,3 +126,13 @@ entry to see the corresponding chemistry history. Thin intervals have a
 minimum display thickness. The list distinguishes overlapping marks.
 The blue dashed line shows the selected site's latest measured water depth
 in the filter period. Its date may differ from the chemistry sample date.
+
+In 3D, choose Network for context, Oblique to focus on the selected interval
+or Underground to look across its midpoint. Use Ctrl + drag to orbit,
+wheel to zoom, and drag to pan. Start at 6× vertical exaggeration and
+53% terrain opacity. Use 100% for surface inspection. Pick a screen to
+update the profile or select a row to move the camera. Site, interval,
+analyte and year carry between views. The 3D scale and opacity controls
+are in Map layers. White lines depict monitoring well paths only.
+The five sites without measured intervals have surface markers only.
+Run `node check3.mjs` against the development server for a 3D round trip.

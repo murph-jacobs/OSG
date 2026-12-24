@@ -1,5 +1,6 @@
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { useEffect, useRef, useState } from "react";
+import { Globe, type Screen } from "./Globe";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as maplibre from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -301,7 +302,21 @@ function Profile({
   );
 }
 
+let screens: Screen[] = [];
+let surfaceSites: Site[] = [];
 function App() {
+  const [three, mode] = useState(false),
+    [scale, stretch] = useState(6),
+    [opacity, fade] = useState(53),
+    [levels, showWater] = useState(false),
+    [view, setView] = useState("Oblique"),
+    [focus, move] = useState(0);
+  function camera(v: string) {
+    setView(v);
+    move((x) => x + 1);
+    if (v === "Underground") fade(18);
+  }
+
   const [id, select] = useState("413818070323706"),
     [interval, setIntervalId] = useState(""),
     [analyte, setAnalyte] = useState("nitrate"),
@@ -321,10 +336,37 @@ function App() {
         r.analyte_id === analyte &&
         (year === "All years" || r.sampled.startsWith(year)),
     );
+  const shades = useMemo(
+    () =>
+      new Map(
+        screens.map((i) => [
+          i.interval_id,
+          color(
+            peak(
+              filter(sites.get(i.site_id)!).filter(
+                (r) => r.interval_id === i.interval_id,
+              ),
+            ),
+          ),
+        ]),
+      ),
+    [year, analyte],
+  );
+  const waters = useMemo(() => {
+    const values = new Map<string, number>();
+    for (const [id, rows] of waterBySite) {
+      const w = rows
+        .filter((r) => year === "All years" || r.measured.startsWith(year))
+        .at(-1);
+      if (w) values.set(id, w.elevation_ft_ngvd29);
+    }
+    return values;
+  }, [year]);
   const history = site
     ? filter(site).filter((r) => !depth || r.interval_id === depth)
     : [];
   const latest = history.at(-1);
+  const selectedScreen = screens.find((s) => s.interval_id === depth);
   function choose(s?: Site, fly = false) {
     select(s?.id || "");
     const best = s
@@ -334,6 +376,7 @@ function App() {
       : undefined;
     setIntervalId(best?.interval_id || "");
     setSearch("");
+    if (three && fly) camera("Oblique");
     if (s && fly)
       map.current?.flyTo({
         center: s.xy,
@@ -344,11 +387,12 @@ function App() {
     if (innerWidth <= 760) toggle(false);
   }
   useEffect(() => {
+    if (three) return;
     let m: maplibre.Map;
     try {
       m = new maplibre.Map({
         container: "map",
-        center: [-70.542, innerWidth <= 760 ? 41.63 : 41.636],
+        center: site?.xy ?? [-70.542, innerWidth <= 760 ? 41.63 : 41.636],
         zoom: 12.85,
         maxZoom: 19,
         style: {
@@ -405,8 +449,11 @@ function App() {
       if ("sourceId" in e && e.sourceId === "base")
         warn("Some basemap tiles failed. Try switching basemaps.");
     });
-    return () => m.remove();
-  }, []);
+    return () => {
+      m.remove();
+      map.current = null;
+    };
+  }, [three]);
   useEffect(() => {
     if (!ready) return;
     const m = map.current!;
@@ -487,6 +534,23 @@ function App() {
         <span className="project">
           Cape Cod <small>Massachusetts</small>
         </span>
+        <div className="tabs modes">
+          {["2D", "3D"].map((v, i) => (
+            <button
+              key={v}
+              className={three === !!i ? "active" : ""}
+              onClick={() => {
+                if (three !== !!i) {
+                  loaded(false);
+                  warn("");
+                  mode(!!i);
+                }
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
         <div className="search">
           <Search />
           <input
@@ -527,7 +591,30 @@ function App() {
         </a>
       </header>
       <main>
-        <div id="map" />
+        {three ? (
+          <Globe
+            surfaceSites={surfaceSites}
+            screens={screens}
+            site={id}
+            selected={depth}
+            scale={scale}
+            opacity={opacity}
+            levels={levels}
+            visible={visible}
+            sat={sat}
+            colors={shades}
+            water={waters}
+            view={view}
+            focus={focus}
+            onPick={(s, d) => {
+              select(s);
+              setIntervalId(d);
+              if (innerWidth <= 760) toggle(false);
+            }}
+          />
+        ) : (
+          <div id="map" />
+        )}
         <section className="filters">
           <div className="row">
             <button onClick={() => toggle(!open)}>
@@ -541,6 +628,52 @@ function App() {
           {open && (
             <>
               <hr />
+              {three && (
+                <div className="controls">
+                  <div className="tabs">
+                    {["Network", "Oblique", "Underground"].map((v) => (
+                      <button
+                        key={v}
+                        disabled={!depth && v === "Underground"}
+                        className={view === v ? "active" : ""}
+                        onClick={() => camera(v)}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                  <label>
+                    Terrain opacity · {opacity}%
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={opacity}
+                      onChange={(e) => fade(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Vertical scale · {scale}×
+                    <input
+                      type="range"
+                      min="1"
+                      max="20"
+                      value={scale}
+                      onChange={(e) => stretch(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={levels}
+                      onChange={(e) => showWater(e.target.checked)}
+                    />{" "}
+                    Water levels · latest per well
+                  </label>
+                  <p>Drag to pan · right drag to zoom · Ctrl + drag to orbit</p>
+                  <hr />
+                </div>
+              )}
               <div className="label">Analyte</div>
               <div className="tabs">
                 {["nitrate", "chloride"].map((a) => (
@@ -574,7 +707,11 @@ function App() {
                   {l}
                 </div>
               ))}
-              <p>Highest detection across all depths at each coordinate.</p>
+              <p>
+                {three
+                  ? "Peak per interval · white surface points · blue water levels"
+                  : "Highest detection across all depths at each coordinate."}
+              </p>
               <hr />
               <div className="count">
                 <MapPin />
@@ -591,13 +728,15 @@ function App() {
           <button
             title="Fit monitoring network"
             onClick={() =>
-              map.current?.fitBounds(
-                [
-                  [-70.574, 41.577],
-                  [-70.513, 41.697],
-                ],
-                { padding: 50 },
-              )
+              three
+                ? camera("Network")
+                : map.current?.fitBounds(
+                    [
+                      [-70.574, 41.577],
+                      [-70.513, 41.697],
+                    ],
+                    { padding: 50 },
+                  )
             }
           >
             <LocateFixed />
@@ -617,6 +756,17 @@ function App() {
             </div>
             <h2>{site.name}</h2>
             <small>USGS {id}</small>
+            {three && (
+              <p>
+                {selectedScreen
+                  ? "Elevation · " +
+                    selectedScreen.top_m_ngvd29.toFixed(2) +
+                    " to " +
+                    selectedScreen.bottom_m_ngvd29.toFixed(2) +
+                    " m NGVD29"
+                  : "Surface only · interval unavailable"}
+              </p>
+            )}
             <Profile
               site={site}
               depth={depth}
@@ -625,6 +775,7 @@ function App() {
               onPick={(s, d) => {
                 select(s.id);
                 setIntervalId(d);
+                if (three) camera(view === "Network" ? "Oblique" : view);
               }}
             />
             <hr />
@@ -668,7 +819,7 @@ function App() {
           {sat
             ? "Imagery © Esri and contributors"
             : "© OpenStreetMap contributors © CARTO"}{" "}
-          · MapLibre
+          · {three ? "CesiumJS" : "MapLibre"}
         </footer>
       </main>
     </>
@@ -704,9 +855,11 @@ async function start() {
     if (!waterBySite.has(w.site_id)) waterBySite.set(w.site_id, []);
     waterBySite.get(w.site_id)!.push(w);
   }
+  screens = intervals;
   for (const i of intervals)
     sites.get(i.site_id)!.intervals.push(i.interval_id);
   for (const r of rows) sites.get(r.site_id)!.rows.push(r);
+  surfaceSites = Array.from(sites.values()).filter((s) => !s.intervals.length);
   root.render(<App />);
 }
 start().catch(() =>

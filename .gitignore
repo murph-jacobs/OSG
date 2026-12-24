@@ -7,3 +7,4 @@ data/processed/
 node_modules/
 dist/
 public/cape/
+public/cesium/

@@ -479,3 +479,54 @@ footer {
   padding: 7px 10px;
   border-radius: 6px;
 }
+#earth {
+  position: absolute;
+  inset: 0;
+  background: #142f40;
+}
+#earth .cesium-widget-credits {
+  bottom: 0;
+  background: #ffffffed;
+  font-size: 10px;
+  color: #213647;
+  max-width: 60%;
+}
+#earth .cesium-widget-credits a {
+  display: inline;
+  color: #17384a;
+}
+.modes button {
+  min-width: 44px;
+}
+.controls input {
+  accent-color: #008581;
+  display: block;
+  margin: 7px 0;
+  cursor: pointer;
+}
+.controls input[type="checkbox"] {
+  width: auto;
+  display: inline;
+  vertical-align: middle;
+}
+.controls .tabs button {
+  font-size: 11px;
+  padding: 7px 3px;
+}
+.controls button:disabled {
+  opacity: 0.4;
+}
+.filters:has(.controls) {
+  width: 263px;
+}
+@media (max-width: 760px) {
+  header .project {
+    display: none;
+  }
+  .modes button {
+    min-width: 33px;
+  }
+  .info {
+    max-height: 36%;
+  }
+}

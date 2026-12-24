@@ -1,14 +1,22 @@
 import { defineConfig } from "vite";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, cpSync } from "node:fs";
 mkdirSync("public/cape", { recursive: true });
 for (const file of [
   "locations.geojson",
   "result.json",
   "screen_interval.json",
   "water_level.json",
+  "terrain.json",
+  "terrain.bin",
 ]) {
   copyFileSync("data/processed/" + file, "public/cape/" + file);
 }
+for (const name of ["Cesium.js", "Assets", "Workers", "ThirdParty", "Widgets"])
+  cpSync("node_modules/cesium/Build/Cesium/" + name, "public/cesium/" + name, {
+    recursive: true,
+  });
+for (const name of ["LICENSE.md", "ThirdParty.json", "ThirdParty.extra.json"])
+  copyFileSync("node_modules/cesium/" + name, "public/cesium/" + name);
 // Keep requests on the system trust store when developing behind a managed proxy.
 export default defineConfig({
   plugins: [
