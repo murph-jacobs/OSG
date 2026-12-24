@@ -1,0 +1,100 @@
+# OSG | Open Source Geospatial
+
+**An experimental environmental data command center, above and below ground.**
+
+OSG is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
+
+**Status:** Initial concept and project setup. The capabilities described below are goals, not features already implemented.
+
+## What we want to build
+
+- **2D environmental analytics:** Interactive site maps, monitoring locations, sample results, screening-level exceedances, contours, groundwater elevations, and interpreted plumes.
+- **Above-ground 3D:** Terrain, satellite imagery, elevation contours, and USGS LiDAR-derived surfaces.
+- **Below-ground 3D:** Soil borings, monitoring wells, screen intervals, lithology, sample depths, and analytical concentrations at their measured elevations. Eventually, transparent terrain, cutaways, cross-sections and volumetric plume models.
+- **Time as a dimension:** Replay actual sampling events, compare historical campaigns, visualize changing concentrations and export scientifically faithful time-lapse sequences.
+- **AI-assisted exploration:** Find relationships and anomalies, suggest useful analyses, explain patterns with traceable evidence, and experiment with cinematic communication of scientific results. AI is an assistant, not a substitute for validated data or scientific judgment.
+
+## Proposed architecture
+
+One application, one shared data model, and two complementary rendering engines:
+
+| Component | Initial direction |
+| --- | --- |
+| Application shell | React + TypeScript (proposed) |
+| Surface map and 2D analytics | [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), with [deck.gl](https://deck.gl/) where useful |
+| 3D terrain and subsurface | [CesiumJS](https://cesium.com/platform/cesiumjs/) |
+| Data ingestion and analysis | Reproducible Python or TypeScript scripts; evaluate DuckDB/SQLite and open geospatial formats as needed |
+| Shared application state | Project, selected location, analyte, sampling date, depth, filters, legend and view extent |
+| Future data delivery | GeoJSON for small prototypes; evaluate GeoParquet, PMTiles, COGs and 3D Tiles where they provide a real advantage |
+
+Start with a 2D/3D toggle and add synchronized split views after both renderers work independently. The two engines should consume the same canonical data and selection state, not maintain separate datasets. Use lazy loading to avoid running two graphics-intensive viewers when unnecessary.
+
+## Public data starting points
+
+| Dataset | Why it is useful |
+| --- | --- |
+| [Cape Cod groundwater plume, Massachusetts (1978–2018)](https://doi.org/10.5066/F7DN448N) | First choice for repeated sampling over time and depth. USGS describes a relational database, well and multilevel sampler geometry, chemistry and CSV exports. See the [dataset documentation](https://www.usgs.gov/data/chemical-data-40-years-monitoring-a-treated-wastewater-groundwater-plume-a-sand-and-gravel). Start with the prejoined `QRY_QWSamplesFormatted_v1.1` and verify field definitions, coordinates, units and event coverage before rendering. |
+| [Cape Cod source-to-pond transect (1994–2004)](https://pubs.usgs.gov/ds/2006/198/) | A smaller published dataset with actual sampling dates, well and port geometry and chemistry. Useful for testing depth-specific time-lapse without importing the full 40-year archive. Sampling cadence is uneven. |
+| [West Trenton, New Jersey chemistry](https://doi.org/10.5066/P9RCAQ5N) and [borehole data](https://doi.org/10.5066/P9KL4IL2) | Conventional remediation demonstration with historical chlorinated VOCs and separate well construction data. Coverage varies by analyte and sampling point. |
+| [Bemidji crude-oil spill, Minnesota](https://mn.water.usgs.gov/projects/bemidji/data/) | Multidecade petroleum contamination research, water and sediment chemistry, wells and hydrogeology. |
+| [Portland Harbor Swan Island Lagoon EDD](https://ph-public-data.com/file/download/K1901400.01.zip), [matching lab PDF](https://ph-public-data.com/file/download/K1901400.01_Summary.pdf), [coordinate/results CSV](https://ph-public-data.com/file/download/SedDB_deMaxExport_Reduced_QA_042922.csv) | An authentic native EQuIS lab EDD and matching report for future EDD ingestion and report-to-map experiments. Confirm sample IDs and coordinate datum rather than assuming every sample has a match. |
+
+For above-ground terrain, explore [USGS 3DEP / The National Map](https://www.usgs.gov/3d-elevation-program). Clip elevation products and point clouds to the selected study area and document the source, resolution and vertical datum.
+
+## Experimental roadmap
+
+### 01 — One well, end to end
+- [ ] Fetch a small public Cape Cod subset and record provenance.
+- [ ] Normalize stable location, sample and result identifiers with dates, coordinates, depth/screen interval, units, analyte, detection limit and qualifiers.
+- [ ] Plot the actual wells in a clean MapLibre workspace.
+- [ ] Select a well and display its chemistry history.
+- [ ] Toggle to Cesium and display the same selected well at its true underground elevation.
+
+**Success:** The same observation can be traced from the source record to the 2D marker, 3D screen interval and the concentration chart.
+
+### 02 — Site exploration
+- [ ] Add analyte/date/depth filters and documented screening criteria.
+- [ ] Load and visualize clipped terrain, imagery and elevation contours.
+- [ ] Add cross-sections, terrain transparency and synchronized 2D/3D browsing.
+- [ ] Add a well/sample inspector and linked interactive charts.
+
+### 03 — Space and time
+- [ ] Profile repeated sampling coverage by location, screen, analyte and date.
+- [ ] Build a timeline that advances through actual sampling events.
+- [ ] Compare historical campaigns and distinguish measured data from modeled/interpolated data.
+- [ ] Experiment with a defensible 2D plume, followed by 3D concentration volumes, after the data supports it.
+
+### 04 — Tell a story with real data
+- [ ] Create a repeatable camera path from a site overview to an underground cutaway.
+- [ ] Render a short time-lapse with explicit dates, a fixed concentration legend and a clear treatment of missing observations.
+- [ ] Experiment with Astra for analysis, visual storytelling and alternative edits using the same evidence-based scene.
+- [ ] Explore AI-assisted insights and communicate uncertainty, not just the most visually impressive answer.
+
+### 05 — EDD-to-visualization
+- [ ] Import a public native lab EDD and link its original report.
+- [ ] Reconcile identifiers, units, result qualifiers and sample coordinates.
+- [ ] Reuse the same map, well inspector, charts, and reproducible processing pipeline.
+
+## Scientific and data principles
+
+- Use **publicly available or explicitly synthetic data only**. No employer, client, proprietary or confidential records, credentials or work-system exports.
+- Keep raw source records immutable. Record the source URL, release/version, download date and transformation steps.
+- Store original horizontal and vertical coordinate references, units and sample intervals. Transform elevations consistently before combining LiDAR and subsurface geometry; depth below ground is not an elevation.
+- Preserve non-detects, detection limits, qualifiers and missing observations. Never turn an unsampled event into a zero or invent a missing record.
+- Clearly separate measured concentrations, derived calculations, interpolated estimates, and AI interpretation. Validate screening criteria and uncertainty before drawing conclusions.
+- Keep large raw downloads and derived tiles out of Git by default. Version acquisition scripts, small permitted fixtures, configurations and documentation instead; respect source licenses and attribution.
+
+## Design inspiration
+
+- [GeoLibre](https://geolibre.app/demos/) — open-source GIS workspace, linked maps and temporal playback.
+- [Kepler.gl](https://kepler.gl/demo) — analytical layer controls and filters.
+- [CarbonPlan Open Climate Risk architecture](https://carbonplan.org/blog/mapping-ocr-data) — modern scientific visualization and cloud-native data.
+- [Soil Stack](https://soil-stack.groovyjovy.dev/) — geological boreholes in Cesium.
+- [Amsterdam Noord](https://bedrock.engineer/nl-amsterdam-noord/) and [GeoTOP voxels](https://geotop.bedrock.engineer/) — geotechnical data and geological volumes.
+- [Subsurface kriging demo](https://codethatmoves.com/maps/subsurface/) — cinematic surface-to-underground transition, cross-sections and uncertainty (synthetic data; Cesium + Three.js).
+
+## How we will work
+
+This repository is the durable home for the project. Develop in Codex Cloud or clone it on a personal machine. Use small, testable experiments and commit meaningful milestones. Maintain a short record of design decisions and what was learned. Establish the application structure, tooling and run instructions as the first implementation takes shape.
+
+The goal is discovery, not a production release deadline. Build something compelling, verify it with real public data, and let each successful experiment inform the next one.
