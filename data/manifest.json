@@ -1,0 +1,26 @@
+{
+  "doi": "https://doi.org/10.5066/F7DN448N",
+  "source": "https://www.sciencebase.gov/catalog/item/5a148f64e4b09fc93dcfd567",
+  "version": "1.1 (April 2025)",
+  "acquisition": "User uploads. Direct URLs and original download dates unavailable. Physical data model inspected inline only.",
+  "files": [
+    {
+      "name": "Queries_v1.1.zip",
+      "bytes": 1294610,
+      "sha256": "b4d3147cd77f7ad8758c4518882f0629090ed77980211049e96735e1ba7d2ab0",
+      "url": null
+    },
+    {
+      "name": "TableDefs CapeCodToxicsDatabase.xlsx",
+      "bytes": 29504,
+      "sha256": "a0d16213bdee67a6721e66573e3a3b7fa3453ef68023e320bc12b7b8eaa6c052",
+      "url": null
+    },
+    {
+      "name": "Tables_v1.1.zip",
+      "bytes": 1345039,
+      "sha256": "4bdb75042f90a996934555130f81119ad8d02fd1d4429cc8df49d1633de429d9",
+      "url": null
+    }
+  ]
+}

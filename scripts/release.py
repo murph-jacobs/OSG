@@ -70,7 +70,7 @@ def main():
     raw.mkdir(parents=True, exist_ok=True)
     manifest = dict(source=ITEM, title=record["title"],
                     files=[retrieve(entry, raw) for entry in selected])
-    destination = ROOT / "manifest.json"
+    destination = ROOT / "raw" / "publisher-inventory.json"
     if destination.exists():
         if json.loads(destination.read_text()) != manifest:
             raise ValueError("Manifest differs from the existing snapshot. Review source changes.")
