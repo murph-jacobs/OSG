@@ -691,7 +691,16 @@ export function Globe(p: Props) {
       canvas.removeEventListener("lostpointercapture", end);
       canvas.removeEventListener("wheel", wheel);
     };
-  }, [state, p.focus, p.scale, p.view, p.selected, p.site]);
+  // Only Underground tracks the selected depth. Keep the free camera and
+  // its navigation pivot until an explicit preset, search or reset.
+  }, [
+    state,
+    p.focus,
+    p.view,
+    p.view === "Underground" ? p.scale : null,
+    p.view === "Underground" ? p.selected : null,
+    p.view === "Underground" ? p.site : null,
+  ]);
   return (
     <>
       <div id="earth" ref={host} />

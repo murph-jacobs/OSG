@@ -907,7 +907,6 @@ function App() {
               onPick={(s, d) => {
                 select(s.id);
                 setIntervalId(d);
-                if (three && view === "Network") camera("Oblique");
               }}
             />
             <hr />

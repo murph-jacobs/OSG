@@ -18,6 +18,25 @@ await p.getByText("3D", { exact: true }).click();
 await p.locator("#earth canvas").waitFor();
 await p.locator(".controls input").nth(1).fill("10");
 await p.locator(".controls input").nth(2).check();
+for (const view of ["Network", "Oblique"]) {
+  await p.getByText(view, { exact: true }).click();
+  await p.getByTitle("Zoom in").click();
+  const compass = p.locator(".orientation span");
+  const heading = await compass.evaluate((el) => el.style.transform);
+  await p.getByTitle("Orbit right").click();
+  await p.waitForFunction(
+    (before) => document.querySelector(".orientation span").style.transform !== before,
+    heading,
+  );
+  const rotated = await compass.evaluate((el) => el.style.transform);
+  const next = p.locator('.ports button[aria-pressed="false"]').first();
+  const name = await next.locator("small").innerText();
+  await next.click();
+  await p.locator('.ports button[aria-pressed="true"]').filter({ hasText: name }).waitFor();
+  await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await p.locator(".controls .tabs .active").innerText(), view);
+  assert.equal(await compass.evaluate((el) => el.style.transform), rotated);
+}
 await p.getByText("Underground", { exact: true }).click();
 assert.equal(await p.locator(".controls input").first().inputValue(), "0");
 await p.getByLabel("Interval display").selectOption("length");
