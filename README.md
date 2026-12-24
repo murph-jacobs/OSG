@@ -4,7 +4,7 @@
 
 OSG is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
 
-**Status:** Initial concept and project setup. The capabilities described below are goals, not features already implemented.
+**Status:** The Cape Cod 2D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
 
 ## What we want to build
 
@@ -98,3 +98,24 @@ For above-ground terrain, explore [USGS 3DEP / The National Map](https://www.usg
 This repository is the durable home for the project. Develop in Codex Cloud or clone it on a personal machine. Use small, testable experiments and commit meaningful milestones. Maintain a short record of design decisions and what was learned. Establish the application structure, tooling and run instructions as the first implementation takes shape.
 
 The goal is discovery, not a production release deadline. Build something compelling, verify it with real public data, and let each successful experiment inform the next one.
+
+## Run the Cape Cod map
+
+Build the local exports following [INGESTION.md](INGESTION.md). With Node
+24.22 and npm installed, run `npm ci && npm run dev` in the repository root.
+Use `npm run build` for the static site. Vite copies the three required
+exports into public/cape at startup. Restart after rebuilding the data.
+
+Search by USGS ID or site name, or select a marker. Each marker represents
+the highest detected primary result at a coordinate across depths within
+the filter. Colors are exploratory concentration bins, without regulatory
+meaning. Purple indicates only censored measurements. Gray means no results.
+The inspector reports the latest result for one site and interval. Switch
+among co-located sites or depth intervals to compare their records.
+Open circles show upper bounds. Lines between detections are visual guides.
+
+The development server forwards basemap requests to Esri and CARTO using
+system certificates. Static builds request tiles directly. Internet access
+and WebGL 2 are required for the basemaps. For the browser smoke test, run
+`node test.mjs` with Chromium installed at /usr/bin/chromium and the
+development server on port 5173.
