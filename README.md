@@ -138,3 +138,18 @@ analyte and year carry between views. The 3D scale and opacity controls
 are in Map layers. White lines depict monitoring well paths only.
 The five sites without measured intervals have surface markers only.
 Run `node check3.mjs` against the development server for a 3D round trip.
+
+### Reading the 3D symbols
+
+Well display controls symbolic width, casing opacity, missing observations,
+non-detects, surface markers and the Underground elevation grid. Matching
+results start visible, including censored measurements. Screening colors
+show the peak detection for the interval and filter. Hover for the site,
+depth and peak. A hidden interval can still be selected from the profile.
+
+The model draws shaded intervals at their measured elevations within
+2.8 km and monitoring-well paths within 1.9 km. Midpoint symbols take
+over with distance and remain visible for short intervals. Overlapping
+well casings share a visual path to the deepest screen top. Widths are
+exaggerated for legibility. Grid labels are local NGVD29 elevations,
+independent of the displayed vertical scale.

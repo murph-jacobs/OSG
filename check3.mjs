@@ -17,7 +17,7 @@ await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
 await p.getByText("3D", { exact: true }).click();
 await p.locator("#earth canvas").waitFor();
 await p.locator(".controls input").nth(1).fill("10");
-await p.locator(".controls input").last().check();
+await p.locator(".controls input").nth(2).check();
 await p.getByText("Underground", { exact: true }).click();
 assert.equal(await p.locator(".controls input").first().inputValue(), "0");
 await p.getByText("Isolate site").click();

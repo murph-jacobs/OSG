@@ -305,6 +305,13 @@ function Profile({
 let screens: Screen[] = [];
 let surfaceSites: Site[] = [];
 function App() {
+  const [width, setWidth] = useState(1.5),
+    [alpha, setAlpha] = useState(28),
+    [missing, setMissing] = useState(false),
+    [censored, setCensored] = useState(true),
+    [markers, setMarkers] = useState(false),
+    [grid, setGrid] = useState(true);
+
   const [three, mode] = useState(false),
     [scale, stretch] = useState(6),
     [opacity, fade] = useState(53),
@@ -337,19 +344,16 @@ function App() {
         r.analyte_id === analyte &&
         (year === "All years" || r.sampled.startsWith(year)),
     );
-  const shades = useMemo(
+  const results = useMemo(
     () =>
       new Map(
-        screens.map((i) => [
-          i.interval_id,
-          color(
-            peak(
-              filter(sites.get(i.site_id)!).filter(
-                (r) => r.interval_id === i.interval_id,
-              ),
-            ),
-          ),
-        ]),
+        screens.map((i) => {
+          const s = sites.get(i.site_id)!;
+          const value = peak(
+            filter(s).filter((r) => r.interval_id === i.interval_id),
+          );
+          return [i.interval_id, { value, color: color(value), name: s.name }];
+        }),
       ),
     [year, analyte],
   );
@@ -604,7 +608,13 @@ function App() {
             levels={levels}
             visible={visible}
             sat={sat}
-            colors={shades}
+            results={results}
+            width={width}
+            alpha={alpha}
+            missing={missing}
+            censored={censored}
+            markers={markers}
+            grid={grid}
             water={waters}
             view={view}
             focus={focus}
@@ -672,6 +682,62 @@ function App() {
                     />{" "}
                     Water levels · latest per well
                   </label>
+                  <details className="geometry">
+                    <summary>Well display</summary>
+                    <label>
+                      Symbol width · {width}×
+                      <input
+                        type="range"
+                        min=".5"
+                        max="5"
+                        step=".25"
+                        value={width}
+                        onChange={(e) => setWidth(+e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Casing opacity · {alpha}%
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={alpha}
+                        onChange={(e) => setAlpha(+e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={missing}
+                        onChange={(e) => setMissing(e.target.checked)}
+                      />{" "}
+                      Show missing results
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={censored}
+                        onChange={(e) => setCensored(e.target.checked)}
+                      />{" "}
+                      Include non-detects
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={markers}
+                        onChange={(e) => setMarkers(e.target.checked)}
+                      />{" "}
+                      Surface markers
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={grid}
+                        onChange={(e) => setGrid(e.target.checked)}
+                      />{" "}
+                      Underground elevation grid
+                    </label>
+                  </details>
                   <p>
                     {view === "Underground" && depth
                       ? "Drag to orbit the interval · scroll to zoom"
@@ -715,7 +781,7 @@ function App() {
               ))}
               <p>
                 {three
-                  ? "Peak per interval · white surface points · blue water levels"
+                  ? "Peak per interval · blue water levels"
                   : "Highest detection across all depths at each coordinate."}
               </p>
               <hr />
@@ -773,6 +839,28 @@ function App() {
                   : "Surface only · interval unavailable"}
               </p>
             )}
+            {three &&
+              depth &&
+              ((!history.length && !missing) ||
+                (!censored && peak(history) === -1)) && (
+                <p className="notice">
+                  Interval hidden ·{" "}
+                  {history.length
+                    ? "Non-detects disabled"
+                    : "No " +
+                      analyte +
+                      " result for " +
+                      (year === "All years" ? "any year" : year)}
+                  .{" "}
+                  <button
+                    onClick={() =>
+                      history.length ? setCensored(true) : setMissing(true)
+                    }
+                  >
+                    Show {history.length ? "non-detects" : "missing results"}
+                  </button>
+                </p>
+              )}
             <Profile
               site={site}
               depth={depth}

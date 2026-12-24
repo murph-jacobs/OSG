@@ -18,6 +18,7 @@ export type Screen = {
   top_m_ngvd29: number;
   bottom_m_ngvd29: number;
   top_ft: number;
+  bottom_ft: number;
   site_type: string;
 };
 type Props = {
@@ -30,7 +31,13 @@ type Props = {
   levels: boolean;
   visible: boolean;
   sat: boolean;
-  colors: Map<string, string>;
+  results: Map<string, { name: string; color: string; value: number }>;
+  width: number;
+  alpha: number;
+  missing: boolean;
+  censored: boolean;
+  markers: boolean;
+  grid: boolean;
   water: Map<string, number>;
   onPick: (id: string, d: string) => void;
   focus: number;
@@ -110,6 +117,8 @@ export function Globe(p: Props) {
   const target = p.screens.find((s) => s.interval_id === p.selected);
   const isolated = isolate && target && p.view !== "Network";
 
+  const heading = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const [state, set] = useState<{
     C: Cesium;
@@ -139,7 +148,12 @@ export function Globe(p: Props) {
         const scene = widget.scene;
         scene.globe.maximumScreenSpaceError = 4;
         scene.globe.showGroundAtmosphere = false;
-        widget.resolutionScale = 0.85;
+        widget.resolutionScale = 1;
+        scene.postProcessStages.fxaa.enabled = true;
+        scene.light = new C.DirectionalLight({
+          direction: new C.Cartesian3(0.42, 0.68, -0.6),
+          intensity: 2,
+        });
         scene.globe.showWaterEffect = false;
         scene.globe.depthTestAgainstTerrain = true;
         scene.globe.baseColor = C.Color.fromCssColorString("#466969");
@@ -170,6 +184,62 @@ export function Globe(p: Props) {
   }, []);
   useEffect(() => {
     if (!state) return;
+    const { widget, C } = state;
+    const scene = widget.scene;
+    const stop = scene.postRender.addEventListener(() => {
+      if (heading.current)
+        heading.current.style.transform =
+          "rotate(" + -widget.camera.heading + "rad)";
+    });
+    const canvas = scene.canvas;
+    const hide = () => {
+      if (tip.current) tip.current.hidden = true;
+    };
+    let timer: number;
+    function hover(e: PointerEvent) {
+      clearTimeout(timer);
+      hide();
+      if (e.buttons) return;
+      timer = window.setTimeout(() => {
+        if (!tip.current || widget.isDestroyed()) return;
+        const s = scene.pick(new C.Cartesian2(e.offsetX, e.offsetY))?.id as
+          Screen | undefined;
+        if (!s?.interval_id) return;
+        const r = p.results.get(s.interval_id)!;
+        tip.current.textContent =
+          r.name +
+          " · " +
+          s.top_ft +
+          "–" +
+          s.bottom_ft +
+          " ft · " +
+          (r.value === -2
+            ? "No result"
+            : r.value === -1
+              ? "Below limit"
+              : "Peak " + r.value + " µmol/L");
+        tip.current.style.left =
+          Math.max(4, Math.min(canvas.clientWidth - 252, e.offsetX + 12)) +
+          "px";
+        tip.current.style.top = Math.max(4, e.offsetY - 70) + "px";
+        tip.current.hidden = false;
+      }, 100);
+    }
+    function leave() {
+      clearTimeout(timer);
+      hide();
+    }
+    canvas.addEventListener("pointermove", hover);
+    canvas.addEventListener("pointerleave", leave);
+    return () => {
+      leave();
+      stop();
+      canvas.removeEventListener("pointermove", hover);
+      canvas.removeEventListener("pointerleave", leave);
+    };
+  }, [state, p.results, p.selected, p.view, p.visible, p.missing, p.censored]);
+  useEffect(() => {
+    if (!state) return;
     const { C, widget } = state;
     const layers = widget.scene.imageryLayers;
     layers.removeAll();
@@ -197,77 +267,210 @@ export function Globe(p: Props) {
       scene = widget.scene;
     scene.verticalExaggerationRelativeHeight = pivot;
     scene.verticalExaggeration = p.scale;
-    const points = scene.primitives.add(new C.PointPrimitiveCollection());
-    const lines = scene.primitives.add(new C.PolylineCollection());
+    const group = scene.primitives.add(
+      new C.PrimitiveCollection(),
+    ) as Engine.PrimitiveCollection;
+    const points = group.add(new C.PointPrimitiveCollection());
+    const labels = group.add(new C.LabelCollection({ scene }));
+    const solid: Engine.GeometryInstance[] = [],
+      glass: Engine.GeometryInstance[] = [];
     const visited = new Set<string>();
-    const material = new Map<string, Engine.Material>();
-    function line(
+    function tube(
+      s: Screen,
       a: Engine.Cartesian3,
       b: Engine.Cartesian3,
+      radius: number,
       css: string,
-      width: number,
-      id: Screen,
+      alpha: number,
+      far: number,
     ) {
-      if (C.Cartesian3.distance(a, b) < 0.001) return;
-      if (!material.has(css))
-        material.set(
-          css,
-          C.Material.fromType("Color", {
-            color: C.Color.fromCssColorString(css),
-          }),
-        );
-      lines.add({ positions: [a, b], material: material.get(css), width, id });
+      const length = C.Cartesian3.distance(a, b);
+      if (length < 0.001 || alpha <= 0) return;
+      const midpoint = C.Cartesian3.midpoint(a, b, new C.Cartesian3());
+      const tint = C.Color.fromCssColorString(css).withAlpha(alpha);
+      const mesh = new C.GeometryInstance({
+        id: s,
+        modelMatrix: C.Transforms.eastNorthUpToFixedFrame(midpoint),
+        geometry: new C.CylinderGeometry({
+          length,
+          topRadius: radius,
+          bottomRadius: radius,
+          slices: 16,
+          vertexFormat: C.PerInstanceColorAppearance.VERTEX_FORMAT,
+        }),
+        attributes: {
+          color: C.ColorGeometryInstanceAttribute.fromColor(tint),
+          distanceDisplayCondition:
+            new C.DistanceDisplayConditionGeometryInstanceAttribute(0, far),
+        },
+      });
+      (alpha === 1 ? solid : glass).push(mesh);
     }
-    if (p.visible)
-      for (const s of p.screens) {
-        if (
-          isolated &&
-          (s.longitude !== target.longitude || s.latitude !== target.latitude)
-        )
-          continue;
-        const id = s.site_id;
-        const pos = (h: number) =>
-          C.Cartesian3.fromDegrees(
-            s.longitude,
-            s.latitude,
-            pivot + (h + g.offsets[id] - pivot) * p.scale,
+    const paths = new Map<string, Screen>();
+    const shown = p.visible
+      ? p.screens.filter((s) => {
+          if (
+            isolated &&
+            (s.longitude !== target.longitude || s.latitude !== target.latitude)
+          )
+            return false;
+          const result = p.results.get(s.interval_id)!;
+          return (
+            (result.value !== -2 || p.missing) &&
+            (result.value !== -1 || p.censored)
           );
-        const a = pos(s.top_m_ngvd29),
-          b = pos(s.bottom_m_ngvd29);
-        const land = pos(s.top_m_ngvd29 + s.top_ft * 0.3048);
-        const selected = s.interval_id === p.selected;
-        const css = p.colors.get(s.interval_id)!;
-        if (s.site_type === "W") line(land, a, "#c5d9e5", 1.5, s);
-        line(a, b, css, selected ? 10 : 5, s);
-        points.add({
-          position: C.Cartesian3.midpoint(a, b, new C.Cartesian3()),
-          pixelSize: selected ? 15 : 6,
-          color: C.Color.fromCssColorString(css),
-          outlineWidth: selected ? 3 : 0,
-          outlineColor: C.Color.WHITE,
+        })
+      : [];
+    // Co-located casings share one symbolic path to avoid stacking transparency.
+    for (const s of shown) {
+      if (s.site_type !== "W") continue;
+      const key = [s.longitude, s.latitude].join();
+      if ((paths.get(key)?.top_ft ?? -1) < s.top_ft) paths.set(key, s);
+    }
+    for (const s of shown) {
+      const id = s.site_id;
+      const pos = (h: number) =>
+        C.Cartesian3.fromDegrees(
+          s.longitude,
+          s.latitude,
+          pivot + (h + g.offsets[id] - pivot) * p.scale,
+        );
+      const a = pos(s.top_m_ngvd29),
+        b = pos(s.bottom_m_ngvd29);
+      const land = pos(s.top_m_ngvd29 + s.top_ft * 0.3048);
+      const selected = s.interval_id === p.selected;
+      const result = p.results.get(s.interval_id)!;
+      const css = result.color;
+      const center = C.Cartesian3.midpoint(a, b, new C.Cartesian3());
+      if (paths.get([s.longitude, s.latitude].join()) === s)
+        tube(s, land, a, p.width * 0.26, "#b9d9eb", p.alpha / 100, 1900);
+      tube(
+        s,
+        a,
+        b,
+        p.width * (selected ? 0.58 : 0.44),
+        css,
+        result.value < 0 ? 0.63 : 1,
+        2800,
+      );
+      points.add({
+        position: center,
+        pixelSize: selected ? 13 : 7,
+        color: C.Color.fromCssColorString(css).withAlpha(
+          result.value < 0 ? 0.58 : 1,
+        ),
+        outlineWidth: selected ? 2 : 1,
+        outlineColor: selected
+          ? C.Color.WHITE
+          : C.Color.fromCssColorString("#122636"),
+        distanceDisplayCondition: new C.DistanceDisplayCondition(
+          selected ? 0 : Math.min(400, C.Cartesian3.distance(a, b) * 55),
+          40000,
+        ),
+        scaleByDistance: new C.NearFarScalar(600, 1.1, 15000, 0.65),
+        translucencyByDistance: new C.NearFarScalar(1000, 1, 18000, 0.55),
+        id: s,
+      });
+      if (selected)
+        labels.add({
+          position: center,
+          text: result.name,
+          font: "13px sans-serif",
+          showBackground: true,
+          pixelOffset: new C.Cartesian2(16, -16),
+          horizontalOrigin: C.HorizontalOrigin.LEFT,
           id: s,
         });
-        if (!visited.has(id)) {
-          visited.add(id);
-          const level = p.water.get(id);
-          if (p.levels && level != null)
-            points.add({
-              position: pos(level * 0.3048),
-              color: C.Color.DEEPSKYBLUE,
-              pixelSize: 9,
-              outlineWidth: 1,
-              outlineColor: C.Color.WHITE,
-              id: s,
-            });
+      if (!visited.has(id)) {
+        visited.add(id);
+        const level = p.water.get(id);
+        if (p.levels && level != null)
+          points.add({
+            position: pos(level * 0.3048),
+            color: C.Color.DEEPSKYBLUE,
+            pixelSize: 9,
+            outlineWidth: 1,
+            outlineColor: C.Color.WHITE,
+            id: s,
+          });
+        if (p.opacity > 0 && p.markers)
           points.add({
             position: land,
             color: C.Color.WHITE,
             pixelSize: id === p.site ? 9 : 4,
             id: s,
           });
-        }
       }
-    if (p.visible && !isolated)
+    }
+    for (const batch of [solid, glass]) {
+      if (batch.length)
+        group.add(
+          new C.Primitive({
+            geometryInstances: batch,
+            asynchronous: false,
+            appearance: new C.PerInstanceColorAppearance({
+              closed: true,
+              translucent: batch === glass,
+            }),
+          }),
+        );
+    }
+    if (p.grid && target && p.view === "Underground") {
+      const frame = C.Transforms.eastNorthUpToFixedFrame(
+        C.Cartesian3.fromDegrees(
+          target.longitude,
+          target.latitude,
+          pivot + (g.offsets[target.site_id] - pivot) * p.scale,
+        ),
+      );
+      const at = (x: number, y: number, h: number) =>
+        C.Matrix4.multiplyByPoint(
+          frame,
+          new C.Cartesian3(x, y, h * p.scale),
+          new C.Cartesian3(),
+        );
+      const lines = group.add(new C.PolylineCollection());
+      const material = C.Material.fromType("Color", {
+        color: C.Color.fromCssColorString("#80bddc").withAlpha(0.36),
+      });
+      const segment = (a: Engine.Cartesian3, b: Engine.Cartesian3) =>
+        lines.add({ positions: [a, b], width: 1, material });
+      const mid = (target.top_m_ngvd29 + target.bottom_m_ngvd29) / 2;
+      const step = Math.max(
+        1,
+        Math.round(Math.max(65, p.scale * 14) / p.scale / 9),
+      );
+      const base = Math.round(mid / step) * step;
+      const radius = Math.max(65, p.scale * 14);
+      const side = radius * 0.19;
+      for (let i = -3; i <= 3; i++) {
+        const h = base + i * step;
+        segment(at(-side, side, h), at(side, side, h));
+        segment(at(-side, -side, h), at(-side, side, h));
+        labels.add({
+          position: at(-side, side, h),
+          text: h + " m",
+          font: "12px sans-serif",
+          showBackground: true,
+          fillColor: C.Color.ALICEBLUE,
+        });
+        segment(
+          at((i * side) / 3, -side, base - 3 * step),
+          at((i * side) / 3, side, base - 3 * step),
+        );
+        segment(
+          at(-side, (i * side) / 3, base - 3 * step),
+          at(side, (i * side) / 3, base - 3 * step),
+        );
+      }
+      for (const [x, y] of [
+        [-side, -side],
+        [-side, side],
+        [side, side],
+      ])
+        segment(at(x, y, base - 3 * step), at(x, y, base + 3 * step));
+    }
+    if (p.visible && !isolated && p.markers && p.opacity > 0 && p.missing)
       for (const {
         id,
         xy: [x, y],
@@ -289,13 +492,20 @@ export function Globe(p: Props) {
     scene.requestRender();
     return () => {
       if (widget.isDestroyed()) return;
-      scene.primitives.remove(points);
-      scene.primitives.remove(lines);
+      scene.primitives.remove(group);
     };
   }, [
     state,
     p.scale,
-    p.colors,
+    p.results,
+    p.alpha,
+    p.width,
+    p.missing,
+    p.censored,
+    p.markers,
+    p.grid,
+    p.view,
+    p.opacity > 0,
     p.water,
     p.selected,
     p.site,
@@ -401,6 +611,11 @@ export function Globe(p: Props) {
   return (
     <>
       <div id="earth" ref={host} />
+      <div className="identify" ref={tip} hidden />
+      <div className="orientation">
+        <span ref={heading}>↑ N</span>
+        {p.view === "Underground" && p.grid && target && "Elevation · m NGVD29"}
+      </div>
       {state && (
         <nav aria-label="3D camera" className="orbit">
           <button

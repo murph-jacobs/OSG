@@ -573,3 +573,47 @@ footer {
     bottom: auto;
   }
 }
+.identify,
+.orientation {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 8px;
+  background: #102834eb;
+  color: white;
+  font-size: 12px;
+  padding: 10px 13px;
+  max-width: 245px;
+  line-height: 1.6;
+}
+.orientation {
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+}
+.orientation span {
+  display: inline-block;
+  font-weight: 700;
+  color: #91ede6;
+}
+.geometry label {
+  margin: 5px 0;
+}
+@media (max-width: 760px) {
+  .orientation {
+    top: 64px;
+  }
+}
+.notice {
+  padding: 9px;
+  background: #fff5d9;
+  border-radius: 7px;
+  color: #684512;
+}
+.notice button {
+  color: #006662;
+  display: inline;
+}
