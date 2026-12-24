@@ -562,7 +562,7 @@ const root = createRoot(document.getElementById("root")!);
 async function start() {
   const [geo, intervals, rows] = await Promise.all(
     ["locations.geojson", "screen_interval.json", "result.json"].map(
-      async (f) => (await fetch("/cape/" + f)).json(),
+      async (f) => (await fetch(import.meta.env.BASE_URL + "cape/" + f)).json(),
     ),
   );
   for (const f of geo.features) {

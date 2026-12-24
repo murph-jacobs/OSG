@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --use-env-proxy --use-system-ca node_modules/vite/bin/vite.js",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --base=/OSG/"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
