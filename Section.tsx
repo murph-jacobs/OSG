@@ -1,3 +1,4 @@
+import { Report } from "./Report";
 import {
   Library,
   type Pin,
@@ -57,8 +58,9 @@ export function Section(p: Props) {
   const { length, results } = p;
   const [layers, setLayers] = useState(false);
   const { pins, settings } = p.snapshot;
-  const { terrain, groundwater, labels, missing, day, height, zoom, metric } =
-    settings;
+  const { terrain, groundwater, labels, missing, day, metric } = settings;
+  const [report, setReport] = useState(false);
+  const { height, zoom } = report ? { height: 0, zoom: 1 } : settings;
   const [annotating, annotate] = useState(false);
   const [chemistry, configure] = useState("both");
   const update = (changes: Partial<Settings>) =>
@@ -98,7 +100,8 @@ export function Section(p: Props) {
   const [expanded, expand] = useState(false);
   const [table, setTable] = useState(false);
 
-  const [size, resize] = useState([1000, 510]);
+  const [screen, resize] = useState([1000, 510]);
+  const size = report ? [1506, 784] : screen;
   const [hover, preview] = useState<Station>();
   useEffect(() => {
     const d = dialog.current!;
@@ -268,6 +271,9 @@ export function Section(p: Props) {
           </div>
         </div>
         <div className="sectActions">
+          {!table && rows.length > 0 && (
+            <button onClick={() => setReport(true)}>Report</button>
+          )}
           <Library
             saveOnly
             snapshot={p.snapshot}
@@ -831,6 +837,33 @@ export function Section(p: Props) {
           />
         )}
       </div>
+      {report && (
+        <Report
+          viewer={viewer}
+          close={() => setReport(false)}
+          title={p.snapshot.name || "Cross section"}
+          details={
+            Math.round(length) +
+            " m   /   Corridor ±" +
+            p.radius +
+            " m   /   " +
+            locations +
+            " locations   /   " +
+            rows.length +
+            " intervals   /   " +
+            p.year
+          }
+          year={p.year}
+          legend={p.labels}
+          colors={p.colors}
+          analyte={p.analyte}
+          water={
+            groundwater ? (campaign?.[0] ?? "No campaign") : "Latest in period"
+          }
+          scale={Number((plotHeight / (max - min) / px).toPrecision(3))}
+          hidden={hiddenPins.length}
+        />
+      )}
       <div className="sectRead">
         {!table && selected && overlaps.length > 1 && (
           <select

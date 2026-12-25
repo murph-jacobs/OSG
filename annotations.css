@@ -228,3 +228,56 @@
     gap: 0;
   }
 }
+.pinTop b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.reportDialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #dfe9eb;
+  color: #183844;
+}
+.reportDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.reportDialog .reportTools {
+  background: white;
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #b8cccf;
+}
+.reportTools strong {
+  margin-right: auto;
+}
+.reportTools input {
+  border: 1px solid #b9cdd4;
+  border-radius: 6px;
+  padding: 8px;
+  color: inherit;
+  width: clamp(150px, 22vw, 420px);
+}
+.reportSheets {
+  overflow: auto;
+  flex: 1;
+  padding: 16px;
+}
+.reportSheets > svg.plot {
+  display: block;
+  width: 100%;
+  min-width: 970px;
+  height: auto;
+  margin: 0 auto 18px;
+  background: white;
+  box-shadow: 0 3px 14px #10292e22;
+}

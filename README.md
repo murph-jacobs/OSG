@@ -253,3 +253,18 @@ Linked focus frames the selected well from land surface to screen bottom
 at the current vertical exaggeration. Neighboring intervals retain 40%
 of their normal opacity. Run `node checktransect.mjs` against the dev server
 to exercise drawing and editing.
+
+### Cross-section reports
+
+From the section plot, choose **Report**, edit the figure title and review
+the layout. The 17 × 11 inch landscape sheet fits the entire A–B transect
+at an automatic vertical scale. Check the printed scale factor and pin
+positions, especially after zooming. The title edit applies to this export.
+Use **Back to section** to adjust callouts or filters.
+
+**Download PDF** creates vector pages. **Download SVG** stacks the same
+sheets in one editable vector file. Long location boxes include a subset
+on the figure and all visible depths on numbered continuation sheets.
+Filtered-out callouts are excluded. Files are generated in the browser.
+Run `node checkreport.mjs` against the local development server with
+Chromium installed to exercise both downloads.
