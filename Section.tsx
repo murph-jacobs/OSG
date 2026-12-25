@@ -33,13 +33,19 @@ type Props = {
   nearest: number;
   radius: number;
   setRadius: (r: number) => void;
-  results: Map<string, { name: string; color: string; value: number }>;
+  results: Map<
+    string,
+    { name: string; color: string; value: number; factor: number }
+  >;
   water: Map<string, Reading>;
   records: Map<string, Reading[]>;
   year: string;
   chemistry: ReactNode;
   analyte: string;
   colors: string[];
+  factors: number[];
+  locationClass?: string;
+  clearClass: () => void;
   labels: string[];
   selected?: string;
   pick: (s: Station) => void;
@@ -271,6 +277,11 @@ export function Section(p: Props) {
           </div>
         </div>
         <div className="sectActions">
+          {p.locationClass && (
+            <button onClick={p.clearClass}>
+              Location peak · {p.locationClass} ×
+            </button>
+          )}
           {!table && rows.length > 0 && (
             <button onClick={() => setReport(true)}>Report</button>
           )}
@@ -526,7 +537,13 @@ export function Section(p: Props) {
         <strong>Peak {p.analyte} · µmol/L</strong>
         {p.labels.map((label, i) => (
           <span key={label}>
-            <i style={{ background: p.colors[i] }} />
+            <i
+              style={{
+                background: p.colors[i],
+                width: 11 * p.factors[i],
+                height: 11 * p.factors[i],
+              }}
+            />
             {label}
           </span>
         ))}
@@ -560,19 +577,26 @@ export function Section(p: Props) {
             </button>
           </div>
         ) : !rows.length ? (
-          <div className="sectEmpty">
-            <h2>No intervals within {p.radius} m</h2>
-            <p>
-              The nearest sampling location is{" "}
-              {Math.ceil(p.nearest).toLocaleString()} m from this line.
-            </p>
-            <button
-              className="sectPrimary"
-              onClick={() => p.setRadius(Math.ceil(p.nearest / 5) * 5)}
-            >
-              Include nearest location
-            </button>
-          </div>
+          p.locationClass ? (
+            <div className="sectEmpty">
+              <h2>No intervals match the location filter here</h2>
+              <button onClick={p.clearClass}>Show all locations</button>
+            </div>
+          ) : (
+            <div className="sectEmpty">
+              <h2>No intervals within {p.radius} m</h2>
+              <p>
+                The nearest sampling location is{" "}
+                {Math.ceil(p.nearest).toLocaleString()} m from this line.
+              </p>
+              <button
+                className="sectPrimary"
+                onClick={() => p.setRadius(Math.ceil(p.nearest / 5) * 5)}
+              >
+                Include nearest location
+              </button>
+            </div>
+          )
         ) : table ? (
           <table>
             <thead>
@@ -622,7 +646,13 @@ export function Section(p: Props) {
                         : "—"}
                     </td>
                     <td>
-                      <i style={{ background: r.color }} />
+                      <i
+                        style={{
+                          background: r.color,
+                          width: 11 * r.factor,
+                          height: 11 * r.factor,
+                        }}
+                      />
                       {value(r.value)}
                     </td>
                   </tr>
@@ -748,8 +778,8 @@ export function Section(p: Props) {
                 <rect
                   className="sectInterval"
                   key={s.interval_id}
-                  x={x(s.station) - 5}
-                  width={10}
+                  x={x(s.station) - 5 * r.factor}
+                  width={10 * r.factor}
                   y={midY(s) - halfMark(s)}
                   height={halfMark(s) * 2}
                   rx={2}
@@ -851,10 +881,16 @@ export function Section(p: Props) {
             " locations   /   " +
             rows.length +
             " intervals   /   " +
-            p.year
+            p.year +
+            (p.locationClass
+              ? "   /   Location peak " +
+                p.locationClass.replace("≥", ">=").replace("≤", "<=") +
+                " µmol/L"
+              : "")
           }
           year={p.year}
           legend={p.labels}
+          factors={p.factors}
           colors={p.colors}
           analyte={p.analyte}
           water={

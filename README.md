@@ -268,3 +268,30 @@ on the figure and all visible depths on numbered continuation sheets.
 Filtered-out callouts are excluded. Files are generated in the browser.
 Run `node checkreport.mjs` against the local development server with
 Chromium installed to exercise both downloads.
+
+### Map symbology and site exploration
+
+Open **Map layers → Symbology** to vary color, size, or both. Choose a
+palette or edit individual swatches. Size, opacity, and outline sliders
+style the 2D map. Relative class sizes and colors also apply to individual
+intervals in Cesium and the section plot and its reports.
+
+The default breaks remain 50, 100, 250 and 500 µmol/L. Automatic breaks
+use one detected peak per coordinate for the current analyte and period,
+across the entire network. Options include equal intervals, quantiles,
+natural breaks (one-dimensional optimal clustering with ckmeans), and
+equal steps in log(1 + concentration). Ties can reduce the class count.
+Custom breaks include the lower bound. Screening uses a strict greater-than
+test against a user value in µmol/L. This is exploratory, with no regulatory
+determination. Non-detects and absent results remain distinct.
+
+Hover a class to preview matching 2D points. Click to isolate coordinates
+in all views. The legend keeps the full distribution for comparison.
+Matching coordinates retain all depths, subject to interval display settings.
+Change the year or analyte to clear isolation, or use **Show all**. Saved
+transects include the style and location filter.
+
+Drag the left edge of the site pane or use its expand and full-screen buttons.
+Escape leaves full screen. Expanded statistics describe detected values for
+the selected interval and period. Run `node checkstyle.mjs` with the local
+development server running to exercise classification and saved reports.

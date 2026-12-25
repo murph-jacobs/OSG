@@ -6,6 +6,7 @@ type Props = {
   details: string;
   year: string;
   legend: string[];
+  factors: number[];
   colors: string[];
   analyte: string;
   water: string;
@@ -73,7 +74,7 @@ function layout(host: HTMLElement, p: Props, title: string) {
     });
     node(svg, "rect", { x: 32, y: 24, width: 7, height: 73, fill: "#007974" });
     label(svg, 54, 56, title, 26, true, "#153747", 1030);
-    label(svg, 54, 82, p.details, 15);
+    label(svg, 54, 82, p.details, 15, false, "#193846", 1030);
     label(
       svg,
       1110,
@@ -118,16 +119,25 @@ function layout(host: HTMLElement, p: Props, title: string) {
   const svg = sheet();
   label(svg, 49, 124, "Peak " + p.analyte + " · µmol/L", 15, true);
   p.legend.forEach((item, i) => {
-    const x = 260 + i * 131;
+    const x = 260 + i * (920 / p.legend.length);
     node(svg, "circle", {
       cx: x,
       cy: 119,
-      r: 6,
+      r: 5.5 * p.factors[i],
       fill: p.colors[i],
       stroke: "#577483",
       "stroke-width": 0.5,
     });
-    label(svg, x + 11, 124, item.replace("≥ 500", "500 or more"), 13);
+    label(
+      svg,
+      x + 13,
+      124,
+      item.replace("≥ ", ">= ").replace("≤ ", "<= "),
+      13,
+      false,
+      "#193846",
+      920 / p.legend.length - 24,
+    );
   });
   label(
     svg,

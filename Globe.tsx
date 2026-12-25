@@ -38,7 +38,10 @@ type Props = {
   levels: boolean;
   visible: boolean;
   sat: boolean;
-  results: Map<string, { name: string; color: string; value: number }>;
+  results: Map<
+    string,
+    { name: string; color: string; value: number; factor: number }
+  >;
   pathMode: PathMode;
   measured: boolean;
   width: number;
@@ -592,14 +595,15 @@ export function Globe(p: Props) {
           s,
           a,
           b,
-          p.width * (selected ? 0.58 : 0.44),
+          p.width * result.factor * (selected ? 0.58 : 0.44),
           css,
           intensity * (result.value < 0 ? 0.63 : 1),
           2800,
         );
       const key = css + selected;
       if (!glyphs.has(key)) glyphs.set(key, screenGlyph(css, selected));
-      const size = (selected ? 1.35 : 1) * Math.max(6, p.width * 6);
+      const size =
+        (selected ? 1.35 : 1) * Math.max(5, p.width * 6 * result.factor);
       const symbol = symbols.add({
         position: center,
         width: size,
@@ -790,6 +794,8 @@ export function Globe(p: Props) {
     state,
     p.scale,
     p.results,
+    p.screens,
+    p.surfaceSites,
     p.alpha,
     p.width,
     p.pathMode,

@@ -28,6 +28,14 @@ import {
   ExternalLink,
 } from "lucide-react";
 import "./style.css";
+import "./explore.css";
+import { classify, initialStyle, Symbology } from "./Symbology";
+import {
+  Maximize,
+  Minimize,
+  PanelRightOpen,
+  PanelRightClose,
+} from "lucide-react";
 
 maplibre.setWorkerUrl(workerUrl);
 type Row = {
@@ -58,35 +66,8 @@ const kinds: Record<string, string> = {
 };
 const sites = new Map<string, Site>(),
   groups = new Map<string, Site[]>();
-const colors = [
-  "#32d6cc",
-  "#9ddb62",
-  "#ffda47",
-  "#ff913c",
-  "#fa5262",
-  "#b19afb",
-  "#aeb9c3",
-];
-const labels = [
-  "< 50",
-  "50 – < 100",
-  "100 – < 250",
-  "250 – < 500",
-  "≥ 500",
-  "Below limit only",
-  "No result",
-];
 function peak(rows: Row[]) {
   return Math.max(-2, ...rows.map((r) => r.concentration ?? -1));
-}
-function color(n: number) {
-  return colors[
-    n === -2
-      ? 6
-      : n === -1
-        ? 5
-        : [50, 100, 250, 500, Infinity].findIndex((t) => n < t)
-  ];
 }
 const format = (date: string) =>
   new Date(date).toLocaleDateString("en-US", {
@@ -95,6 +76,35 @@ const format = (date: string) =>
     day: "numeric",
     timeZone: "UTC",
   });
+function Stats({ rows }: { rows: Row[] }) {
+  const v = rows
+      .flatMap((r) => (r.concentration === null ? [] : [r.concentration]))
+      .sort((a, b) => a - b),
+    n = v.length;
+  return (
+    <div className="stats">
+      {["Detections", "Min", "Median", "Peak"].map((label, i) => (
+        <div key={label}>
+          <small>{label}</small>
+          <b>
+            {[
+              n + " / " + rows.length,
+              v[0],
+              n
+                ? +(
+                    0.5 *
+                    (v[Math.floor(n / 2)] + v[Math.floor((n - 1) / 2)])
+                  ).toPrecision(6)
+                : null,
+              v.at(-1),
+            ][i] ?? "—"}
+          </b>
+        </div>
+      ))}
+      <small>Detected concentrations only · µmol/L</small>
+    </div>
+  );
+}
 function Chart({ rows }: { rows: Row[] }) {
   const times = rows.map((r) => Date.parse(r.sampled)),
     first = times[0],
@@ -178,6 +188,7 @@ type Water = {
 const waterBySite = new Map<string, Water[]>();
 
 function Profile({
+  color,
   site,
   depth,
   filter,
@@ -186,6 +197,7 @@ function Profile({
 }: {
   site: Site;
   depth?: string;
+  color: (n: number) => string;
   filter: (s: Site) => Row[];
   year: string;
   onPick: (s: Site, d: string) => void;
@@ -380,6 +392,70 @@ function App() {
         r.analyte_id === analyte &&
         (year === "All years" || r.sampled.startsWith(year)),
     );
+  const [style, changeStyle] = useState(initialStyle);
+  const [active, isolate] = useState<number | null>(null);
+  const [hover, highlight] = useState<number | null>(null);
+  const [pane, resizePane] = useState(0),
+    [full, fullscreen] = useState(false);
+  const expanded = full || pane > 0;
+  useEffect(() => {
+    if (!site || editing || (split && !details)) fullscreen(false);
+  }, [site, editing, split, details]);
+  const coordinates = useMemo(
+    () =>
+      Array.from(groups.values(), (g) => ({
+        g,
+        best: g
+          .map((s) => ({ s, n: peak(filter(s)) }))
+          .sort((a, b) => b.n - a.n)[0],
+      })),
+    [year, analyte],
+  );
+  const legend = useMemo(
+    () =>
+      classify(
+        coordinates.map((c) => c.best.n),
+        style,
+      ),
+    [coordinates, style],
+  );
+  const { labels, colors, color } = legend;
+  const allowed = useMemo(
+    () =>
+      active === null
+        ? null
+        : new Set(
+            coordinates.flatMap(({ g, best }) =>
+              legend.index(best.n) === active ? g.map((s) => s.id) : [],
+            ),
+          ),
+    [coordinates, legend, active],
+  );
+  const filtered = !!site && !!allowed && !allowed.has(site.id);
+  const sectionRows = useMemo(
+    () => (allowed ? included.filter((s) => allowed.has(s.site_id)) : included),
+    [included, allowed],
+  );
+  const shownScreens = useMemo(
+    () => (allowed ? screens.filter((s) => allowed.has(s.site_id)) : screens),
+    [allowed],
+  );
+  const shownSurface = useMemo(
+    () =>
+      allowed ? surfaceSites.filter((s) => allowed.has(s.id)) : surfaceSites,
+    [allowed],
+  );
+  useEffect(() => {
+    if (!open) highlight(null);
+  }, [open]);
+  useEffect(() => {
+    if (!full) return;
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") fullscreen(false);
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [full]);
   const results = useMemo(
     () =>
       new Map(
@@ -388,10 +464,18 @@ function App() {
           const value = peak(
             filter(s).filter((r) => r.interval_id === i.interval_id),
           );
-          return [i.interval_id, { value, color: color(value), name: s.name }];
+          return [
+            i.interval_id,
+            {
+              value,
+              factor: legend.factor(legend.index(value)),
+              color: color(value),
+              name: s.name,
+            },
+          ];
         }),
       ),
-    [year, analyte],
+    [year, analyte, legend],
   );
   const waterRecords = useMemo(() => {
     const values = new Map<string, Water>();
@@ -489,7 +573,7 @@ function App() {
   }, [split, ready, linked, view]);
   useEffect(() => {
     if (ready) map.current?.resize();
-  }, [split, ready, details]);
+  }, [split, ready, details, pane, full, site]);
   useEffect(() => {
     if (!planar) return;
     let m: maplibre.Map;
@@ -532,16 +616,29 @@ function App() {
         source: "network",
         type: "circle",
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 3, 15, 7],
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            11,
+            ["*", 3, ["get", "factor"]],
+            15,
+            ["*", 7, ["get", "factor"]],
+          ],
           "circle-color": ["get", "color"],
-          "circle-opacity": ["case", ["get", "outside"], 0.25, 1],
-          "circle-stroke-opacity": ["case", ["get", "outside"], 0.4, 1],
-          "circle-stroke-width": ["case", ["get", "inside"], 3, 1.2],
+          "circle-opacity": ["get", "opacity"],
+          "circle-stroke-opacity": ["get", "opacity"],
+          "circle-stroke-width": [
+            "case",
+            ["get", "inside"],
+            3,
+            ["get", "stroke"],
+          ],
           "circle-stroke-color": [
             "case",
             ["get", "inside"],
             "#ffe385",
-            "white",
+            ["get", "outline"],
           ],
         },
       });
@@ -601,28 +698,47 @@ function App() {
   useEffect(() => {
     if (!ready) return;
     const source = map.current!.getSource("network") as maplibre.GeoJSONSource;
-    const features = Array.from(groups.values(), (g) => {
-      const best = g
-        .map((s) => ({ s, n: peak(filter(s)) }))
-        .sort((a, b) => b.n - a.n)[0];
-      return {
-        type: "Feature" as const,
-        geometry: { type: "Point" as const, coordinates: best.s.xy },
-        properties: {
-          id: best.s.id,
-          color: color(best.n),
-          inside: !!corridor && !editing && g.some((s) => corridor.has(s.id)),
-          outside: !!corridor && !editing && !g.some((s) => corridor.has(s.id)),
-        },
-      };
-    });
+    const features = coordinates
+      .filter(({ best }) => !allowed || allowed.has(best.s.id))
+      .map(({ g, best }) => {
+        const index = legend.index(best.n);
+        const inside =
+          !!corridor && !editing && g.some((s) => corridor.has(s.id));
+        return {
+          type: "Feature" as const,
+          geometry: { type: "Point" as const, coordinates: best.s.xy },
+          properties: {
+            id: best.s.id,
+            color: color(best.n),
+            inside,
+            index,
+            factor: (legend.factor(index) * style.size) / 100,
+            stroke: style.stroke,
+            outline: style.outline,
+            opacity:
+              (style.opacity / 100) *
+              (corridor && !editing && !inside ? 0.25 : 1),
+          },
+        };
+      });
     source.setData({
       type: "FeatureCollection",
       features: visible ? features : [],
     });
-  }, [ready, analyte, year, visible, corridor, editing]);
+  }, [ready, coordinates, legend, allowed, visible, corridor, editing]);
   useEffect(() => {
-    if (!ready || !site || !visible) return;
+    if (!ready) return;
+    for (const prop of ["circle-opacity", "circle-stroke-opacity"] as const)
+      map.current!.setPaintProperty(
+        "dots",
+        prop,
+        hover === null || active !== null
+          ? ["get", "opacity"]
+          : ["case", ["==", ["get", "index"], hover], 1, 0.12],
+      );
+  }, [ready, hover, active]);
+  useEffect(() => {
+    if (!ready || !site || !visible || filtered) return;
     const el = document.createElement("div");
     el.className = "selected";
     const pin = new maplibre.Marker({ element: el })
@@ -631,7 +747,7 @@ function App() {
     return () => {
       pin.remove();
     };
-  }, [ready, site, visible]);
+  }, [ready, site, visible, filtered]);
   const matches = search
     ? [...sites.values()]
         .filter((s) =>
@@ -648,7 +764,10 @@ function App() {
           <button
             key={a}
             className={a === analyte ? "active" : ""}
-            onClick={() => setAnalyte(a)}
+            onClick={() => {
+              setAnalyte(a);
+              isolate(null);
+            }}
           >
             {a}
           </button>
@@ -659,7 +778,10 @@ function App() {
         <select
           aria-label="Sampling year"
           value={year}
-          onChange={(e) => setYear(e.target.value)}
+          onChange={(e) => {
+            setYear(e.target.value);
+            isolate(null);
+          }}
         >
           {[
             "All years",
@@ -674,6 +796,8 @@ function App() {
   const clamp = (x: number) => divide(Math.max(30, Math.min(70, x)));
   const stacked = () => window.matchMedia("(max-width: 760px)").matches;
   const snapshot: Snapshot = {
+    style,
+    isolate: active,
     name: sectionName,
     line,
     radius,
@@ -685,6 +809,8 @@ function App() {
     year,
   };
   function openSaved(next: Snapshot | null) {
+    isolate(next?.isolate ?? null);
+    changeStyle(next?.style ?? initialStyle);
     point(undefined);
     toggle(false);
     show(true);
@@ -798,7 +924,12 @@ function App() {
           <ExternalLink size={14} />
         </a>
       </header>
-      <main className={split ? "split" : ""}>
+      <main
+        className={(split ? "split " : "") + (full ? "fullPane" : "")}
+        style={
+          { "--pane": pane ? pane + "vw" : undefined } as React.CSSProperties
+        }
+      >
         {split && (
           <div className="syncbar">
             {chemistry}
@@ -877,8 +1008,8 @@ function App() {
           {three && (
             <div className="scene">
               <Globe
-                surfaceSites={surfaceSites}
-                screens={screens}
+                surfaceSites={shownSurface}
+                screens={shownScreens}
                 transect={line}
                 corridor={editing ? undefined : corridor}
                 site={id}
@@ -895,8 +1026,8 @@ function App() {
                 measured={measured}
                 width={width}
                 alpha={alpha}
-                missing={missing}
-                censored={censored}
+                missing={missing || active === labels.length - 1}
+                censored={censored || active === labels.length - 2}
                 markers={markers}
                 grid={grid}
                 water={waters}
@@ -1027,7 +1158,8 @@ function App() {
                     <label>
                       <input
                         type="checkbox"
-                        checked={missing}
+                        checked={missing || active === labels.length - 1}
+                        disabled={active === labels.length - 1}
                         onChange={(e) => setMissing(e.target.checked)}
                       />{" "}
                       Show missing results
@@ -1035,7 +1167,8 @@ function App() {
                     <label>
                       <input
                         type="checkbox"
-                        checked={censored}
+                        checked={censored || active === labels.length - 2}
+                        disabled={active === labels.length - 2}
                         onChange={(e) => setCensored(e.target.checked)}
                       />{" "}
                       Include non-detects
@@ -1069,23 +1202,44 @@ function App() {
               <strong>
                 Peak {analyte} <small>µmol/L</small>
               </strong>
-              {labels.map((l, i) => (
-                <div className="legend" key={l}>
-                  <i style={{ background: colors[i] }} />
-                  {l}
-                </div>
-              ))}
+              <Symbology
+                key={analyte + "-" + year + "-" + sectionName}
+                style={style}
+                change={(v) => {
+                  if (
+                    v.method !== style.method ||
+                    v.classes !== style.classes ||
+                    v.threshold !== style.threshold ||
+                    v.custom !== style.custom
+                  )
+                    isolate(null);
+                  changeStyle(v);
+                }}
+                scale={legend}
+                active={active}
+                isolate={(i) => {
+                  isolate(i);
+                  highlight(null);
+                  if (i !== null) {
+                    point(undefined);
+                    if (view === "Underground") camera("Oblique");
+                  }
+                }}
+                highlight={highlight}
+              />
               <p>
                 {three
                   ? split
                     ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Network and Oblique."
-                    : "Peak per interval · blue water levels"
+                    : "Counts use coordinate peaks. Symbols show individual intervals. Water levels are blue."
                   : "Highest detection across all depths at each coordinate."}
               </p>
               <hr />
               <div className="count">
                 <MapPin />
-                1,735 sites · 376 coordinates
+                {(allowed?.size ?? sites.size).toLocaleString()} sites ·{" "}
+                {active === null ? groups.size : legend.counts[active]}{" "}
+                coordinates
               </div>
             </>
           )}
@@ -1135,15 +1289,75 @@ function App() {
         </div>
         {error && <div className="error">{error}</div>}
         {site && (!editing || split) && (!split || details) && (
-          <section key={String(site.xy)} className="info">
+          <section
+            key={String(site.xy)}
+            className={
+              "info" + (expanded ? " wide" : "") + (full ? " fullscreen" : "")
+            }
+          >
+            {!full && (
+              <button
+                className="grip"
+                aria-label="Resize inspector"
+                title="Drag to resize · double-click to reset"
+                onDoubleClick={() => resizePane(0)}
+                onPointerDown={(e) =>
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                }
+                onPointerMove={(e) => {
+                  if (e.currentTarget.hasPointerCapture(e.pointerId))
+                    resizePane(
+                      Math.min(
+                        60,
+                        Math.max(
+                          25,
+                          ((innerWidth - e.clientX - (split ? 0 : 20)) * 100) /
+                            innerWidth,
+                        ),
+                      ),
+                    );
+                }}
+                onKeyDown={(e) => {
+                  if (["ArrowLeft", "ArrowRight"].includes(e.key))
+                    resizePane(
+                      Math.max(
+                        25,
+                        Math.min(
+                          60,
+                          (pane || 30) + (e.key === "ArrowLeft" ? 5 : -5),
+                        ),
+                      ),
+                    );
+                }}
+              />
+            )}
             <div className="row">
               <strong>
                 <MapPin />
                 {kinds[site.type]}
               </strong>
+              {!full && (
+                <button
+                  title={pane ? "Compact inspector" : "Expand inspector"}
+                  aria-label={pane ? "Compact inspector" : "Expand inspector"}
+                  onClick={() => resizePane(pane ? 0 : 43)}
+                >
+                  {pane ? <PanelRightClose /> : <PanelRightOpen />}
+                </button>
+              )}
+              <button
+                title={full ? "Exit full screen" : "Full screen inspector"}
+                aria-label={full ? "Exit full screen" : "Full screen inspector"}
+                onClick={() => fullscreen(!full)}
+              >
+                {full ? <Minimize /> : <Maximize />}
+              </button>
               <button
                 aria-label="Close inspector"
-                onClick={() => (split ? inspect(false) : choose())}
+                onClick={() => {
+                  fullscreen(false);
+                  split ? inspect(false) : choose();
+                }}
               >
                 <X />
               </button>
@@ -1183,51 +1397,64 @@ function App() {
                   </button>
                 </p>
               )}
-            <Profile
-              site={site}
-              depth={depth}
-              filter={filter}
-              year={year}
-              onPick={(s, d) => {
-                select(s.id);
-                setIntervalId(d);
-              }}
-            />
-            <hr />
-            <div className="row">
-              <strong>
-                <FlaskConical />
-                {title}
-              </strong>
-              <small>{history.length} results</small>
-            </div>
-            {latest ? (
-              <>
-                <h1>
-                  {latest.reported} <small>µmol/L</small>
-                </h1>
-                <small>Latest result {format(latest.sampled)}</small>
-                <Chart rows={history} />
-                {history.some((r) => r.upper_bound !== null) && (
-                  <p>○ Open circles show reporting limits.</p>
-                )}
-                <details>
-                  <summary>Sample records</summary>
-                  {history
-                    .slice()
-                    .reverse()
-                    .map((r) => (
-                      <p key={r.sample_id}>
-                        {r.sampled} · {r.reported} µmol/L
-                        <br />
-                        Sample {r.sample_id}
-                      </p>
-                    ))}
-                </details>
-              </>
-            ) : (
-              <p>No {analyte} result for this selection.</p>
+            {filtered && (
+              <button className="restore" onClick={() => isolate(null)}>
+                Outside legend filter · Show all
+              </button>
             )}
+            <div className="siteBody">
+              <div>
+                <Profile
+                  color={color}
+                  site={site}
+                  depth={depth}
+                  filter={filter}
+                  year={year}
+                  onPick={(s, d) => {
+                    select(s.id);
+                    setIntervalId(d);
+                  }}
+                />
+              </div>
+              <div>
+                <hr />
+                <div className="row">
+                  <strong>
+                    <FlaskConical />
+                    {title}
+                  </strong>
+                  <small>{history.length} results</small>
+                </div>
+                {latest ? (
+                  <>
+                    <h1>
+                      {latest.reported} <small>µmol/L</small>
+                    </h1>
+                    <small>Latest result {format(latest.sampled)}</small>
+                    {expanded && <Stats rows={history} />}
+                    <Chart rows={history} />
+                    {history.some((r) => r.upper_bound !== null) && (
+                      <p>○ Open circles show reporting limits.</p>
+                    )}
+                    <details>
+                      <summary>Sample records</summary>
+                      {history
+                        .slice()
+                        .reverse()
+                        .map((r) => (
+                          <p key={r.sample_id}>
+                            {r.sampled} · {r.reported} µmol/L
+                            <br />
+                            Sample {r.sample_id}
+                          </p>
+                        ))}
+                    </details>
+                  </>
+                ) : (
+                  <p>No {analyte} result for this selection.</p>
+                )}
+              </div>
+            </div>
           </section>
         )}
         {section && (
@@ -1237,7 +1464,7 @@ function App() {
             changePins={setPins}
             changeSettings={setSettings}
             saved={setSectionName}
-            rows={included}
+            rows={sectionRows}
             length={projected.length}
             nearest={Math.min(...projected.rows.map((s) => s.offset))}
             radius={radius}
@@ -1250,6 +1477,9 @@ function App() {
             analyte={analyte}
             colors={colors}
             labels={labels}
+            factors={labels.map((_, i) => legend.factor(i))}
+            locationClass={active === null ? undefined : labels[active]}
+            clearClass={() => isolate(null)}
             selected={depth}
             close={() => showSection(false)}
             edit={

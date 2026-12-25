@@ -23,6 +23,8 @@ export const defaults = {
 };
 export type Settings = typeof defaults;
 export type Snapshot = {
+  style?: import("./Symbology").Style;
+  isolate?: number | null;
   name: string;
   line: XY[];
   radius: number;
