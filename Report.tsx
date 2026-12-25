@@ -79,7 +79,7 @@ function layout(host: HTMLElement, p: Props, title: string) {
       svg,
       1110,
       54,
-      "OSG    /    CAPE COD, MA    /    A – B",
+      "SiteLens    /    CAPE COD, MA    /    A – B",
       18,
       true,
       "#007974",

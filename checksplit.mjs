@@ -31,7 +31,8 @@ await p.evaluate(() => {
     return original.apply(this, args);
   };
 });
-await p.mouse.click(256, 369);
+const box = await p.locator("#map").boundingBox();
+await p.mouse.click(box.x + box.width / 2 - 24, box.y + box.height / 2 - 111);
 await p.waitForFunction(
   (name) => document.querySelector(".info h2")?.innerText !== name,
   before,
@@ -85,7 +86,7 @@ await click("3D");
 await click("Split");
 await p.locator(".selected").waitFor();
 await click("2D");
-await click("Map layers");
+
 assert.equal(await p.getByLabel("Sampling year").inputValue(), "1995");
 assert.deepEqual(errors, []);
 await b.close();

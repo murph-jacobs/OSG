@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FolderOpen, Save, Trash2, X } from "lucide-react";
 import type { XY } from "./sectionData";
 import "./annotations.css";
@@ -82,7 +82,7 @@ export function Library({
         "Cannot read this browser’s storage. Saved sections are unavailable.",
       );
     }
-    dialog.current!.showModal();
+    dialog.current?.showModal();
   }
   function write(remove?: string) {
     const title = name.trim();
@@ -108,12 +108,95 @@ export function Library({
         key,
         JSON.stringify([next, ...current.filter((s) => s.name !== title)]),
       );
-      dialog.current!.close();
+      dialog.current?.close();
       open(next);
     } catch {
       warn("Unable to save. Check browser storage and available space.");
     }
   }
+  useEffect(() => {
+    if (!saveOnly) start();
+  }, [saveOnly, snapshot.name]);
+  const form = snapshot.line.length > 0 && (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        write();
+      }}
+    >
+      <label>
+        Transect name
+        <input
+          required
+          maxLength={80}
+          value={name}
+          placeholder="e.g. North field A–B"
+          onChange={(e) => {
+            rename(e.target.value);
+            confirm("");
+          }}
+        />
+      </label>
+      <button className="sectPrimary" disabled={!name.trim()}>
+        {pending === "replace" ? "Confirm replacement" : "Save transect"}
+      </button>
+    </form>
+  );
+  if (!saveOnly)
+    return (
+      <div className="library inlineLibrary">
+        {error && <p role="alert">{error}</p>}
+        {form}{" "}
+        {snapshot.line.length > 0 && (
+          <p>
+            Opening another section or starting a new line replaces unsaved
+            changes. Save first to keep them.
+          </p>
+        )}
+        {snapshot.line.length > 0 && (
+          <button
+            onClick={() => {
+              dialog.current?.close();
+              open(null);
+            }}
+          >
+            Draw new transect
+          </button>
+        )}
+        <hr />
+        <strong>Saved transects</strong>
+        {!list.length && !error && (
+          <p>
+            No saved transects yet. Draw a line and choose Save in the section.
+          </p>
+        )}
+        {list.map((s) => (
+          <div className="savedItem" key={s.name}>
+            <button
+              onClick={() => {
+                dialog.current?.close();
+                open(s);
+              }}
+            >
+              <strong>{s.name}</strong>
+              <small>
+                ±{s.radius} m · {s.analyte} · {s.year} · {s.pins.length} pinned
+              </small>
+            </button>
+            <button
+              aria-label={"Delete " + s.name}
+              onClick={() =>
+                pending === "remove:" + s.name
+                  ? write(s.name)
+                  : confirm("remove:" + s.name)
+              }
+            >
+              {pending === "remove:" + s.name ? "Confirm delete" : <Trash2 />}
+            </button>
+          </div>
+        ))}
+      </div>
+    );
   return (
     <>
       <button
@@ -145,85 +228,7 @@ export function Library({
           and callout layout.
         </p>
         {error && <p role="alert">{error}</p>}
-        {snapshot.line.length > 0 && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              write();
-            }}
-          >
-            <label>
-              Transect name
-              <input
-                required
-                maxLength={80}
-                value={name}
-                placeholder="e.g. North field A–B"
-                onChange={(e) => {
-                  rename(e.target.value);
-                  confirm("");
-                }}
-              />
-            </label>
-            <button className="sectPrimary" disabled={!name.trim()}>
-              {pending === "replace" ? "Confirm replacement" : "Save transect"}
-            </button>
-          </form>
-        )}
-        {!saveOnly && (
-          <>
-            {snapshot.line.length > 0 && (
-              <p>
-                Opening another section or starting a new line replaces unsaved
-                changes. Save first to keep them.
-              </p>
-            )}
-            <button
-              onClick={() => {
-                dialog.current?.close();
-                open(null);
-              }}
-            >
-              Draw new transect
-            </button>
-            {!list.length && !error && (
-              <p>
-                No saved transects yet. Draw a line and choose Save in the
-                section.
-              </p>
-            )}
-            {list.map((s) => (
-              <div className="savedItem" key={s.name}>
-                <button
-                  onClick={() => {
-                    dialog.current?.close();
-                    open(s);
-                  }}
-                >
-                  <strong>{s.name}</strong>
-                  <small>
-                    ±{s.radius} m · {s.analyte} · {s.year} · {s.pins.length}{" "}
-                    pinned
-                  </small>
-                </button>
-                <button
-                  aria-label={"Delete " + s.name}
-                  onClick={() =>
-                    pending === "remove:" + s.name
-                      ? write(s.name)
-                      : confirm("remove:" + s.name)
-                  }
-                >
-                  {pending === "remove:" + s.name ? (
-                    "Confirm delete"
-                  ) : (
-                    <Trash2 />
-                  )}
-                </button>
-              </div>
-            ))}
-          </>
-        )}
+        {form}{" "}
       </dialog>
     </>
   );

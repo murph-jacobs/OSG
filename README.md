@@ -1,8 +1,8 @@
-# OSG | Open Source Geospatial
+# SiteLens | One site. Multiple perspectives.
 
 **An experimental environmental data command center, above and below ground.**
 
-OSG is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
+SiteLens is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
 
 **Status:** The Cape Cod 2D and 3D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
 
@@ -135,7 +135,7 @@ wheel to zoom, and drag to pan. Start at 6× vertical exaggeration and
 53% terrain opacity. Use 100% for surface inspection. Pick a screen to
 update the profile. Selecting a row keeps the free camera in place. Site, interval,
 analyte and year carry between views. The 3D scale and opacity controls
-are in Map layers.
+are in **Map**.
 The five sites without measured intervals have surface markers only.
 Run `node check3.mjs` against the development server for a 3D round trip.
 
@@ -185,16 +185,25 @@ of chemistry. The Measured lengths option draws cylinders between the actual end
 with exaggerated widths. Both modes use midpoint markers beyond 2.8 km.
 Grid labels show local NGVD29 elevations in meters.
 
+### Workspace navigation
+
+Choose Map, Filters, Sections or Views along the left edge (bottom on
+phones). Select the same tool to collapse it. Use **Focus** or F to
+temporarily hide the panels, / to search and Escape to close a panel.
+The top bar keeps the analyte and year available in all map modes.
+**Clear all** resets data filters while preserving symbology. SiteLens
+retains the original OSG URL and browser storage keys for saved work.
+
 ### Draw a transect
 
-In 2D or Split, choose **Draw transect**, then click the map from A to B.
+In 2D or Split, choose **Sections → Draw transect**, then click the map from A to B.
 Continue clicking to extend the line. The distance is the sum of horizontal
 segment lengths in meters. Drag a point to move it, click a point to
 remove it or use **+** to insert a bend. Undo removes the last point.
 Choose **Done** to keep the line or **Cancel** to discard edits.
 **Edit transect** reopens the line and **Clear** removes it.
 Drafts survive view changes but are lost on reload. Choose **Save** in the
-section and enter a name. **Transects** on the map reopens saved sections
+section and enter a name. **Sections** on the map reopens saved sections
 with their corridor, filters, layer settings and pinned results. Save again
 after edits. A different name creates a copy. Storage is local to this
 browser and site. Clearing site data removes saved sections.
@@ -210,7 +219,7 @@ Drag the box header or the bend in its leader. **Auto arrange** resets
 manual placements and looks for open space. Crowded plots may still have
 overlap. Narrow the corridor or pin fewer locations for a clearer plot.
 
-**Done** opens the full-screen cross section. Reopen it with **Section**.
+**Done** opens the full-screen cross section. Reopen it with **Sections → Open cross section**.
 The default corridor reaches 100 m on either side, with rounded ends.
 Each sampling interval projects once to its closest segment using a local
 east/north approximation. Distance from A accumulates along the line.
@@ -271,7 +280,7 @@ Chromium installed to exercise both downloads.
 
 ### Map symbology and site exploration
 
-Open **Map layers → Symbology** to vary color, size, or both. Choose a
+Open **Map → Symbology** to vary color, size, or both. Choose a
 palette or edit individual swatches. Size, opacity, and outline sliders
 style the 2D map. Relative class sizes and colors also apply to individual
 intervals in Cesium and the section plot and its reports.
@@ -298,7 +307,7 @@ development server running to exercise classification and saved reports.
 
 ### Depth bands and saved views
 
-Open **Map layers → Depth filter**. Choose feet below local ground (positive
+Open **Filters → Depth filter**. Choose feet below local ground (positive
 down) or meters of elevation relative to NGVD29 (positive up). Drag the
 bounds or type an exact value and press Enter. Any interval touching the
 closed band qualifies. Equal bounds select a plane. Geometry stays at its
@@ -312,9 +321,9 @@ class isolation. Reset filters restores all years, depths and locations,
 leaving the analyte, camera and symbology in place. Transects and exported
 reports include the current band.
 
-Use **Map layers → Views** to name and restore a camera, selection, layout,
+Use **Views** to name and restore a camera, selection, layout,
 basemap, analyte, period, band and symbology. Views are local to this browser
-and site. Save transect geometry and annotations separately in Transects.
+and site. Save transect geometry and annotations separately in Sections.
 Run `node checkdepth.mjs` and `node checkviews.mjs` against the local dev
 server to compare counts with source intervals and verify camera restoration.
 

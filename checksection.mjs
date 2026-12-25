@@ -12,6 +12,7 @@ p.on("pageerror", (e) => {
 });
 await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
 const click = (label) => p.getByText(label, { exact: true }).first().click();
+await openTool("Sections");
 await click("Draw transect");
 await p.mouse.click(760, 230);
 await p.mouse.click(720, 453);
@@ -72,10 +73,17 @@ assert.ok(
 );
 await click("Show on map");
 assert.equal(await p.locator(".info h2").innerText(), site);
-await click("Section");
+await openTool("Sections");
+await click("Open cross section");
 await dialog.waitFor();
 await p.keyboard.press("Escape");
 await dialog.waitFor({ state: "detached" });
 assert.deepEqual(errors, []);
 await b.close();
 console.log("Section passed");
+
+async function openTool(name) {
+  const button = p.locator(".rail").getByRole("button", { name, exact: true });
+  if ((await button.getAttribute("aria-pressed")) !== "true")
+    await button.click();
+}

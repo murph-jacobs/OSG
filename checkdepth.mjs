@@ -18,6 +18,7 @@ const data = JSON.parse(
 );
 p.setDefaultTimeout(15000);
 await p.locator(".selected").waitFor();
+await openTool("Filters");
 await click("Depth filter");
 const axis = p.getByLabel("Depth reference");
 async function band(name, lo, hi) {
@@ -51,18 +52,16 @@ await band("depth", 109, 111);
 await band("elevation", -10, 5);
 await p.getByLabel("Sampling year").selectOption("2016");
 await p.screenshot({ path: "/tmp/depthdesk.png" });
-await click("Views");
+await openTool("Views");
 await p.getByLabel("View name").fill("Plume test");
 await click("Save view");
 await p.locator(".views .savedItem").waitFor();
 await p.reload();
-await click("Views");
+await openTool("Views");
 await p.locator(".views .savedItem button").first().click();
-await p.locator(".filterFlag").waitFor();
-assert.match(
-  await p.locator(".filterFlag").innerText(),
-  /2016 · -10 to 5 m NGVD29/,
-);
+await p.locator(".chip").waitFor();
+assert.match(await p.locator(".chip").innerText(), /-10 to 5 m NGVD29/);
+await openTool("Sections");
 await click("Draw transect");
 await p.mouse.click(760, 230);
 await p.mouse.click(720, 453);
@@ -77,11 +76,19 @@ await click("Back to section");
 await click("Back to map");
 await p.setViewportSize({ width: 390, height: 844 });
 await p.reload();
-await click("Map layers");
+
+await openTool("Filters");
 await click("Depth filter");
 await band("depth", 20, 60);
 await p.screenshot({ path: "/tmp/depthmobile.png" });
+await openTool("Filters");
 await click("Reset filters");
 assert.equal(await axis.inputValue(), "all");
 assert.deepEqual(errors, []);
 await b.close();
+
+async function openTool(name) {
+  const button = p.locator(".rail").getByRole("button", { name, exact: true });
+  if ((await button.getAttribute("aria-pressed")) !== "true")
+    await button.click();
+}

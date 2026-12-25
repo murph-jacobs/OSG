@@ -1,3 +1,5 @@
+import { Bookmark, Route, Scan, ScanLine, HelpCircle } from "lucide-react";
+
 import {
   Depth,
   Views,
@@ -38,6 +40,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 import "./explore.css";
+import "./shell.css";
 import { classify, initialStyle, Symbology } from "./Symbology";
 import {
   Maximize,
@@ -352,6 +355,18 @@ function App() {
     three = layout !== "2D",
     planar = layout !== "3D";
   const [linked, link] = useState(true);
+  const tools = ["Map", "Filters", "Sections", "Views"] as const;
+  const [tool, setTool] = useState<(typeof tools)[number]>(() => {
+    try {
+      return (
+        tools.find((t) => t === localStorage.getItem("sitelens.tool")) ?? "Map"
+      );
+    } catch {
+      return "Map";
+    }
+  });
+  const [quiet, setQuiet] = useState(false);
+  const help = useRef<HTMLDialogElement>(null);
   const [details, inspect] = useState(innerWidth >= 1100);
   const [ratio, divide] = useState(50);
   const [aim, point] = useState<{
@@ -379,7 +394,15 @@ function App() {
     [search, setSearch] = useState(""),
     [visible, show] = useState(true),
     [sat, setSat] = useState(true),
-    [open, toggle] = useState(innerWidth > 760),
+    [open, toggle] = useState(() => {
+      try {
+        return (
+          innerWidth > 760 && localStorage.getItem("sitelens.tool") !== "closed"
+        );
+      } catch {
+        return innerWidth > 760;
+      }
+    }),
     [ready, loaded] = useState(false),
     [error, warn] = useState("");
   const [sectionName, setSectionName] = useState("");
@@ -407,6 +430,42 @@ function App() {
     [included, line],
   );
   const [editing, edit] = useState(false);
+  const panel = open && !quiet && !editing;
+  function activate(next: typeof tool) {
+    setQuiet(false);
+    setTool(next);
+    const expand = quiet || !open || next !== tool;
+    toggle(expand);
+    try {
+      localStorage.setItem("sitelens.tool", expand ? next : "closed");
+    } catch {}
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        editing ||
+        document.querySelector(".fullscreen") ||
+        document.querySelector("dialog[open]") ||
+        (e.target as Element)?.closest("input,select,textarea")
+      )
+        return;
+      if (e.key === "Escape") {
+        if (quiet) setQuiet(false);
+        else if (!aim?.spotlight) toggle(false);
+      }
+      if (e.key.toLowerCase() === "f") setQuiet((v) => !v);
+      if (e.key === "/") {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>(".search input")?.focus();
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [quiet, editing, aim]);
+
   const map = useRef<maplibre.Map | null>(null);
   const site = sites.get(id);
   const depth =
@@ -561,7 +620,8 @@ function App() {
         },
         { fromViewer: true },
       );
-    if (split || innerWidth <= 760) toggle(false);
+    if (split || innerWidth < 1120) toggle(false);
+    setQuiet(false);
   }
   // MapLibre installs listeners once. Always use the current year and analyte.
   const pickMap = useRef<(s: Site) => void>(() => {});
@@ -579,12 +639,13 @@ function App() {
         { center: s.xy, duration: 300 },
         { fromViewer: true },
       );
-    if (split || innerWidth <= 760) toggle(false);
+    if (split || innerWidth < 1120) toggle(false);
+    setQuiet(false);
   }
   useEffect(() => {
     const m = map.current;
-    if (!split || !ready || !m) return;
-    const resize = new ResizeObserver(() => m.resize());
+    if (!ready || !m) return;
+    const resize = new ResizeObserver(() => m.resize({ fromViewer: true }));
     resize.observe(m.getContainer());
     // Follow gestures at the user's current 3D scale. Camera moves caused
     // by search, resize or a 3D pick must never echo back into Cesium.
@@ -602,11 +663,21 @@ function App() {
       lastCenter = center;
       const zoomFactor = 2 ** (lastZoom - current);
       lastZoom = current;
-      if (linked && view !== "Underground" && !("fromViewer" in e)) {
+      if (
+        split &&
+        linked &&
+        view !== "Underground" &&
+        !("fromViewer" in e) &&
+        !(
+          "originalEvent" in e &&
+          e.originalEvent instanceof Event &&
+          e.originalEvent.type === "resize"
+        )
+      ) {
         point({ xy: center.toArray(), zoomFactor });
       }
     };
-    m.on("move", track);
+    if (split) m.on("move", track);
     return () => {
       resize.disconnect();
       m.off("move", track);
@@ -799,7 +870,6 @@ function App() {
   const chemistry = (
     <>
       {" "}
-      {!split && <div className="label">Analyte</div>}
       <div className="tabs">
         {["nitrate", "chloride"].map((a) => (
           <button
@@ -815,7 +885,6 @@ function App() {
         ))}
       </div>
       <label>
-        {!split && "Sampling year"}
         <select
           aria-label="Sampling year"
           value={year}
@@ -934,9 +1003,11 @@ function App() {
     year,
   };
   function openSaved(next: Snapshot | null) {
-    if (next) setBand(next.band);
-    isolate(next?.isolate ?? null);
-    changeStyle(next?.style ?? initialStyle);
+    if (next) {
+      setBand(next.band);
+      isolate(next.isolate ?? null);
+      changeStyle(next.style ?? initialStyle);
+    }
     point(undefined);
     toggle(false);
     show(true);
@@ -969,7 +1040,9 @@ function App() {
       <header>
         <b className="brand">
           <Layers size={31} />
-          OSG
+          <span>
+            Site<em>Lens</em>
+          </span>
         </b>
         <span className="project">
           Cape Cod <small>Massachusetts</small>
@@ -1005,12 +1078,6 @@ function App() {
             </button>
           ))}
         </div>
-        {!!line.length && !editing && (
-          <button className="viewSection" onClick={() => showSection(true)}>
-            Section
-          </button>
-        )}
-        {!editing && <Library snapshot={snapshot} open={openSaved} />}
         <div className="search">
           <Search />
           <input
@@ -1049,44 +1116,146 @@ function App() {
           USGS data
           <ExternalLink size={14} />
         </a>
+        <button
+          className="helpBtn"
+          aria-label="Help"
+          onClick={() => help.current?.showModal()}
+        >
+          <HelpCircle />
+        </button>
       </header>
+      <dialog ref={help} className="library helpSheet">
+        <div className="row">
+          <strong>SiteLens</strong>
+          <button onClick={() => help.current?.close()} aria-label="Close help">
+            <X />
+          </button>
+        </div>
+        <h2>One site. Multiple perspectives.</h2>
+        <p>
+          Choose a location to inspect its depths and chemistry. Use Split to
+          see the selected interval in 3D.
+        </p>
+        <p>
+          <b>Map</b> controls symbols and visibility. <b>Filters</b> selects
+          depth or elevation. Change analyte and year above the map.
+        </p>
+        <p>
+          <b>Sections</b> lets you draw, reopen and report a transect.{" "}
+          <b>Views</b> saves cameras and filters locally in this browser.
+        </p>
+        <p>Press F to focus the map, / to search and Esc to close a panel.</p>
+        <a
+          href="https://doi.org/10.5066/F7DN448N"
+          target="_blank"
+          rel="noreferrer"
+        >
+          USGS Cape Cod data · v1.1
+        </a>
+      </dialog>
       <main
-        className={(split ? "split " : "") + (full ? "fullPane" : "")}
+        className={[
+          "workspace",
+          split ? "split" : "",
+          full ? "fullPane" : "",
+          panel ? "hasPanel" : "",
+          quiet ? "quiet" : "",
+          editing ? "sketch" : "",
+        ].join(" ")}
         style={
           { "--pane": pane ? pane + "vw" : undefined } as React.CSSProperties
         }
       >
-        {split && (
-          <div className="syncbar">
-            {chemistry}
+        <div className="syncbar">
+          {chemistry}
+          {band && (
             <button
-              aria-pressed={linked}
-              aria-label="Link cameras"
-              title="Follow 2D navigation in 3D and center picks across views. Underground stays on its interval."
-              onClick={() => {
-                link(!linked);
-                point(undefined);
-                if (!linked && site && view !== "Underground")
-                  point({ xy: site.xy });
-              }}
+              className="chip"
+              title="Clear depth band"
+              onClick={() => slice()}
             >
-              {linked ? <Link2 /> : <Link2Off />}
-              <span>{linked ? "Cameras linked" : "Link cameras"}</span>
+              {bandLabel(band)} ×
             </button>
-            {site && (
+          )}
+          {active !== null && (
+            <button
+              className="chip"
+              title="Show all classes"
+              onClick={() => isolate(null)}
+            >
+              {labels[active]} ×
+            </button>
+          )}
+          {!visible && (
+            <button className="chip" onClick={() => show(true)}>
+              Show network
+            </button>
+          )}
+          {summary && (
+            <button className="resetAll" onClick={resetFilters}>
+              Clear all
+            </button>
+          )}
+          {split && (
+            <>
               <button
-                className="summary"
-                aria-label={"Details for " + site.name}
-                aria-expanded={details}
-                onClick={() => inspect(!details)}
+                aria-pressed={linked}
+                aria-label="Link cameras"
+                title="Follow 2D navigation in 3D and center picks across views. Underground stays on its interval."
+                onClick={() => {
+                  link(!linked);
+                  point(undefined);
+                  if (!linked && site && view !== "Underground")
+                    point({ xy: site.xy });
+                }}
               >
-                <MapPin />
-                <span>{site.name}</span>
-                <ChevronDown />
+                {linked ? <Link2 /> : <Link2Off />}
+                <span>{linked ? "Cameras linked" : "Link cameras"}</span>
               </button>
-            )}
-          </div>
-        )}
+              {site && (
+                <button
+                  className="summary"
+                  aria-label={"Details for " + site.name}
+                  aria-expanded={details}
+                  onClick={() => inspect(!details)}
+                >
+                  <MapPin />
+                  <span>{site.name}</span>
+                  <ChevronDown />
+                </button>
+              )}
+            </>
+          )}
+          <small className="totals">
+            {active === null ? coordinates.length : legend.counts[active]}{" "}
+            locations · {shownScreens.length.toLocaleString()} intervals
+          </small>
+        </div>
+        <nav className="rail" aria-label="Workspace">
+          {tools.map((name, i) => {
+            const Icon = [Layers, SlidersHorizontal, Route, Bookmark][i];
+            return (
+              <button
+                key={name}
+                aria-pressed={panel && tool === name}
+                onClick={() => activate(name)}
+              >
+                <Icon />
+                {name}
+              </button>
+            );
+          })}
+          <button
+            className="quietBtn"
+            title="Focus map (F)"
+            aria-label={quiet ? "Exit focus map" : "Focus map"}
+            aria-pressed={quiet}
+            onClick={() => setQuiet(!quiet)}
+          >
+            {quiet ? <ScanLine /> : <Scan />}
+            {quiet ? "Restore" : "Focus"}
+          </button>
+        </nav>
         <div
           className="panes"
           style={{ "--ratio": ratio + "%" } as React.CSSProperties}
@@ -1167,235 +1336,292 @@ function App() {
             </div>
           )}
         </div>
-        <section className={"filters" + (open ? " opened" : "")}>
-          <div className="row">
-            <button aria-expanded={open} onClick={() => toggle(!open)}>
-              <SlidersHorizontal />
-              Map layers <ChevronDown />
-            </button>
-            <button aria-label="Toggle network" onClick={() => show(!visible)}>
-              {visible ? <Eye /> : <EyeOff />}
+        <aside className="toolPanel" hidden={!panel} aria-label={tool}>
+          <div className="panelHead">
+            <strong>
+              {
+                {
+                  Map: "Map display",
+                  Filters: "Data filters",
+                  Sections: "Cross sections",
+                  Views: "Saved views",
+                }[tool]
+              }
+            </strong>
+            <button aria-label="Close panel" onClick={() => activate(tool)}>
+              <X />
             </button>
           </div>
-          {summary && (
+          <div className="toolScroll" hidden={tool !== "Map"}>
             <button
-              className="filterFlag"
-              title="Clear year, depth and class filters and show network"
-              onClick={resetFilters}
+              className="networkSwitch"
+              aria-label="Toggle network"
+              aria-pressed={visible}
+              onClick={() => show(!visible)}
             >
-              {summary} ×
+              <MapPin />
+              Monitoring locations {visible ? <Eye /> : <EyeOff />}
             </button>
-          )}
-          {open && (
-            <>
-              <div className="viewTools">
-                <Views capture={capture} restore={restoreView} />
-                <button
-                  title="Clear year, depth and class filters"
-                  onClick={resetFilters}
-                >
-                  Reset filters
-                </button>
-              </div>
-              {!split && chemistry}
-              <Depth
-                band={band}
-                change={slice}
-                count={shownScreens.length}
-                screens={screens}
-              />
-              <hr />
-              {three && (
-                <div className="controls">
-                  <div className="tabs">
-                    {["Network", "Oblique", "Underground"].map((v) => (
-                      <button
-                        key={v}
-                        disabled={!depth && v === "Underground"}
-                        className={view === v ? "active" : ""}
-                        onClick={() => camera(v)}
-                      >
-                        {v}
-                      </button>
-                    ))}
-                  </div>
+            <hr />
+            {three && (
+              <div className="controls">
+                <div className="tabs">
+                  {["Network", "Oblique", "Underground"].map((v) => (
+                    <button
+                      key={v}
+                      disabled={!depth && v === "Underground"}
+                      className={view === v ? "active" : ""}
+                      onClick={() => camera(v)}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Terrain opacity · {terrain}%
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={terrain}
+                    onChange={(e) => {
+                      if (aim?.spotlight) point(undefined);
+                      fade(+e.target.value);
+                    }}
+                  />
+                </label>
+                <label>
+                  Vertical scale · {scale}×
+                  <input
+                    type="range"
+                    min="1"
+                    max="20"
+                    value={scale}
+                    onChange={(e) => stretch(+e.target.value)}
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={levels}
+                    onChange={(e) => showWater(e.target.checked)}
+                  />{" "}
+                  Water levels · latest per well
+                </label>
+                <label>
+                  Interval display
+                  <select
+                    value={measured ? "length" : "symbol"}
+                    onChange={(e) => setMeasured(e.target.value === "length")}
+                  >
+                    <option value="symbol">Uniform markers</option>
+                    <option value="length">Measured lengths</option>
+                  </select>
+                </label>
+                <p>
+                  {measured
+                    ? "Screen lengths follow the vertical scale."
+                    : "Markers show interval centers."}
+                </p>
+                <label>
+                  Path display
+                  <select
+                    value={pathMode}
+                    onChange={(e) => setPathMode(e.target.value as PathMode)}
+                  >
+                    <option value="uniform">Uniform</option>
+                    <option value="scientific">Scientific</option>
+                    <option value="chemistry">Chemistry only</option>
+                  </select>
+                </label>
+                <p>
+                  {pathMode === "uniform"
+                    ? "Solid guides group depths at each location. They don’t indicate casing."
+                    : pathMode === "scientific"
+                      ? "Solid paths show wells. Dashes group other sampling depths."
+                      : "Sampling intervals shown without paths."}
+                </p>
+                <details className="geometry">
+                  <summary>Well display</summary>
                   <label>
-                    Terrain opacity · {terrain}%
+                    Symbol width · {width}×
+                    <input
+                      type="range"
+                      min=".5"
+                      max="5"
+                      step=".25"
+                      value={width}
+                      onChange={(e) => setWidth(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Path opacity · {alpha}%
                     <input
                       type="range"
                       min="0"
                       max="100"
-                      value={terrain}
-                      onChange={(e) => {
-                        if (aim?.spotlight) point(undefined);
-                        fade(+e.target.value);
-                      }}
-                    />
-                  </label>
-                  <label>
-                    Vertical scale · {scale}×
-                    <input
-                      type="range"
-                      min="1"
-                      max="20"
-                      value={scale}
-                      onChange={(e) => stretch(+e.target.value)}
+                      disabled={pathMode === "chemistry"}
+                      value={alpha}
+                      onChange={(e) => setAlpha(+e.target.value)}
                     />
                   </label>
                   <label>
                     <input
                       type="checkbox"
-                      checked={levels}
-                      onChange={(e) => showWater(e.target.checked)}
+                      checked={missing || active === labels.length - 1}
+                      disabled={active === labels.length - 1}
+                      onChange={(e) => setMissing(e.target.checked)}
                     />{" "}
-                    Water levels · latest per well
+                    Show missing results
                   </label>
                   <label>
-                    Interval display
-                    <select
-                      value={measured ? "length" : "symbol"}
-                      onChange={(e) => setMeasured(e.target.value === "length")}
-                    >
-                      <option value="symbol">Uniform markers</option>
-                      <option value="length">Measured lengths</option>
-                    </select>
+                    <input
+                      type="checkbox"
+                      checked={censored || active === labels.length - 2}
+                      disabled={active === labels.length - 2}
+                      onChange={(e) => setCensored(e.target.checked)}
+                    />{" "}
+                    Include non-detects
                   </label>
-                  <p>
-                    {measured
-                      ? "Screen lengths follow the vertical scale."
-                      : "Markers show interval centers."}
-                  </p>
                   <label>
-                    Path display
-                    <select
-                      value={pathMode}
-                      onChange={(e) => setPathMode(e.target.value as PathMode)}
-                    >
-                      <option value="uniform">Uniform</option>
-                      <option value="scientific">Scientific</option>
-                      <option value="chemistry">Chemistry only</option>
-                    </select>
+                    <input
+                      type="checkbox"
+                      checked={markers}
+                      onChange={(e) => setMarkers(e.target.checked)}
+                    />{" "}
+                    Surface markers
                   </label>
-                  <p>
-                    {pathMode === "uniform"
-                      ? "Solid guides group depths at each location. They don’t indicate casing."
-                      : pathMode === "scientific"
-                        ? "Solid paths show wells. Dashes group other sampling depths."
-                        : "Sampling intervals shown without paths."}
-                  </p>
-                  <details className="geometry">
-                    <summary>Well display</summary>
-                    <label>
-                      Symbol width · {width}×
-                      <input
-                        type="range"
-                        min=".5"
-                        max="5"
-                        step=".25"
-                        value={width}
-                        onChange={(e) => setWidth(+e.target.value)}
-                      />
-                    </label>
-                    <label>
-                      Path opacity · {alpha}%
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        disabled={pathMode === "chemistry"}
-                        value={alpha}
-                        onChange={(e) => setAlpha(+e.target.value)}
-                      />
-                    </label>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={missing || active === labels.length - 1}
-                        disabled={active === labels.length - 1}
-                        onChange={(e) => setMissing(e.target.checked)}
-                      />{" "}
-                      Show missing results
-                    </label>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={censored || active === labels.length - 2}
-                        disabled={active === labels.length - 2}
-                        onChange={(e) => setCensored(e.target.checked)}
-                      />{" "}
-                      Include non-detects
-                    </label>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={markers}
-                        onChange={(e) => setMarkers(e.target.checked)}
-                      />{" "}
-                      Surface markers
-                    </label>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={grid}
-                        onChange={(e) => setGrid(e.target.checked)}
-                      />{" "}
-                      Underground elevation grid
-                    </label>
-                  </details>
-                  <p>
-                    {view === "Underground" && depth
-                      ? "Drag to orbit the interval · scroll to zoom"
-                      : "Drag to pan · scroll to zoom · Ctrl + drag to orbit"}
-                  </p>
-                  <hr />
-                </div>
-              )}
-
-              <strong>
-                Peak {analyte} <small>µmol/L</small>
-              </strong>
-              <Symbology
-                key={analyte + "-" + year + "-" + sectionName}
-                style={style}
-                change={(v) => {
-                  if (
-                    v.method !== style.method ||
-                    v.classes !== style.classes ||
-                    v.threshold !== style.threshold ||
-                    v.custom !== style.custom
-                  )
-                    isolate(null);
-                  changeStyle(v);
-                }}
-                scale={legend}
-                active={active}
-                isolate={(i) => {
-                  isolate(i);
-                  highlight(null);
-                  if (i !== null) {
-                    point(undefined);
-                    if (view === "Underground") camera("Oblique");
-                  }
-                }}
-                highlight={highlight}
-              />
-              <p>
-                {three
-                  ? split
-                    ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Network and Oblique."
-                    : "Counts use coordinate peaks. Symbols show individual intervals. Water levels are blue."
-                  : "Highest detection across included depths at each coordinate."}
-              </p>
-              <hr />
-              <div className="count">
-                <MapPin />
-                {(allowed?.size ?? sites.size).toLocaleString()} sites ·{" "}
-                {active === null ? coordinates.length : legend.counts[active]}{" "}
-                coordinates
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={grid}
+                      onChange={(e) => setGrid(e.target.checked)}
+                    />{" "}
+                    Underground elevation grid
+                  </label>
+                </details>
+                <p>
+                  {view === "Underground" && depth
+                    ? "Drag to orbit the interval · scroll to zoom"
+                    : "Drag to pan · scroll to zoom · Ctrl + drag to orbit"}
+                </p>
+                <hr />
               </div>
-            </>
+            )}
+
+            <strong>
+              Peak {analyte} <small>µmol/L</small>
+            </strong>
+            <Symbology
+              key={analyte + "-" + year + "-" + sectionName}
+              style={style}
+              change={(v) => {
+                if (
+                  v.method !== style.method ||
+                  v.classes !== style.classes ||
+                  v.threshold !== style.threshold ||
+                  v.custom !== style.custom
+                )
+                  isolate(null);
+                changeStyle(v);
+              }}
+              scale={legend}
+              active={active}
+              isolate={(i) => {
+                isolate(i);
+                highlight(null);
+                if (i !== null) {
+                  point(undefined);
+                  if (view === "Underground") camera("Oblique");
+                }
+              }}
+              highlight={highlight}
+            />
+            <p>
+              {three
+                ? split
+                  ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Network and Oblique."
+                  : "Counts use coordinate peaks. Symbols show individual intervals. Water levels are blue."
+                : "Highest detection across included depths at each coordinate."}
+            </p>
+            <hr />
+            <div className="count">
+              <MapPin />
+              {(allowed?.size ?? sites.size).toLocaleString()} sites ·{" "}
+              {active === null ? coordinates.length : legend.counts[active]}{" "}
+              coordinates
+            </div>
+          </div>
+          <div className="toolScroll" hidden={tool !== "Filters"}>
+            <p className="hint">
+              Choose analyte and year in the bar above. Narrow the results by
+              depth or elevation below.
+            </p>
+            <Depth
+              band={band}
+              change={slice}
+              count={shownScreens.length}
+              screens={screens}
+            />
+            <hr />
+            <strong>{shownScreens.length.toLocaleString()} intervals</strong>
+            <p>
+              {bandLabel(band)} · {year}
+            </p>
+            <button className="action" onClick={resetFilters}>
+              Reset filters
+            </button>
+          </div>
+          <div className="toolScroll sections" hidden={tool !== "Sections"}>
+            {line.length > 0 && (
+              <>
+                <strong>{sectionName || "Current transect"}</strong>
+                <p>
+                  {Math.round(projected.length)} m · {sectionRows.length}{" "}
+                  intervals
+                </p>
+                <button className="action" onClick={() => showSection(true)}>
+                  Open cross section
+                </button>
+              </>
+            )}
+            {!planar && (
+              <button className="action" onClick={() => mode("2D")}>
+                Switch to 2D to draw
+              </button>
+            )}
+            <Transect
+              saved={line}
+              radius={radius}
+              save={(path) => {
+                if (!path.length) {
+                  setPins([]);
+                  setSectionName("");
+                  setSettings(defaults);
+                }
+                saveLine(path);
+                showSection(!!path.length);
+                if (path.length) {
+                  point(undefined);
+                  show(true);
+                  toggle(false);
+                }
+              }}
+              map={ready && planar ? map.current : null}
+              editing={editing}
+              edit={edit}
+            />
+
+            {panel && tool === "Sections" && (
+              <Library snapshot={snapshot} open={openSaved} />
+            )}
+          </div>
+          {panel && tool === "Views" && (
+            <div className="toolScroll">
+              <Views capture={capture} restore={restoreView} />
+            </div>
           )}
-        </section>
+        </aside>
         <div className="base">
           <button onClick={() => setSat(!sat)}>
             {sat ? <MapIcon /> : <Satellite />}
@@ -1417,30 +1643,9 @@ function App() {
           >
             <LocateFixed />
           </button>
-          <Transect
-            saved={line}
-            radius={radius}
-            save={(path) => {
-              if (!path.length) {
-                setPins([]);
-                setSectionName("");
-                setSettings(defaults);
-              }
-              saveLine(path);
-              showSection(!!path.length);
-              if (path.length) {
-                point(undefined);
-                show(true);
-                toggle(false);
-              }
-            }}
-            map={ready && planar ? map.current : null}
-            editing={editing}
-            edit={edit}
-          />
         </div>
         {error && <div className="error">{error}</div>}
-        {site && (!editing || split) && (!split || details) && (
+        {site && !quiet && !editing && (!split || details) && (
           <section
             key={String(site.xy)}
             className={

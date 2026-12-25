@@ -25,15 +25,24 @@ for (const view of ["Network", "Oblique"]) {
   const heading = await compass.evaluate((el) => el.style.transform);
   await p.getByTitle("Orbit right").click();
   await p.waitForFunction(
-    (before) => document.querySelector(".orientation span").style.transform !== before,
+    (before) =>
+      document.querySelector(".orientation span").style.transform !== before,
     heading,
   );
   const rotated = await compass.evaluate((el) => el.style.transform);
   const next = p.locator('.ports button[aria-pressed="false"]').first();
   const name = await next.locator("small").innerText();
   await next.click();
-  await p.locator('.ports button[aria-pressed="true"]').filter({ hasText: name }).waitFor();
-  await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await p
+    .locator('.ports button[aria-pressed="true"]')
+    .filter({ hasText: name })
+    .waitFor();
+  await p.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
   assert.equal(await p.locator(".controls .tabs .active").innerText(), view);
   assert.equal(await compass.evaluate((el) => el.style.transform), rotated);
 }
@@ -59,7 +68,10 @@ const paths = p.getByLabel("Path display");
 assert.equal(await paths.inputValue(), "uniform");
 for (const mode of ["scientific", "chemistry", "uniform"]) {
   await paths.selectOption(mode);
-  assert.equal(await p.getByLabel(/Path opacity/).isDisabled(), mode === "chemistry");
+  assert.equal(
+    await p.getByLabel(/Path opacity/).isDisabled(),
+    mode === "chemistry",
+  );
   assert.equal(await p.locator(".info h2").innerText(), record);
   assert.equal(await p.getByLabel("Sampling year").inputValue(), "1995");
 }
@@ -70,7 +82,7 @@ await p.locator(".selected").waitFor({ state: "attached" });
 assert.equal(await p.locator(".info h2").innerText(), record);
 assert.equal(await p.getByLabel("Sampling year").inputValue(), "1995");
 assert.match(
-  await p.locator(".filters .tabs .active").innerText(),
+  await p.locator(".syncbar .tabs .active").innerText(),
   /chloride/i,
 );
 assert.deepEqual(errors, []);

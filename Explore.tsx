@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import type { Screen } from "./Globe";
 import type { Style } from "./Symbology";
 import { Bookmark, X } from "lucide-react";
@@ -150,7 +150,6 @@ export function Views({
   capture: () => BookmarkView;
   restore: (v: BookmarkView) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [items, list] = useState<Entry[]>([]),
     [name, rename] = useState(""),
     [error, warn] = useState("");
@@ -165,101 +164,82 @@ export function Views({
       return false;
     }
   }
+  useEffect(() => {
+    rename("");
+    warn("");
+    try {
+      const data = JSON.parse(localStorage.getItem(storage) ?? "[]");
+      if (!Array.isArray(data)) throw Error();
+      list(data);
+    } catch {
+      warn("Cannot read saved views in this browser.");
+    }
+  }, []);
   return (
-    <>
-      <button
-        className="viewsBtn"
-        title="Save or open a map view"
-        onClick={() => {
-          rename("");
-          warn("");
-          try {
-            const data = JSON.parse(localStorage.getItem(storage) ?? "[]");
-            if (!Array.isArray(data)) throw Error();
-            list(data);
-          } catch {
-            warn("Cannot read saved views in this browser.");
+    <div className="library inlineLibrary views">
+      {" "}
+      <p>
+        Save cameras, filters and symbology in this browser. Save lines and
+        callouts separately in Sections.
+      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const title = name.trim();
+          if (!title) return;
+          if (
+            items.some((i) => i.name === title) &&
+            !confirm("Replace this saved view?")
+          )
+            return;
+          const data = capture();
+          if (data.layout !== "2D" && !data.pose) {
+            warn("Wait for the 3D camera to finish loading.");
+            return;
           }
-          dialog.current!.showModal();
+          if (
+            write([
+              { name: title, data },
+              ...items.filter((i) => i.name !== title),
+            ])
+          )
+            rename("");
         }}
       >
-        <Bookmark />
-        Views
-      </button>
-      <dialog className="library views" aria-label="Saved views" ref={dialog}>
-        <div className="row">
-          <strong>Saved views</strong>
+        <label>
+          View name
+          <input
+            maxLength={64}
+            value={name}
+            onChange={(e) => rename(e.target.value)}
+          />
+        </label>
+        <button disabled={!name.trim()}>Save view</button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {items.map((i) => (
+        <div className="savedItem" key={i.name}>
           <button
-            aria-label="Close views"
-            onClick={() => dialog.current!.close()}
+            onClick={() => {
+              restore(i.data);
+            }}
           >
-            <X />
+            {i.name}
+            <small>
+              {i.data.layout} · {i.data.analyte} · {i.data.year} ·{" "}
+              {bandLabel(i.data.band)}
+            </small>
+          </button>
+          <button
+            onClick={() => {
+              if (confirm("Delete this saved view?"))
+                write(items.filter((v) => v !== i));
+            }}
+          >
+            Delete
           </button>
         </div>
-        <p>
-          Save cameras, filters and symbology in this browser. Save lines and
-          callouts separately in Transects.
-        </p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const title = name.trim();
-            if (!title) return;
-            if (
-              items.some((i) => i.name === title) &&
-              !confirm("Replace this saved view?")
-            )
-              return;
-            const data = capture();
-            if (data.layout !== "2D" && !data.pose) {
-              warn("Wait for the 3D camera to finish loading.");
-              return;
-            }
-            if (
-              write([
-                { name: title, data },
-                ...items.filter((i) => i.name !== title),
-              ])
-            )
-              rename("");
-          }}
-        >
-          <label>
-            View name
-            <input
-              maxLength={64}
-              value={name}
-              onChange={(e) => rename(e.target.value)}
-            />
-          </label>
-          <button disabled={!name.trim()}>Save view</button>
-        </form>
-        {error && <p role="alert">{error}</p>}
-        {items.map((i) => (
-          <div className="savedItem" key={i.name}>
-            <button
-              onClick={() => {
-                restore(i.data);
-                dialog.current!.close();
-              }}
-            >
-              {i.name}
-              <small>
-                {i.data.layout} · {i.data.analyte} · {i.data.year} ·{" "}
-                {bandLabel(i.data.band)}
-              </small>
-            </button>
-            <button
-              onClick={() => {
-                if (confirm("Delete this saved view?"))
-                  write(items.filter((v) => v !== i));
-              }}
-            >
-              Delete
-            </button>
-          </div>
-        ))}
-      </dialog>
-    </>
+      ))}
+    </div>
   );
 }

@@ -64,6 +64,7 @@ await click("chloride");
 assert.equal(await counts(), 376);
 await click("nitrate");
 await p.locator("button.legend").nth(3).click();
+await openTool("Sections");
 await click("Draw transect");
 await p.mouse.click(760, 230);
 await p.mouse.click(720, 453);
@@ -73,7 +74,7 @@ await p.locator(".sectHead .libraryButton").click();
 await p.getByRole("textbox", { name: "Transect name" }).fill("Class test");
 await p.locator(".library[open] form button").click();
 await p.reload();
-await p.locator(".libraryButton").click();
+await openTool("Sections");
 await p.locator(".savedItem button").first().click();
 await click("Report");
 assert.match(
@@ -82,3 +83,9 @@ assert.match(
 );
 assert.deepEqual(errors, []);
 await b.close();
+
+async function openTool(name) {
+  const button = p.locator(".rail").getByRole("button", { name, exact: true });
+  if ((await button.getAttribute("aria-pressed")) !== "true")
+    await button.click();
+}

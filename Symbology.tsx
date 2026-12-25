@@ -155,7 +155,9 @@ export function Symbology({
           onChange={(e) => patch({ [key]: e.target.value, overrides: {} })}
         >
           {options.map((o) => (
-            <option key={o}>{o}</option>
+            <option key={o} value={o}>
+              {o.replace("OSG", "SiteLens")}
+            </option>
           ))}
         </select>
       </label>
