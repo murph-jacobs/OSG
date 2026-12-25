@@ -1,3 +1,10 @@
+import {
+  Library,
+  type Pin,
+  type Snapshot,
+  type Settings,
+} from "./SavedSections";
+import { Callouts, type Source } from "./Callouts";
 import { campaigns, profile, type Reading } from "./sectionProfiles";
 import { useMemo, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -15,6 +22,11 @@ import type { Station } from "./sectionData";
 import "./section.css";
 
 type Props = {
+  snapshot: Snapshot;
+  source: Source;
+  changePins: (pins: Pin[]) => void;
+  changeSettings: React.Dispatch<React.SetStateAction<Settings>>;
+  saved: (name: string) => void;
   rows: Station[];
   length: number;
   nearest: number;
@@ -44,11 +56,15 @@ function ticks(span: number, target: number) {
 export function Section(p: Props) {
   const { length, results } = p;
   const [layers, setLayers] = useState(false);
-  const [terrain, setTerrain] = useState(false);
-  const [groundwater, setGroundwater] = useState(false);
-  const [labels, setLabels] = useState(false);
-  const [missing, setMissing] = useState("Show");
-  const [day, setDay] = useState("");
+  const { pins, settings } = p.snapshot;
+  const { terrain, groundwater, labels, missing, day, height, zoom, metric } =
+    settings;
+  const [annotating, annotate] = useState(false);
+  const [chemistry, configure] = useState("both");
+  const update = (changes: Partial<Settings>) =>
+    p.changeSettings((old) => ({ ...old, ...changes }));
+  const setZoom = (zoom: number) => update({ zoom });
+  const stretch = (height: number) => update({ height });
   const sites = useMemo(
     () => [...new Map(p.rows.map((s) => [s.site_id, s])).values()],
     [p.rows],
@@ -81,8 +97,7 @@ export function Section(p: Props) {
   const viewer = useRef<HTMLDivElement>(null);
   const [expanded, expand] = useState(false);
   const [table, setTable] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [height, stretch] = useState(0);
+
   const [size, resize] = useState([1000, 510]);
   const [hover, preview] = useState<Station>();
   useEffect(() => {
@@ -99,6 +114,25 @@ export function Section(p: Props) {
   }, []);
   const index = rows.findIndex((s) => s.interval_id === p.selected);
   const selected = rows[index];
+  function pin(location: boolean) {
+    if (!selected) return;
+    const id = location
+      ? "location:" + [selected.longitude, selected.latitude].join()
+      : "interval:" + selected.interval_id;
+    const existing = pins.find((v) => v.id === id);
+    const next = {
+      ...existing,
+      id,
+      anchor: selected.interval_id,
+      location,
+      chemistry,
+    };
+    p.changePins([...pins.filter((v) => v.id !== id), next]);
+    setTable(false);
+  }
+  const hiddenPins = pins.filter(
+    (pin) => !rows.some((s) => s.interval_id === pin.anchor),
+  );
   const current = hover && rows.includes(hover) ? hover : selected;
   const levels = sites.flatMap((s) => {
     const w = water.get(s.site_id);
@@ -225,7 +259,7 @@ export function Section(p: Props) {
       <div className="sectHead">
         <div>
           <h1>
-            Cross section <span>A → B</span>
+            {p.snapshot.name || "Cross section"} <span>A → B</span>
           </h1>
           <div>
             {Math.round(length).toLocaleString()} m · {locations} locations ·{" "}
@@ -234,6 +268,11 @@ export function Section(p: Props) {
           </div>
         </div>
         <div className="sectActions">
+          <Library
+            saveOnly
+            snapshot={p.snapshot}
+            open={(s) => s && p.saved(s.name)}
+          />
           {p.edit && <button onClick={p.edit}>Edit line</button>}
           <button className="sectPrimary" onClick={p.close}>
             Back to map <X />
@@ -255,6 +294,13 @@ export function Section(p: Props) {
           />
         </label>
         <div className="sectActions">
+          <button
+            aria-expanded={annotating}
+            aria-pressed={annotating}
+            onClick={() => annotate(!annotating)}
+          >
+            Callouts{pins.length ? " · " + pins.length : ""}
+          </button>
           <button
             aria-pressed={layers}
             aria-expanded={layers}
@@ -339,13 +385,71 @@ export function Section(p: Props) {
           </button>
         </div>
       </div>
+      {annotating && (
+        <div className="sectLayers pinTools">
+          <select
+            aria-label="Analytes for new callouts"
+            value={chemistry}
+            onChange={(e) => configure(e.target.value)}
+          >
+            <option value="both">Nitrate + chloride</option>
+            <option value="nitrate">Nitrate</option>
+            <option value="chloride">Chloride</option>
+          </select>
+          <button disabled={!selected} onClick={() => pin(false)}>
+            Pin interval
+          </button>
+          <button disabled={!selected} onClick={() => pin(true)}>
+            Pin location
+          </button>
+          <label>
+            Depth
+            <select
+              value={metric ? "m" : "ft"}
+              onChange={(e) => update({ metric: e.target.value === "m" })}
+            >
+              <option>ft</option>
+              <option>m</option>
+            </select>
+          </label>
+          {pins.length > 0 && (
+            <button
+              onClick={() =>
+                p.changePins(
+                  pins.map((p) => ({
+                    ...p,
+                    position: undefined,
+                    bend: undefined,
+                  })),
+                )
+              }
+            >
+              Auto arrange
+            </button>
+          )}
+          {hiddenPins.length > 0 && (
+            <button
+              onClick={() =>
+                p.changePins(pins.filter((p) => !hiddenPins.includes(p)))
+              }
+            >
+              Remove {hiddenPins.length} hidden
+            </button>
+          )}
+          <small>
+            {selected
+              ? "Drag a box by its header or move the dot on its leader."
+              : "Select an interval on the plot to pin results."}
+          </small>
+        </div>
+      )}
       {layers && (
         <div className="sectLayers">
           <label>
             <input
               type="checkbox"
               checked={terrain}
-              onChange={(e) => setTerrain(e.target.checked)}
+              onChange={(e) => update({ terrain: e.target.checked })}
             />
             Land profile
           </label>
@@ -353,7 +457,7 @@ export function Section(p: Props) {
             <input
               type="checkbox"
               checked={groundwater}
-              onChange={(e) => setGroundwater(e.target.checked)}
+              onChange={(e) => update({ groundwater: e.target.checked })}
             />
             Water profile
           </label>
@@ -361,7 +465,7 @@ export function Section(p: Props) {
             <select
               aria-label="Water measurement date"
               value={campaign[0]}
-              onChange={(e) => setDay(e.target.value)}
+              onChange={(e) => update({ day: e.target.value })}
             >
               {dates.map(([d, w]) => (
                 <option key={d} value={d}>
@@ -374,7 +478,7 @@ export function Section(p: Props) {
             <input
               type="checkbox"
               checked={labels}
-              onChange={(e) => setLabels(e.target.checked)}
+              onChange={(e) => update({ labels: e.target.checked })}
             />
             Well labels
           </label>
@@ -382,7 +486,7 @@ export function Section(p: Props) {
             Missing results
             <select
               value={missing}
-              onChange={(e) => setMissing(e.target.value)}
+              onChange={(e) => update({ missing: e.target.value })}
             >
               {["Show", "Fade", "Hide"].map((m) => (
                 <option key={m}>{m}</option>
@@ -445,7 +549,7 @@ export function Section(p: Props) {
         {!rows.length && p.rows.length ? (
           <div className="sectEmpty">
             <h2>No results for this filter</h2>
-            <button onClick={() => setMissing("Show")}>
+            <button onClick={() => update({ missing: "Show" })}>
               Show missing intervals
             </button>
           </div>
@@ -710,6 +814,21 @@ export function Section(p: Props) {
               </text>
             ))}
           </svg>
+        )}
+        {!table && rows.length > 0 && pins.length > 0 && (
+          <Callouts
+            pins={pins}
+            change={p.changePins}
+            rows={rows}
+            source={p.source}
+            year={p.year}
+            metric={metric}
+            width={width}
+            height={H}
+            x={x}
+            y={midY}
+            pick={select}
+          />
         )}
       </div>
       <div className="sectRead">

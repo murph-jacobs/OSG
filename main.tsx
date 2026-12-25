@@ -1,3 +1,4 @@
+import { Library, defaults, type Pin, type Snapshot } from "./SavedSections";
 import { Section } from "./Section";
 import { projectSection, type XY } from "./sectionData";
 import { Transect } from "./Transect";
@@ -354,6 +355,9 @@ function App() {
     [open, toggle] = useState(innerWidth > 760),
     [ready, loaded] = useState(false),
     [error, warn] = useState("");
+  const [sectionName, setSectionName] = useState("");
+  const [settings, setSettings] = useState(defaults);
+  const [pins, setPins] = useState<Pin[]>([]);
   const [line, saveLine] = useState<XY[]>([]);
   const [section, showSection] = useState(false);
   const [radius, setRadius] = useState(100);
@@ -669,6 +673,44 @@ function App() {
   );
   const clamp = (x: number) => divide(Math.max(30, Math.min(70, x)));
   const stacked = () => window.matchMedia("(max-width: 760px)").matches;
+  const snapshot: Snapshot = {
+    name: sectionName,
+    line,
+    radius,
+    settings,
+    pins,
+    site: id,
+    selected: depth,
+    analyte,
+    year,
+  };
+  function openSaved(next: Snapshot | null) {
+    point(undefined);
+    toggle(false);
+    show(true);
+    saveLine(next?.line ?? []);
+    setSectionName(next?.name ?? "");
+    setPins(next?.pins ?? []);
+    setSettings(next?.settings ?? defaults);
+    setRadius(next?.radius ?? 100);
+    if (!next) {
+      if (!planar) mode("2D");
+      edit(true);
+      return;
+    }
+    select(next.site);
+    setIntervalId(next.selected ?? "");
+    setYear(next.year);
+    setAnalyte(next.analyte);
+    const bounds = new maplibre.LngLatBounds();
+    next.line.forEach((v) => bounds.extend(v));
+    map.current?.fitBounds(
+      bounds,
+      { padding: 55, duration: 0, maxZoom: 18 },
+      { fromViewer: true },
+    );
+    showSection(true);
+  }
   const title = analyte === "nitrate" ? "Nitrate" : "Chloride";
   return (
     <>
@@ -716,6 +758,7 @@ function App() {
             Section
           </button>
         )}
+        {!editing && <Library snapshot={snapshot} open={openSaved} />}
         <div className="search">
           <Search />
           <input
@@ -1072,6 +1115,11 @@ function App() {
             saved={line}
             radius={radius}
             save={(path) => {
+              if (!path.length) {
+                setPins([]);
+                setSectionName("");
+                setSettings(defaults);
+              }
               saveLine(path);
               showSection(!!path.length);
               if (path.length) {
@@ -1184,6 +1232,11 @@ function App() {
         )}
         {section && (
           <Section
+            snapshot={snapshot}
+            source={sites}
+            changePins={setPins}
+            changeSettings={setSettings}
+            saved={setSectionName}
             rows={included}
             length={projected.length}
             nearest={Math.min(...projected.rows.map((s) => s.offset))}

@@ -193,7 +193,22 @@ segment lengths in meters. Drag a point to move it, click a point to
 remove it or use **+** to insert a bend. Undo removes the last point.
 Choose **Done** to keep the line or **Cancel** to discard edits.
 **Edit transect** reopens the line and **Clear** removes it.
-One transect is kept while you switch views in this tab. Reloading clears it.
+Drafts survive view changes but are lost on reload. Choose **Save** in the
+section and enter a name. **Transects** on the map reopens saved sections
+with their corridor, filters, layer settings and pinned results. Save again
+after edits. A different name creates a copy. Storage is local to this
+browser and site. Clearing site data removes saved sections.
+
+Select a depth and open **Callouts**. Pin that interval or group visible
+intervals at the same coordinates with **Pin location**. Scroll long lists
+and select a row to locate its interval. Depth is below ground surface.
+Each analyte shows its own peak and date in the selected period (latest
+date for ties). Peaks can come from different visits. For non-detects only,
+the latest reported limit is shown. Missing results remain separate.
+
+Drag the box header or the bend in its leader. **Auto arrange** resets
+manual placements and looks for open space. Crowded plots may still have
+overlap. Narrow the corridor or pin fewer locations for a clearer plot.
 
 **Done** opens the full-screen cross section. Reopen it with **Section**.
 The default corridor reaches 100 m on either side, with rounded ends.
