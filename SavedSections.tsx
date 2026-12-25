@@ -23,6 +23,7 @@ export const defaults = {
 };
 export type Settings = typeof defaults;
 export type Snapshot = {
+  band?: import("./Explore").Band;
   style?: import("./Symbology").Style;
   isolate?: number | null;
   name: string;

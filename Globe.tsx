@@ -23,6 +23,7 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  bookmark: import("./Explore").CameraLink;
   split: boolean;
   corridor?: Set<string>;
   transect: [number, number][];
@@ -309,7 +310,8 @@ export function Globe(p: Props) {
         const s = scene.pick(new C.Cartesian2(e.offsetX, e.offsetY))?.id as
           Screen | undefined;
         if (!s?.interval_id) return;
-        const r = p.results.get(s.interval_id)!;
+        const r = p.results.get(s.interval_id);
+        if (!r) return;
         tip.current.textContent =
           r.name +
           " · " +
@@ -864,7 +866,16 @@ export function Globe(p: Props) {
     const stop = () => cancelAnimationFrame(frame);
     canvas.addEventListener("pointerdown", stop);
     canvas.addEventListener("wheel", stop);
+    const pack = (v: Engine.Cartesian3) => [v.x, v.y, v.z];
+    const bookmark = p.bookmark.current;
+    bookmark.capture = () => ({
+      position: pack(camera.positionWC),
+      direction: pack(camera.directionWC),
+      up: pack(camera.upWC),
+      pivot: pack(center),
+    });
     const cleanup = () => {
+      bookmark.capture = undefined;
       stop();
       canvas.removeEventListener("pointerdown", stop);
       canvas.removeEventListener("wheel", stop);
@@ -964,7 +975,21 @@ export function Globe(p: Props) {
       }
       draw();
     };
-    draw();
+    const pose = bookmark.pending;
+    if (pose) {
+      bookmark.pending = undefined;
+      const vec = (a: number[]) => new C.Cartesian3(a[0], a[1], a[2]);
+      center = vec(pose.pivot);
+      camera.cancelFlight();
+      camera.setView({
+        destination: vec(pose.position),
+        orientation: { direction: vec(pose.direction), up: vec(pose.up) },
+      });
+      heading = camera.heading;
+      pitch = camera.pitch;
+      distance = C.Cartesian3.distance(camera.positionWC, center);
+      scene.requestRender();
+    } else draw();
     if (!underground) return cleanup;
     controller.enableInputs = false;
     let previous: PointerEvent | undefined;

@@ -295,3 +295,27 @@ Drag the left edge of the site pane or use its expand and full-screen buttons.
 Escape leaves full screen. Expanded statistics describe detected values for
 the selected interval and period. Run `node checkstyle.mjs` with the local
 development server running to exercise classification and saved reports.
+
+### Depth bands and saved views
+
+Open **Map layers → Depth filter**. Choose feet below local ground (positive
+down) or meters of elevation relative to NGVD29 (positive up). Drag the
+bounds or type an exact value and press Enter. Any interval touching the
+closed band qualifies. Equal bounds select a plane. Geometry stays at its
+published extent. All depths also includes sites without interval geometry.
+
+Counts describe matching geometry, including intervals without chemistry.
+Location peaks, automatic class breaks and depth profiles use eligible
+intervals. The legend can further restrict locations. Cesium visibility
+settings such as hiding missing results still apply. A band change clears
+class isolation. Reset filters restores all years, depths and locations,
+leaving the analyte, camera and symbology in place. Transects and exported
+reports include the current band.
+
+Use **Map layers → Views** to name and restore a camera, selection, layout,
+basemap, analyte, period, band and symbology. Views are local to this browser
+and site. Save transect geometry and annotations separately in Transects.
+Run `node checkdepth.mjs` and `node checkviews.mjs` against the local dev
+server to compare counts with source intervals and verify camera restoration.
+
+See [the roadmap](ROADMAP.md) for the next development milestones.

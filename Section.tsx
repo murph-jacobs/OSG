@@ -1,3 +1,4 @@
+import { bandLabel } from "./Explore";
 import { Report } from "./Report";
 import {
   Library,
@@ -45,6 +46,7 @@ type Props = {
   colors: string[];
   factors: number[];
   locationClass?: string;
+  clearDepth: () => void;
   clearClass: () => void;
   labels: string[];
   selected?: string;
@@ -277,6 +279,11 @@ export function Section(p: Props) {
           </div>
         </div>
         <div className="sectActions">
+          {p.snapshot.band && (
+            <button onClick={p.clearDepth}>
+              {bandLabel(p.snapshot.band)} ×
+            </button>
+          )}
           {p.locationClass && (
             <button onClick={p.clearClass}>
               Location peak · {p.locationClass} ×
@@ -577,7 +584,14 @@ export function Section(p: Props) {
             </button>
           </div>
         ) : !rows.length ? (
-          p.locationClass ? (
+          p.snapshot.band ? (
+            <div className="sectEmpty">
+              <h2>No matching intervals in this corridor</h2>
+              <button onClick={p.clearDepth}>
+                Clear depth and location filters
+              </button>
+            </div>
+          ) : p.locationClass ? (
             <div className="sectEmpty">
               <h2>No intervals match the location filter here</h2>
               <button onClick={p.clearClass}>Show all locations</button>
@@ -882,6 +896,7 @@ export function Section(p: Props) {
             rows.length +
             " intervals   /   " +
             p.year +
+            (p.snapshot.band ? "   /   " + bandLabel(p.snapshot.band) : "") +
             (p.locationClass
               ? "   /   Location peak " +
                 p.locationClass.replace("≥", ">=").replace("≤", "<=") +

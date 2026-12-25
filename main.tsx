@@ -1,3 +1,12 @@
+import {
+  Depth,
+  Views,
+  overlaps,
+  bandLabel,
+  type Band,
+  type BookmarkView,
+  type CameraLink,
+} from "./Explore";
 import { Library, defaults, type Pin, type Snapshot } from "./SavedSections";
 import { Section } from "./Section";
 import { projectSection, type XY } from "./sectionData";
@@ -188,6 +197,7 @@ type Water = {
 const waterBySite = new Map<string, Water[]>();
 
 function Profile({
+  eligible,
   color,
   site,
   depth,
@@ -196,28 +206,33 @@ function Profile({
   onPick,
 }: {
   site: Site;
+  eligible?: Set<string>;
   depth?: string;
   color: (n: number) => string;
   filter: (s: Site) => Row[];
   year: string;
   onPick: (s: Site, d: string) => void;
 }) {
-  const neighbors = groups.get(String(site.xy))!;
+  const neighbors = groups
+    .get(String(site.xy))!
+    .filter((s) => !eligible || s.intervals.some((d) => eligible.has(d)));
   const entries = neighbors
     .flatMap((s) => {
       const rows = filter(s);
-      return (s.intervals.length ? s.intervals : [""]).map((d) => {
-        const [, top, bottom] = d.split("/").map(Number);
-        const value = peak(rows.filter((r) => (r.interval_id ?? "") === d));
-        return {
-          s,
-          d,
-          top,
-          bottom,
-          value,
-          active: site === s && d === (depth ?? ""),
-        };
-      });
+      return (s.intervals.length ? s.intervals : [""])
+        .filter((d) => !eligible || eligible.has(d))
+        .map((d) => {
+          const [, top, bottom] = d.split("/").map(Number);
+          const value = peak(rows.filter((r) => (r.interval_id ?? "") === d));
+          return {
+            s,
+            d,
+            top,
+            bottom,
+            value,
+            active: site === s && d === (depth ?? ""),
+          };
+        });
     })
     .sort((a, b) => (a.top ?? Infinity) - (b.top ?? Infinity));
   const water = waterBySite
@@ -373,7 +388,16 @@ function App() {
   const [line, saveLine] = useState<XY[]>([]);
   const [section, showSection] = useState(false);
   const [radius, setRadius] = useState(100);
-  const projected = useMemo(() => projectSection(line, screens), [line]);
+  const [band, setBand] = useState<Band>();
+  const sliced = useMemo(
+    () => (band ? screens.filter((s) => overlaps(band, s)) : screens),
+    [band],
+  );
+  const eligible = useMemo(
+    () => (band ? new Set(sliced.map((s) => s.interval_id)) : undefined),
+    [sliced, band],
+  );
+  const projected = useMemo(() => projectSection(line, sliced), [line, sliced]);
   const included = useMemo(
     () => projected.rows.filter((s) => s.offset <= radius),
     [projected, radius],
@@ -385,10 +409,15 @@ function App() {
   const [editing, edit] = useState(false);
   const map = useRef<maplibre.Map | null>(null);
   const site = sites.get(id);
-  const depth = interval || site?.intervals[0];
+  const depth =
+    interval && (!eligible || eligible.has(interval))
+      ? interval
+      : site?.intervals.find((i) => !eligible || eligible.has(i));
+  const outside = !!site && !!band && !depth;
   const filter = (s: Site) =>
     s.rows.filter(
       (r) =>
+        (!eligible || (r.interval_id && eligible.has(r.interval_id))) &&
         r.analyte_id === analyte &&
         (year === "All years" || r.sampled.startsWith(year)),
     );
@@ -403,13 +432,20 @@ function App() {
   }, [site, editing, split, details]);
   const coordinates = useMemo(
     () =>
-      Array.from(groups.values(), (g) => ({
-        g,
-        best: g
-          .map((s) => ({ s, n: peak(filter(s)) }))
-          .sort((a, b) => b.n - a.n)[0],
-      })),
-    [year, analyte],
+      Array.from(groups.values())
+        .map((g) =>
+          eligible
+            ? g.filter((s) => s.intervals.some((d) => eligible.has(d)))
+            : g,
+        )
+        .filter((g) => g.length)
+        .map((g) => ({
+          g,
+          best: g
+            .map((s) => ({ s, n: peak(filter(s)) }))
+            .sort((a, b) => b.n - a.n)[0],
+        })),
+    [year, analyte, eligible],
   );
   const legend = useMemo(
     () =>
@@ -422,23 +458,28 @@ function App() {
   const { labels, colors, color } = legend;
   const allowed = useMemo(
     () =>
-      active === null
+      active === null && !eligible
         ? null
         : new Set(
             coordinates.flatMap(({ g, best }) =>
-              legend.index(best.n) === active ? g.map((s) => s.id) : [],
+              active === null || legend.index(best.n) === active
+                ? g.map((s) => s.id)
+                : [],
             ),
           ),
-    [coordinates, legend, active],
+    [coordinates, legend, active, eligible],
   );
+  const nearby =
+    outside &&
+    coordinates.find(({ g }) => String(g[0].xy) === String(site.xy))?.best.s;
   const filtered = !!site && !!allowed && !allowed.has(site.id);
   const sectionRows = useMemo(
     () => (allowed ? included.filter((s) => allowed.has(s.site_id)) : included),
     [included, allowed],
   );
   const shownScreens = useMemo(
-    () => (allowed ? screens.filter((s) => allowed.has(s.site_id)) : screens),
-    [allowed],
+    () => (allowed ? sliced.filter((s) => allowed.has(s.site_id)) : sliced),
+    [allowed, sliced],
   );
   const shownSurface = useMemo(
     () =>
@@ -459,7 +500,7 @@ function App() {
   const results = useMemo(
     () =>
       new Map(
-        screens.map((i) => {
+        sliced.map((i) => {
           const s = sites.get(i.site_id)!;
           const value = peak(
             filter(s).filter((r) => r.interval_id === i.interval_id),
@@ -475,7 +516,7 @@ function App() {
           ];
         }),
       ),
-    [year, analyte, legend],
+    [year, analyte, legend, sliced],
   );
   const waterRecords = useMemo(() => {
     const values = new Map<string, Water>();
@@ -795,8 +836,92 @@ function App() {
   );
   const clamp = (x: number) => divide(Math.max(30, Math.min(70, x)));
   const stacked = () => window.matchMedia("(max-width: 760px)").matches;
+  const globe: CameraLink = useRef({});
+  const pending = useRef<BookmarkView["map"]>(undefined);
+  const [restores, refresh] = useState(0);
+  useEffect(() => {
+    if (ready && pending.current && map.current) {
+      map.current.jumpTo(pending.current, { fromViewer: true });
+      pending.current = undefined;
+    }
+  }, [ready, restores]);
+  function capture(): BookmarkView {
+    const m = map.current;
+    return {
+      layout,
+      view,
+      scale,
+      opacity: terrain,
+      linked,
+      ratio,
+      id,
+      interval: depth ?? "",
+      year,
+      analyte,
+      style,
+      active,
+      band,
+      sat,
+      map: m
+        ? {
+            center: m.getCenter().toArray(),
+            zoom: m.getZoom(),
+            pitch: m.getPitch(),
+            bearing: m.getBearing(),
+          }
+        : undefined,
+      pose: three ? globe.current.capture?.() : undefined,
+    };
+  }
+  function restoreView(v: BookmarkView) {
+    if (v.layout === "3D" || !planar) loaded(false);
+    pending.current = v.map;
+    globe.current.pending = v.pose;
+    refresh((n) => n + 1);
+    mode(v.layout);
+    setView(v.view);
+    stretch(v.scale);
+    fade(v.opacity);
+    link(v.linked);
+    divide(v.ratio);
+    select(v.id);
+    setIntervalId(v.interval);
+    setYear(v.year);
+    setAnalyte(v.analyte);
+    changeStyle(v.style);
+    isolate(v.active);
+    setBand(v.band);
+    setSat(v.sat);
+    show(true);
+    point(undefined);
+    move((n) => n + 1);
+    toggle(false);
+    fullscreen(false);
+  }
+  function slice(v?: Band) {
+    setBand(v);
+    isolate(null);
+    point(undefined);
+    highlight(null);
+  }
+  function resetFilters() {
+    slice();
+    setYear("All years");
+    show(true);
+  }
+  const summary = [
+    year !== "All years" ? year : "",
+    band ? bandLabel(band) : "",
+    active !== null
+      ? labels[active] + (active < labels.length - 2 ? " µmol/L" : "")
+      : "",
+    !visible ? "Hidden" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const snapshot: Snapshot = {
     style,
+    band,
     isolate: active,
     name: sectionName,
     line,
@@ -809,6 +934,7 @@ function App() {
     year,
   };
   function openSaved(next: Snapshot | null) {
+    if (next) setBand(next.band);
     isolate(next?.isolate ?? null);
     changeStyle(next?.style ?? initialStyle);
     point(undefined);
@@ -1008,6 +1134,7 @@ function App() {
           {three && (
             <div className="scene">
               <Globe
+                bookmark={globe}
                 surfaceSites={shownSurface}
                 screens={shownScreens}
                 transect={line}
@@ -1040,9 +1167,9 @@ function App() {
             </div>
           )}
         </div>
-        <section className="filters">
+        <section className={"filters" + (open ? " opened" : "")}>
           <div className="row">
-            <button onClick={() => toggle(!open)}>
+            <button aria-expanded={open} onClick={() => toggle(!open)}>
               <SlidersHorizontal />
               Map layers <ChevronDown />
             </button>
@@ -1050,8 +1177,33 @@ function App() {
               {visible ? <Eye /> : <EyeOff />}
             </button>
           </div>
+          {summary && (
+            <button
+              className="filterFlag"
+              title="Clear year, depth and class filters and show network"
+              onClick={resetFilters}
+            >
+              {summary} ×
+            </button>
+          )}
           {open && (
             <>
+              <div className="viewTools">
+                <Views capture={capture} restore={restoreView} />
+                <button
+                  title="Clear year, depth and class filters"
+                  onClick={resetFilters}
+                >
+                  Reset filters
+                </button>
+              </div>
+              {!split && chemistry}
+              <Depth
+                band={band}
+                change={slice}
+                count={shownScreens.length}
+                screens={screens}
+              />
               <hr />
               {three && (
                 <div className="controls">
@@ -1198,7 +1350,7 @@ function App() {
                   <hr />
                 </div>
               )}
-              {!split && chemistry} <hr />
+
               <strong>
                 Peak {analyte} <small>µmol/L</small>
               </strong>
@@ -1232,13 +1384,13 @@ function App() {
                   ? split
                     ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Network and Oblique."
                     : "Counts use coordinate peaks. Symbols show individual intervals. Water levels are blue."
-                  : "Highest detection across all depths at each coordinate."}
+                  : "Highest detection across included depths at each coordinate."}
               </p>
               <hr />
               <div className="count">
                 <MapPin />
                 {(allowed?.size ?? sites.size).toLocaleString()} sites ·{" "}
-                {active === null ? groups.size : legend.counts[active]}{" "}
+                {active === null ? coordinates.length : legend.counts[active]}{" "}
                 coordinates
               </div>
             </>
@@ -1397,64 +1549,77 @@ function App() {
                   </button>
                 </p>
               )}
-            {filtered && (
+            {outside && (
+              <button className="restore" onClick={() => slice()}>
+                Outside depth band · All depths
+              </button>
+            )}
+            {nearby && (
+              <button className="restore" onClick={() => choose(nearby)}>
+                Inspect matching depths here
+              </button>
+            )}
+            {filtered && !outside && (
               <button className="restore" onClick={() => isolate(null)}>
                 Outside legend filter · Show all
               </button>
             )}
-            <div className="siteBody">
-              <div>
-                <Profile
-                  color={color}
-                  site={site}
-                  depth={depth}
-                  filter={filter}
-                  year={year}
-                  onPick={(s, d) => {
-                    select(s.id);
-                    setIntervalId(d);
-                  }}
-                />
-              </div>
-              <div>
-                <hr />
-                <div className="row">
-                  <strong>
-                    <FlaskConical />
-                    {title}
-                  </strong>
-                  <small>{history.length} results</small>
+            {!outside && (
+              <div className="siteBody">
+                <div>
+                  <Profile
+                    eligible={eligible}
+                    color={color}
+                    site={site}
+                    depth={depth}
+                    filter={filter}
+                    year={year}
+                    onPick={(s, d) => {
+                      select(s.id);
+                      setIntervalId(d);
+                    }}
+                  />
                 </div>
-                {latest ? (
-                  <>
-                    <h1>
-                      {latest.reported} <small>µmol/L</small>
-                    </h1>
-                    <small>Latest result {format(latest.sampled)}</small>
-                    {expanded && <Stats rows={history} />}
-                    <Chart rows={history} />
-                    {history.some((r) => r.upper_bound !== null) && (
-                      <p>○ Open circles show reporting limits.</p>
-                    )}
-                    <details>
-                      <summary>Sample records</summary>
-                      {history
-                        .slice()
-                        .reverse()
-                        .map((r) => (
-                          <p key={r.sample_id}>
-                            {r.sampled} · {r.reported} µmol/L
-                            <br />
-                            Sample {r.sample_id}
-                          </p>
-                        ))}
-                    </details>
-                  </>
-                ) : (
-                  <p>No {analyte} result for this selection.</p>
-                )}
+                <div>
+                  <hr />
+                  <div className="row">
+                    <strong>
+                      <FlaskConical />
+                      {title}
+                    </strong>
+                    <small>{history.length} results</small>
+                  </div>
+                  {latest ? (
+                    <>
+                      <h1>
+                        {latest.reported} <small>µmol/L</small>
+                      </h1>
+                      <small>Latest result {format(latest.sampled)}</small>
+                      {expanded && <Stats rows={history} />}
+                      <Chart rows={history} />
+                      {history.some((r) => r.upper_bound !== null) && (
+                        <p>○ Open circles show reporting limits.</p>
+                      )}
+                      <details>
+                        <summary>Sample records</summary>
+                        {history
+                          .slice()
+                          .reverse()
+                          .map((r) => (
+                            <p key={r.sample_id}>
+                              {r.sampled} · {r.reported} µmol/L
+                              <br />
+                              Sample {r.sample_id}
+                            </p>
+                          ))}
+                      </details>
+                    </>
+                  ) : (
+                    <p>No {analyte} result for this selection.</p>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </section>
         )}
         {section && (
@@ -1480,6 +1645,7 @@ function App() {
             factors={labels.map((_, i) => legend.factor(i))}
             locationClass={active === null ? undefined : labels[active]}
             clearClass={() => isolate(null)}
+            clearDepth={() => slice()}
             selected={depth}
             close={() => showSection(false)}
             edit={

@@ -195,3 +195,120 @@ main .info.fullscreen {
     padding: 4px;
   }
 }
+.viewTools,
+.bound label,
+.bound {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.viewTools {
+  margin: 12px 0;
+  border-block: 1px solid #e2eeee;
+  padding: 9px 0;
+}
+.viewTools button,
+.depthFilter button,
+.filterFlag {
+  font-size: 12px;
+  color: #006960;
+}
+.viewsBtn,
+.filterFlag {
+  background: #e3f6f1;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.viewsBtn {
+  gap: 4px;
+}
+.filterFlag {
+  margin-top: 9px;
+  max-width: 215px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.depthFilter {
+  border: 0;
+  padding: 4px 0;
+}
+.depthFilter select {
+  padding: 6px;
+}
+.depthFilter small {
+  display: block;
+  line-height: 1.45;
+  margin: 5px 0;
+}
+.bound {
+  display: block;
+  margin: 9px 0;
+}
+.bound label {
+  margin: 0;
+}
+.bound input[type="number"] {
+  width: 80px;
+  padding: 4px;
+  border: 1px solid #c5d5db;
+  border-radius: 5px;
+  text-align: right;
+}
+.bound input[type="range"] {
+  width: 100%;
+  margin: 4px 0;
+  accent-color: #007e77;
+}
+.filters {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.filters:not(.opened) {
+  width: auto;
+  scrollbar-gutter: auto;
+}
+.filters > .row:first-child {
+  position: sticky;
+  top: -1px;
+  z-index: 1;
+  background: white;
+  box-shadow:
+    0 -16px 0 6px white,
+    0 4px 0 white;
+}
+.filters .views {
+  margin: auto;
+}
+.views .savedItem {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  main .filters.opened {
+    width: min(258px, 86vw);
+    z-index: 6;
+    max-height: calc(100% - 85px);
+  }
+  main .filters:not(.opened) .filterFlag {
+    max-width: 135px;
+  }
+  main .filters:not(.opened) {
+    padding: 9px;
+  }
+}
+@media (min-width: 761px) {
+  main .filters.opened {
+    max-height: calc(100% - 120px);
+  }
+  .split .filters.opened {
+    max-height: calc(100% - var(--bar) - 154px);
+  }
+}
+@media (max-width: 760px) {
+  main:has(.filters.opened) .info:not(.fullscreen) {
+    visibility: hidden;
+  }
+  main .filters.opened {
+    width: min(258px, calc(100vw - 32px));
+  }
+}
