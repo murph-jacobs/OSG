@@ -5,7 +5,10 @@ against Vite and python3 scripts/validate_trends.py with SciPy.
 The full network has 2,211 groundwater intervals. Nitrate has 379 tested,
 391 indeterminate and 1,441 insufficient. Chloride has 712 tested,
 42 indeterminate and 1,457 insufficient. Phase 7.1 direction mapping and category isolation are live.
-Phase 7.2 includes slope mapping and expandable charts. Phase 7.3 links trend symbols and depth profiles in Split and 3D. Run node checktrend3.mjs with Vite. Next is Phase 7.4 cross sections and reports. See ROADMAP.md.
+Phase 7.2 includes slope mapping and expandable charts. Phase 7.3 links trend symbols and depth profiles in Split and 3D. Run node checktrend3.mjs with Vite. Phase 7.4 adds section trend displays, callouts and vector reports.
+Run checkreport.mjs with TREND_REPORT=direction or TREND_REPORT=rate
+and without the variable for peak chemistry. Next is Phase 7.5 temporal
+comparison and saved analyses. See ROADMAP.md.
 
 Read [AGENTS.md](AGENTS.md), [project goals](PROJECT_CONTEXT.md), [architecture](ARCHITECTURE.md), [design principles](DESIGN_PRINCIPLES.md), [methods](SCIENTIFIC_METHODS.md) and [roadmap](ROADMAP.md). The [README](README.md) includes the user guide.
 

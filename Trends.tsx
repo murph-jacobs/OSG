@@ -4,27 +4,14 @@ import type { Trend, Observation } from "./trends";
 import type { Screen } from "./Globe";
 import "./trends.css";
 
-const classes = [
-  ["Increasing", "↑", "#b94720"],
-  ["Decreasing", "↓", "#00786e"],
-  ["No significant trend", "—", "#41669c"],
-  ["Indeterminate", "◇", "#815fa4"],
-  ["Insufficient data", "○", "#75848b"],
-];
+import {
+  classes,
+  slopeColor,
+  trendInputs,
+  magnitudeLimit,
+  type IntervalSymbols,
+} from "./trendDisplay";
 const number = (v: number) => String(+v.toPrecision(3));
-export type IntervalSymbols = Map<
-  string,
-  { color: string; label: string; symbol: string; short: string }
->;
-function slopeColor(slope: number, cap: number) {
-  const amount = Math.min(1, Math.abs(slope) / cap);
-  const target = slope < 0 ? [22, 91, 182] : [194, 55, 34];
-  return (
-    "rgb(" +
-    target.map((c) => Math.round(250 + (c - 250) * amount)).join(",") +
-    ")"
-  );
-}
 export function Trends({
   onSymbols,
   map,
@@ -76,27 +63,14 @@ export function Trends({
       setBusy(false);
       job.terminate();
     };
-    const ids = screens
-      .filter((s) => ["W", "M", "C", "D"].includes(s.site_type))
-      .map((s) => s.interval_id);
-    const rows = Array.from(sites.values()).flatMap((s) =>
-      s.rows.filter((r) => r.analyte_id === analyte),
-    );
-    job.postMessage({ ids, rows });
+    job.postMessage(trendInputs(screens, sites, analyte));
   }
   const [filter, setFilter] = useState("");
   const [significant, setSignificant] = useState(false);
   const [scale, setScale] = useState(95);
-  const magnitudes = useMemo(
-    () =>
-      (results ?? [])
-        .flatMap((r) => (r.estimate ? [Math.abs(r.estimate.slope)] : []))
-        .sort((a, b) => a - b),
-    [results],
-  );
-  const cap = Math.max(
-    0.01,
-    magnitudes[Math.ceil((magnitudes.length * scale) / 100) - 1] ?? 0,
+  const cap = useMemo(
+    () => magnitudeLimit(results ?? [], scale),
+    [results, scale],
   );
   const pick = useRef(focus);
   pick.current = focus;

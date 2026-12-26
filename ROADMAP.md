@@ -28,12 +28,13 @@ Phase 7.1 added direction and slope maps, category isolation and a significance 
 
 Phase 7.3 added linked 3D trend symbols, depth profiles and interval selection.
 
+Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
+
 ## Proposed work
 
 | Phase | Workflow | Scope |
 | --- | --- | --- |
 | 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
-| 7.4 | Present | Sections, callouts and reports |
 | 7.5 | Compare | Periods, saved analyses and refinement |
 | 8 | Produce | Plan-view reports and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |

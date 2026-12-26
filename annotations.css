@@ -281,3 +281,8 @@
   background: white;
   box-shadow: 0 3px 14px #10292e22;
 }
+.pinEntry > .pinTrend {
+  grid-template-columns: 1fr auto auto;
+  gap: 7px;
+  text-transform: none;
+}

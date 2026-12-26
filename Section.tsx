@@ -1,3 +1,4 @@
+import { useSectionTrends } from "./sectionTrends";
 import { bandLabel } from "./Explore";
 import { Report } from "./Report";
 import {
@@ -24,6 +25,7 @@ import type { Station } from "./sectionData";
 import "./section.css";
 
 type Props = {
+  network: import("./Globe").Screen[];
   snapshot: Snapshot;
   source: Source;
   changePins: (pins: Pin[]) => void;
@@ -63,10 +65,34 @@ function ticks(span: number, target: number) {
   return [1, 2, 2.5, 5, 10].find((n) => n * order >= step)! * order;
 }
 export function Section(p: Props) {
-  const { length, results } = p;
+  const { length } = p;
   const [layers, setLayers] = useState(false);
   const { pins, settings } = p.snapshot;
-  const { terrain, groundwater, labels, missing, day, metric } = settings;
+  const {
+    terrain,
+    groundwater,
+    labels,
+    day,
+    metric,
+    display = "peak",
+  } = settings;
+  const trends = useSectionTrends(p.network, p.source, p.analyte, display);
+  const missing = trends ? "Show" : settings.missing;
+  const results = useMemo(
+    () =>
+      trends
+        ? new Map(
+            [...p.results].map(([id, r]) => [
+              id,
+              { ...r, color: trends.color(id), factor: 1 },
+            ]),
+          )
+        : p.results,
+    [trends, p.results],
+  );
+  const legend = trends?.legend.map(([label]) => label) ?? p.labels;
+  const colors = trends?.legend.map(([, color]) => color) ?? p.colors;
+  const factors = trends ? legend.map(() => 1) : p.factors;
   const [report, setReport] = useState(false);
   const { height, zoom } = report ? { height: 0, zoom: 1 } : settings;
   const [annotating, annotate] = useState(false);
@@ -176,8 +202,10 @@ export function Section(p: Props) {
   const name = (s: Station) => results.get(s.interval_id)!.name;
   const locations = new Set(rows.map((s) => [s.latitude, s.longitude].join()))
     .size;
-  const detections = rows.filter(
-    (s) => results.get(s.interval_id)!.value >= 0,
+  const detections = rows.filter((s) =>
+    trends
+      ? !!trends.entries.get(s.interval_id)?.estimate
+      : results.get(s.interval_id)!.value >= 0,
   ).length;
   const desc = (s: Station) =>
     name(s) +
@@ -186,8 +214,9 @@ export function Section(p: Props) {
     "–" +
     s.bottom_ft +
     " ft below land · " +
-    value(results.get(s.interval_id)!.value) +
-    (results.get(s.interval_id)!.value >= 0 ? " µmol/L" : "");
+    (trends?.describe(s.interval_id) ??
+      value(results.get(s.interval_id)!.value) +
+        (results.get(s.interval_id)!.value >= 0 ? " µmol/L" : ""));
   function select(s: Station) {
     preview(undefined);
     p.pick(s);
@@ -275,7 +304,8 @@ export function Section(p: Props) {
           <div>
             {Math.round(length).toLocaleString()} m · {locations} locations ·{" "}
             {rows.length.toLocaleString()} intervals ·{" "}
-            {detections.toLocaleString()} with detections
+            {detections.toLocaleString()}{" "}
+            {trends ? "tested" : "with detections"}
           </div>
         </div>
         <div className="sectActions">
@@ -290,7 +320,12 @@ export function Section(p: Props) {
             </button>
           )}
           {!table && rows.length > 0 && (
-            <button onClick={() => setReport(true)}>Report</button>
+            <button
+              disabled={!!trends?.message}
+              onClick={() => setReport(true)}
+            >
+              Report
+            </button>
           )}
           <Library
             saveOnly
@@ -304,7 +339,18 @@ export function Section(p: Props) {
         </div>
       </div>
       <div className="sectTools">
-        <div className="sectFilters">{p.chemistry}</div>
+        <div className="sectFilters">
+          <select
+            aria-label="Section display"
+            value={display}
+            onChange={(e) => update({ display: e.target.value })}
+          >
+            <option value="peak">Concentration</option>
+            <option value="direction">Trend direction</option>
+            <option value="rate">Rate of change</option>
+          </select>
+          {p.chemistry}
+        </div>
         <label>
           Corridor ±{p.radius} m
           <input
@@ -411,15 +457,17 @@ export function Section(p: Props) {
       </div>
       {annotating && (
         <div className="sectLayers pinTools">
-          <select
-            aria-label="Analytes for new callouts"
-            value={chemistry}
-            onChange={(e) => configure(e.target.value)}
-          >
-            <option value="both">Nitrate + chloride</option>
-            <option value="nitrate">Nitrate</option>
-            <option value="chloride">Chloride</option>
-          </select>
+          {!trends && (
+            <select
+              aria-label="Analytes for new callouts"
+              value={chemistry}
+              onChange={(e) => configure(e.target.value)}
+            >
+              <option value="both">Nitrate + chloride</option>
+              <option value="nitrate">Nitrate</option>
+              <option value="chloride">Chloride</option>
+            </select>
+          )}
           <button disabled={!selected} onClick={() => pin(false)}>
             Pin interval
           </button>
@@ -506,17 +554,19 @@ export function Section(p: Props) {
             />
             Well labels
           </label>
-          <label>
-            Missing results
-            <select
-              value={missing}
-              onChange={(e) => update({ missing: e.target.value })}
-            >
-              {["Show", "Fade", "Hide"].map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
+          {!trends && (
+            <label>
+              Missing results
+              <select
+                value={missing}
+                onChange={(e) => update({ missing: e.target.value })}
+              >
+                {["Show", "Fade", "Hide"].map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <button onClick={() => p.setRadius(20)}>Narrow to ±20 m</button>
         </div>
       )}
@@ -541,14 +591,21 @@ export function Section(p: Props) {
         </div>
       )}
       <div className="sectLegend">
-        <strong>Peak {p.analyte} · µmol/L</strong>
-        {p.labels.map((label, i) => (
+        <strong>
+          {trends
+            ? trends.message ||
+              trends.title +
+                " · Full history" +
+                (trends.rates ? " · µmol/L/year" : "")
+            : "Peak " + p.analyte + " · µmol/L"}
+        </strong>
+        {legend.map((label, i) => (
           <span key={label}>
             <i
               style={{
-                background: p.colors[i],
-                width: 11 * p.factors[i],
-                height: 11 * p.factors[i],
+                background: colors[i],
+                width: 11 * factors[i],
+                height: 11 * factors[i],
               }}
             />
             {label}
@@ -623,7 +680,7 @@ export function Section(p: Props) {
                   "Screen elevation (m)",
                   "Land (m)",
                   "Water (m) · date",
-                  "Peak (µmol/L)",
+                  trends ? "Trend · full history" : "Peak (µmol/L)",
                 ].map((t) => (
                   <th key={t}>{t}</th>
                 ))}
@@ -667,7 +724,7 @@ export function Section(p: Props) {
                           height: 11 * r.factor,
                         }}
                       />
-                      {value(r.value)}
+                      {trends?.describe(s.interval_id) ?? value(r.value)}
                     </td>
                   </tr>
                 );
@@ -867,6 +924,8 @@ export function Section(p: Props) {
         )}
         {!table && rows.length > 0 && pins.length > 0 && (
           <Callouts
+            trends={trends?.entries}
+            analyte={p.analyte}
             pins={pins}
             change={p.changePins}
             rows={rows}
@@ -883,6 +942,7 @@ export function Section(p: Props) {
       </div>
       {report && (
         <Report
+          trendTitle={trends?.title}
           viewer={viewer}
           close={() => setReport(false)}
           title={p.snapshot.name || "Cross section"}
@@ -895,7 +955,9 @@ export function Section(p: Props) {
             " locations   /   " +
             rows.length +
             " intervals   /   " +
-            p.year +
+            (trends
+              ? "Full history / Water & peak filters: " + p.year
+              : p.year) +
             (p.snapshot.band ? "   /   " + bandLabel(p.snapshot.band) : "") +
             (p.locationClass
               ? "   /   Location peak " +
@@ -904,9 +966,9 @@ export function Section(p: Props) {
               : "")
           }
           year={p.year}
-          legend={p.labels}
-          factors={p.factors}
-          colors={p.colors}
+          legend={legend}
+          factors={factors}
+          colors={colors}
           analyte={p.analyte}
           water={
             groundwater ? (campaign?.[0] ?? "No campaign") : "Latest in period"
@@ -992,7 +1054,10 @@ export function Section(p: Props) {
         {groundwater
           ? "Water levels use one measurement date"
           : "Latest water reading per site in the period"}{" "}
-        · Chemistry shown only at measured intervals
+        ·{" "}
+        {trends
+          ? "Full history · adjusted p ≤ 0.05 · Year applies to water and peak filters"
+          : "Chemistry shown only at measured intervals"}
         {labels
           ? " · Crowded labels simplified. Zoom or select a well for details."
           : ""}

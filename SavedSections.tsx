@@ -12,6 +12,7 @@ export type Pin = {
   bend?: XY;
 };
 export const defaults = {
+  display: "peak",
   terrain: false,
   labels: false,
   missing: "Show",

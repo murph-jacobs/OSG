@@ -1,5 +1,6 @@
 import { useRef, useLayoutEffect, useState, type RefObject } from "react";
 type Props = {
+  trendTitle?: string;
   viewer: RefObject<HTMLDivElement | null>;
   close: () => void;
   title: string;
@@ -74,7 +75,16 @@ function layout(host: HTMLElement, p: Props, title: string) {
     });
     node(svg, "rect", { x: 32, y: 24, width: 7, height: 73, fill: "#007974" });
     label(svg, 54, 56, title, 26, true, "#153747", 1030);
-    label(svg, 54, 82, p.details, 15, false, "#193846", 1030);
+    label(
+      svg,
+      54,
+      82,
+      (p.trendTitle ? p.trendTitle + " / " : "") + p.details,
+      15,
+      false,
+      "#193846",
+      1030,
+    );
     label(
       svg,
       1110,
@@ -111,13 +121,24 @@ function layout(host: HTMLElement, p: Props, title: string) {
       svg,
       49,
       982,
-      "Peaks may occur on different dates. Below limit only shows the latest report. Depths below ground surface (bgs). Short intervals enlarged for visibility.",
+      p.trendTitle
+        ? "Full history · Mann–Kendall · adjusted p <= 0.05 · Sen slope in µmol/L/year · 8 dates over 730 days minimum · Non-detects preclude fitting · Depth below ground"
+        : "Peaks may occur on different dates. Below limit only shows the latest report. Depths below ground surface (bgs). Short intervals enlarged for visibility.",
       14,
     );
     return svg;
   }
   const svg = sheet();
-  label(svg, 49, 124, "Peak " + p.analyte + " · µmol/L", 15, true);
+  label(
+    svg,
+    49,
+    124,
+    p.trendTitle ?? "Peak " + p.analyte + " · µmol/L",
+    15,
+    true,
+    "#193846",
+    192,
+  );
   p.legend.forEach((item, i) => {
     const x = 260 + i * (920 / p.legend.length);
     node(svg, "circle", {
@@ -187,7 +208,15 @@ function layout(host: HTMLElement, p: Props, title: string) {
     });
     const name = card.querySelector(".pinTop b")!.textContent!;
     label(g, x + 7, y + 19, i + 1 + "   " + name, 14, true, "#153747", w - 14);
-    label(g, x + 7, y + 44, "Peak · " + p.year + " · µmol/L", 12);
+    label(
+      g,
+      x + 7,
+      y + 44,
+      p.trendTitle
+        ? p.analyte + " · µmol/L/year · adjusted p"
+        : "Peak · " + p.year + " · µmol/L",
+      12,
+    );
     const entries = Array.from(card.querySelectorAll(".pinEntry"));
     let line = y + 65;
     const overflow =
@@ -204,9 +233,27 @@ function layout(host: HTMLElement, p: Props, title: string) {
       label(g, x + 7, line, depth, 13, true, "#153747", w - 14);
       for (const [a, v, date] of values) {
         line += 18;
-        label(g, x + 7, line, a, 13);
-        label(g, x + 84, line, v, 13, true, "#153747", 66);
-        label(g, x + 158, line, date, 13);
+        label(g, x + 7, line, a, 13, false, "#193846", p.trendTitle ? 115 : 73);
+        label(
+          g,
+          x + (p.trendTitle ? 126 : 84),
+          line,
+          v,
+          13,
+          true,
+          "#153747",
+          p.trendTitle ? 56 : 66,
+        );
+        label(
+          g,
+          x + (p.trendTitle ? 187 : 158),
+          line,
+          date,
+          13,
+          false,
+          "#193846",
+          p.trendTitle ? 65 : 93,
+        );
       }
       line += 22;
     }
@@ -228,9 +275,9 @@ function layout(host: HTMLElement, p: Props, title: string) {
     [
       "Box",
       "Well and depth",
-      "Analyte",
-      "Peak (µmol/L)",
-      "Sample date",
+      p.trendTitle ? "Trend" : "Analyte",
+      p.trendTitle ? "Slope (µmol/L/year)" : "Peak (µmol/L)",
+      p.trendTitle ? "Adjusted p" : "Sample date",
     ].forEach((s, j) => label(page, cols[j], 135, s, 16, true));
     extra.slice(offset, offset + 25).forEach((row, k) => {
       if (k % 2 === 0)

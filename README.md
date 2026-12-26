@@ -269,6 +269,23 @@ at the current vertical exaggeration. Neighboring intervals retain 40%
 of their normal opacity. Run `node checktransect.mjs` against the dev server
 to exercise drawing and editing.
 
+### Cross-section trends
+
+Open a saved section or draw a transect. In **Section display**, choose
+**Trend direction** or **Rate of change**. SiteLens runs the full-history
+groundwater analysis automatically for the selected analyte and depth band.
+The year controls water readings and any location peak filter. The corridor
+selects which intervals appear. It does not redefine the network used to
+adjust p-values. Rate colors use the network’s 95th percentile of absolute
+slopes and include estimates whose direction is statistically inconclusive.
+
+Select a screen for its classification, sampling coverage and statistics.
+**Callouts → Pin interval** or **Pin location** includes the trend, Sen’s
+slope in µmol/L/year and adjusted p where available. Outside scope means
+the interval is outside the groundwater analysis. Switch to **Concentration**
+to restore peak chemistry callouts. Saving the section retains its display
+choice. **Report** carries the active colors and callouts into PDF and SVG.
+
 ### Cross-section reports
 
 From the section plot, choose **Report**, edit the figure title and review

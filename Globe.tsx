@@ -1,4 +1,4 @@
-import type { IntervalSymbols } from "./Trends";
+import type { IntervalSymbols } from "./trendDisplay";
 import { RotateCcw, RotateCw, Plus, Minus, Crosshair } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type * as Engine from "cesium";

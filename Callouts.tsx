@@ -10,7 +10,19 @@ type Sample = {
   interval_id: string | null;
 };
 export type Source = Map<string, { name: string; rows: Sample[] }>;
+function trendRow(t?: import("./trends").Trend) {
+  const e = t?.estimate;
+  return (
+    <span className="pinTrend">
+      <span>{t?.status ?? "Outside scope"}</span>
+      <strong>{e ? Number(e.slope.toPrecision(3)) : "—"}</strong>
+      <time>{e ? "p " + Number(e.adjusted.toPrecision(2)) : "—"}</time>
+    </span>
+  );
+}
 type Props = {
+  trends?: Map<string, import("./trends").Trend>;
+  analyte: string;
   pins: Pin[];
   change: (pins: Pin[]) => void;
   rows: Station[];
@@ -133,8 +145,11 @@ export function Callouts(p: Props) {
         const ax = p.x(anchor.station),
           ay = p.y(anchor);
         const intervals = pin.location ? locationRows(rows, anchor) : [anchor];
-        const analytes =
-          pin.chemistry === "both" ? ["nitrate", "chloride"] : [pin.chemistry];
+        const analytes = p.trends
+          ? [p.analyte]
+          : pin.chemistry === "both"
+            ? ["nitrate", "chloride"]
+            : [pin.chemistry];
         const entries = intervals.map((s) => {
           const site = source.get(s.site_id)!;
           return {
@@ -164,7 +179,7 @@ export function Callouts(p: Props) {
         boxes.push(box);
         return [{ pin, entries, ax, ay, ...box }];
       });
-  }, [pins, rows, width, height, year, source, p.x, p.y]);
+  }, [pins, rows, width, height, year, source, p.trends, p.analyte, p.x, p.y]);
   function patch(id: string, update: Partial<Pin>) {
     p.change(pins.map((pin) => (pin.id === id ? { ...pin, ...update } : pin)));
   }
@@ -281,16 +296,24 @@ export function Callouts(p: Props) {
                 </button>
               </div>
               <div className="pinMeta">
-                Peak · {year} · µmol/L
-                <select
-                  aria-label="Callout analytes"
-                  value={pin.chemistry}
-                  onChange={(e) => patch(pin.id, { chemistry: e.target.value })}
-                >
-                  <option value="both">Both</option>
-                  <option value="nitrate">Nitrate</option>
-                  <option value="chloride">Chloride</option>
-                </select>
+                {p.trends ? (
+                  p.analyte + " · µmol/L/year · adj. p"
+                ) : (
+                  <>
+                    Peak · {year} · µmol/L
+                    <select
+                      aria-label="Callout analytes"
+                      value={pin.chemistry}
+                      onChange={(e) =>
+                        patch(pin.id, { chemistry: e.target.value })
+                      }
+                    >
+                      <option value="both">Both</option>
+                      <option value="nitrate">Nitrate</option>
+                      <option value="chloride">Chloride</option>
+                    </select>
+                  </>
+                )}
               </div>
               <div className="pinRows">
                 {entries.map(({ s, name, results }) => (
@@ -305,19 +328,22 @@ export function Callouts(p: Props) {
                       {depth(s.top_ft)}–{depth(s.bottom_ft)}{" "}
                       {metric ? "m" : "ft"} bgs
                     </b>
-                    {results.map(({ a, r }) => (
-                      <span key={a}>
-                        <span>{a}</span>
-                        <strong>{r?.reported ?? "No result"}</strong>
-                        <time>{r?.sampled}</time>
-                      </span>
-                    ))}
+                    {p.trends
+                      ? trendRow(p.trends.get(s.interval_id))
+                      : results.map(({ a, r }) => (
+                          <span key={a}>
+                            <span>{a}</span>
+                            <strong>{r?.reported ?? "No result"}</strong>
+                            <time>{r?.sampled}</time>
+                          </span>
+                        ))}
                   </button>
                 ))}
               </div>
-              {entries.some((e) =>
-                e.results.some((v) => v.r?.concentration === null),
-              ) && <small>Below limit only · latest report shown</small>}
+              {!p.trends &&
+                entries.some((e) =>
+                  e.results.some((v) => v.r?.concentration === null),
+                ) && <small>Below limit only · latest report shown</small>}
             </article>
           </div>
         );

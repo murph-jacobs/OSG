@@ -1,4 +1,4 @@
-import type { IntervalSymbols } from "./Trends";
+import type { IntervalSymbols } from "./trendDisplay";
 import { TrendChart } from "./TrendChart";
 import type { Trend } from "./trends";
 import { Trends } from "./Trends";
@@ -2075,6 +2075,7 @@ function App() {
             changePins={setPins}
             changeSettings={setSettings}
             saved={setSectionName}
+            network={sliced}
             rows={sectionRows}
             length={projected.length}
             nearest={Math.min(...projected.rows.map((s) => s.offset))}
