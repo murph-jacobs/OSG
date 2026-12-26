@@ -655,11 +655,11 @@ export function Globe(p: Props) {
       if (selected && !focused)
         labels.add({
           position: center,
-          text: result.name + (trend ? " · " + trend.label : ""),
+          text: result.name + (trend ? "\n" + trend.label : ""),
           font: "13px sans-serif",
           showBackground: true,
-          pixelOffset: new C.Cartesian2(16, -16),
-          horizontalOrigin: C.HorizontalOrigin.LEFT,
+          pixelOffset: new C.Cartesian2(trend ? 0 : 16, trend ? -42 : -16),
+          horizontalOrigin: trend ? C.HorizontalOrigin.CENTER : C.HorizontalOrigin.LEFT,
           id: s,
         });
       if (!visited.has(id)) {
