@@ -16,6 +16,7 @@ within a minute without instructions before adding another workflow.
 | 6 | Analyze | Quick Plume with explicit period, band, spatial support and IDW |
 | 6.1 | Interpret | Continuous color scales, adaptive contours, coverage and prediction diagnostics |
 | 6.2 | Present | Rounded levels, map legend, coverage styling, grayscale and IDW power |
+
 Also delivered are linked 2D and 3D views, saved transects, full-width sections, analytical callouts and PDF/SVG section reports.
 
 ## Proposed work
