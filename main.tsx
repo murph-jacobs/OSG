@@ -1,3 +1,5 @@
+import { Plumes } from "./Plumes";
+import { Waves } from "lucide-react";
 import { Bookmark, Route, Scan, ScanLine, HelpCircle } from "lucide-react";
 
 import {
@@ -355,7 +357,7 @@ function App() {
     three = layout !== "2D",
     planar = layout !== "3D";
   const [linked, link] = useState(true);
-  const tools = ["Map", "Filters", "Sections", "Views"] as const;
+  const tools = ["Map", "Filters", "Sections", "Plumes", "Views"] as const;
   const [tool, setTool] = useState<(typeof tools)[number]>(() => {
     try {
       return (
@@ -431,6 +433,7 @@ function App() {
   );
   const [editing, edit] = useState(false);
   const panel = open && !quiet && !editing;
+  const modeling = tool === "Plumes" && (panel || quiet) && planar;
   function activate(next: typeof tool) {
     setQuiet(false);
     setTool(next);
@@ -505,6 +508,39 @@ function App() {
             .sort((a, b) => b.n - a.n)[0],
         })),
     [year, analyte, eligible],
+  );
+  const plumeData = useMemo(
+    () =>
+      coordinates.map(({ g }) => {
+        const ground = g.filter((s) => ["W", "M", "C", "D"].includes(s.type));
+        const row = ground
+          .flatMap((s) =>
+            filter(s)
+              .filter((r) => r.interval_id)
+              .map((r) => ({ name: s.name, ...r })),
+          )
+          .sort(
+            (a, b) =>
+              (b.concentration ?? -1) - (a.concentration ?? -1) ||
+              b.sampled.localeCompare(a.sampled),
+          )[0];
+        const xy = g[0].xy;
+        return {
+          xy,
+          key: String(xy),
+          name: row?.name ?? g[0].name,
+          value: row?.concentration ?? null,
+          row,
+          reason: !ground.length
+            ? "Not groundwater"
+            : !row
+              ? "No result"
+              : row.concentration === null
+                ? "Below limit only"
+                : "Included",
+        };
+      }),
+    [coordinates],
   );
   const legend = useMemo(
     () =>
@@ -626,7 +662,7 @@ function App() {
   // MapLibre installs listeners once. Always use the current year and analyte.
   const pickMap = useRef<(s: Site) => void>(() => {});
   pickMap.current = (s) => {
-    if (editing) return;
+    if (editing || modeling) return;
     choose(s);
     if (split && linked) point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
@@ -804,7 +840,7 @@ function App() {
           "raster-saturation": sat ? -0.28 : 0,
         },
       },
-      "dots",
+      m.getLayer("idw") ? "idw" : "dots",
     );
   }, [ready, sat]);
   useEffect(() => {
@@ -850,7 +886,13 @@ function App() {
       );
   }, [ready, hover, active]);
   useEffect(() => {
-    if (!ready || !site || !visible || filtered) return;
+    if (!ready) return;
+    map.current!.setLayoutProperty(
+      "dots",
+      "visibility",
+      modeling ? "none" : "visible",
+    );
+    if (modeling || !site || !visible || filtered) return;
     const el = document.createElement("div");
     el.className = "selected";
     const pin = new maplibre.Marker({ element: el })
@@ -859,7 +901,7 @@ function App() {
     return () => {
       pin.remove();
     };
-  }, [ready, site, visible, filtered]);
+  }, [ready, site, visible, filtered, modeling]);
   const matches = search
     ? [...sites.values()]
         .filter((s) =>
@@ -1142,6 +1184,7 @@ function App() {
         </p>
         <p>
           <b>Sections</b> lets you draw, reopen and report a transect.{" "}
+          <b>Plumes</b> interpolates selected locations on the 2D map.{" "}
           <b>Views</b> saves cameras and filters locally in this browser.
         </p>
         <p>Press F to focus the map, / to search and Esc to close a panel.</p>
@@ -1159,6 +1202,7 @@ function App() {
           split ? "split" : "",
           full ? "fullPane" : "",
           panel ? "hasPanel" : "",
+          modeling ? "modeling" : "",
           quiet ? "quiet" : "",
           editing ? "sketch" : "",
         ].join(" ")}
@@ -1233,7 +1277,7 @@ function App() {
         </div>
         <nav className="rail" aria-label="Workspace">
           {tools.map((name, i) => {
-            const Icon = [Layers, SlidersHorizontal, Route, Bookmark][i];
+            const Icon = [Layers, SlidersHorizontal, Route, Waves, Bookmark][i];
             return (
               <button
                 key={name}
@@ -1344,6 +1388,7 @@ function App() {
                   Map: "Map display",
                   Filters: "Data filters",
                   Sections: "Cross sections",
+                  Plumes: "Quick Plume",
                   Views: "Saved views",
                 }[tool]
               }
@@ -1616,6 +1661,25 @@ function App() {
               <Library snapshot={snapshot} open={openSaved} />
             )}
           </div>
+          <div className="toolScroll" hidden={tool !== "Plumes"}>
+            <Plumes
+              active={modeling}
+              planar={planar}
+              switchMap={() => mode("2D")}
+              map={ready && planar ? map.current : null}
+              locations={plumeData}
+              blocked={active !== null}
+              year={year}
+              band={band}
+              analyte={analyte}
+              apply={(v) => {
+                slice(v.band);
+                setYear(v.year);
+                setAnalyte(v.analyte);
+                show(true);
+              }}
+            />
+          </div>
           {panel && tool === "Views" && (
             <div className="toolScroll">
               <Views capture={capture} restore={restoreView} />
@@ -1645,7 +1709,7 @@ function App() {
           </button>
         </div>
         {error && <div className="error">{error}</div>}
-        {site && !quiet && !editing && (!split || details) && (
+        {site && !modeling && !quiet && !editing && (!split || details) && (
           <section
             key={String(site.xy)}
             className={

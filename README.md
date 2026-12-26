@@ -328,3 +328,30 @@ Run `node checkdepth.mjs` and `node checkviews.mjs` against the local dev
 server to compare counts with source intervals and verify camera restoration.
 
 See [the roadmap](ROADMAP.md) for the next development milestones.
+
+## Quick Plume
+
+Open **Plumes** in 2D. Try nitrate, 2016 and 0–5 m elevation (NGVD29)
+using the suggested preset. Choose **All**, review the inputs and click
+**Generate plume**. For a subset, pick points manually or select them
+with a rectangle or polygon. Those shapes select locations only. The
+model calculates its own extent. Edit the selection and regenerate to
+check sensitivity to particular wells.
+
+Each coordinate contributes its highest detected groundwater concentration
+in the chosen year and band. Peaks can represent different dates and
+depths. Missing and below-limit results never become zeros. Omitting
+non-detects can bias predictions high. Review the excluded locations.
+
+Inverse distance weighting uses power 2 and up to 12 nearest eligible
+coordinates in local metric coordinates. Predictions require at least
+three within the search radius (default 500 m) and stay inside the convex
+hull of eligible points. Blank areas lack support. The model does not
+account for barriers or groundwater flow. Contours are exploratory
+estimates, not verified contamination boundaries.
+
+Adjust colors, opacity and contour levels on the map. Saved configurations
+are local to this browser and recompute when opened. Export GeoJSON for
+input points and contour lines. Run `node checkidw.mjs` for numerical
+checks and `OSG_URL=http://127.0.0.1:4861/OSG/ node checkplume.mjs`
+against a running Pages build at that address for browser checks.

@@ -17,7 +17,6 @@ within a minute without instructions before adding another workflow.
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
 | 10 | Explore | Temporal comparison, clipped volumes and modeled sections |
 
-Before phase 6, review depth filtering and view restoration with users.
-Keep defaults simple. Require documented data sufficiency, handling of
-coincident samples and non-detects, and limits on extrapolation before
-publishing modeled surfaces. Validate statistical methods independently.
+Phase 6 supports location selection, masked IDW and GeoJSON contours.
+Review predictions against held-out observations before quantitative use.
+Validate statistical methods independently before introducing kriging.
