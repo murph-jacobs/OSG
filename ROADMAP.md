@@ -29,7 +29,7 @@ screens groundwater intervals and supports visiting results by category.
 | Phase | Workflow | Scope |
 | --- | --- | --- |
 | 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
-| 7.1 | Map | Direction, magnitude and interactive filtering |
+| 7.1 | Map | Direction and filtering delivered. Magnitude pending |
 | 7.2 | Inspect | Charts, interpretation and data quality |
 | 7.3 | Explore | Linked subsurface trend symbols |
 | 7.4 | Present | Sections, callouts and reports |

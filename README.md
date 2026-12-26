@@ -338,8 +338,8 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 ## Trend analysis
 
 Open **Analysis → Trend analysis → Run analysis**. Select a category
-repeatedly to visit intervals, or pick a location and inspect each depth.
-The map shows concentration. The panel uses all sampling years for the
+to isolate matching intervals and fit the map. Click a marker to cycle depths.
+Arrows show significant trends. A double arrow marks opposing trends at different depths. Choose Show all to clear the filter. Switch to Map to restore concentrations. The panel uses all sampling years for the
 selected analyte and depth band. Review the screening assumptions in
 [Scientific methods](SCIENTIFIC_METHODS.md).
 

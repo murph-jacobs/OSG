@@ -438,6 +438,9 @@ function App() {
   );
   const [editing, edit] = useState(false);
   const panel = open && !quiet && !editing;
+  const [hasTrends, setHasTrends] = useState(false);
+  const trendMap =
+    hasTrends && tool === "Analysis" && trending && !editing && planar;
   const modeling =
     tool === "Analysis" && !trending && (panel || quiet) && planar;
   function activate(next: typeof tool) {
@@ -912,9 +915,9 @@ function App() {
     map.current!.setLayoutProperty(
       "dots",
       "visibility",
-      modeling ? "none" : "visible",
+      modeling || trendMap ? "none" : "visible",
     );
-    if (modeling || !site || !visible || filtered) return;
+    if (modeling || trendMap || !site || !visible || filtered) return;
     const el = document.createElement("div");
     el.className = "selected";
     const pin = new maplibre.Marker({ element: el })
@@ -923,7 +926,7 @@ function App() {
     return () => {
       pin.remove();
     };
-  }, [ready, site, visible, filtered, modeling]);
+  }, [ready, site, visible, filtered, modeling, trendMap]);
   const matches = search
     ? [...sites.values()]
         .filter((s) =>
@@ -1330,7 +1333,8 @@ function App() {
           {split && (
             <>
               <div className="mapBadge">
-                2D · Peak by location <span title="3D camera direction">↑</span>
+                2D · {trendMap ? "Trend direction" : "Peak by location"}{" "}
+                <span title="3D camera direction">↑</span>
               </div>
               <div
                 role="separator"
@@ -1721,15 +1725,19 @@ function App() {
             {trending && (
               <Trends
                 key={JSON.stringify([analyte, band])}
+                map={trendMap && ready ? map.current : null}
+                onResults={setHasTrends}
                 screens={sliced}
                 sites={sites}
                 analyte={analyte}
                 band={band ? bandLabel(band) : "All depths"}
                 depth={depth}
                 focus={(s) => {
-                  choose(sites.get(s.site_id), true);
+                  select(s.site_id);
+                  if (split && linked)
+                    point({ xy: [s.longitude, s.latitude], spotlight: true });
                   setIntervalId(s.interval_id);
-                  inspect(true);
+                  inspect(!split || innerWidth >= 1120);
                 }}
               />
             )}

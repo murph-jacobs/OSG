@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import * as maplibre from "maplibre-gl";
+import { useMemo, useEffect, useRef, useState } from "react";
 import type { Trend, Observation } from "./trends";
 import type { Screen } from "./Globe";
 import "./trends.css";
@@ -12,6 +13,8 @@ const classes = [
 ];
 const number = (v: number) => String(+v.toPrecision(3));
 export function Trends({
+  map,
+  onResults,
   screens,
   sites,
   analyte,
@@ -19,6 +22,8 @@ export function Trends({
   depth,
   focus,
 }: {
+  map: maplibre.Map | null;
+  onResults: (ready: boolean) => void;
   screens: Screen[];
   sites: Map<
     string,
@@ -42,6 +47,7 @@ export function Trends({
     });
     worker.current = job;
     job.onmessage = ({ data }) => {
+      setFilter("");
       setResults(data);
       setBusy(false);
       job.terminate();
@@ -59,6 +65,98 @@ export function Trends({
     );
     job.postMessage({ ids, rows });
   }
+  const [filter, setFilter] = useState("");
+  const pick = useRef(focus);
+  pick.current = focus;
+  const current = useRef(depth);
+  current.current = depth;
+  useEffect(() => {
+    onResults(!!results);
+    return () => onResults(false);
+  }, [results, onResults]);
+  const points = useMemo(() => {
+    const byId = new Map(screens.map((s) => [s.interval_id, s]));
+    const groups = new Map<string, { screen: Screen; rank: number }[]>();
+    for (const row of results ?? []) {
+      if (filter && row.status !== filter) continue;
+      const screen = byId.get(row.id)!;
+      const key = screen.longitude + "," + screen.latitude;
+      const group = groups.get(key) ?? [];
+      group.push({
+        screen,
+        rank: classes.findIndex(([name]) => name === row.status),
+      });
+      groups.set(key, group);
+    }
+    return [...groups.values()].map((group) => {
+      group.sort(
+        (a, b) => a.rank - b.rank || a.screen.top_ft - b.screen.top_ft,
+      );
+      const { screen, rank } = group[0];
+      const mixed = rank === 0 && group.some((item) => item.rank === 1);
+      const [name, symbol, color] = mixed
+        ? ["Mixed trends", "↕", "#94377d"]
+        : classes[rank];
+      return {
+        group,
+        name,
+        symbol,
+        color,
+        rank,
+        xy: [screen.longitude, screen.latitude] as [number, number],
+      };
+    });
+  }, [screens, results, filter]);
+  useEffect(() => {
+    if (!map || !points.length) return;
+    const bounds = new maplibre.LngLatBounds();
+    const markers = points.map(({ group, name, symbol, color, rank, xy }) => {
+      bounds.extend(xy);
+      const el = document.createElement("button");
+      el.className = "trendPin";
+      el.textContent = symbol;
+      el.title = name + " · " + group.length + " interval(s) · click to cycle";
+      el.setAttribute(
+        "aria-label",
+        name + " · " + sites.get(group[0].screen.site_id)?.name,
+      );
+      el.style.backgroundColor = color;
+      el.style.zIndex = String(6 - rank);
+      el.dataset.rank = String(rank);
+      el.onclick = () => {
+        const i = group.findIndex(
+          (item) => item.screen.interval_id === current.current,
+        );
+        pick.current(group[(i + 1) % group.length].screen);
+      };
+      return new maplibre.Marker({ element: el }).setLngLat(xy).addTo(map);
+    });
+    map.fitBounds(
+      bounds,
+      {
+        maxZoom: 16,
+        padding: Math.min(
+          64,
+          map.getContainer().clientHeight / 5,
+          map.getContainer().clientWidth / 5,
+        ),
+        duration: 400,
+      },
+      { fromViewer: true },
+    );
+    return () => {
+      markers.forEach((marker) => marker.remove());
+    };
+  }, [map, points, sites]);
+  useEffect(() => {
+    const pins = map?.getContainer().querySelectorAll(".trendPin");
+    pins?.forEach((pin, i) =>
+      pin.classList.toggle(
+        "picked",
+        points[i]?.group.some((item) => item.screen.interval_id === depth),
+      ),
+    );
+  }, [depth, map, points]);
   const selected = results?.find((r) => r.id === depth);
   const screen = screens.find((s) => s.interval_id === depth);
   const e = selected?.estimate;
@@ -93,29 +191,38 @@ export function Trends({
           </div>
           {classes.map(([name, symbol, color]) => {
             const matches = results.filter((r) => r.status === name);
-            const next =
-              matches[(matches.indexOf(selected!) + 1) % matches.length];
             return (
               <button
                 key={name}
                 className="trendClass"
-                disabled={!next}
-                title={"Visit next interval · " + name}
-                onClick={() =>
-                  focus(screens.find((s) => s.interval_id === next.id)!)
-                }
+                disabled={!matches.length}
+                aria-pressed={filter === name}
+                onClick={() => {
+                  setFilter(filter === name ? "" : name);
+                  if (filter !== name && selected?.status !== name)
+                    focus(
+                      screens.find((s) => s.interval_id === matches[0].id)!,
+                    );
+                }}
               >
                 <b style={{ color }}>{symbol}</b>
                 {name}
-                <strong>{matches.length}</strong> ›
+                <strong>{matches.length}</strong> {filter === name ? "✓" : "›"}
               </button>
             );
           })}
           <p>
-            Choose a category to visit its intervals or select a well on the
-            map. Map colors show concentration.
+            <strong>
+              {points.length} locations · {filter || "All categories"}
+            </strong>{" "}
+            {filter && <button onClick={() => setFilter("")}>Show all</button>}
           </p>
-          {selected && screen && (
+          <p>
+            Filter by interval category. Arrows take priority at shared
+            locations. ↕ indicates opposing trends. Click a marker to cycle
+            depths.
+          </p>
+          {selected && screen && (!filter || selected.status === filter) && (
             <article>
               <strong>{sites.get(screen.site_id)?.name}</strong>
               <div>
@@ -126,8 +233,8 @@ export function Trends({
                 <>
                   <strong>Sen’s slope · {number(e.slope)} µmol/L/year</strong>
                   <div>
-                    τ {e.tau === null ? "undefined" : number(e.tau)} · p {number(e.p)} · adjusted p{" "}
-                    {number(e.adjusted)}
+                    τ {e.tau === null ? "undefined" : number(e.tau)} · p{" "}
+                    {number(e.p)} · adjusted p {number(e.adjusted)}
                   </div>
                 </>
               )}

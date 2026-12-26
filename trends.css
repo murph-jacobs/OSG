@@ -78,3 +78,36 @@
   cursor: pointer;
   font-weight: 600;
 }
+.trendClass[aria-pressed="true"] {
+  background: #d7f3ee;
+  color: #005a54;
+}
+.trends p button {
+  color: #00736d;
+  text-decoration: underline;
+}
+button.trendPin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid white;
+  display: grid;
+  place-content: center;
+  color: white;
+  font: bold 20px/1 Arial;
+  box-shadow: 0 1px 4px #0009;
+}
+button.trendPin[data-rank="3"],
+button.trendPin[data-rank="4"] {
+  width: 15px;
+  height: 15px;
+  font-size: 12px;
+  border-width: 1px;
+}
+button.trendPin.picked,
+button.trendPin:hover,
+button.trendPin:focus-visible {
+  outline: 3px solid #ffe366;
+  outline-offset: 2px;
+  z-index: 9 !important;
+}

@@ -14,11 +14,27 @@ try {
   await click("Run analysis");
   await p.getByText("379 of 2,211 intervals tested").waitFor();
   await p.locator(".trendClass").first().click();
+  const pins = p.locator(".trendPin");
+  assert.equal(await pins.count(), 2);
+  assert.deepEqual([...new Set(await pins.allTextContents())], ["↑"]);
+  await p.waitForTimeout(700);
+  if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE });
+  await pins.first().click();
   await p.locator(".trends article").waitFor();
   assert.match(
     await p.locator(".trends article").innerText(),
     /Increasing[\s\S]*Sen’s slope/,
   );
+  await p.locator(".trendClass").nth(1).click();
+  assert.ok((await pins.count()) > 2);
+  assert.deepEqual([...new Set(await pins.allTextContents())], ["↓"]);
+  await p.locator(".trends").getByText("Show all").click();
+  assert.equal((await pins.allTextContents()).filter(v=>v==="↕").length, 2);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await click("Close panel");
+  await pins.first().waitFor({ state: "attached" });
+  await p.setViewportSize({ width: 1440, height: 840 });
+  await click("Analysis");
   await click("chloride");
   assert.equal(await p.locator(".trendClass").count(), 0);
   await click("Run analysis");
