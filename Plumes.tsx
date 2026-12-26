@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MapGL } from "maplibre-gl";
 import { bandLabel, type Band } from "./Explore";
-import { levels, inside, contours, type Grid, type XY } from "./plume";
+import {
+  distribution,
+  intervals,
+  stretch,
+  levels,
+  inside,
+  contours,
+  type Grid,
+  type XY,
+} from "./plume";
 import { color, palettes, type Display, usePlumeMap } from "./PlumeMap";
 import "./plumes.css";
 
@@ -27,6 +36,7 @@ type Saved = Context & {
   keys: string[];
   style: Display;
   radius: number;
+  fine?: boolean;
   cuts: number[];
 };
 type Props = {
@@ -43,6 +53,10 @@ type Props = {
 };
 const storage = "sitelens.idw.v1";
 const defaults: Display = {
+  scale: "Linear",
+  breaks: [],
+  smooth: false,
+  outline: true,
   fill: true,
   lines: true,
   labels: true,
@@ -53,6 +67,9 @@ const defaults: Display = {
 };
 const preset = { axis: "elevation", low: 0, high: 5 } as const;
 export function Plumes(p: Props) {
+  const [fine, resolution] = useState(false),
+    [step, setStep] = useState(""),
+    [anchors, setAnchors] = useState("");
   const [mode, setMode] = useState("Manual"),
     [path, setPath] = useState<XY[]>([]);
   const [keys, select] = useState<string[]>([]),
@@ -72,6 +89,7 @@ export function Plumes(p: Props) {
   const selected = useMemo(() => new Set(keys), [keys]);
   const points = p.locations.filter((d) => selected.has(d.key)),
     inputs = points.filter((d) => d.value !== null);
+  const stats = useMemo(() => (grid ? distribution(grid) : undefined), [grid]);
   const curves = useMemo(
     () => (grid ? contours(grid, cuts) : []),
     [grid, cuts],
@@ -109,7 +127,7 @@ export function Plumes(p: Props) {
     mode,
     path,
     grid,
-    cuts,
+    stats,
     curves,
     style,
     hover,
@@ -128,7 +146,24 @@ export function Plumes(p: Props) {
       { fromViewer: true },
     );
   }
-  function run(rows: Location[], r: number, custom?: number[]) {
+  useEffect(() => {
+    if (!grid || !map) return;
+    const phone = window.matchMedia("(max-width: 760px)");
+    let frame = 0;
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        map.resize({ fromViewer: true });
+        fit(grid);
+      });
+    };
+    phone.addEventListener("change", refit);
+    return () => {
+      cancelAnimationFrame(frame);
+      phone.removeEventListener("change", refit);
+    };
+  }, [map, grid]);
+  function run(rows: Location[], r: number, custom?: number[], high = fine) {
     if (rows.length < 3) {
       warn("Select at least three locations with detections.");
       return;
@@ -158,11 +193,17 @@ export function Plumes(p: Props) {
         return;
       }
       show(data.grid);
+      setStep("");
+      if (!custom) {
+        paint((previous) => ({ ...previous, scale: "Linear", breaks: [] }));
+        setAnchors("");
+      }
       updateCuts(custom ?? levels(data.grid));
       fit(data.grid);
     };
     worker.postMessage({
       inputs: rows.map(({ xy, value }) => ({ xy, value })),
+      fine: high,
       radius: r,
     });
   }
@@ -194,7 +235,9 @@ export function Plumes(p: Props) {
       pending.current = null;
       select(prior.keys);
       rename(prior.name);
-      paint(prior.style);
+      paint({ ...defaults, ...prior.style });
+      setAnchors(prior.style.breaks?.join(", ") ?? "");
+      resolution(!!prior.fine);
       search(prior.radius);
       run(
         p.locations.filter(
@@ -202,6 +245,7 @@ export function Plumes(p: Props) {
         ),
         prior.radius,
         prior.cuts,
+        !!prior.fine,
       );
     } else {
       select((old) => old.filter((k) => p.locations.some((d) => d.key === k)));
@@ -241,6 +285,7 @@ export function Plumes(p: Props) {
         year: p.year,
         analyte: p.analyte,
         keys,
+        fine,
         radius,
         style,
         cuts,
@@ -304,9 +349,19 @@ export function Plumes(p: Props) {
   }
   const manual = text.split(",").map((v) => (v.trim() ? Number(v) : NaN));
   const valid =
-    manual.length <= 12 &&
+    manual.length <= 50 &&
     manual.every(
       (n, i) => Number.isFinite(n) && n > 0 && (!i || n > manual[i - 1]),
+    );
+  const ticks = stats ? intervals(stats, Number(step)) : [];
+  const fmt = (v: number) => String(+v.toPrecision(4));
+  const norm = stats && stretch(stats, style.scale, style.breaks);
+  const stops = anchors.split(",").map((t) => (t.trim() ? Number(t) : NaN));
+  const ok =
+    stats &&
+    stops.length <= 12 &&
+    stops.every(
+      (v, i) => v > stats.min && v < stats.max && (!i || v > stops[i - 1]),
     );
   const eligible = p.locations.filter((d) => d.value !== null).length;
   if (!p.planar)
@@ -422,9 +477,20 @@ export function Plumes(p: Props) {
                 ))}
               </select>
             </label>
+            <label>
+              Grid resolution
+              <select
+                disabled={busy}
+                value={fine ? "Fine" : "Standard"}
+                onChange={(e) => resolution(e.target.value === "Fine")}
+              >
+                <option>Standard</option>
+                <option>Fine</option>
+              </select>
+            </label>
             <p>
               Power 2 · nearest 3–12 detections within radius · convex hull
-              mask. At most 280 cells on the long side.
+              mask. Up to {fine ? 560 : 280} cells on the long side.
             </p>
           </details>
           <button
@@ -436,10 +502,11 @@ export function Plumes(p: Props) {
           </button>
         </>
       )}
-      {grid && (
+      {grid && stats && norm && (
         <>
           <strong>
-            IDW · {inputs.length} locations · {radius} m
+            IDW · {inputs.length} locations · {radius} m ·{" "}
+            {fine ? "Fine" : "Standard"}
           </strong>
           <p>
             Modeled estimate · {grid.count.toLocaleString()} supported grid
@@ -448,27 +515,121 @@ export function Plumes(p: Props) {
           <button className="fitPlume" onClick={() => fit(grid)}>
             Fit plume
           </button>
-          <div className="plumeRamp">
-            {[...cuts, Infinity].map((v, i) => (
-              <span key={i}>
-                <i style={{ background: color(style, i, cuts.length) }} />
-                {!cuts.length
-                  ? "Single band"
-                  : !i
-                    ? "< " + v
-                    : v === Infinity
-                      ? "≥ " + cuts[i - 1]
-                      : cuts[i - 1] + " – < " + v}
+          <div className="plStats">
+            <strong>Predicted {p.analyte} · µmol/L</strong>
+            <div
+              className="plBars"
+              aria-label="Distribution of supported grid nodes"
+            >
+              {stats.bins.map((count, i) => (
+                <span
+                  key={i}
+                  title={
+                    fmt(stats.min + ((stats.max - stats.min) * i) / 24) +
+                    " – " +
+                    fmt(stats.min + ((stats.max - stats.min) * (i + 1)) / 24) +
+                    " · " +
+                    count +
+                    " nodes"
+                  }
+                  style={{
+                    height: (100 * count) / Math.max(...stats.bins) + "%",
+                  }}
+                />
+              ))}
+            </div>
+            <div
+              className="plGradient"
+              style={{
+                background:
+                  "linear-gradient(to right," +
+                  Array.from(
+                    { length: 101 },
+                    (_, i) =>
+                      "rgb(" +
+                      color(
+                        style.palette,
+                        norm(stats.min + ((stats.max - stats.min) * i) / 100),
+                      )
+                        .slice(0, 3)
+                        .join(",") +
+                      ")",
+                  ).join(",") +
+                  ")",
+              }}
+            />
+            <div className="plNumbers">
+              <span>
+                Min <b>{fmt(stats.min)}</b>
               </span>
-            ))}
+              <span>
+                Midpoint <b>{fmt((stats.min + stats.max) / 2)}</b>
+              </span>
+              <span>
+                Max <b>{fmt(stats.max)}</b>
+              </span>
+            </div>
+            <small>
+              Median prediction · <b>{fmt(stats.median)} µmol/L</b>
+            </small>
           </div>
-          <small>Predicted {p.analyte} · µmol/L</small>
-          {(["fill", "lines", "labels", "wells", "values"] as const).map(
-            (k, i) => (
+          <small>
+            Hover for estimates.{" "}
+            {style.outline && "The white edge marks prediction coverage."}
+          </small>
+          <label>
+            Color scale
+            <select
+              value={style.scale}
+              onChange={(e) => paint({ ...style, scale: e.target.value })}
+            >
+              <option>Linear</option>
+              <option disabled={stats.min <= 0}>Logarithmic</option>
+              <option>Quantile</option>
+              <option>Custom</option>
+            </select>
+          </label>
+          {style.scale === "Quantile" && (
+            <small>Equal ranks can emphasize small differences.</small>
+          )}
+          {style.scale === "Custom" && (
+            <>
+              <label>
+                Color stops · µmol/L
+                <input
+                  value={anchors}
+                  onChange={(e) => setAnchors(e.target.value)}
+                />
+              </label>
+              <small>
+                Enter up to 12 increasing values between min and max, separated
+                by commas.
+              </small>
+              <button
+                className="fitPlume"
+                disabled={!ok}
+                onClick={() => paint({ ...style, breaks: stops })}
+              >
+                Apply colors
+              </button>
+            </>
+          )}
+          <div className="plChecks">
+            {(
+              [
+                "fill",
+                "lines",
+                "labels",
+                "wells",
+                "values",
+                "outline",
+                "smooth",
+              ] as const
+            ).map((k, i) => (
               <label className="plCheck" key={k}>
                 <input
                   type="checkbox"
-                  disabled={k === "labels" && !style.lines}
+                  disabled={(k === "labels" || k === "smooth") && !style.lines}
                   checked={style[k]}
                   onChange={() => paint({ ...style, [k]: !style[k] })}
                 />
@@ -479,11 +640,13 @@ export function Plumes(p: Props) {
                     "Contour labels",
                     "Sampling locations",
                     "Analytical results",
+                    "Coverage edge",
+                    "Smooth lines",
                   ][i]
                 }
               </label>
-            ),
-          )}
+            ))}
+          </div>
           <label>
             Opacity · {style.opacity}%
             <input
@@ -505,20 +668,56 @@ export function Plumes(p: Props) {
               ))}
             </select>
           </label>
+          <h3>
+            Contours · {curves.filter((c) => c.lines.length).length} levels
+            drawn
+          </h3>
+          <small>
+            Every third level is bold. Automatic uses up to 13 adaptive levels.
+            Smoothing affects display only.
+          </small>
+          <label>
+            Contour interval · µmol/L
+            <input
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Equal spacing"
+              value={step}
+              onChange={(e) => setStep(e.target.value)}
+            />
+          </label>
+          {step && !ticks.length && (
+            <small>
+              Choose a spacing that gives 1–50 levels within the range.
+            </small>
+          )}
+          <div className="plumeLinks">
+            <button disabled={!ticks.length} onClick={() => updateCuts(ticks)}>
+              Apply interval
+            </button>
+            <button
+              onClick={() => {
+                setStep("");
+                updateCuts(levels(grid));
+              }}
+            >
+              Automatic
+            </button>
+          </div>
           <label>
             Contour levels · µmol/L
             <input value={text} onChange={(e) => type(e.target.value)} />
           </label>
           {!valid && (
             <small>
-              Use up to 12 increasing positive levels separated by commas.
+              Use up to 50 increasing positive levels separated by commas.
             </small>
           )}
           <div className="plumeLinks">
             <button disabled={!valid} onClick={() => updateCuts(manual)}>
               Apply levels
             </button>
-            <button onClick={() => updateCuts(levels(grid))}>Automatic</button>
           </div>
           {!curves.some((c) => c.lines.length) && (
             <p>No contours cross these levels.</p>

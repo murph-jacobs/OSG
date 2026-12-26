@@ -12,6 +12,7 @@ within a minute without instructions before adding another workflow.
 | 4–5 | Explore | Saved views, filter visibility, depth and elevation bands |
 | 5.5 | Consolidate | SiteLens shell, shared filter bar, tool rail and focus mode |
 | 6 | Analyze | Quick Plume with explicit period, band, spatial support and IDW |
+| 6.1 | Interpret | Continuous color scales, adaptive contours, coverage and prediction diagnostics |
 | 7 | Analyze | Interval-level Mann–Kendall and Sen’s slope with censoring review |
 | 8 | Produce | Plan-view reports and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |

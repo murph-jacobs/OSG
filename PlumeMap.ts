@@ -1,9 +1,22 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import type { Map as MapGL, MapMouseEvent } from "maplibre-gl";
-import { type XY, type Grid, type contours } from "./plume";
+import {
+  at,
+  boundary,
+  plane,
+  stretch,
+  type Stats,
+  type XY,
+  type Grid,
+  type contours,
+} from "./plume";
 
 export type Dot = { xy: XY; key: string; value: number | null };
 export type Display = {
+  scale: string;
+  breaks: number[];
+  outline: boolean;
+  smooth: boolean;
   fill: boolean;
   lines: boolean;
   labels: boolean;
@@ -21,6 +34,26 @@ export const palettes: Record<string, string[]> = {
     "#35b779",
     "#90d743",
     "#fde725",
+  ],
+  Turbo: [
+    "#30123b",
+    "#4662d7",
+    "#35abf8",
+    "#1ae4b6",
+    "#72fe5e",
+    "#c8ef34",
+    "#faba39",
+    "#f66b19",
+    "#ca2a04",
+    "#7a0403",
+  ],
+  "Blue to red": [
+    "#214c99",
+    "#30a5dc",
+    "#88e1d8",
+    "#fff5af",
+    "#fc993d",
+    "#ba1735",
   ],
   Thermal: [
     "#173875",
@@ -41,9 +74,18 @@ export const palettes: Record<string, string[]> = {
     "#084594",
   ],
 };
-export function color(s: Display, i: number, n: number) {
-  const ramp = palettes[s.palette];
-  return ramp[n ? Math.round(((ramp.length - 1) * i) / n) : 3];
+export function color(palette: string, t: number) {
+  const ramp = palettes[palette],
+    x = Math.max(0, Math.min(1, t)) * (ramp.length - 1),
+    i = Math.min(Math.floor(x), ramp.length - 2);
+  const a = parseInt(ramp[i].slice(1), 16),
+    b = parseInt(ramp[i + 1].slice(1), 16);
+  return [
+    ...[16, 8, 0].map((k) =>
+      Math.round(((a >> k) & 255) * (1 - x + i) + ((b >> k) & 255) * (x - i)),
+    ),
+    255,
+  ];
 }
 type Options = {
   map: MapGL | null;
@@ -54,7 +96,7 @@ type Options = {
   add: (p: XY) => void;
   toggle: (k: string) => void;
   grid?: Grid;
-  cuts: number[];
+  stats?: Stats;
   curves: ReturnType<typeof contours>;
   style: Display;
   finish: (points: XY[]) => void;
@@ -69,14 +111,15 @@ export function usePlumeMap({
   add,
   toggle,
   grid,
-  cuts,
+  stats,
   curves,
   style,
   finish,
   hover,
 }: Options) {
+  const outline = useMemo(() => (grid ? boundary(grid) : []), [grid]);
   useEffect(() => {
-    if (!map || !grid || !style.fill) return;
+    if (!map || !grid || !stats || !style.fill) return;
     const canvas = document.createElement("canvas"),
       ctx = canvas.getContext("2d")!;
     const {
@@ -87,14 +130,14 @@ export function usePlumeMap({
     } = grid;
     // Render the same triangle planes used for isolines. Subpixels improve
     // display resolution only and never introduce new supported cells.
-    const size = 4;
+    const size = Math.max(cols, rows) > 300 ? 2 : 4;
     canvas.width = (cols - 1) * size;
     canvas.height = (rows - 1) * size;
     const image = ctx.createImageData(canvas.width, canvas.height);
-    const colors = Array.from({ length: cuts.length + 1 }, (_, i) => {
-      const hex = parseInt(color(style, i, cuts.length).slice(1), 16);
-      return [hex >> 16, (hex >> 8) & 255, hex & 255, 255];
-    });
+    const normalize = stretch(stats, style.scale, style.breaks);
+    const colors = Array.from({ length: 512 }, (_, i) =>
+      color(style.palette, i / 511),
+    );
     for (let y = 0; y < rows - 1; y++)
       for (let x = 0; x < cols - 1; x++) {
         const k = y * cols + x,
@@ -107,12 +150,8 @@ export function usePlumeMap({
           for (let i = 0; i < size; i++) {
             const u = (i + 0.5) / size,
               v = (j + 0.5) / size;
-            const z =
-              u >= v
-                ? a + (b - a) * u + (d - b) * v
-                : a + (c - a) * v + (d - c) * u;
-            let band = 0;
-            while (band < cuts.length && z >= cuts[band]) band++;
+            const z = plane(grid, k, u, v);
+            const band = Math.round(511 * normalize(z));
             image.data.set(
               colors[band],
               4 * ((y * size + j) * canvas.width + x * size + i),
@@ -148,7 +187,7 @@ export function usePlumeMap({
       if (map.getLayer("idw")) map.removeLayer("idw");
       if (map.getSource("idw")) map.removeSource("idw");
     };
-  }, [map, grid, cuts, style.fill, style.palette]);
+  }, [map, grid, stats, style.scale, style.breaks, style.fill, style.palette]);
   useEffect(() => {
     if (map?.getLayer("idw"))
       map.setPaintProperty("idw", "raster-opacity", style.opacity / 100);
@@ -158,7 +197,13 @@ export function usePlumeMap({
     const root = map.getCanvasContainer(),
       canvas = document.createElement("canvas");
     canvas.className = "plumeOverlay";
-    root.append(canvas);
+    const tip = document.createElement("div");
+    tip.className = "plumeTip";
+    function hide() {
+      tip.hidden = true;
+    }
+    hide();
+    root.append(canvas, tip);
     if (!grid) root.classList.add("pickWells");
     const c = canvas.getContext("2d")!;
     let pointer: XY | undefined;
@@ -173,6 +218,7 @@ export function usePlumeMap({
       ];
     };
     function draw() {
+      hide();
       const m = map!,
         w = m.getContainer().clientWidth,
         h = m.getContainer().clientHeight,
@@ -197,9 +243,19 @@ export function usePlumeMap({
         });
       }
       const used: { x: number; y: number }[] = [];
+      const wellPixels =
+        grid && style.wells
+          ? dots
+              .filter((d) => selected.has(d.key) && d.value !== null)
+              .map((d) => m.project(d.xy))
+          : [];
       function label(p: XY, text: string, offset: number) {
         const { x, y } = m.project(p);
         if (
+          (offset > 0 &&
+            wellPixels.some(
+              (pt) => Math.abs(x - pt.x) < 25 && Math.abs(y - pt.y) < 14,
+            )) ||
           x < 20 ||
           x > w - 20 ||
           y < 15 ||
@@ -216,22 +272,70 @@ export function usePlumeMap({
         c.fillStyle = "#142d41";
         c.fillText(text, x, y + offset);
       }
-      if (grid && style.lines)
-        for (const { lines, level } of curves) {
-          for (const line of lines) {
-            trace(line);
-            c.strokeStyle = "#ffffffa0";
-            c.lineWidth = 2.8;
-            c.stroke();
-            c.strokeStyle = "#183644";
-            c.lineWidth = 1.3;
-            c.stroke();
-          }
-          if (style.labels)
-            for (const l of lines)
-              if (l.length >= 10)
-                label(l[Math.floor(l.length / 2)], String(level), 4);
+      if (grid && style.outline) {
+        c.beginPath();
+        for (const [a, b] of outline) {
+          const p = m.project(a),
+            q = m.project(b);
+          c.moveTo(p.x, p.y);
+          c.lineTo(q.x, q.y);
         }
+        c.strokeStyle = "#132f43";
+        c.lineWidth = 3;
+        c.stroke();
+        c.strokeStyle = "#fff";
+        c.lineWidth = 1.5;
+        c.stroke();
+      }
+      const candidates: { p: XY; text: string; major: boolean }[] = [];
+      if (grid && style.lines)
+        curves.forEach(({ lines, level }, idx) => {
+          const major = (idx + 1) % 3 === 0 || curves.length <= 4;
+          c.beginPath();
+          for (const line of lines) {
+            let prev = m.project(line[0]),
+              distance = 0,
+              next = 45;
+            c.moveTo(prev.x, prev.y);
+            for (let i = 1; i < line.length; i++) {
+              const point = m.project(line[i]);
+              if (style.smooth && i < line.length - 1) {
+                const end = m.project(line[i + 1]);
+                c.quadraticCurveTo(
+                  point.x,
+                  point.y,
+                  (point.x + end.x) / 2,
+                  (point.y + end.y) / 2,
+                );
+              } else c.lineTo(point.x, point.y);
+              const length = point.dist(prev);
+              if (style.labels && length > 0) {
+                while (distance + length >= next) {
+                  const t = (next - distance) / length;
+                  candidates.push({
+                    p: m
+                      .unproject([
+                        prev.x + t * (point.x - prev.x),
+                        prev.y + t * (point.y - prev.y),
+                      ])
+                      .toArray(),
+                    text: String(level),
+                    major,
+                  });
+                  next += 220;
+                }
+              }
+              distance += length;
+              prev = point;
+            }
+          }
+          c.strokeStyle = major ? "#ffffffb0" : "#ffffff70";
+          c.lineWidth = major ? 3 : 1.9;
+          c.stroke();
+          c.strokeStyle = major ? "#122e40" : "#143543d0";
+          c.lineWidth = major ? 1.7 : 0.85;
+          c.stroke();
+        });
       if (!grid || style.wells || style.values)
         for (const d of dots) {
           const on = selected.has(d.key),
@@ -269,6 +373,10 @@ export function usePlumeMap({
           if (grid && style.values && on && d.value !== null)
             label(d.xy, String(d.value), -10);
         }
+      for (const item of candidates.sort(
+        (a, b) => Number(b.major) - Number(a.major),
+      ))
+        label(item.p, item.text, 4);
       if (path.length) {
         const pts =
           mode === "Rectangle" && pointer
@@ -296,6 +404,19 @@ export function usePlumeMap({
       }
     }
     function move(e: MapMouseEvent) {
+      if (grid) {
+        const v = at(grid, e.lngLat.toArray());
+        if (!Number.isFinite(v)) return hide();
+        tip.textContent = "IDW · " + Number(v.toPrecision(4)) + " µmol/L";
+        tip.hidden = false;
+        tip.style.left =
+          Math.max(
+            0,
+            Math.min(root.clientWidth - tip.offsetWidth, e.point.x + 12),
+          ) + "px";
+        tip.style.top =
+          (e.point.y < 44 ? e.point.y + 16 : e.point.y - 38) + "px";
+      }
       if (path.length) {
         pointer = e.lngLat.toArray();
         draw();
@@ -327,6 +448,7 @@ export function usePlumeMap({
     }
     const zoom = map.doubleClickZoom.isEnabled();
     if (!grid) map.doubleClickZoom.disable();
+    map.on("mouseout", hide);
     map.on("move", draw);
     map.on("resize", draw);
     map.on("mousemove", move);
@@ -338,6 +460,8 @@ export function usePlumeMap({
       map.off("resize", draw);
       map.off("mousemove", move);
       root.classList.remove("pickWells");
+      map.off("mouseout", hide);
+      tip.remove();
       canvas.remove();
       if (zoom && map.getContainer().isConnected) map.doubleClickZoom.enable();
     };

@@ -34,7 +34,7 @@ function hull(points: XY[]) {
   return [...half(sorted), ...half(sorted.reverse())];
 }
 // Local tangent-plane approximation for the Cape Cod study area.
-export function predict(inputs: Input[], radius: number): Grid {
+export function predict(inputs: Input[], radius: number, fine = false): Grid {
   if (
     inputs.length < 3 ||
     new Set(inputs.map((p) => String(p.xy))).size !== inputs.length
@@ -64,7 +64,7 @@ export function predict(inputs: Input[], radius: number): Grid {
     );
   const w = (east - west) * dx,
     h = (north - south) * dy;
-  const spacing = Math.max(w, h) / 280;
+  const spacing = Math.max(w, h) / (fine ? 560 : 280);
   const cols = Math.max(3, Math.ceil(w / spacing) + 1),
     rows = Math.max(3, Math.ceil(h / spacing) + 1);
   const values = new Float64Array(cols * rows).fill(NaN);
@@ -122,20 +122,6 @@ export function predict(inputs: Input[], radius: number): Grid {
     count,
     radius,
   };
-}
-export function levels(grid: Grid) {
-  let min = Infinity,
-    max = -Infinity;
-  for (const v of grid.values)
-    if (Number.isFinite(v)) {
-      min = Math.min(min, v);
-      max = Math.max(max, v);
-    }
-  return [
-    ...new Set(
-      [1, 2, 3, 4].map((i) => +(min + ((max - min) * i) / 5).toPrecision(2)),
-    ),
-  ].filter((v) => v > min && v < max);
 }
 // Intersect two linear triangles per valid cell. Join by grid edge ID,
 // never tracing the edge of a missing region as a concentration isoline.
@@ -201,4 +187,125 @@ export function contours(g: Grid, cuts: number[]) {
       }
     return { level, lines };
   });
+}
+
+export function validCell(g: Grid, k: number) {
+  const w = g.cols,
+    v = g.values;
+  return (
+    k >= 0 &&
+    k % w < w - 1 &&
+    Number.isFinite(v[k] + v[k + 1] + v[k + w] + v[k + w + 1])
+  );
+}
+export function at(g: Grid, [lon, lat]: XY) {
+  const [[w, n], [e, s]] = g.bounds;
+  const x = ((lon - w) / (e - w)) * (g.cols - 1),
+    y = ((lat - n) / (s - n)) * (g.rows - 1);
+  if (x < 0 || y < 0 || x > g.cols - 1 || y > g.rows - 1) return NaN;
+  const i = Math.min(g.cols - 2, Math.floor(x)),
+    j = Math.min(g.rows - 2, Math.floor(y)),
+    k = j * g.cols + i;
+  return validCell(g, k) ? plane(g, k, x - i, y - j) : NaN;
+}
+export function plane(g: Grid, k: number, u: number, v: number) {
+  const z = g.values,
+    a = z[k],
+    b = z[k + 1],
+    c = z[k + g.cols],
+    d = z[k + g.cols + 1];
+  return u >= v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u;
+}
+export function boundary(g: Grid) {
+  const edges: XY[][] = [],
+    w = g.cols,
+    [[a, b], [c, d]] = g.bounds;
+  const point = (i: number): XY => [
+    a + ((i % w) * (c - a)) / (w - 1),
+    b + (Math.floor(i / w) * (d - b)) / (g.rows - 1),
+  ];
+  for (let k = 0; k < g.values.length; k++) {
+    if (!validCell(g, k)) continue;
+    if (!validCell(g, k - w)) edges.push([point(k), point(k + 1)]);
+    if (!validCell(g, k + w)) edges.push([point(k + w), point(k + w + 1)]);
+    if (!validCell(g, k - 1)) edges.push([point(k), point(k + w)]);
+    if (!validCell(g, k + 1)) edges.push([point(k + 1), point(k + w + 1)]);
+  }
+  return edges;
+}
+export function distribution(g: Grid) {
+  const sorted = g.values.filter(Number.isFinite).sort();
+  const min = sorted[0],
+    max = sorted[sorted.length - 1];
+  function q(t: number) {
+    const i = (sorted.length - 1) * t,
+      j = Math.floor(i);
+    return sorted[j] + (sorted[Math.ceil(i)] - sorted[j]) * (i - j);
+  }
+  const bins = Array<number>(24).fill(0);
+  for (const z of sorted)
+    bins[
+      max === min
+        ? 12
+        : Math.min(23, Math.floor(((z - min) / (max - min)) * 24))
+    ]++;
+  return { min, max, median: q(0.5), q, bins };
+}
+export type Stats = ReturnType<typeof distribution>;
+export function levels(g: Grid) {
+  const { min, max, q } = distribution(g);
+  // Combine percentile cuts with range coverage for sparse high values.
+  if (max - min <= Math.max(1, max) * 1e-12) return [];
+  const cuts = [
+    ...Array.from({ length: 10 }, (_, i) => q((i + 1) / 11)),
+    ...[0.25, 0.5, 0.75].map((t) => min + (max - min) * t),
+  ];
+  const out: number[] = [];
+  for (const z of cuts.sort((a, b) => a - b)) {
+    let v = +z.toPrecision(3);
+    if (v <= min || v >= max) v = +z.toPrecision(8);
+    if (v > min && v < max && v > (out.at(-1) ?? min)) out.push(v);
+  }
+  return out;
+}
+export function intervals({ min, max }: Stats, step: number) {
+  const start = Math.floor(min / step) + 1,
+    end = Math.ceil(max / step) - 1;
+  if (!(
+    step > 0 &&
+    Number.isSafeInteger(end) &&
+    end >= start &&
+    end - start < 50
+  ))
+    return [];
+  return Array.from(
+    { length: end - start + 1 },
+    (_, i) => +((start + i) * step).toPrecision(14),
+  ).filter((v) => v > min && v < max);
+}
+export function stretch(s: Stats, mode: string, breaks: number[]) {
+  const { min, max, q } = s;
+  if (min === max) return (_: number) => 0.5;
+  if (mode === "Logarithmic" && min > 0)
+    return (v: number) => Math.log(v / min) / Math.log(max / min);
+  const stops =
+    mode === "Quantile"
+      ? Array.from({ length: 101 }, (_, i) => q(i / 100))
+      : mode === "Custom"
+        ? [min, ...breaks.filter((v) => v > min && v < max), max]
+        : [min, max];
+  return (v: number) => {
+    if (v <= min) return 0;
+    if (v >= max) return 1;
+    let lo = 0,
+      hi = stops.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (stops[mid] <= v) lo = mid;
+      else hi = mid;
+    }
+    return (
+      (lo + (v - stops[lo]) / (stops[hi] - stops[lo])) / (stops.length - 1)
+    );
+  };
 }

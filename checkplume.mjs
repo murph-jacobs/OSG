@@ -38,6 +38,26 @@ assert.ok(
   ),
 );
 await p.screenshot({ path: "/tmp/plume.png" });
+await ui.getByText(/13 levels drawn/).waitFor();
+assert.equal(
+  await ui.locator(".plStats").evaluate((el) => getComputedStyle(el).position),
+  "static",
+);
+await ui.getByLabel("Color scale").selectOption("Logarithmic");
+await ui.getByLabel("Color scale").selectOption("Custom");
+await ui.getByLabel("Color stops").fill("10,25,50,100");
+await action("Apply colors");
+await ui.getByLabel("Coverage edge").uncheck();
+await ui.getByLabel("Coverage edge").check();
+await ui.getByLabel("Color scale").selectOption("Quantile");
+await ui.getByLabel("Smooth lines").check();
+await ui.getByLabel("Contour interval").fill("25");
+await action("Apply interval");
+assert.equal(
+  (await ui.getByLabel("Contour levels").inputValue()).split(",").length,
+  12,
+);
+await action("Automatic");
 await ui.getByLabel("Contour levels").fill("10, 50, 100, 250");
 await action("Apply levels");
 await ui.getByLabel("Plume name").fill("Test plume");
@@ -51,6 +71,8 @@ assert.equal(
   f.features.filter((d) => d.properties.status === "Included").length,
   55,
 );
+assert.equal(f.metadata.style.scale, "Quantile");
+assert.deepEqual(f.metadata.cuts, [10, 50, 100, 250]);
 assert(f.features.some((d) => d.geometry.type === "LineString"));
 await ui.getByLabel("Filled surface").uncheck();
 await ui.getByLabel("Filled surface").check();
@@ -105,7 +127,7 @@ await p.reload();
 await action("Test plume");
 await ui.getByText("Fit plume").waitFor();
 await p.setViewportSize({ width: 390, height: 844 });
-await p.waitForTimeout(450);
+await p.waitForTimeout(1200);
 await p.screenshot({ path: "/tmp/plmobile.png" });
 await p.setViewportSize({ width: 1440, height: 840 });
 await click("3D");

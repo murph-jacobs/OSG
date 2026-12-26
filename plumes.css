@@ -148,3 +148,69 @@
 .plume .plumeLinks button:last-child {
   flex-shrink: 0;
 }
+.plumeTip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  background: #102f40;
+  color: white;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font: 600 12px sans-serif;
+}
+.plStats {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #eff6f7;
+  font-size: 12px;
+}
+.plBars,
+.plNumbers {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+.plBars {
+  height: 50px;
+  align-items: end;
+  margin: 10px 0 3px;
+}
+.plBars span {
+  flex: 1;
+  background: #447c86;
+  border-radius: 2px 2px 0 0;
+  min-height: 0;
+}
+.plGradient {
+  height: 10px;
+  border-radius: 3px;
+}
+.plNumbers {
+  margin-top: 6px;
+  font-size: 11px;
+}
+.plNumbers b {
+  display: block;
+  font-size: 13px;
+}
+.plNumbers span:last-child {
+  text-align: right;
+}
+.plChecks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 4px;
+  margin: 12px 0;
+}
+.plume .plChecks label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 11px;
+  gap: 5px;
+}
+.plume .plChecks input {
+  width: auto;
+  margin: 0;
+}

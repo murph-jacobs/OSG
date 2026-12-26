@@ -355,3 +355,26 @@ are local to this browser and recompute when opened. Export GeoJSON for
 input points and contour lines. Run `node checkidw.mjs` for numerical
 checks and `OSG_URL=http://127.0.0.1:4861/OSG/ node checkplume.mjs`
 against a running Pages build at that address for browser checks.
+
+### Reading the surface
+
+The histogram counts supported prediction nodes in 24 equal-width bins.
+Its horizontal concentration axis stays linear. The color ramp beneath
+it shows how those concentrations map to colors. Try Logarithmic to
+separate low positive values, Quantile for relative rank, or Custom to
+space chosen concentrations evenly along the ramp. Color changes leave
+the IDW values and contour levels unchanged. Hover over the map to read
+a prediction interpolated on the same triangles used for contours.
+
+Automatic contours combine ten percentile levels with three evenly
+spaced levels, dropping duplicates and endpoints. Spacing in µmol/L
+uses multiples of the chosen interval. Alternatively enter a list of
+levels. Up to 50 levels can be applied. Labels repeat where space permits.
+The white outline traces the edges of fully supported cells. Open
+contours can end there. Optional line smoothing rounds corners on
+screen only. GeoJSON retains the original unsmoothed lines.
+
+Under Model settings, Fine doubles the long grid dimension from 280
+to 560 cells. Changing resolution resamples IDW and can shift contours
+and coverage edges. It adds no sampling information. Saved plumes
+retain their contour levels. Choose Automatic to update older saves.

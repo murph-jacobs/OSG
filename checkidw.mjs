@@ -49,3 +49,39 @@ const [cut] = contours(sample, [1]);
 assert.equal(cut.lines.length, 1);
 assert(cut.lines[0].every(([x]) => x === 0.5));
 console.log("IDW, masking and isolines passed");
+import {
+  at,
+  distribution,
+  intervals,
+  levels,
+  boundary,
+  stretch,
+} from "./plume.ts";
+assert.equal(at(sample, [0.5, 0.4]), 1);
+assert(Number.isNaN(at(sample, [1.1, 0.5])));
+assert.equal(boundary(sample).length, 4);
+assert.equal(levels(grid).length, 13);
+assert.deepEqual(
+  levels(
+    predict(
+      wells.map((w) => ({ ...w, value: 7 })),
+      500,
+    ),
+  ),
+  [],
+);
+const stats = distribution(grid);
+assert.deepEqual(intervals(stats, 10), [10, 20]);
+assert.deepEqual(intervals(stats, 0.01), []);
+assert.equal(
+  stats.bins.reduce((a, b) => a + b),
+  grid.count,
+);
+assert.equal(stretch(stats, "Custom", [5])(5), 0.5);
+assert.equal(stretch(stats, "Linear", [])(15), 0.5);
+assert.equal(stretch(stats, "Quantile", [])(stats.median), 0.5);
+assert.equal(
+  stretch({ ...stats, min: 1, max: 100 }, "Logarithmic", [])(10),
+  0.5,
+);
+assert.equal(predict(wells, 500, true).cols, 561);
