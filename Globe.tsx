@@ -1,3 +1,4 @@
+import type { IntervalSymbols } from "./Trends";
 import { RotateCcw, RotateCw, Plus, Minus, Crosshair } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type * as Engine from "cesium";
@@ -23,6 +24,8 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  trends?: IntervalSymbols;
+  rate: boolean;
   bookmark: import("./Explore").CameraLink;
   split: boolean;
   corridor?: Set<string>;
@@ -125,7 +128,7 @@ function terrain(C: Cesium, g: Grid, data: Float32Array) {
   });
 }
 // One texture per concentration class, shared by all midpoint symbols.
-function screenGlyph(css: string, selected: boolean) {
+function screenGlyph(css: string, selected: boolean, symbol?: string) {
   const canvas = document.createElement("canvas");
   canvas.width = 48;
   canvas.height = 80;
@@ -144,6 +147,13 @@ function screenGlyph(css: string, selected: boolean) {
   ctx.lineWidth = selected ? 6 : 3;
   ctx.strokeStyle = selected ? "white" : "#102630cc";
   ctx.stroke();
+  if (symbol) {
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 52px sans-serif";
+    ctx.fillText(symbol, 24, 39, 36);
+  }
   return canvas;
 }
 const pivot = -28.4;
@@ -173,7 +183,10 @@ function pinInterval(
       "--shift",
       Math.max(110 - pt.x, Math.min(shift, w - 110 - pt.x)) + "px",
     );
-    el.classList.toggle("below", pt.y < (el.firstElementChild?.clientHeight ?? 90) + 42);
+    el.classList.toggle(
+      "below",
+      pt.y < (el.firstElementChild?.clientHeight ?? 90) + 42,
+    );
     el.dataset.side = shift > 0 ? "right" : shift < 0 ? "left" : "center";
   });
 }
@@ -323,11 +336,12 @@ export function Globe(p: Props) {
           "–" +
           s.bottom_ft +
           " ft · " +
-          (r.value === -2
-            ? "No result"
-            : r.value === -1
-              ? "Below limit"
-              : "Peak " + r.value + " µmol/L");
+          (p.trends?.get(s.interval_id)?.label ??
+            (r.value === -2
+              ? "No result"
+              : r.value === -1
+                ? "Below limit"
+                : "Peak " + r.value + " µmol/L"));
         tip.current.style.left =
           Math.max(4, Math.min(canvas.clientWidth - 252, e.offsetX + 12)) +
           "px";
@@ -348,7 +362,16 @@ export function Globe(p: Props) {
       canvas.removeEventListener("pointermove", hover);
       canvas.removeEventListener("pointerleave", leave);
     };
-  }, [state, p.results, p.selected, p.view, p.visible, p.missing, p.censored]);
+  }, [
+    state,
+    p.trends,
+    p.results,
+    p.selected,
+    p.view,
+    p.visible,
+    p.missing,
+    p.censored,
+  ]);
   useEffect(() => {
     if (!state) return;
     const { C, widget } = state;
@@ -522,6 +545,7 @@ export function Globe(p: Props) {
             (s.longitude !== target.longitude || s.latitude !== target.latitude)
           )
             return false;
+          if (p.trends) return p.trends.has(s.interval_id);
           const result = p.results.get(s.interval_id)!;
           return (
             (result.value !== -2 || p.missing) &&
@@ -551,7 +575,9 @@ export function Globe(p: Props) {
       const intensity = highlight ? 1 : dim;
       const selected = s.interval_id === p.selected;
       const result = p.results.get(s.interval_id)!;
-      const css = result.color;
+      const trend = p.trends?.get(s.interval_id);
+      const css = trend?.color ?? result.color;
+      const factor = trend ? 1.4 : result.factor;
       const center = C.Cartesian3.midpoint(a, b, new C.Cartesian3());
       if (paths.get([s.longitude, s.latitude].join()) === s && p.alpha > 0) {
         if (p.measured && p.pathMode === "scientific")
@@ -601,21 +627,21 @@ export function Globe(p: Props) {
           s,
           a,
           b,
-          p.width * result.factor * (selected ? 0.58 : 0.44),
+          p.width * factor * (selected ? 0.58 : 0.44),
           css,
-          intensity * (result.value < 0 ? 0.63 : 1),
+          intensity * (!trend && result.value < 0 ? 0.63 : 1),
           2800,
         );
-      const key = css + selected;
-      if (!glyphs.has(key)) glyphs.set(key, screenGlyph(css, selected));
-      const size =
-        (selected ? 1.35 : 1) * Math.max(5, p.width * 6 * result.factor);
+      const key = css + selected + (trend?.symbol ?? "");
+      if (!glyphs.has(key))
+        glyphs.set(key, screenGlyph(css, selected, trend?.symbol));
+      const size = (selected ? 1.35 : 1) * Math.max(5, p.width * 6 * factor);
       const symbol = symbols.add({
         position: center,
         width: size,
         height: size * 1.65,
         color: C.Color.WHITE.withAlpha(
-          intensity * (result.value < 0 ? 0.72 : 1),
+          intensity * (!trend && result.value < 0 ? 0.72 : 1),
         ),
         distanceDisplayCondition: new C.DistanceDisplayCondition(
           p.measured ? 2800 : 0,
@@ -629,7 +655,7 @@ export function Globe(p: Props) {
       if (selected && !focused)
         labels.add({
           position: center,
-          text: result.name,
+          text: result.name + (trend ? " · " + trend.label : ""),
           font: "13px sans-serif",
           showBackground: true,
           pixelOffset: new C.Cartesian2(16, -16),
@@ -699,7 +725,11 @@ export function Globe(p: Props) {
       });
       labels.add({
         position,
-        text: result.value === -1 ? "Non-detect hidden" : "No result",
+        text: p.trends
+          ? "Outside trend display"
+          : result.value === -1
+            ? "Non-detect hidden"
+            : "No result",
         font: "12px sans-serif",
         showBackground: true,
         pixelOffset: new C.Cartesian2(0, -24),
@@ -729,10 +759,15 @@ export function Globe(p: Props) {
         lines.add({ positions: [a, b], width: 1, material });
       const mid = (target.top_m_ngvd29 + target.bottom_m_ngvd29) / 2;
       // Depth is positive down from the selected site's surveyed land surface.
-      const origin = depthGrid ? target.top_m_ngvd29 + target.top_ft * 0.3048 : 0;
+      const origin = depthGrid
+        ? target.top_m_ngvd29 + target.top_ft * 0.3048
+        : 0;
       const metersPerUnit = gridUnit === "ft" ? 0.3048 : 1;
       const radius = Math.max(65, p.scale * 14);
-      const spacing = Math.max(1, Math.round(radius / p.scale / 9 / metersPerUnit));
+      const spacing = Math.max(
+        1,
+        Math.round(radius / p.scale / 9 / metersPerUnit),
+      );
       const step = spacing * metersPerUnit;
       const center = Math.round((mid - origin) / step) * spacing;
       const base = origin + center * metersPerUnit;
@@ -802,6 +837,7 @@ export function Globe(p: Props) {
   }, [
     state,
     p.scale,
+    p.trends,
     p.results,
     p.screens,
     p.surfaceSites,
@@ -1067,12 +1103,19 @@ export function Globe(p: Props) {
                 {target.bottom_m_ngvd29.toFixed(2)} m NGVD29
               </span>
               <b>
-                Peak {p.analyte} ·{" "}
-                {result.value === -2
-                  ? "No result"
-                  : result.value === -1
-                    ? "Below limit"
-                    : result.value + " µmol/L"}
+                {p.trends ? (
+                  (p.trends.get(target.interval_id)?.label ??
+                  "Outside trend display")
+                ) : (
+                  <>
+                    Peak {p.analyte} ·{" "}
+                    {result.value === -2
+                      ? "No result"
+                      : result.value === -1
+                        ? "Below limit"
+                        : result.value + " µmol/L"}
+                  </>
+                )}
               </b>
             </div>
           </div>
@@ -1089,6 +1132,12 @@ export function Globe(p: Props) {
       <div className="orientation">
         {p.split && "3D · " + p.view}
         <span ref={heading}>↑ N</span>
+        {p.trends && (
+          <div className="gridReference">
+            {p.rate ? "Sen’s slope · µmol/L/year" : "Trend direction"} ·{" "}
+            {p.trends.size} intervals
+          </div>
+        )}
         {showGrid && (
           <div className="gridReference">
             {depthGrid

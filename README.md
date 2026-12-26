@@ -345,6 +345,21 @@ selected analyte and depth band. Review the screening assumptions in
 
 Choose **Rate of change** to map the largest absolute Sen’s slope at each location among matching intervals. Blue indicates declining concentrations and red indicates rising concentrations. The slider changes the color limits. **Significant only** restricts the map to adjusted p ≤ 0.05. Click a marker to inspect individual depths. Hover or focus a sample in the chart for its date and reported value. **Expand chart** opens a full-screen view.
 
+### Trends in 3D
+
+Run Trend analysis, switch to **Split**, then pick a marker with cameras
+linked. Reopen **Analysis** if the panel collapsed. Choose **3D view →
+Underground** to orbit the selected interval. Select a screen or a depth
+profile row to inspect its full sampling history. The 2D marker summarizes
+a location. Each 3D interval has its own direction or rate color. A purple
+↕ in plan view can correspond to both orange ↑ and teal ↓ underground.
+Profile rows marked Off fall outside the current trend display.
+
+The same category, significance and rate controls apply to both views.
+The interval count is network-wide, before camera clipping and isolation.
+Use **Show all** and clear **Significant only** to compare all directions.
+Return to **Map** for concentration display.
+
 ## Quick Plume
 
 Open **Analysis → Plumes** in 2D. Try nitrate, 2016 and 0–5 m elevation (NGVD29)

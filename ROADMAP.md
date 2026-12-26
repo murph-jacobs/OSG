@@ -26,12 +26,13 @@ screens groundwater intervals and supports visiting results by category.
 
 Phase 7.1 added direction and slope maps, category isolation and a significance filter. Phase 7.2 added expandable interval charts, interpretation and data quality details.
 
+Phase 7.3 added linked 3D trend symbols, depth profiles and interval selection.
+
 ## Proposed work
 
 | Phase | Workflow | Scope |
 | --- | --- | --- |
 | 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
-| 7.3 | Explore | Linked subsurface trend symbols |
 | 7.4 | Present | Sections, callouts and reports |
 | 7.5 | Compare | Periods, saved analyses and refinement |
 | 8 | Produce | Plan-view reports and GIS exports |

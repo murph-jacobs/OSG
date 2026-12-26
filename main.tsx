@@ -1,3 +1,4 @@
+import type { IntervalSymbols } from "./Trends";
 import { TrendChart } from "./TrendChart";
 import type { Trend } from "./trends";
 import { Trends } from "./Trends";
@@ -205,6 +206,8 @@ type Water = {
 const waterBySite = new Map<string, Water[]>();
 
 function Profile({
+  symbols,
+  rate,
   eligible,
   color,
   site,
@@ -213,6 +216,8 @@ function Profile({
   year,
   onPick,
 }: {
+  symbols?: IntervalSymbols;
+  rate: boolean;
   site: Site;
   eligible?: Set<string>;
   depth?: string;
@@ -272,7 +277,9 @@ function Profile({
       </div>
       <div className="row units">
         <small>ft below land surface</small>
-        <small>Peak · µmol/L</small>
+        <small>
+          {symbols ? (rate ? "µmol/L/year" : "Trend") : "Peak · µmol/L"}
+        </small>
       </div>
       <div className="profileBody">
         <div className="ruler">
@@ -293,7 +300,9 @@ function Profile({
                   style={{
                     top: (top / floor) * 100 + "%",
                     height: ((bottom - top) / floor) * 100 + "%",
-                    background: color(value),
+                    background: symbols
+                      ? (symbols.get(d)?.color ?? "#cfd8dd")
+                      : color(value),
                   }}
                 />
               ),
@@ -313,17 +322,25 @@ function Profile({
               aria-pressed={active}
               onClick={() => onPick(s, d)}
             >
-              <i style={{ background: color(value) }} />
+              <i
+                style={{
+                  background: symbols
+                    ? (symbols.get(d)?.color ?? "#cfd8dd")
+                    : color(value),
+                }}
+              />
               <div>
                 {d ? top + "–" + bottom : "Unknown depth"}
                 <small>{s.name}</small>
               </div>
               <b>
-                {value === -2
-                  ? "No data"
-                  : value === -1
-                    ? "Below limit"
-                    : value}
+                {symbols
+                  ? (symbols.get(d)?.short ?? "Off")
+                  : value === -2
+                    ? "No data"
+                    : value === -1
+                      ? "Below limit"
+                      : value}
               </b>
             </button>
           ))}
@@ -442,8 +459,11 @@ function App() {
   const panel = open && !quiet && !editing;
   const [trendResults, setTrendResults] = useState<Trend[]>();
   const [rate, setRate] = useState(false);
-  const trendMap =
-    !!trendResults && tool === "Analysis" && trending && !editing && planar;
+  const [symbols, setSymbols] = useState<IntervalSymbols>();
+  const trendActive =
+    !!trendResults && tool === "Analysis" && trending && !editing;
+  const trendMap = trendActive && planar;
+  const intervalSymbols = trendActive ? symbols : undefined;
   const modeling =
     tool === "Analysis" && !trending && (panel || quiet) && planar;
   function activate(next: typeof tool) {
@@ -645,7 +665,7 @@ function App() {
     : [];
   const latest = history.at(-1);
   const terrain = aim?.spotlight ? Math.min(12, opacity) : opacity;
-  const trend = trendMap
+  const trend = trendActive
     ? trendResults?.find((t) => t.id === depth)
     : undefined;
   const selectedScreen = screens.find((s) => s.interval_id === depth);
@@ -682,6 +702,7 @@ function App() {
     if (split && linked) point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
   function fromGlobe(id: string, d: string) {
+    if (trendActive) inspect(true);
     select(id);
     setIntervalId(d);
     const s = sites.get(id);
@@ -1386,7 +1407,9 @@ function App() {
               <Globe
                 bookmark={globe}
                 surfaceSites={shownSurface}
-                screens={shownScreens}
+                screens={trendActive ? sliced : shownScreens}
+                trends={intervalSymbols}
+                rate={rate}
                 transect={line}
                 corridor={editing ? undefined : corridor}
                 site={id}
@@ -1396,7 +1419,7 @@ function App() {
                 analyte={analyte}
                 clearFocus={() => point(undefined)}
                 levels={levels}
-                visible={visible}
+                visible={trendActive || visible}
                 sat={sat}
                 results={results}
                 pathMode={pathMode}
@@ -1405,7 +1428,7 @@ function App() {
                 alpha={alpha}
                 missing={missing || active === labels.length - 1}
                 censored={censored || active === labels.length - 2}
-                markers={markers}
+                markers={!trendActive && markers}
                 grid={grid}
                 gridMode={gridMode}
                 water={waters}
@@ -1733,10 +1756,33 @@ function App() {
             </div>
           )}
           <div className="toolScroll" hidden={tool !== "Analysis" || !trending}>
+            {three && trendActive && (
+              <div className="trendCamera">
+                <label>
+                  3D view{" "}
+                  <select
+                    aria-label="3D view"
+                    value={view}
+                    onChange={(e) => camera(e.target.value)}
+                  >
+                    {["Network", "Oblique", "Underground"].map((v) => (
+                      <option key={v} disabled={!depth && v === "Underground"}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p>
+                  {intervalSymbols?.size ?? 0} matching intervals · Each depth
+                  uses its own trend.
+                </p>
+              </div>
+            )}
             {trending && (
               <Trends
                 key={JSON.stringify([analyte, band])}
                 map={trendMap && ready ? map.current : null}
+                onSymbols={setSymbols}
                 onResults={setTrendResults}
                 rate={rate}
                 setRate={setRate}
@@ -1751,6 +1797,8 @@ function App() {
                     point({ xy: [s.longitude, s.latitude], spotlight: true });
                   setIntervalId(s.interval_id);
                   inspect(!split || innerWidth >= 1120);
+                  if (three && !split && view !== "Underground")
+                    camera("Oblique");
                 }}
               />
             )}
@@ -1891,7 +1939,11 @@ function App() {
                   : "Surface only · interval unavailable"}
               </p>
             )}
+            {trendActive && depth && !intervalSymbols?.has(depth) && (
+              <p className="notice">Selected interval outside trend display.</p>
+            )}
             {three &&
+              !trendActive &&
               depth &&
               ((!history.length && !missing) ||
                 (!censored && peak(history) === -1)) && (
@@ -1952,6 +2004,8 @@ function App() {
                 <div className="siteBody">
                   <div>
                     <Profile
+                      symbols={intervalSymbols}
+                      rate={rate}
                       eligible={eligible}
                       color={color}
                       site={site}

@@ -12,7 +12,21 @@ const classes = [
   ["Insufficient data", "○", "#75848b"],
 ];
 const number = (v: number) => String(+v.toPrecision(3));
+export type IntervalSymbols = Map<
+  string,
+  { color: string; label: string; symbol: string; short: string }
+>;
+function slopeColor(slope: number, cap: number) {
+  const amount = Math.min(1, Math.abs(slope) / cap);
+  const target = slope < 0 ? [22, 91, 182] : [194, 55, 34];
+  return (
+    "rgb(" +
+    target.map((c) => Math.round(250 + (c - 250) * amount)).join(",") +
+    ")"
+  );
+}
 export function Trends({
+  onSymbols,
   map,
   onResults,
   rate,
@@ -25,6 +39,7 @@ export function Trends({
   focus,
 }: {
   map: maplibre.Map | null;
+  onSymbols: (symbols?: IntervalSymbols) => void;
   onResults: (results?: Trend[]) => void;
   rate: boolean;
   setRate: (rate: boolean) => void;
@@ -201,14 +216,31 @@ export function Trends({
       .forEach((pin) => {
         const slope = Number(pin.dataset.slope);
         const amount = Math.min(1, Math.abs(slope) / cap);
-        const target = slope < 0 ? [22, 91, 182] : [194, 55, 34];
-        pin.style.backgroundColor =
-          "rgb(" +
-          target.map((c) => Math.round(250 + (c - 250) * amount)).join(",") +
-          ")";
+        pin.style.backgroundColor = slopeColor(slope, cap);
         pin.style.color = amount > 0.6 ? "white" : "#163645";
       });
   }, [map, rate, points, cap]);
+  useEffect(() => {
+    if (!results) return;
+    const symbols: IntervalSymbols = new Map();
+    for (const { group } of points)
+      for (const { screen, rank, slope } of group) {
+        const [status, symbol, color] = classes[rank];
+        const speed = number(slope);
+        symbols.set(screen.interval_id, {
+          color: rate ? slopeColor(slope, cap) : color,
+          symbol: rate ? "" : symbol,
+          short: rate ? speed : symbol,
+          label:
+            symbol +
+            " " +
+            status +
+            (rank <= 2 ? " · " + speed + " µmol/L/year" : ""),
+        });
+      }
+    onSymbols(symbols);
+    return () => onSymbols(undefined);
+  }, [results, points, rate, cap, onSymbols]);
   const selected = results?.find((r) => r.id === depth);
   const screen = screens.find((s) => s.interval_id === depth);
   const e = selected?.estimate;

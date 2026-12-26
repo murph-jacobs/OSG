@@ -200,3 +200,15 @@ button.trendPin:focus-visible {
 .trends .analysisTabs button {
   text-align: center;
 }
+.trendCamera {
+  font-size: 13px;
+  color: #385560;
+}
+.trendCamera label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.trendCamera p {
+  line-height: 1.5;
+}
