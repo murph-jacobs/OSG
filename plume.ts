@@ -34,7 +34,13 @@ function hull(points: XY[]) {
   return [...half(sorted), ...half(sorted.reverse())];
 }
 // Local tangent-plane approximation for the Cape Cod study area.
-export function predict(inputs: Input[], radius: number, fine = false): Grid {
+export function predict(
+  inputs: Input[],
+  radius: number,
+  fine = false,
+  power = 2,
+): Grid {
+  if (![1, 1.5, 2, 2.5, 3].includes(power)) throw Error("Invalid IDW power.");
   if (
     inputs.length < 3 ||
     new Set(inputs.map((p) => String(p.xy))).size !== inputs.length
@@ -91,8 +97,9 @@ export function predict(inputs: Input[], radius: number, fine = false): Grid {
         weights = 0;
       for (const { d, v } of ns.slice(0, 12)) {
         if (d === 0) break;
-        sum += v / d;
-        weights += 1 / d;
+        const distanceFactor = power === 2 ? d : Math.pow(d, power / 2);
+        sum += v / distanceFactor;
+        weights += 1 / distanceFactor;
       }
       values[j * cols + i] = ns[0].d === 0 ? ns[0].v : sum / weights;
       count++;
@@ -308,4 +315,37 @@ export function stretch(s: Stats, mode: string, breaks: number[]) {
       (lo + (v - stops[lo]) / (stops[hi] - stops[lo])) / (stops.length - 1)
     );
   };
+}
+
+// Snap adaptive thresholds to a readable step within each decade.
+export function roundedLevels(g: Grid) {
+  const { min, max } = distribution(g);
+  const cuts = levels(g);
+  const snapped = cuts.map((v) => {
+    const magnitude = Math.pow(
+      10,
+      Math.floor(Math.log10(Math.min(v, max - min))),
+    );
+    const step = magnitude / 2;
+    return +(Math.round(v / step) * step).toPrecision(12);
+  });
+  const result = [...new Set(snapped.filter((v) => v > min && v < max))].sort(
+    (a, b) => a - b,
+  );
+  return result.length ? result : cuts;
+}
+
+// Join the midpoints of adjacent exposed edges. Keep touching corners
+// exact where four edges meet, so disconnected regions remain separate.
+export function roundedEdge(edges: XY[][]) {
+  const nodes = new Map<string, { corner: XY; ends: XY[] }>();
+  for (const [a, b] of edges) {
+    const mid: XY = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    for (const corner of [a, b]) {
+      const key = String(corner);
+      if (!nodes.has(key)) nodes.set(key, { corner, ends: [] });
+      nodes.get(key)!.ends.push(mid);
+    }
+  }
+  return [...nodes.values()];
 }

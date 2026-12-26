@@ -3,6 +3,7 @@ import type { Map as MapGL, MapMouseEvent } from "maplibre-gl";
 import {
   at,
   boundary,
+  roundedEdge,
   plane,
   stretch,
   type Stats,
@@ -16,6 +17,8 @@ export type Display = {
   scale: string;
   breaks: number[];
   outline: boolean;
+  gray: boolean;
+  round: boolean;
   smooth: boolean;
   fill: boolean;
   lines: boolean;
@@ -118,6 +121,7 @@ export function usePlumeMap({
   hover,
 }: Options) {
   const outline = useMemo(() => (grid ? boundary(grid) : []), [grid]);
+  const corners = useMemo(() => roundedEdge(outline), [outline]);
   useEffect(() => {
     if (!map || !grid || !stats || !style.fill) return;
     const canvas = document.createElement("canvas"),
@@ -242,7 +246,12 @@ export function usePlumeMap({
           else c.lineTo(x, y);
         });
       }
-      const used: { x: number; y: number }[] = [];
+      const used: { x: number; y: number; half: number; text: string }[] = [];
+      const legend = m
+        .getContainer()
+        .querySelector(".plFloat")
+        ?.getBoundingClientRect();
+      const container = m.getContainer().getBoundingClientRect();
       const wellPixels =
         grid && style.wells
           ? dots
@@ -250,21 +259,32 @@ export function usePlumeMap({
               .map((d) => m.project(d.xy))
           : [];
       function label(p: XY, text: string, offset: number) {
-        const { x, y } = m.project(p);
+        c.font = "bold 12px sans-serif";
+        const { x, y } = m.project(p),
+          cy = y + offset - 4,
+          half = c.measureText(text).width / 2 + 6;
         if (
+          x < half ||
+          x > w - half ||
+          cy < 12 ||
+          cy > h - 12 ||
+          (legend &&
+            x - half < legend.right - container.left + 6 &&
+            cy < legend.bottom - container.top + 10) ||
           (offset > 0 &&
             wellPixels.some(
-              (pt) => Math.abs(x - pt.x) < 25 && Math.abs(y - pt.y) < 14,
+              (pt) => Math.abs(x - pt.x) < half + 6 && Math.abs(cy - pt.y) < 15,
             )) ||
-          x < 20 ||
-          x > w - 20 ||
-          y < 15 ||
-          y > h - 15 ||
-          used.some((a) => Math.abs(x - a.x) < 60 && Math.abs(y - a.y) < 25)
+          used.some(
+            (a) =>
+              (Math.abs(x - a.x) < half + a.half + 12 &&
+                Math.abs(cy - a.y) < 27) ||
+              (offset > 0 &&
+                Math.hypot(x - a.x, cy - a.y) < (a.text === text ? 155 : 62)),
+          )
         )
           return;
-        used.push({ x, y });
-        c.font = "bold 12px sans-serif";
+        used.push({ x, y: cy, half, text });
         c.textAlign = "center";
         c.lineWidth = 4;
         c.strokeStyle = "white";
@@ -274,12 +294,29 @@ export function usePlumeMap({
       }
       if (grid && style.outline) {
         c.beginPath();
-        for (const [a, b] of outline) {
-          const p = m.project(a),
-            q = m.project(b);
-          c.moveTo(p.x, p.y);
-          c.lineTo(q.x, q.y);
-        }
+        if (style.round) {
+          for (const { corner, ends } of corners) {
+            const q = m.project(corner);
+            if (ends.length === 2) {
+              const a = m.project(ends[0]),
+                b = m.project(ends[1]);
+              c.moveTo(a.x, a.y);
+              c.quadraticCurveTo(q.x, q.y, b.x, b.y);
+            } else
+              for (const end of ends) {
+                const a = m.project(end);
+                c.moveTo(a.x, a.y);
+                c.lineTo(q.x, q.y);
+              }
+          }
+        } else
+          for (const [a, b] of outline) {
+            const p = m.project(a),
+              q = m.project(b);
+            c.moveTo(p.x, p.y);
+            c.lineTo(q.x, q.y);
+          }
+        c.lineCap = "round";
         c.strokeStyle = "#132f43";
         c.lineWidth = 3;
         c.stroke();
@@ -322,7 +359,7 @@ export function usePlumeMap({
                     text: String(level),
                     major,
                   });
-                  next += 220;
+                  next += major ? 90 : 165;
                 }
               }
               distance += length;

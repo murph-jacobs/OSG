@@ -44,6 +44,17 @@ assert.equal(
   "static",
 );
 await ui.getByLabel("Color scale").selectOption("Logarithmic");
+await ui.getByLabel("Palette").selectOption("Turbo");
+await action("Rounded");
+assert.equal(
+  await ui.getByLabel("Contour levels").inputValue(),
+  "20, 25, 30, 35, 40, 45, 50, 65, 85, 100, 150, 250",
+);
+await ui.getByLabel("Grayscale map").check();
+await p.locator(".plFloat button").click();
+await p.locator(".plFloat button").click();
+await p.waitForTimeout(600);
+await p.screenshot({ path: "/tmp/log62.png" });
 await ui.getByLabel("Color scale").selectOption("Custom");
 await ui.getByLabel("Color stops").fill("10,25,50,100");
 await action("Apply colors");
@@ -79,6 +90,15 @@ await ui.getByLabel("Filled surface").check();
 await ui.getByLabel("Palette").selectOption("Thermal");
 await p.getByText("Street map", { exact: true }).click();
 await action("Edit locations");
+await ui.getByText("Model settings").click();
+await ui.getByLabel("IDW power").selectOption("1.5");
+await action("Generate plume");
+await p
+  .locator(".plFloat")
+  .getByText(/IDW 1.5/)
+  .waitFor();
+await action("Edit locations");
+await p.waitForTimeout(500);
 const sample = f.features.find((d) => d.properties.status === "Included");
 const records = JSON.parse(await readFile("public/cape/result.json", "utf8"));
 const original = records.find(
@@ -128,6 +148,10 @@ await action("Test plume");
 await ui.getByText("Fit plume").waitFor();
 await p.setViewportSize({ width: 390, height: 844 });
 await p.waitForTimeout(1200);
+assert.equal(
+  await p.locator(".plFloat button").getAttribute("aria-expanded"),
+  "false",
+);
 await p.screenshot({ path: "/tmp/plmobile.png" });
 await p.setViewportSize({ width: 1440, height: 840 });
 await click("3D");

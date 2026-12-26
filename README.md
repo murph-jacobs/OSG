@@ -343,7 +343,7 @@ in the chosen year and band. Peaks can represent different dates and
 depths. Missing and below-limit results never become zeros. Omitting
 non-detects can bias predictions high. Review the excluded locations.
 
-Inverse distance weighting uses power 2 and up to 12 nearest eligible
+Inverse distance weighting defaults to power 2 and uses up to 12 nearest eligible
 coordinates in local metric coordinates. Predictions require at least
 three within the search radius (default 500 m) and stay inside the convex
 hull of eligible points. Blank areas lack support. The model does not
@@ -378,3 +378,18 @@ Under Model settings, Fine doubles the long grid dimension from 280
 to 560 cells. Changing resolution resamples IDW and can shift contours
 and coverage edges. It adds no sampling information. Saved plumes
 retain their contour levels. Choose Automatic to update older saves.
+
+### Plume cartography
+
+Choose **Rounded** for adaptive levels snapped to convenient numbers.
+Major labels take priority over minor labels and repeated values are
+spaced apart. The floating legend starts collapsed on small screens.
+**Grayscale map** lightens and desaturates the basemap only. **Round edge**
+softens the white coverage outline without changing the mask. Disable it
+to inspect the exact cell edges.
+
+To change IDW power, use **Edit locations → Model settings**, select a
+power from 1 to 3 and generate again. Higher powers give nearby wells
+more influence. Compare runs with the same inputs, radius, resolution
+and contour levels. The power is saved with the plume and recorded in
+GeoJSON metadata. Older saves default to 2.

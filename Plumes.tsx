@@ -1,8 +1,10 @@
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MapGL } from "maplibre-gl";
 import { bandLabel, type Band } from "./Explore";
 import {
   distribution,
+  roundedLevels,
   intervals,
   stretch,
   levels,
@@ -36,10 +38,12 @@ type Saved = Context & {
   keys: string[];
   style: Display;
   radius: number;
+  power?: number;
   fine?: boolean;
   cuts: number[];
 };
 type Props = {
+  setGrayBase: (gray: boolean) => void;
   active: boolean;
   map: MapGL | null;
   blocked: boolean;
@@ -57,6 +61,8 @@ const defaults: Display = {
   breaks: [],
   smooth: false,
   outline: true,
+  round: true,
+  gray: false,
   fill: true,
   lines: true,
   labels: true,
@@ -67,6 +73,10 @@ const defaults: Display = {
 };
 const preset = { axis: "elevation", low: 0, high: 5 } as const;
 export function Plumes(p: Props) {
+  const [power, setPower] = useState(2),
+    [collapsed, collapse] = useState(
+      () => window.matchMedia("(max-width: 760px)").matches,
+    );
   const [fine, resolution] = useState(false),
     [step, setStep] = useState(""),
     [anchors, setAnchors] = useState("");
@@ -80,6 +90,10 @@ export function Plumes(p: Props) {
   const [cuts, setCuts] = useState<number[]>([]),
     [text, type] = useState(""),
     [style, paint] = useState(defaults);
+  useEffect(
+    () => p.setGrayBase(!!grid && style.gray),
+    [grid, style.gray, p.setGrayBase],
+  );
   const [name, rename] = useState(""),
     [error, warn] = useState(""),
     [saved, store] = useState<Saved[]>([]);
@@ -151,6 +165,7 @@ export function Plumes(p: Props) {
     const phone = window.matchMedia("(max-width: 760px)");
     let frame = 0;
     const refit = () => {
+      collapse(phone.matches);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         map.resize({ fromViewer: true });
@@ -163,7 +178,13 @@ export function Plumes(p: Props) {
       phone.removeEventListener("change", refit);
     };
   }, [map, grid]);
-  function run(rows: Location[], r: number, custom?: number[], high = fine) {
+  function run(
+    rows: Location[],
+    r: number,
+    custom?: number[],
+    high = fine,
+    exponent = power,
+  ) {
     if (rows.length < 3) {
       warn("Select at least three locations with detections.");
       return;
@@ -204,6 +225,7 @@ export function Plumes(p: Props) {
     worker.postMessage({
       inputs: rows.map(({ xy, value }) => ({ xy, value })),
       fine: high,
+      power: exponent,
       radius: r,
     });
   }
@@ -238,6 +260,7 @@ export function Plumes(p: Props) {
       paint({ ...defaults, ...prior.style });
       setAnchors(prior.style.breaks?.join(", ") ?? "");
       resolution(!!prior.fine);
+      setPower(prior.power ?? 2);
       search(prior.radius);
       run(
         p.locations.filter(
@@ -246,6 +269,7 @@ export function Plumes(p: Props) {
         prior.radius,
         prior.cuts,
         !!prior.fine,
+        prior.power ?? 2,
       );
     } else {
       select((old) => old.filter((k) => p.locations.some((d) => d.key === k)));
@@ -286,6 +310,7 @@ export function Plumes(p: Props) {
         analyte: p.analyte,
         keys,
         fine,
+        power,
         radius,
         style,
         cuts,
@@ -304,7 +329,8 @@ export function Plumes(p: Props) {
       year: p.year,
       band: p.band,
       unit: "µmol/L",
-      method: "IDW power 2",
+      method: "IDW power " + power,
+      power,
       radius_m: radius,
       min_neighbors: 3,
       max_neighbors: 12,
@@ -364,6 +390,42 @@ export function Plumes(p: Props) {
       (v, i) => v > stats.min && v < stats.max && (!i || v > stops[i - 1]),
     );
   const eligible = p.locations.filter((d) => d.value !== null).length;
+  const legendScale = stats && norm && (
+    <>
+      {" "}
+      <div
+        className="plGradient"
+        style={{
+          background:
+            "linear-gradient(to right," +
+            Array.from(
+              { length: 101 },
+              (_, i) =>
+                "rgb(" +
+                color(
+                  style.palette,
+                  norm(stats.min + ((stats.max - stats.min) * i) / 100),
+                )
+                  .slice(0, 3)
+                  .join(",") +
+                ")",
+            ).join(",") +
+            ")",
+        }}
+      />
+      <div className="plNumbers">
+        <span>
+          Min <b>{fmt(stats.min)}</b>
+        </span>
+        <span>
+          Midpoint <b>{fmt((stats.min + stats.max) / 2)}</b>
+        </span>
+        <span>
+          Max <b>{fmt(stats.max)}</b>
+        </span>
+      </div>
+    </>
+  );
   if (!p.planar)
     return (
       <button className="action" onClick={p.switchMap}>
@@ -466,6 +528,22 @@ export function Plumes(p: Props) {
           <details>
             <summary>Model settings</summary>
             <label>
+              IDW power
+              <select
+                disabled={busy}
+                value={power}
+                onChange={(e) => setPower(Number(e.target.value))}
+              >
+                {[1, 1.5, 2, 2.5, 3].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <small>
+              Lower powers spread influence farther. Higher powers favor nearby
+              wells. Default 2.
+            </small>
+            <label>
               Search radius (m)
               <select
                 disabled={busy}
@@ -489,8 +567,8 @@ export function Plumes(p: Props) {
               </select>
             </label>
             <p>
-              Power 2 · nearest 3–12 detections within radius · convex hull
-              mask. Up to {fine ? 560 : 280} cells on the long side.
+              Power {power} · nearest 3–12 detections within radius · convex
+              hull mask. Up to {fine ? 560 : 280} cells on the long side.
             </p>
           </details>
           <button
@@ -505,7 +583,7 @@ export function Plumes(p: Props) {
       {grid && stats && norm && (
         <>
           <strong>
-            IDW · {inputs.length} locations · {radius} m ·{" "}
+            IDW {power} · {inputs.length} locations · {radius} m ·{" "}
             {fine ? "Fine" : "Standard"}
           </strong>
           <p>
@@ -515,6 +593,42 @@ export function Plumes(p: Props) {
           <button className="fitPlume" onClick={() => fit(grid)}>
             Fit plume
           </button>
+          {map &&
+            createPortal(
+              <div className="plFloat">
+                <button
+                  aria-expanded={!collapsed}
+                  onClick={() => collapse(!collapsed)}
+                >
+                  <strong>
+                    {collapsed
+                      ? "Legend"
+                      : (p.analyte === "nitrate" ? "Nitrate" : "Chloride") +
+                        " · µmol/L"}
+                  </strong>
+                  <span>{collapsed ? "+" : "−"}</span>
+                </button>
+                {!collapsed && (
+                  <>
+                    <div className="plSubtitle">
+                      IDW {power} · {style.scale} · {p.year}
+                    </div>
+                    {style.fill && legendScale}
+                    {style.lines && (
+                      <div className="plLineKey">
+                        <i />
+                        Major <i />
+                        Minor
+                      </div>
+                    )}
+                    {!style.lines && !style.fill && (
+                      <div>Surface and contours hidden</div>
+                    )}
+                  </>
+                )}
+              </div>,
+              map.getContainer(),
+            )}
           <div className="plStats">
             <strong>Predicted {p.analyte} · µmol/L</strong>
             <div
@@ -538,37 +652,7 @@ export function Plumes(p: Props) {
                 />
               ))}
             </div>
-            <div
-              className="plGradient"
-              style={{
-                background:
-                  "linear-gradient(to right," +
-                  Array.from(
-                    { length: 101 },
-                    (_, i) =>
-                      "rgb(" +
-                      color(
-                        style.palette,
-                        norm(stats.min + ((stats.max - stats.min) * i) / 100),
-                      )
-                        .slice(0, 3)
-                        .join(",") +
-                      ")",
-                  ).join(",") +
-                  ")",
-              }}
-            />
-            <div className="plNumbers">
-              <span>
-                Min <b>{fmt(stats.min)}</b>
-              </span>
-              <span>
-                Midpoint <b>{fmt((stats.min + stats.max) / 2)}</b>
-              </span>
-              <span>
-                Max <b>{fmt(stats.max)}</b>
-              </span>
-            </div>
+            {legendScale}
             <small>
               Median prediction · <b>{fmt(stats.median)} µmol/L</b>
             </small>
@@ -624,12 +708,18 @@ export function Plumes(p: Props) {
                 "values",
                 "outline",
                 "smooth",
+                "round",
+                "gray",
               ] as const
             ).map((k, i) => (
               <label className="plCheck" key={k}>
                 <input
                   type="checkbox"
-                  disabled={(k === "labels" || k === "smooth") && !style.lines}
+                  disabled={
+                    k === "round"
+                      ? !style.outline
+                      : (k === "labels" || k === "smooth") && !style.lines
+                  }
                   checked={style[k]}
                   onChange={() => paint({ ...style, [k]: !style[k] })}
                 />
@@ -642,6 +732,8 @@ export function Plumes(p: Props) {
                     "Analytical results",
                     "Coverage edge",
                     "Smooth lines",
+                    "Round edge",
+                    "Grayscale map",
                   ][i]
                 }
               </label>
@@ -693,6 +785,14 @@ export function Plumes(p: Props) {
             </small>
           )}
           <div className="plumeLinks">
+            <button
+              onClick={() => {
+                setStep("");
+                updateCuts(roundedLevels(grid));
+              }}
+            >
+              Rounded
+            </button>
             <button disabled={!ticks.length} onClick={() => updateCuts(ticks)}>
               Apply interval
             </button>

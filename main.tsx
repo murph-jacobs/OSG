@@ -395,6 +395,7 @@ function App() {
     [year, setYear] = useState("All years"),
     [search, setSearch] = useState(""),
     [visible, show] = useState(true),
+    [grayBase, setGrayBase] = useState(false),
     [sat, setSat] = useState(true),
     [open, toggle] = useState(() => {
       try {
@@ -843,6 +844,22 @@ function App() {
       m.getLayer("idw") ? "idw" : "dots",
     );
   }, [ready, sat]);
+  useEffect(() => {
+    const m = map.current;
+    if (!ready || !m?.getLayer("base")) return;
+    const gray = modeling && grayBase;
+    m.setPaintProperty(
+      "base",
+      "raster-saturation",
+      gray ? -1 : sat ? -0.28 : 0,
+    );
+    m.setPaintProperty("base", "raster-brightness-min", gray ? 0.42 : 0);
+    m.setPaintProperty(
+      "base",
+      "raster-brightness-max",
+      gray ? 1 : sat ? 0.84 : 1,
+    );
+  }, [ready, sat, modeling, grayBase]);
   useEffect(() => {
     if (!ready) return;
     const source = map.current!.getSource("network") as maplibre.GeoJSONSource;
@@ -1663,6 +1680,7 @@ function App() {
           </div>
           <div className="toolScroll" hidden={tool !== "Plumes"}>
             <Plumes
+              setGrayBase={setGrayBase}
               active={modeling}
               planar={planar}
               switchMap={() => mode("2D")}

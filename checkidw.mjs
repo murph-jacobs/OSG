@@ -85,3 +85,16 @@ assert.equal(
   0.5,
 );
 assert.equal(predict(wells, 500, true).cols, 561);
+import { roundedLevels, roundedEdge } from "./plume.ts";
+const smooth = predict(wells, 500, false, 1),
+  local = predict(wells, 500, false, 3);
+assert.equal(smooth.count, local.count);
+assert.equal(smooth.values[0], 20);
+assert(smooth.values.at(-20) > local.values.at(-20));
+assert.throws(() => predict(wells, 500, false, 0), /power/);
+const rounded = roundedLevels(grid);
+assert(
+  rounded.length > 0 &&
+    rounded.every((v, i) => v > 0 && v < 30 && (!i || rounded[i - 1] < v)),
+);
+assert.equal(roundedEdge(boundary(sample)).length, 4);

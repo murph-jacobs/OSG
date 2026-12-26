@@ -214,3 +214,65 @@
   width: auto;
   margin: 0;
 }
+.plFloat {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  background: #fffffff5;
+  color: #173647;
+  box-shadow: 0 2px 12px #14293130;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font:
+    12px/1.4 "Inter Variable",
+    sans-serif;
+  width: min(224px, 60%);
+  box-sizing: border-box;
+}
+.plFloat button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  color: inherit;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 13px;
+}
+.plFloat button span {
+  font-size: 17px;
+  color: teal;
+}
+.plSubtitle {
+  margin: 3px 0 8px;
+  color: #436579;
+}
+.plLineKey {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+}
+.plLineKey i {
+  width: 22px;
+  height: 0;
+  border-top: 2px solid #122e40;
+}
+.plLineKey i + i {
+  margin-left: 8px;
+  border-top-width: 1px;
+}
+@media (max-width: 760px) {
+  .plFloat {
+    left: 6px;
+    top: 6px;
+    padding: 5px 9px;
+    width: min(180px, 55%);
+  }
+}
+.plFloat:has([aria-expanded="false"]) {
+  width: 106px;
+}
