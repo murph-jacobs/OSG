@@ -6,6 +6,8 @@ report previews room to fill the screen. Keep observed data distinct from
 interpretation. Check that first-time users can complete each primary task
 within a minute without instructions before adding another workflow.
 
+## Delivered through Phase 6.2
+
 | Phase | Workflow | Scope |
 | --- | --- | --- |
 | 1–3 | Explore | Site inspector, symbology and interactive legend |
@@ -14,6 +16,13 @@ within a minute without instructions before adding another workflow.
 | 6 | Analyze | Quick Plume with explicit period, band, spatial support and IDW |
 | 6.1 | Interpret | Continuous color scales, adaptive contours, coverage and prediction diagnostics |
 | 6.2 | Present | Rounded levels, map legend, coverage styling, grayscale and IDW power |
+Also delivered are linked 2D and 3D views, saved transects, full-width sections, analytical callouts and PDF/SVG section reports.
+
+## Proposed work
+
+| Phase | Workflow | Scope |
+| --- | --- | --- |
+| 6.3 | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
 | 7 | Analyze | Interval-level Mann–Kendall and Sen’s slope with censoring review |
 | 8 | Produce | Plan-view reports and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
@@ -21,4 +30,4 @@ within a minute without instructions before adding another workflow.
 
 Phase 6 supports location selection, masked IDW and GeoJSON contours.
 Review predictions against held-out observations before quantitative use.
-Validate statistical methods independently before introducing kriging.
+Check the kriging solver against an independent reference before exposing it. Phase 9 expands validation and uncertainty analysis beyond the initial comparison.

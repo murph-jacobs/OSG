@@ -1,5 +1,7 @@
 # SiteLens | One site. Multiple perspectives.
 
+For current status, setup and the next development phase, start with [HANDOFF.md](HANDOFF.md).
+
 **An experimental environmental data command center, above and below ground.**
 
 SiteLens is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
