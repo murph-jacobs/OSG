@@ -111,3 +111,92 @@ button.trendPin:focus-visible {
   outline-offset: 2px;
   z-index: 9 !important;
 }
+.sen {
+  padding: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #153643;
+}
+.sen h3 {
+  margin: 6px 0;
+  color: #006c66;
+}
+.sen .senPlot {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  font:
+    11px Inter,
+    sans-serif;
+  fill: #45616f;
+}
+.sen circle {
+  cursor: pointer;
+}
+.senRead {
+  background: #edf7f6;
+  padding: 6px;
+  border-radius: 5px;
+  text-align: center;
+}
+.sen button {
+  display: block;
+  margin: 8px 0;
+  color: #006c66;
+  padding: 6px 9px;
+  background: #dcf3ef;
+  border-radius: 6px;
+}
+.sen dialog {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 3vw;
+  margin: 0;
+  color: #123440;
+  overflow: auto;
+}
+.sen dialog::backdrop {
+  background: #102834aa;
+}
+.sen dialog .senPlot {
+  max-height: 65vh;
+}
+.trends .analysisTabs {
+  margin: 12px 0;
+}
+.rateLegend {
+  margin: 10px 0;
+  display: grid;
+  gap: 5px;
+}
+.rateLegend input {
+  width: 100%;
+  accent-color: #007c74;
+}
+.rateLegend div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 10px solid;
+  border-image: linear-gradient(90deg, #165bb6, #fafafa, #c23722) 1;
+}
+.trendClass:disabled {
+  opacity: 0.45;
+}
+.trends label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.trends label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #007c74;
+}
+.trends .analysisTabs button {
+  text-align: center;
+}

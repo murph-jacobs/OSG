@@ -44,3 +44,12 @@ dependence across intervals merit review before interpreting the results.
 Run python3 scripts/validate_trends.py with SciPy installed. This checks
 all Cape Cod results against an independent integer permutation count,
 SciPy tau-b, Theil–Sen and false discovery adjustment.
+
+The chart uses the median of daily concentration minus slope times
+elapsed years as the intercept. Raw points show all reported samples.
+The dashed line is a descriptive fit over the sampled period. Negative
+fitted values are mathematical extrapolations of the linear relationship
+within that period and have no physical concentration interpretation.
+Slope colors saturate at the selected nearest-rank percentile of absolute
+tested slopes (default 95, minimum scale extent 0.01 µmol/L/year).
+The reference distribution stays fixed when filtering categories.

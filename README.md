@@ -343,6 +343,8 @@ Arrows show significant trends. A double arrow marks opposing trends at differen
 selected analyte and depth band. Review the screening assumptions in
 [Scientific methods](SCIENTIFIC_METHODS.md).
 
+Choose **Rate of change** to map the largest absolute Sen’s slope at each location among matching intervals. Blue indicates declining concentrations and red indicates rising concentrations. The slider changes the color limits. **Significant only** restricts the map to adjusted p ≤ 0.05. Click a marker to inspect individual depths. Hover or focus a sample in the chart for its date and reported value. **Expand chart** opens a full-screen view.
+
 ## Quick Plume
 
 Open **Analysis → Plumes** in 2D. Try nitrate, 2016 and 0–5 m elevation (NGVD29)

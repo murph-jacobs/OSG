@@ -5,7 +5,7 @@ against Vite and python3 scripts/validate_trends.py with SciPy.
 The full network has 2,211 groundwater intervals. Nitrate has 379 tested,
 391 indeterminate and 1,441 insufficient. Chloride has 712 tested,
 42 indeterminate and 1,457 insufficient. Phase 7.1 direction mapping and category isolation are live.
-Next is rate-of-change mapping. See ROADMAP.md.
+Phase 7.2 includes slope mapping and expandable charts. Next is Phase 7.3 linked 3D trend symbols. See ROADMAP.md.
 
 Read [AGENTS.md](AGENTS.md), [project goals](PROJECT_CONTEXT.md), [architecture](ARCHITECTURE.md), [design principles](DESIGN_PRINCIPLES.md), [methods](SCIENTIFIC_METHODS.md) and [roadmap](ROADMAP.md). The [README](README.md) includes the user guide.
 

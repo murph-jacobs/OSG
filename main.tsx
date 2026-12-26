@@ -1,3 +1,5 @@
+import { TrendChart } from "./TrendChart";
+import type { Trend } from "./trends";
 import { Trends } from "./Trends";
 import { Plumes } from "./Plumes";
 import { Waves } from "lucide-react";
@@ -438,9 +440,10 @@ function App() {
   );
   const [editing, edit] = useState(false);
   const panel = open && !quiet && !editing;
-  const [hasTrends, setHasTrends] = useState(false);
+  const [trendResults, setTrendResults] = useState<Trend[]>();
+  const [rate, setRate] = useState(false);
   const trendMap =
-    hasTrends && tool === "Analysis" && trending && !editing && planar;
+    !!trendResults && tool === "Analysis" && trending && !editing && planar;
   const modeling =
     tool === "Analysis" && !trending && (panel || quiet) && planar;
   function activate(next: typeof tool) {
@@ -642,6 +645,9 @@ function App() {
     : [];
   const latest = history.at(-1);
   const terrain = aim?.spotlight ? Math.min(12, opacity) : opacity;
+  const trend = trendMap
+    ? trendResults?.find((t) => t.id === depth)
+    : undefined;
   const selectedScreen = screens.find((s) => s.interval_id === depth);
   function choose(s?: Site, fly = false) {
     select(s?.id || "");
@@ -1333,7 +1339,12 @@ function App() {
           {split && (
             <>
               <div className="mapBadge">
-                2D · {trendMap ? "Trend direction" : "Peak by location"}{" "}
+                2D ·{" "}
+                {trendMap
+                  ? rate
+                    ? "Sen’s slope"
+                    : "Trend direction"
+                  : "Peak by location"}{" "}
                 <span title="3D camera direction">↑</span>
               </div>
               <div
@@ -1726,7 +1737,9 @@ function App() {
               <Trends
                 key={JSON.stringify([analyte, band])}
                 map={trendMap && ready ? map.current : null}
-                onResults={setHasTrends}
+                onResults={setTrendResults}
+                rate={rate}
+                setRate={setRate}
                 screens={sliced}
                 sites={sites}
                 analyte={analyte}
@@ -1916,60 +1929,88 @@ function App() {
               </button>
             )}
             {!outside && (
-              <div className="siteBody">
-                <div>
-                  <Profile
-                    eligible={eligible}
-                    color={color}
-                    site={site}
-                    depth={depth}
-                    filter={filter}
-                    year={year}
-                    onPick={(s, d) => {
-                      select(s.id);
-                      setIntervalId(d);
-                    }}
+              <>
+                {trend && selectedScreen && (
+                  <TrendChart
+                    key={trend.id + analyte}
+                    trend={trend}
+                    analyte={analyte}
+                    label={
+                      site.name +
+                      " · " +
+                      selectedScreen.top_ft +
+                      "–" +
+                      selectedScreen.bottom_ft +
+                      " ft below land"
+                    }
+                    rows={site.rows.filter(
+                      (r) =>
+                        r.analyte_id === analyte && r.interval_id === depth,
+                    )}
                   />
-                </div>
-                <div>
-                  <hr />
-                  <div className="row">
-                    <strong>
-                      <FlaskConical />
-                      {title}
-                    </strong>
-                    <small>{history.length} results</small>
+                )}
+                <div className="siteBody">
+                  <div>
+                    <Profile
+                      eligible={eligible}
+                      color={color}
+                      site={site}
+                      depth={depth}
+                      filter={filter}
+                      year={year}
+                      onPick={(s, d) => {
+                        select(s.id);
+                        setIntervalId(d);
+                      }}
+                    />
                   </div>
-                  {latest ? (
-                    <>
-                      <h1>
-                        {latest.reported} <small>µmol/L</small>
-                      </h1>
-                      <small>Latest result {format(latest.sampled)}</small>
-                      {expanded && <Stats rows={history} />}
-                      <Chart rows={history} />
-                      {history.some((r) => r.upper_bound !== null) && (
-                        <p>○ Open circles show reporting limits.</p>
-                      )}
-                      <details>
-                        <summary>Sample records</summary>
-                        {history
-                          .slice()
-                          .reverse()
-                          .map((r) => (
-                            <p key={r.sample_id}>
-                              {r.sampled} · {r.reported} µmol/L
-                              <br />
-                              Sample {r.sample_id}
-                            </p>
-                          ))}
-                      </details>
-                    </>
-                  ) : (
-                    <p>No {analyte} result for this selection.</p>
-                  )}
+                  <div>
+                    <hr />
+                    {!trend && (
+                      <>
+                        {" "}
+                        <div className="row">
+                          <strong>
+                            <FlaskConical />
+                            {title}
+                          </strong>
+                          <small>{history.length} results</small>
+                        </div>
+                        {latest ? (
+                          <>
+                            <h1>
+                              {latest.reported} <small>µmol/L</small>
+                            </h1>
+                            <small>
+                              Latest result {format(latest.sampled)}
+                            </small>
+                            {expanded && <Stats rows={history} />}
+                            <Chart rows={history} />
+                            {history.some((r) => r.upper_bound !== null) && (
+                              <p>○ Open circles show reporting limits.</p>
+                            )}
+                            <details>
+                              <summary>Sample records</summary>
+                              {history
+                                .slice()
+                                .reverse()
+                                .map((r) => (
+                                  <p key={r.sample_id}>
+                                    {r.sampled} · {r.reported} µmol/L
+                                    <br />
+                                    Sample {r.sample_id}
+                                  </p>
+                                ))}
+                            </details>
+                          </>
+                        ) : (
+                          <p>No {analyte} result for this selection.</p>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </>
             )}
           </section>
         )}

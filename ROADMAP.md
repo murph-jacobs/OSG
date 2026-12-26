@@ -24,13 +24,13 @@ Also delivered are linked 2D and 3D views, saved transects, full-width sections,
 Analysis now groups Plumes and Trend analysis. The first trend workflow
 screens groundwater intervals and supports visiting results by category.
 
+Phase 7.1 added direction and slope maps, category isolation and a significance filter. Phase 7.2 added expandable interval charts, interpretation and data quality details.
+
 ## Proposed work
 
 | Phase | Workflow | Scope |
 | --- | --- | --- |
 | 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
-| 7.1 | Map | Direction and filtering delivered. Magnitude pending |
-| 7.2 | Inspect | Charts, interpretation and data quality |
 | 7.3 | Explore | Linked subsurface trend symbols |
 | 7.4 | Present | Sections, callouts and reports |
 | 7.5 | Compare | Periods, saved analyses and refinement |
