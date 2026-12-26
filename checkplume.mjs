@@ -14,7 +14,7 @@ await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
 const click = (label) => p.getByText(label, { exact: true }).first().click();
 p.setDefaultTimeout(14000);
 await p.locator(".selected").waitFor();
-await p.locator(".rail").getByText("Plumes").click();
+await p.locator(".rail").getByText("Analysis").click();
 const ui = p.locator(".plume");
 const action = (t) => ui.getByRole("button", { name: t, exact: true }).click();
 await ui.getByText(/Use 2016/).click();

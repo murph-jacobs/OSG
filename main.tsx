@@ -1,3 +1,4 @@
+import { Trends } from "./Trends";
 import { Plumes } from "./Plumes";
 import { Waves } from "lucide-react";
 import { Bookmark, Route, Scan, ScanLine, HelpCircle } from "lucide-react";
@@ -358,9 +359,11 @@ function App() {
     three = layout !== "2D",
     planar = layout !== "3D";
   const [linked, link] = useState(true);
-  const tools = ["Map", "Filters", "Sections", "Plumes", "Views"] as const;
+  const tools = ["Map", "Filters", "Sections", "Analysis", "Views"] as const;
+  const [trending, setTrending] = useState(false);
   const [tool, setTool] = useState<(typeof tools)[number]>(() => {
     try {
+      if (localStorage.getItem("sitelens.tool") === "Plumes") return "Analysis";
       return (
         tools.find((t) => t === localStorage.getItem("sitelens.tool")) ?? "Map"
       );
@@ -435,7 +438,8 @@ function App() {
   );
   const [editing, edit] = useState(false);
   const panel = open && !quiet && !editing;
-  const modeling = tool === "Plumes" && (panel || quiet) && planar;
+  const modeling =
+    tool === "Analysis" && !trending && (panel || quiet) && planar;
   function activate(next: typeof tool) {
     setQuiet(false);
     setTool(next);
@@ -1202,8 +1206,8 @@ function App() {
         </p>
         <p>
           <b>Sections</b> lets you draw, reopen and report a transect.{" "}
-          <b>Plumes</b> interpolates selected locations on the 2D map.{" "}
-          <b>Views</b> saves cameras and filters locally in this browser.
+          <b>Analysis → Plumes</b> interpolates selected locations on the 2D
+          map. <b>Views</b> saves cameras and filters locally in this browser.
         </p>
         <p>Press F to focus the map, / to search and Esc to close a panel.</p>
         <a
@@ -1407,7 +1411,7 @@ function App() {
                   Map: "Map display",
                   Filters: "Data filters",
                   Sections: "Cross sections",
-                  Plumes: "Quick Plume",
+                  Analysis: "Analysis",
                   Views: "Saved views",
                 }[tool]
               }
@@ -1570,9 +1574,15 @@ function App() {
                         value={gridMode}
                         onChange={(e) => setGridMode(e.target.value)}
                       >
-                        <option value="elevation-m">Elevation (m NGVD29)</option>
-                        <option value="elevation-ft">Elevation (ft NGVD29)</option>
-                        <option value="depth-ft">Depth below ground (ft)</option>
+                        <option value="elevation-m">
+                          Elevation (m NGVD29)
+                        </option>
+                        <option value="elevation-ft">
+                          Elevation (ft NGVD29)
+                        </option>
+                        <option value="depth-ft">
+                          Depth below ground (ft)
+                        </option>
                         <option value="depth-m">Depth below ground (m)</option>
                       </select>
                     </label>
@@ -1694,7 +1704,37 @@ function App() {
               <Library snapshot={snapshot} open={openSaved} />
             )}
           </div>
-          <div className="toolScroll" hidden={tool !== "Plumes"}>
+          {tool === "Analysis" && (
+            <div className="analysisTabs">
+              <button
+                aria-pressed={!trending}
+                onClick={() => setTrending(false)}
+              >
+                Plumes
+              </button>
+              <button aria-pressed={trending} onClick={() => setTrending(true)}>
+                Trend analysis
+              </button>
+            </div>
+          )}
+          <div className="toolScroll" hidden={tool !== "Analysis" || !trending}>
+            {trending && (
+              <Trends
+                key={JSON.stringify([analyte, band])}
+                screens={sliced}
+                sites={sites}
+                analyte={analyte}
+                band={band ? bandLabel(band) : "All depths"}
+                depth={depth}
+                focus={(s) => {
+                  choose(sites.get(s.site_id), true);
+                  setIntervalId(s.interval_id);
+                  inspect(true);
+                }}
+              />
+            )}
+          </div>
+          <div className="toolScroll" hidden={tool !== "Analysis" || trending}>
             <Plumes
               setGrayBase={setGrayBase}
               active={modeling}

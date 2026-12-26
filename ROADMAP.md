@@ -19,12 +19,21 @@ within a minute without instructions before adding another workflow.
 
 Also delivered are linked 2D and 3D views, saved transects, full-width sections, analytical callouts and PDF/SVG section reports.
 
+## Phase 7.0
+
+Analysis now groups Plumes and Trend analysis. The first trend workflow
+screens groundwater intervals and supports visiting results by category.
+
 ## Proposed work
 
 | Phase | Workflow | Scope |
 | --- | --- | --- |
-| 6.3 | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
-| 7 | Analyze | Interval-level Mann–Kendall and Sen’s slope with censoring review |
+| 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
+| 7.1 | Map | Direction, magnitude and interactive filtering |
+| 7.2 | Inspect | Charts, interpretation and data quality |
+| 7.3 | Explore | Linked subsurface trend symbols |
+| 7.4 | Present | Sections, callouts and reports |
+| 7.5 | Compare | Periods, saved analyses and refinement |
 | 8 | Produce | Plan-view reports and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
 | 10 | Explore | Temporal comparison, clipped volumes and modeled sections |

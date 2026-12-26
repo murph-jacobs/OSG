@@ -1,6 +1,11 @@
 # SiteLens handoff for Remediation Experiment
 
-Phase 6.2 is live at [GitHub Pages](https://murph-jacobs.github.io/OSG/). The application baseline is [49855bf](https://github.com/murph-jacobs/OSG/commit/49855bf) on main and the corresponding published build is 327dcd1 on gh-pages. Later documentation commits do not change that build.
+Phase 7.0 adds Analysis → Trend analysis. Run node checktrends.mjs
+against Vite and python3 scripts/validate_trends.py with SciPy.
+The full network has 2,211 groundwater intervals. Nitrate has 379 tested,
+391 indeterminate and 1,441 insufficient. Chloride has 712 tested,
+42 indeterminate and 1,457 insufficient. Next is Phase 7.1 trend mapping.
+The existing map still colors concentrations. See ROADMAP.md.
 
 Read [AGENTS.md](AGENTS.md), [project goals](PROJECT_CONTEXT.md), [architecture](ARCHITECTURE.md), [design principles](DESIGN_PRINCIPLES.md), [methods](SCIENTIFIC_METHODS.md) and [roadmap](ROADMAP.md). The [README](README.md) includes the user guide.
 
@@ -33,9 +38,9 @@ With Chromium at /usr/bin/chromium and the server on port 5173, run `node checkp
 
 ## Reproduce the reference case
 
-Open Plumes, select nitrate, 2016, elevation 0–5 m NGVD29, All, then Generate plume. With 500 m radius, Standard grid and power 2, expect 55 eligible coordinates, 7,265 supported nodes and median prediction about 38.82 µmol/L. Try Logarithmic, Turbo and Rounded. Expect two separated areas of coverage. These are regression checks for this release.
+Open Analysis → Plumes, select nitrate, 2016, elevation 0–5 m NGVD29, All, then Generate plume. With 500 m radius, Standard grid and power 2, expect 55 eligible coordinates, 7,265 supported nodes and median prediction about 38.82 µmol/L. Try Logarithmic, Turbo and Rounded. Expect two separated areas of coverage. These are regression checks for this release.
 
-## Next discussion
+## After Phase 7
 
 Phase 6.3 is proposed. Kriging and Mann–Kendall are still pending. Begin with an ordinary kriging comparison inside Plumes. Keep existing IDW available. Decide how to fit a variogram, reject inadequate support or unstable fits, communicate uncertainty and compare identical inputs with a shared scale. Test the solver independently before UI integration. Avoid interpreting smoother contours as greater accuracy.
 

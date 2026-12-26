@@ -335,9 +335,17 @@ server to compare counts with source intervals and verify camera restoration.
 
 See [the roadmap](ROADMAP.md) for the next development milestones.
 
+## Trend analysis
+
+Open **Analysis → Trend analysis → Run analysis**. Select a category
+repeatedly to visit intervals, or pick a location and inspect each depth.
+The map shows concentration. The panel uses all sampling years for the
+selected analyte and depth band. Review the screening assumptions in
+[Scientific methods](SCIENTIFIC_METHODS.md).
+
 ## Quick Plume
 
-Open **Plumes** in 2D. Try nitrate, 2016 and 0–5 m elevation (NGVD29)
+Open **Analysis → Plumes** in 2D. Try nitrate, 2016 and 0–5 m elevation (NGVD29)
 using the suggested preset. Choose **All**, review the inputs and click
 **Generate plume**. For a subset, pick points manually or select them
 with a rectangle or polygon. Those shapes select locations only. The

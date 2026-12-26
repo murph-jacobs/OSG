@@ -19,3 +19,28 @@ Keep feet below local land surface distinct from elevation in meters NGVD29. Ces
 ## Proposed validation
 
 Hold out entire coordinates to prevent leakage across co-located screens. Refit any learned model per fold. Compare predictions on matched supported locations, report unsupported counts and inspect signed errors, MAE and RMSE. Consider spatial blocks for clustered wells. Check against an independent reference before quantitative claims. Current numerical tests check implementation, not field accuracy.
+
+## Phase 7.0 trend screening
+
+Analyze primary results per groundwater interval (W, M, C, D), for one
+analyte over its full history. Apply the depth band before testing.
+Require eight distinct dates and at least 730 elapsed days. These are
+screening choices. Flag otherwise eligible histories with any non-detect
+as indeterminate, including changes in reporting limit. This can exclude
+many low-concentration histories and bias network summaries.
+
+Take the median of same-day detections. Count later increases minus
+decreases (S). Under exchangeability, count permutations of tied values
+by inversion number using the q-multinomial recurrence. Sum both tails
+at least as extreme as |S|. Compute tau-b and the median pairwise slope
+using elapsed days and 365.2425 days per year. Constant series have
+p = 1 and slope zero. Tau is undefined for constant series.
+Apply Benjamini–Hochberg across tested intervals for the current analyte
+and band, classifying by S sign at adjusted p ≤ 0.05. Changing the band
+can change the classification. A nonsignificant result cannot establish
+stability. Seasonal effects, serial correlation, uneven sampling and
+dependence across intervals merit review before interpreting the results.
+
+Run python3 scripts/validate_trends.py with SciPy installed. This checks
+all Cape Cod results against an independent integer permutation count,
+SciPy tau-b, Theil–Sen and false discovery adjustment.

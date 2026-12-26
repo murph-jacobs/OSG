@@ -1,0 +1,80 @@
+.analysisTabs {
+  flex: none;
+  display: flex;
+  margin: 12px 16px 0;
+  background: #edf3f4;
+  padding: 3px;
+  border-radius: 9px;
+}
+.analysisTabs button {
+  flex: 1;
+  padding: 8px 3px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.analysisTabs button[aria-pressed="true"],
+.trends .runTrend {
+  background: #007c74;
+  color: white;
+}
+.trends {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.trends h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.trends h4 {
+  margin: 16px 0 7px;
+  font-size: 14px;
+}
+.trends p {
+  color: #4b636f;
+  margin: 8px 0 14px;
+}
+.trends .runTrend {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.trendBar {
+  display: flex;
+  height: 8px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.trendClass {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid #e4ecee;
+  font-size: 13px;
+}
+.trendClass b {
+  width: 20px;
+  font-size: 17px;
+}
+.trendClass strong {
+  margin-left: auto;
+}
+.trendClass:hover,
+.trends article {
+  background: #eef7f6;
+}
+.trends article {
+  border-radius: 10px;
+  padding: 12px;
+  line-height: 1.7;
+}
+.trends details {
+  margin-top: 16px;
+}
+.trends summary {
+  cursor: pointer;
+  font-weight: 600;
+}

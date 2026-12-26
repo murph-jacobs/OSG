@@ -1,0 +1,31 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 840 } });
+  p.on("pageerror", (e) => console.log(e.message));
+  await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await click("Analysis");
+  await click("Trend analysis");
+  await click("Run analysis");
+  await p.getByText("379 of 2,211 intervals tested").waitFor();
+  await p.locator(".trendClass").first().click();
+  await p.locator(".trends article").waitFor();
+  assert.match(
+    await p.locator(".trends article").innerText(),
+    /Increasing[\s\S]*Sen’s slope/,
+  );
+  await click("chloride");
+  assert.equal(await p.locator(".trendClass").count(), 0);
+  await click("Run analysis");
+  await p.getByText("712 of 2,211 intervals tested").waitFor();
+  await click("Plumes");
+  await p.locator(".plume").waitFor();
+  console.log("Trend workflow passed");
+} finally {
+  await browser.close();
+}
