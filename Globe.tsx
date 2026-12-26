@@ -51,6 +51,7 @@ type Props = {
   censored: boolean;
   markers: boolean;
   grid: boolean;
+  gridMode: string;
   water: Map<string, number>;
   onPick: (id: string, d: string) => void;
   focus: number;
@@ -172,7 +173,7 @@ function pinInterval(
       "--shift",
       Math.max(110 - pt.x, Math.min(shift, w - 110 - pt.x)) + "px",
     );
-    el.classList.toggle("below", pt.y < 120);
+    el.classList.toggle("below", pt.y < (el.firstElementChild?.clientHeight ?? 90) + 42);
     el.dataset.side = shift > 0 ? "right" : shift < 0 ? "left" : "center";
   });
 }
@@ -187,8 +188,11 @@ export function Globe(p: Props) {
   const [isolate, limit] = useState(false);
   const previousIsolation = useRef(isolate);
   if (!p.aim?.spotlight) previousIsolation.current = isolate;
+  const depthGrid = p.gridMode.startsWith("depth");
+  const gridUnit = p.gridMode.endsWith("ft") ? "ft" : "m";
   const target = p.screens.find((s) => s.interval_id === p.selected);
   const focused = !!(p.aim?.spotlight && target && p.visible);
+  const showGrid = p.grid && !!target && (focused || p.view === "Underground");
   const result = target && p.results.get(target.interval_id);
   const exit = () => {
     limit(previousIsolation.current);
@@ -703,7 +707,7 @@ export function Globe(p: Props) {
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       });
     }
-    if (p.grid && target && p.view === "Underground") {
+    if (showGrid && target) {
       const frame = C.Transforms.eastNorthUpToFixedFrame(
         C.Cartesian3.fromDegrees(
           target.longitude,
@@ -724,20 +728,23 @@ export function Globe(p: Props) {
       const segment = (a: Engine.Cartesian3, b: Engine.Cartesian3) =>
         lines.add({ positions: [a, b], width: 1, material });
       const mid = (target.top_m_ngvd29 + target.bottom_m_ngvd29) / 2;
-      const step = Math.max(
-        1,
-        Math.round(Math.max(65, p.scale * 14) / p.scale / 9),
-      );
-      const base = Math.round(mid / step) * step;
+      // Depth is positive down from the selected site's surveyed land surface.
+      const origin = depthGrid ? target.top_m_ngvd29 + target.top_ft * 0.3048 : 0;
+      const metersPerUnit = gridUnit === "ft" ? 0.3048 : 1;
       const radius = Math.max(65, p.scale * 14);
+      const spacing = Math.max(1, Math.round(radius / p.scale / 9 / metersPerUnit));
+      const step = spacing * metersPerUnit;
+      const center = Math.round((mid - origin) / step) * spacing;
+      const base = origin + center * metersPerUnit;
       const side = radius * 0.19;
       for (let i = -3; i <= 3; i++) {
         const h = base + i * step;
+        const tick = (center + i * spacing) * (depthGrid ? -1 : 1);
         segment(at(-side, side, h), at(side, side, h));
         segment(at(-side, -side, h), at(-side, side, h));
         labels.add({
           position: at(-side, side, h),
-          text: h + " m",
+          text: tick + " " + gridUnit,
           font: "12px sans-serif",
           showBackground: true,
           fillColor: C.Color.ALICEBLUE,
@@ -807,7 +814,9 @@ export function Globe(p: Props) {
     p.missing,
     p.censored,
     p.markers,
-    p.grid,
+    showGrid,
+    depthGrid,
+    gridUnit,
     p.view,
     p.opacity > 0,
     p.water,
@@ -1051,7 +1060,11 @@ export function Globe(p: Props) {
             <div className="focusCard">
               <strong>{result.name}</strong>
               <span>
-                {target.top_ft}–{target.bottom_ft} ft below land
+                Depth · {target.top_ft}–{target.bottom_ft} ft below land
+              </span>
+              <span>
+                Elevation · {target.top_m_ngvd29.toFixed(2)} to{" "}
+                {target.bottom_m_ngvd29.toFixed(2)} m NGVD29
               </span>
               <b>
                 Peak {p.analyte} ·{" "}
@@ -1076,7 +1089,13 @@ export function Globe(p: Props) {
       <div className="orientation">
         {p.split && "3D · " + p.view}
         <span ref={heading}>↑ N</span>
-        {p.view === "Underground" && p.grid && target && "Elevation · m NGVD29"}
+        {showGrid && (
+          <div className="gridReference">
+            {depthGrid
+              ? `Depth below ground at well (${gridUnit})`
+              : `Elevation (${gridUnit} NGVD29)`}
+          </div>
+        )}
       </div>
       {state && (
         <nav aria-label="3D camera" className="orbit">

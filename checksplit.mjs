@@ -41,11 +41,13 @@ await p.locator(".ports button[aria-pressed=true]").waitFor();
 console.log("2D pick", await p.locator(".info h2").innerText());
 const card = p.locator(".focusCard");
 await card.waitFor();
+assert.equal(await p.locator(".gridReference").innerText(), "Elevation (m NGVD29)");
 assert.equal(
   await card.locator("strong").textContent(),
   await p.locator(".info h2").textContent(),
 );
 assert.match(await card.innerText(), /ft below land/);
+assert.match(await card.innerText(), /Elevation · .* m NGVD29/);
 assert.match(await card.innerText(), /Peak nitrate/);
 await p.waitForTimeout(1100);
 if (process.env.CAPTURE_FOCUS)

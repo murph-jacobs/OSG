@@ -594,6 +594,16 @@ footer {
   gap: 12px;
   padding: 7px 12px;
 }
+.orientation:has(.gridReference) {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 12px;
+  width: max-content;
+}
+.gridReference {
+  flex-basis: 100%;
+  text-align: center;
+}
 .orientation span {
   display: inline-block;
   font-weight: 700;
@@ -916,6 +926,9 @@ footer {
 .focusPin.below .focusCard {
   bottom: auto;
   top: 34px;
+}
+.focusCard span {
+  display: block;
 }
 .focusCard strong {
   font-size: 13px;

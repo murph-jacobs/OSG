@@ -351,6 +351,7 @@ function App() {
     [censored, setCensored] = useState(true),
     [markers, setMarkers] = useState(false),
     [grid, setGrid] = useState(true);
+  const [gridMode, setGridMode] = useState("elevation-m");
 
   const [layout, mode] = useState("2D");
   const split = layout === "Split",
@@ -1387,6 +1388,7 @@ function App() {
                 censored={censored || active === labels.length - 2}
                 markers={markers}
                 grid={grid}
+                gridMode={gridMode}
                 water={waters}
                 view={view}
                 focus={focus}
@@ -1559,8 +1561,22 @@ function App() {
                       checked={grid}
                       onChange={(e) => setGrid(e.target.checked)}
                     />{" "}
-                    Underground elevation grid
+                    Underground grid
                   </label>
+                  {grid && (
+                    <label>
+                      Grid reference
+                      <select
+                        value={gridMode}
+                        onChange={(e) => setGridMode(e.target.value)}
+                      >
+                        <option value="elevation-m">Elevation (m NGVD29)</option>
+                        <option value="elevation-ft">Elevation (ft NGVD29)</option>
+                        <option value="depth-ft">Depth below ground (ft)</option>
+                        <option value="depth-m">Depth below ground (m)</option>
+                      </select>
+                    </label>
+                  )}
                 </details>
                 <p>
                   {view === "Underground" && depth

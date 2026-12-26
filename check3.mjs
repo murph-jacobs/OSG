@@ -48,6 +48,17 @@ for (const view of ["Network", "Oblique"]) {
 }
 await p.getByText("Underground", { exact: true }).click();
 assert.equal(await p.locator(".controls input").first().inputValue(), "0");
+await p.getByText("Well display", { exact: true }).click();
+for (const [mode, label] of [
+  ["depth-ft", "Depth below ground at well (ft)"],
+  ["depth-m", "Depth below ground at well (m)"],
+  ["elevation-ft", "Elevation (ft NGVD29)"],
+  ["elevation-m", "Elevation (m NGVD29)"],
+]) {
+  await p.getByLabel("Grid reference").selectOption(mode);
+  assert.equal(await p.locator(".gridReference").innerText(), label);
+}
+await p.getByText("Well display", { exact: true }).click();
 await p.getByLabel("Interval display").selectOption("length");
 await p.getByLabel("Interval display").selectOption("symbol");
 await p.getByText("Isolate site").click();

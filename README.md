@@ -171,7 +171,7 @@ Run `node checksplit.mjs` with the development server running.
 ### Reading the 3D symbols
 
 Well display controls symbolic width, casing opacity, missing observations,
-non-detects, surface markers and the Underground elevation grid. Matching
+non-detects, surface markers and the vertical grid in Underground and linked interval focus. Matching
 results start visible, including censored measurements. Screening colors
 show the peak detection for the interval and filter. Hover for the site,
 depth and peak. A hidden interval can still be selected from the profile.
@@ -185,7 +185,11 @@ Dashed guides group multilevel, multichannel or direct-push observations
 at a shared coordinate by type. They imply no physical casing or continuity
 of chemistry. The Measured lengths option draws cylinders between the actual endpoints
 with exaggerated widths. Both modes use midpoint markers beyond 2.8 km.
-Grid labels show local NGVD29 elevations in meters.
+In **Map → Well display → Grid reference**, choose elevation relative to
+NGVD29 or depth below the selected well’s surveyed land surface, in feet
+or meters. Elevation defaults to meters. Depth increases downward and
+its zero changes with the selected well. The focus card shows both
+depth in feet and elevation in meters.
 
 ### Workspace navigation
 
