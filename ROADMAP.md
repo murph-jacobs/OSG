@@ -42,7 +42,8 @@ Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
 | R0 / R1 | Figure Studio | Initial predefined area, station callouts and SiteLens landscape PDF and SVG |
 | R2 | Figure Studio | Paired analytical tables, prior sampling dates and automatic placement across multiple candidate layouts |
 | R3 / R4 | Figure Studio | Editable reporting areas, coordinate selection, filter eligibility, map context, analytical and location figures |
-| Planned | Produce | Saved areas and reusable figure configurations, advanced leader routing, detail sheets, report assembly and GIS exports |
+| R5 | Figure Studio | Browser-saved areas, reusable settings, three demo AOCs and multi-area PDF sets |
+| Planned | Produce | Advanced leader routing, detail sheets, report assembly and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
 | 10 | Explore | Temporal comparison, clipped volumes and modeled sections |
 

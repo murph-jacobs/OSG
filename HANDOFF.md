@@ -74,3 +74,16 @@ groups to bound layout time. Location sheets have no such cap.
 Run node checkarea.mjs, node checksample.mjs, node checkfigure.mjs on Vite
 port 3000 and npm run build:pages. FIG_IMAGE stubs imagery for geometry/UI
 tests only. Use live imagery when reviewing custom geographic exports.
+
+## Figure Studio R5
+
+SiteLayer.tsx lists three illustrative AOCs and locally saved snapshots.
+siteLibrary.ts owns the versioned key, defaults and demo geometry. Each saved
+setup retains interval IDs and boundary geometry separately to preserve
+coordinate overrides and eligibility without reapplying live filters. Figure.tsx
+supports standalone and embedded sheets. Only ready sheets can export together.
+Run node checksites.mjs and node checklibrary.mjs in addition to R4 checks.
+For a system-CA imagery test, run URLS=1 node checksites.mjs, fetch each exact
+URL from /tmp/1.url through /tmp/3.url with curl to /tmp/aoc1.jpg through
+/tmp/aoc3.jpg respectively, then run URLS=1 node checklibrary.mjs. FIG_DIR
+sets the PDF destination. No aerials or user library data belong in main.

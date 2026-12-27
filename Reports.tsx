@@ -1,3 +1,11 @@
+import { SiteLayer } from "./SiteLayer";
+import {
+  demos,
+  defaults,
+  storage,
+  readLibrary,
+  type Entry,
+} from "./siteLibrary";
 import { LngLatBounds as Bounds } from "maplibre-gl";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -36,6 +44,32 @@ export function Reports(props: Inputs) {
     [padding, pad] = useState(1),
     [corner, moveCorner] = useState(-1),
     [revision, refresh] = useState(0);
+  const [library, libraryMode] = useState(false),
+    [saved, store] = useState(readLibrary),
+    [template, reuse] = useState("");
+  const initial = saved.find((e) => e.name === template)?.config;
+  function persist(next: Entry[]) {
+    try {
+      localStorage.setItem(storage, JSON.stringify(next));
+      store(next);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function save(e: Entry) {
+    if (demos.some((d) => d.name === e.name))
+      return "Choose a new name for your copy.";
+    const existing = saved.find((d) => d.name === e.name);
+    if (existing && !confirm("Replace saved setup " + e.name + "?"))
+      return "Save cancelled.";
+    const next = existing
+      ? saved.map((d) => (d === existing ? e : d))
+      : [...saved, e];
+    return persist(next)
+      ? "Saved on this browser."
+      : "Browser storage unavailable.";
+  }
   const pool = useMemo(
     () =>
       screens.filter(
@@ -103,7 +137,7 @@ export function Reports(props: Inputs) {
   }
   const drawing = mode !== "Select";
   useEffect(() => {
-    if (!map) return;
+    if (!map || library) return;
     const move = () => refresh((n) => n + 1);
     const click = (e: MapMouseEvent) => {
       const p = e.lngLat.toArray() as XY;
@@ -150,7 +184,7 @@ export function Reports(props: Inputs) {
       canvas.style.cursor = "";
       if (dbl) map.doubleClickZoom.enable();
     };
-  }, [map, mode, draft, points, area, changes, corner, context]);
+  }, [map, mode, draft, points, area, changes, corner, context, library]);
   const preset = ring === central && !Object.keys(changes).length && !filtered;
   function view() {
     if (!map) return;
@@ -173,247 +207,304 @@ export function Reports(props: Inputs) {
   return (
     <div className="toolScroll reports">
       <h3>Figure Studio</h3>
-      <strong>1 · Reporting area</strong>
-      {map ? (
-        <>
-          <div className="areaButtons">
-            {["Rectangle", "Polygon"].map((m) => (
-              <button
-                key={m}
-                aria-pressed={mode === m}
-                onClick={() => {
-                  draw([]);
-                  tool(m);
-                }}
-              >
-                {m}
-              </button>
+      <div className="areaButtons layerTabs">
+        <button aria-pressed={!library} onClick={() => libraryMode(false)}>
+          Draw & pick
+        </button>
+        <button aria-pressed={library} onClick={() => libraryMode(true)}>
+          Site layer
+        </button>
+      </div>
+      {saved.length > 0 && (
+        <label>
+          Reuse settings
+          <select
+            value={template}
+            onChange={(e) => {
+              const name = e.target.value;
+              reuse(name);
+              const c =
+                saved.find((item) => item.name === name)?.config ?? defaults;
+              label(c.labels);
+              outline(c.boundary);
+              pad(c.padding);
+            }}
+          >
+            <option value="">Area defaults</option>
+            {saved.map((e) => (
+              <option key={e.name}>{e.name}</option>
             ))}
-            <button onClick={view}>Map view</button>
-            <button
-              aria-pressed={!drawing && !ring.length}
-              onClick={() => apply([])}
-            >
-              Pick wells
-            </button>
-            <button
-              aria-pressed={preset && !drawing}
-              onClick={() => {
-                limit(false);
-                apply(central);
-                map.fitBounds(
-                  [central[0], central[3], central[4]].reduce(
-                    (b, p) => b.extend(p),
-                    new Bounds(),
-                  ),
-                  { padding: 65, maxZoom: 16 },
-                );
-              }}
-            >
-              Central preset
-            </button>
-            <button
-              onClick={() => {
-                limit(true);
-                apply([]);
-                edit(
-                  Object.fromEntries(
-                    screens
-                      .filter(
-                        (s) =>
-                          (!eligible || eligible.has(s.interval_id)) &&
-                          (!allowed || allowed.has(s.site_id)),
-                      )
-                      .map((s) => [key(s), true]),
-                  ),
-                );
-              }}
-            >
-              Filter results
-            </button>
-            {!drawing && ring.length > 0 && (
-              <button
-                onClick={() => {
-                  draw(ring);
-                  moveCorner(-1);
-                  tool("Edit");
-                }}
-              >
-                Edit boundary
-              </button>
-            )}
-          </div>
-          {drawing ? (
+          </select>
+        </label>
+      )}
+      {library ? (
+        <SiteLayer
+          map={map}
+          sites={sites}
+          screens={screens}
+          initial={initial}
+          saved={saved}
+          save={save}
+          remove={(name) => {
+            if (!persist(saved.filter((e) => e.name !== name)))
+              alert("Browser storage unavailable.");
+            else if (name === template) reuse("");
+          }}
+        />
+      ) : (
+        <>
+          <strong>1 · Reporting area</strong>
+          {map ? (
             <>
-              <p>
-                {mode === "Edit"
-                  ? corner < 0
-                    ? "Click a vertex to move it."
-                    : "Click its new position."
-                  : mode === "Rectangle"
-                    ? "Click two opposite corners."
-                    : "Click vertices on the map. Finish to edit individual wells."}
-              </p>
-              {draft.length >= 3 && !valid(draft) && (
-                <p>Check for crossing edges or duplicate points.</p>
-              )}
               <div className="areaButtons">
-                {mode === "Edit" ? (
+                {["Rectangle", "Polygon"].map((m) => (
                   <button
-                    disabled={!valid(draft) || corner !== -1}
+                    key={m}
+                    aria-pressed={mode === m}
                     onClick={() => {
-                      setRing(draft);
-                      tool("Select");
                       draw([]);
+                      tool(m);
                     }}
                   >
-                    Apply edits
+                    {m}
                   </button>
-                ) : (
-                  <button onClick={() => draw(draft.slice(0, -1))}>
-                    Undo point
-                  </button>
-                )}
+                ))}
+                <button onClick={view}>Map view</button>
                 <button
+                  aria-pressed={!drawing && !ring.length}
+                  onClick={() => apply([])}
+                >
+                  Pick wells
+                </button>
+                <button
+                  aria-pressed={preset && !drawing}
                   onClick={() => {
-                    draw([]);
-                    tool("Select");
+                    limit(false);
+                    apply(central);
+                    map.fitBounds(
+                      [central[0], central[3], central[4]].reduce(
+                        (b, p) => b.extend(p),
+                        new Bounds(),
+                      ),
+                      { padding: 65, maxZoom: 16 },
+                    );
                   }}
                 >
-                  Cancel
+                  Central preset
                 </button>
-                {mode === "Polygon" && (
-                  <button disabled={!valid(draft)} onClick={() => apply(draft)}>
-                    Finish polygon
+                <button
+                  onClick={() => {
+                    limit(true);
+                    apply([]);
+                    edit(
+                      Object.fromEntries(
+                        screens
+                          .filter(
+                            (s) =>
+                              (!eligible || eligible.has(s.interval_id)) &&
+                              (!allowed || allowed.has(s.site_id)),
+                          )
+                          .map((s) => [key(s), true]),
+                      ),
+                    );
+                  }}
+                >
+                  Filter results
+                </button>
+                {!drawing && ring.length > 0 && (
+                  <button
+                    onClick={() => {
+                      draw(ring);
+                      moveCorner(-1);
+                      tool("Edit");
+                    }}
+                  >
+                    Edit boundary
                   </button>
                 )}
               </div>
+              {drawing ? (
+                <>
+                  <p>
+                    {mode === "Edit"
+                      ? corner < 0
+                        ? "Click a vertex to move it."
+                        : "Click its new position."
+                      : mode === "Rectangle"
+                        ? "Click two opposite corners."
+                        : "Click vertices on the map. Finish to edit individual wells."}
+                  </p>
+                  {draft.length >= 3 && !valid(draft) && (
+                    <p>Check for crossing edges or duplicate points.</p>
+                  )}
+                  <div className="areaButtons">
+                    {mode === "Edit" ? (
+                      <button
+                        disabled={!valid(draft) || corner !== -1}
+                        onClick={() => {
+                          setRing(draft);
+                          tool("Select");
+                          draw([]);
+                        }}
+                      >
+                        Apply edits
+                      </button>
+                    ) : (
+                      <button onClick={() => draw(draft.slice(0, -1))}>
+                        Undo point
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        draw([]);
+                        tool("Select");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    {mode === "Polygon" && (
+                      <button
+                        disabled={!valid(draft)}
+                        onClick={() => apply(draft)}
+                      >
+                        Finish polygon
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p>
+                  {preset ? "Central monitoring area · " : ""}Click a well to
+                  add or remove its coordinate. Zoom in for nearby wells.
+                </p>
+              )}
+              {createPortal(
+                <svg className="areaOverlay plot" data-revision={revision}>
+                  {line.length > 1 && (
+                    <polygon
+                      points={line.map((p) => p.x + "," + p.y).join(" ")}
+                      fill="#00cfbc24"
+                      stroke="#00ffe4"
+                      strokeWidth="3"
+                      strokeDasharray="8 4"
+                    />
+                  )}
+                  {points.map((p) => {
+                    const on = area.coords.has(String(p));
+                    if (!on && !context) return null;
+                    const { x, y } = project(p);
+                    return (
+                      <circle
+                        key={String(p)}
+                        cx={x}
+                        cy={y}
+                        r={on ? 7 : 4}
+                        fill={on ? "#00847b" : "#456073"}
+                        stroke="white"
+                        strokeWidth={on ? 2 : 1}
+                        opacity={on ? 1 : 0.68}
+                      />
+                    );
+                  })}
+                  {drawing &&
+                    line.map((p, i) => (
+                      <circle
+                        key={i}
+                        cx={p.x}
+                        cy={p.y}
+                        r={mode === "Edit" && corner === i ? 10 : 5}
+                        stroke="#007d78"
+                        fill="white"
+                      />
+                    ))}
+                </svg>,
+                map.getContainer(),
+              )}
             </>
           ) : (
-            <p>
-              {preset ? "Central monitoring area · " : ""}Click a well to add or
-              remove its coordinate. Zoom in for nearby wells.
-            </p>
+            <button className="action" onClick={props.switchMap}>
+              Select area in 2D
+            </button>
           )}
-          {createPortal(
-            <svg className="areaOverlay plot" data-revision={revision}>
-              {line.length > 1 && (
-                <polygon
-                  points={line.map((p) => p.x + "," + p.y).join(" ")}
-                  fill="#00cfbc24"
-                  stroke="#00ffe4"
-                  strokeWidth="3"
-                  strokeDasharray="8 4"
-                />
-              )}
-              {points.map((p) => {
-                const on = area.coords.has(String(p));
-                if (!on && !context) return null;
-                const { x, y } = project(p);
-                return (
-                  <circle
-                    key={String(p)}
-                    cx={x}
-                    cy={y}
-                    r={on ? 7 : 4}
-                    fill={on ? "#00847b" : "#456073"}
-                    stroke="white"
-                    strokeWidth={on ? 2 : 1}
-                    opacity={on ? 1 : 0.68}
-                  />
-                );
-              })}
-              {drawing &&
-                line.map((p, i) => (
-                  <circle
-                    key={i}
-                    cx={p.x}
-                    cy={p.y}
-                    r={mode === "Edit" && corner === i ? 10 : 5}
-                    stroke="#007d78"
-                    fill="white"
-                  />
-                ))}
-            </svg>,
-            map.getContainer(),
+          <label>
+            <input
+              type="checkbox"
+              checked={filtered}
+              onChange={(e) => limit(e.target.checked)}
+            />{" "}
+            Limit eligible intervals to map filters
+          </label>
+          <p>
+            {filtered
+              ? props.filters + " · Figure dates and chemistry are independent."
+              : "All groundwater intervals · Map filters off"}
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={context}
+              onChange={(e) => show(e.target.checked)}
+            />{" "}
+            Show other wells while selecting
+          </label>
+          <div className="filterStats">
+            <b>
+              {area.coords.size}{" "}
+              {area.coords.size === 1 ? "coordinate" : "coordinates"} ·{" "}
+              {area.intervals.size}{" "}
+              {area.intervals.size === 1 ? "interval" : "intervals"}
+            </b>
+            {area.results.toLocaleString()} results · 1994–2017
+          </div>
+          <strong>2 · Figure content</strong>
+          <label>
+            <input
+              type="checkbox"
+              checked={labels}
+              onChange={(e) => label(e.target.checked)}
+            />{" "}
+            Analytical callouts
+          </label>
+          {!!ring.length && (
+            <label>
+              <input
+                type="checkbox"
+                checked={boundary}
+                onChange={(e) => outline(e.target.checked)}
+              />{" "}
+              Reporting boundary
+            </label>
+          )}
+          <label>
+            Map context
+            <select
+              value={padding}
+              onChange={(e) => pad(Number(e.target.value))}
+            >
+              <option value="1">Fit selection</option>
+              <option value="1.25">25% wider</option>
+              <option value="1.5">50% wider</option>
+            </select>
+          </label>
+          {drawing ? (
+            <p>Finish or cancel drawing to preview.</p>
+          ) : !area.selected.length ? (
+            <p>Select at least one groundwater location.</p>
+          ) : (
+            <Figure
+              key={template}
+              initial={initial}
+              save={save}
+              sites={sites}
+              screens={area.selected}
+              boundary={ring}
+              preset={preset}
+              settings={area.figure}
+              filtered={filtered}
+            />
           )}
         </>
-      ) : (
-        <button className="action" onClick={props.switchMap}>
-          Select area in 2D
-        </button>
-      )}
-      <label>
-        <input
-          type="checkbox"
-          checked={filtered}
-          onChange={(e) => limit(e.target.checked)}
-        />{" "}
-        Limit eligible intervals to map filters
-      </label>
-      <p>
-        {filtered
-          ? props.filters + " · Figure dates and chemistry are independent."
-          : "All groundwater intervals · Map filters off"}
-      </p>
-      <label>
-        <input
-          type="checkbox"
-          checked={context}
-          onChange={(e) => show(e.target.checked)}
-        />{" "}
-        Show other wells while selecting
-      </label>
-      <div className="filterStats">
-        <b>
-          {area.coords.size}{" "}
-          {area.coords.size === 1 ? "coordinate" : "coordinates"} ·{" "}
-          {area.intervals.size}{" "}
-          {area.intervals.size === 1 ? "interval" : "intervals"}
-        </b>
-        {area.results.toLocaleString()} results · 1994–2017
-      </div>
-      <strong>2 · Figure content</strong>
-      <label>
-        <input
-          type="checkbox"
-          checked={labels}
-          onChange={(e) => label(e.target.checked)}
-        />{" "}
-        Analytical callouts
-      </label>
-      {!!ring.length && (
-        <label>
-          <input
-            type="checkbox"
-            checked={boundary}
-            onChange={(e) => outline(e.target.checked)}
-          />{" "}
-          Reporting boundary
-        </label>
-      )}
-      <label>
-        Map context
-        <select value={padding} onChange={(e) => pad(Number(e.target.value))}>
-          <option value="1">Fit selection</option>
-          <option value="1.25">25% wider</option>
-          <option value="1.5">50% wider</option>
-        </select>
-      </label>
-      {drawing ? (
-        <p>Finish or cancel drawing to preview.</p>
-      ) : !area.selected.length ? (
-        <p>Select at least one groundwater location.</p>
-      ) : (
-        <Figure
-          sites={sites}
-          screens={area.selected}
-          boundary={ring}
-          preset={preset}
-          settings={area.figure}
-          filtered={filtered}
-        />
-      )}
+      )}{" "}
     </div>
   );
 }

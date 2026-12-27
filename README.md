@@ -379,6 +379,21 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+**Reports → Site layer** offers three demonstration polygons. North, East and
+West are illustrative groupings of USGS monitoring locations. They have no
+regulatory status and do not delineate contamination. Check one or more areas
+or click a polygon. Create the figures, review each tab and use **Export set PDF**
+for a multipage file. Individual PDF and SVG files remain available.
+
+To save a custom area, use **Draw & pick**, create a figure, enter a name in the
+preview and click **Save setup**. Use a new name to copy a demo. SiteLens stores
+the polygon, exact interval IDs, figure number, settings and manual placements in
+this browser for Cape Cod v1.1. A new name creates a copy. Updating or removing
+a saved item asks for confirmation. Clearing site data removes these setups.
+They are not shared through GitHub. Use **Reuse settings** to apply the same
+presentation to a different selection while keeping its own geographic layout.
+Saved and demo selections are independent of live map filters.
+
 Open **Reports → Create map figure** for a SiteLens 17 × 11 inch landscape sheet.
 In 2D or Split, keep the central preset, select the current map view, click
 opposite corners of a rectangle, draw a polygon or choose **Pick wells**.

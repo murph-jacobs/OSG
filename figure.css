@@ -194,3 +194,99 @@
 #map .areaOverlay {
   margin: 0;
 }
+.layerTabs {
+  background: #ecf3f4;
+  padding: 3px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+}
+.layerTabs button {
+  background: transparent;
+  border: 0;
+  text-align: center;
+}
+.layerTabs button[aria-pressed="true"],
+.bookBar button[aria-pressed="true"] {
+  background: #007c74;
+  color: white;
+}
+.siteRow,
+.bookBar,
+.saveArea,
+.siteRow label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.siteRow {
+  border: 1px solid #dce5e9;
+  border-radius: 8px;
+  padding: 3px 9px;
+  margin: 7px 0;
+}
+.siteRow:has(:checked) {
+  border-color: #008379;
+  background: #eefaf8;
+}
+.siteRow label {
+  cursor: pointer;
+  flex: 1;
+  font-weight: 650;
+  margin: 0;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.siteRow input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.siteRow small {
+  display: block;
+  font-size: 12px;
+  color: #547082;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.siteRow button {
+  font-size: 20px;
+}
+.siteList strong {
+  display: block;
+  margin-top: 15px;
+}
+.bookBar {
+  padding: 8px 16px;
+  flex-wrap: wrap;
+  background: #e7f0f0;
+}
+.bookBar button {
+  padding: 8px;
+  border-radius: 6px;
+  background: white;
+}
+.bookBar .bundle {
+  width: auto;
+  margin: 0 0 0 auto;
+  background: #0e3549;
+  color: white;
+}
+.bookPage:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.saveArea input {
+  border: 1px solid #cddbe2;
+  border-radius: 6px;
+  width: 155px;
+  padding: 8px;
+}
+.saveArea {
+  flex-wrap: wrap;
+  color: #00746c;
+}
+.bookBar span {
+  color: #9c3010;
+}
