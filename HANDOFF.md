@@ -13,28 +13,12 @@ Read [AGENTS.md](AGENTS.md), [project goals](PROJECT_CONTEXT.md), [architecture]
 
 ## Start in a new workspace
 
-Open murph-jacobs/OSG on main. Use Node 24.22 and npm. If data/processed already contains all six exports, skip restoration. For an empty checkout, restore the public demo data from the published branch. Run from the repository root in Bash.
-
-```sh
-(
-  set -eo pipefail
-  git fetch origin gh-pages
-  mkdir -p data
-  test ! -e data/processed
-  stage=$(mktemp -d)
-  git archive FETCH_HEAD cape | tar -x -C "$stage"
-  mv "$stage/cape" data/processed
-  rmdir "$stage"
-)
-```
-
-This avoids overwriting local exports. For a full rebuild or data audit, follow [INGESTION.md](INGESTION.md) including terrain generation. Original uploads are outside main. The demo snapshot supports UI development without those uploads.
-
-```sh
-npm ci
-node checkidw.mjs
-npm run dev
-```
+Current release is Figure Studio R8.1. Read [RECOVERY.md](RECOVERY.md).
+In a fresh clone use Python 3.12 and Node 24.22, run
+`python3 scripts/restore.py`, then `npm run dev`. In a populated workspace
+use `python3 scripts/restore.py verify` first. Preserve local exports.
+The published snapshot supports development without DuckDB. A source audit
+requires a separate checkout and the three original USGS inputs.
 
 With Chromium at /usr/bin/chromium and the server on port 5173, run `node checkplume.mjs` in a second terminal. Other useful checks include checksplit.mjs, checksection.mjs and checkreport.mjs. Use `npm run build:pages` for the production build. For a release, publish dist contents with .nojekyll to gh-pages separately from source on main. Verify the live assets. Previous cloud browser checks encountered external tile certificate failures.
 
@@ -42,11 +26,13 @@ With Chromium at /usr/bin/chromium and the server on port 5173, run `node checkp
 
 Open Analysis → Plumes, select nitrate, 2016, elevation 0–5 m NGVD29, All, then Generate plume. With 500 m radius, Standard grid and power 2, expect 55 eligible coordinates, 7,265 supported nodes and median prediction about 38.82 µmol/L. Try Logarithmic, Turbo and Rounded. Expect two separated areas of coverage. These are regression checks for this release.
 
-## After Phase 7
+## After R8.1
 
-Phase 6.3 is proposed. Kriging and Mann–Kendall are still pending. Begin with an ordinary kriging comparison inside Plumes. Keep existing IDW available. Decide how to fit a variogram, reject inadequate support or unstable fits, communicate uncertainty and compare identical inputs with a shared scale. Test the solver independently before UI integration. Avoid interpreting smoother contours as greater accuracy.
+Mann–Kendall is implemented. Ordinary kriging remains a candidate for a
+matched comparison against IDW with independent validation. Figure Studio
+R9 and PFAS discovery are separate future work. Confirm scope before coding.
 
-For the later trend analysis, work at the interval level and decide how to handle censoring, changing reporting limits, ties, uneven sampling and seasonality before assigning trend labels.
+## Figure Studio R1
 
 Figure Studio uses Figure.tsx for the fixed central reporting polygon. Run node checkfigure.mjs on Vite port 3000. Set SYSTEM_CA=1 for the cloud test browser when Esri requires the system trust store. FIG_DIR overrides the default /tmp export directory.
 

@@ -6,6 +6,13 @@ report previews room to fill the screen. Keep observed data distinct from
 interpretation. Check that first-time users can complete each primary task
 within a minute without instructions before adding another workflow.
 
+## Current baseline
+
+Figure Studio R8.1 separates production QA from analytical coverage.
+[Recovery](RECOVERY.md) covers the public demo and the independent source
+rebuild. R9 reporting scope is open. PFAS is a separate feasibility study.
+The numbered analysis phases below use a different sequence from Figure Studio.
+
 ## Delivered through Phase 6.2
 
 | Phase | Workflow | Scope |
@@ -34,7 +41,7 @@ Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
 
 | Phase | Workflow | Scope |
 | --- | --- | --- |
-| 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
+| 6.3 (deferred) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
 | 7.5 | Analysis workspace | Shared inputs, Plumes and Trends tool selector, expandable methods (complete) |
 | 7.6 | Filter | Unified exploration filters, scope indicators and saved criteria (complete) |
 | 7.7 | Compare | Periods, saved analyses and refinement |
