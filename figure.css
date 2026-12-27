@@ -121,3 +121,76 @@
     padding: 5px;
   }
 }
+.areaOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.areaButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0;
+}
+.areaButtons button {
+  border: 1px solid #c8dbde;
+  border-radius: 7px;
+  padding: 9px 3px;
+  color: #12384b;
+  background: white;
+  font-weight: 600;
+}
+.areaButtons button:hover,
+.areaButtons button[aria-pressed="true"] {
+  background: #def6f2;
+  color: #006861;
+  border-color: #00847b;
+}
+.reports button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.reports label {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.reports input[type="checkbox"] {
+  accent-color: #007d78;
+  vertical-align: middle;
+}
+.reports select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+}
+.reports p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #486580;
+}
+.reports .filterStats {
+  margin: 16px 0;
+  padding: 12px;
+  background: #edf7f6;
+  border-radius: 8px;
+}
+.reports > label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.reports > label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 0;
+}
+.areaButtons button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+#map .areaOverlay {
+  margin: 0;
+}

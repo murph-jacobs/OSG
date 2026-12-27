@@ -380,9 +380,20 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 ## Figure Studio
 
 Open **Reports → Create map figure** for a SiteLens 17 × 11 inch landscape sheet.
-The fixed central Cape Cod polygon includes groundwater positions at all depths.
-Map filters are excluded. Each label groups positions sharing the USGS station
-prefix and number. The polygon is a reporting extent.
+In 2D or Split, keep the central preset, select the current map view, click
+opposite corners of a rectangle, draw a polygon or choose **Pick wells**.
+Click a coordinate to toggle all eligible intervals there. **Edit boundary**
+moves a vertex in two clicks. Explicit coordinate changes override the shape.
+The boundary indicates geographic context and may exclude manually added wells.
+
+Map filters are off by default. **Filter results** starts with all matching
+groundwater positions across the network. The filter checkbox restricts the
+eligible intervals within an existing selection. Map criteria select intervals,
+while the figure independently chooses chemistry and dates from their history.
+Counts cover both analytes in 1994–2017. Selection survives panel changes until
+reload. Wider map context changes only the printed frame. Each callout groups
+selected positions sharing the USGS station prefix and number. Above 30 station
+groups, turn off analytical callouts for an overview or narrow the selection.
 
 **Nitrate + Chloride** uses each station’s latest sampling date within the
 chosen year or across 1994–2017. Dates can differ across stations. Choose
@@ -390,9 +401,9 @@ the shallowest (default) or deepest interval sampled that day. Each column
 matches the interval, date and sample ID. **Previous date** looks back in
 the same interval, including earlier years. Bold values are detections,
 < marks a reported limit and a dash means unavailable. Single-analyte
-figures show the highest detection across 1994–2017 with latest date breaking ties.
+figures show the highest detection for the chosen year or all years with latest date breaking ties.
 
-Drag a box to lock its placement locally, double-click to release it or choose
+Drag a box to lock its placement in the current preview session, double-click to release it or choose
 **Auto layout** to reset all positions. Review leaders before exporting. Box
 and symbol collisions block export. Both PDF and SVG embed the Esri World
 Imagery raster and retain vector annotation. Loading the imagery requires

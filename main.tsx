@@ -1,4 +1,4 @@
-import { Reports } from "./Figure";
+import { Reports, useSelection } from "./Reports";
 import { FileText } from "lucide-react";
 import { Intelligence, Launcher, type Investigation } from "./Intelligence";
 import { Sparkles } from "lucide-react";
@@ -997,14 +997,17 @@ function App() {
           : ["case", ["==", ["get", "index"], hover], 1, 0.12],
       );
   }, [ready, hover, active]);
+  const selection = useSelection();
+  const reporting = panel && tool === "Reports";
   useEffect(() => {
     if (!ready) return;
     map.current!.setLayoutProperty(
       "dots",
       "visibility",
-      modeling || trendMap ? "none" : "visible",
+      reporting || modeling || trendMap ? "none" : "visible",
     );
-    if (modeling || trendMap || !site || !visible || filtered) return;
+    if (reporting || modeling || trendMap || !site || !visible || filtered)
+      return;
     const el = document.createElement("div");
     el.className = "selected";
     const pin = new maplibre.Marker({ element: el })
@@ -1013,7 +1016,7 @@ function App() {
     return () => {
       pin.remove();
     };
-  }, [ready, site, visible, filtered, modeling, trendMap]);
+  }, [ready, site, visible, filtered, reporting, modeling, trendMap]);
   const matches = search
     ? [...sites.values()]
         .filter((s) =>
@@ -2155,7 +2158,24 @@ function App() {
             />
           )}
           {panel && tool === "Reports" && (
-            <Reports screens={screens} sites={sites} />
+            <Reports
+              selection={selection}
+              map={ready && planar ? map.current : null}
+              switchMap={() => mode("2D")}
+              screens={screens}
+              sites={sites}
+              eligible={eligible}
+              allowed={allowed}
+              filters={[
+                analyte,
+                year,
+                bandLabel(band),
+                ...chips,
+                active === null ? "" : "Legend class " + (active + 1),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
           )}
           {panel && tool === "Views" && (
             <div className="toolScroll">
@@ -2186,238 +2206,250 @@ function App() {
           </button>
         </div>
         {error && <div className="error">{error}</div>}
-        {site && !modeling && !quiet && !editing && (!split || details) && (
-          <section
-            key={String(site.xy)}
-            className={
-              "info" + (expanded ? " wide" : "") + (full ? " fullscreen" : "")
-            }
-          >
-            {!full && (
-              <button
-                className="grip"
-                aria-label="Resize inspector"
-                title="Drag to resize · double-click to reset"
-                onDoubleClick={() => resizePane(0)}
-                onPointerDown={(e) =>
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                }
-                onPointerMove={(e) => {
-                  if (e.currentTarget.hasPointerCapture(e.pointerId))
-                    resizePane(
-                      Math.min(
-                        60,
-                        Math.max(
-                          25,
-                          ((innerWidth - e.clientX - (split ? 0 : 20)) * 100) /
-                            innerWidth,
-                        ),
-                      ),
-                    );
-                }}
-                onKeyDown={(e) => {
-                  if (["ArrowLeft", "ArrowRight"].includes(e.key))
-                    resizePane(
-                      Math.max(
-                        25,
-                        Math.min(
-                          60,
-                          (pane || 30) + (e.key === "ArrowLeft" ? 5 : -5),
-                        ),
-                      ),
-                    );
-                }}
-              />
-            )}
-            <div className="row">
-              <strong>
-                <MapPin />
-                {kinds[site.type]}
-              </strong>
+        {site &&
+          !reporting &&
+          !modeling &&
+          !quiet &&
+          !editing &&
+          (!split || details) && (
+            <section
+              key={String(site.xy)}
+              className={
+                "info" + (expanded ? " wide" : "") + (full ? " fullscreen" : "")
+              }
+            >
               {!full && (
                 <button
-                  title={pane ? "Compact inspector" : "Expand inspector"}
-                  aria-label={pane ? "Compact inspector" : "Expand inspector"}
-                  onClick={() => resizePane(pane ? 0 : 43)}
+                  className="grip"
+                  aria-label="Resize inspector"
+                  title="Drag to resize · double-click to reset"
+                  onDoubleClick={() => resizePane(0)}
+                  onPointerDown={(e) =>
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                  }
+                  onPointerMove={(e) => {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId))
+                      resizePane(
+                        Math.min(
+                          60,
+                          Math.max(
+                            25,
+                            ((innerWidth - e.clientX - (split ? 0 : 20)) *
+                              100) /
+                              innerWidth,
+                          ),
+                        ),
+                      );
+                  }}
+                  onKeyDown={(e) => {
+                    if (["ArrowLeft", "ArrowRight"].includes(e.key))
+                      resizePane(
+                        Math.max(
+                          25,
+                          Math.min(
+                            60,
+                            (pane || 30) + (e.key === "ArrowLeft" ? 5 : -5),
+                          ),
+                        ),
+                      );
+                  }}
+                />
+              )}
+              <div className="row">
+                <strong>
+                  <MapPin />
+                  {kinds[site.type]}
+                </strong>
+                {!full && (
+                  <button
+                    title={pane ? "Compact inspector" : "Expand inspector"}
+                    aria-label={pane ? "Compact inspector" : "Expand inspector"}
+                    onClick={() => resizePane(pane ? 0 : 43)}
+                  >
+                    {pane ? <PanelRightClose /> : <PanelRightOpen />}
+                  </button>
+                )}
+                <button
+                  title={full ? "Exit full screen" : "Full screen inspector"}
+                  aria-label={
+                    full ? "Exit full screen" : "Full screen inspector"
+                  }
+                  onClick={() => fullscreen(!full)}
                 >
-                  {pane ? <PanelRightClose /> : <PanelRightOpen />}
+                  {full ? <Minimize /> : <Maximize />}
+                </button>
+                <button
+                  aria-label="Close inspector"
+                  onClick={() => {
+                    fullscreen(false);
+                    split ? inspect(false) : choose();
+                  }}
+                >
+                  <X />
+                </button>
+              </div>
+              <h2>{site.name}</h2>
+              <small>USGS {id}</small>
+              {selectedScreen && (
+                <button
+                  className="investigate"
+                  onClick={() =>
+                    startInvestigation({
+                      id: selectedScreen.interval_id,
+                      analyte,
+                    })
+                  }
+                >
+                  <Sparkles size={15} />
+                  Investigate this well
                 </button>
               )}
-              <button
-                title={full ? "Exit full screen" : "Full screen inspector"}
-                aria-label={full ? "Exit full screen" : "Full screen inspector"}
-                onClick={() => fullscreen(!full)}
-              >
-                {full ? <Minimize /> : <Maximize />}
-              </button>
-              <button
-                aria-label="Close inspector"
-                onClick={() => {
-                  fullscreen(false);
-                  split ? inspect(false) : choose();
-                }}
-              >
-                <X />
-              </button>
-            </div>
-            <h2>{site.name}</h2>
-            <small>USGS {id}</small>
-            {selectedScreen && (
-              <button
-                className="investigate"
-                onClick={() =>
-                  startInvestigation({
-                    id: selectedScreen.interval_id,
-                    analyte,
-                  })
-                }
-              >
-                <Sparkles size={15} />
-                Investigate this well
-              </button>
-            )}
-            {three && (
-              <p>
-                {selectedScreen
-                  ? "Elevation · " +
-                    selectedScreen.top_m_ngvd29.toFixed(2) +
-                    " to " +
-                    selectedScreen.bottom_m_ngvd29.toFixed(2) +
-                    " m NGVD29"
-                  : "Surface only · interval unavailable"}
-              </p>
-            )}
-            {trendActive && depth && !intervalSymbols?.has(depth) && (
-              <p className="notice">Selected interval outside trend display.</p>
-            )}
-            {three &&
-              !trendActive &&
-              depth &&
-              ((!history.length && !missing && criteria.status !== "Missing") ||
-                (!censored &&
-                  criteria.status !== "Non-detect" &&
-                  peak(history) === -1)) && (
-                <p className="notice">
-                  Interval hidden ·{" "}
-                  {history.length
-                    ? "Non-detects disabled"
-                    : "No " +
-                      analyte +
-                      " result for " +
-                      (year === "All years" ? "any year" : year)}
-                  .{" "}
-                  <button
-                    onClick={() =>
-                      history.length ? setCensored(true) : setMissing(true)
-                    }
-                  >
-                    Show {history.length ? "non-detects" : "missing results"}
-                  </button>
+              {three && (
+                <p>
+                  {selectedScreen
+                    ? "Elevation · " +
+                      selectedScreen.top_m_ngvd29.toFixed(2) +
+                      " to " +
+                      selectedScreen.bottom_m_ngvd29.toFixed(2) +
+                      " m NGVD29"
+                    : "Surface only · interval unavailable"}
                 </p>
               )}
-            {outside && (
-              <button className="restore" onClick={() => slice()}>
-                Outside depth band · All depths
-              </button>
-            )}
-            {nearby && (
-              <button className="restore" onClick={() => choose(nearby)}>
-                Inspect matching depths here
-              </button>
-            )}
-            {filtered && !outside && !trendActive && (
-              <button className="restore" onClick={review}>
-                Outside current filters · Review filters
-              </button>
-            )}
-            {!outside && (!filtered || trendActive) && (
-              <>
-                {trend && selectedScreen && (
-                  <TrendChart
-                    key={trend.id + analyte}
-                    trend={trend}
-                    analyte={analyte}
-                    label={
-                      site.name +
-                      " · " +
-                      selectedScreen.top_ft +
-                      "–" +
-                      selectedScreen.bottom_ft +
-                      " ft below land"
-                    }
-                    rows={site.rows.filter(
-                      (r) =>
-                        r.analyte_id === analyte && r.interval_id === depth,
-                    )}
-                  />
+              {trendActive && depth && !intervalSymbols?.has(depth) && (
+                <p className="notice">
+                  Selected interval outside trend display.
+                </p>
+              )}
+              {three &&
+                !trendActive &&
+                depth &&
+                ((!history.length &&
+                  !missing &&
+                  criteria.status !== "Missing") ||
+                  (!censored &&
+                    criteria.status !== "Non-detect" &&
+                    peak(history) === -1)) && (
+                  <p className="notice">
+                    Interval hidden ·{" "}
+                    {history.length
+                      ? "Non-detects disabled"
+                      : "No " +
+                        analyte +
+                        " result for " +
+                        (year === "All years" ? "any year" : year)}
+                    .{" "}
+                    <button
+                      onClick={() =>
+                        history.length ? setCensored(true) : setMissing(true)
+                      }
+                    >
+                      Show {history.length ? "non-detects" : "missing results"}
+                    </button>
+                  </p>
                 )}
-                <div className="siteBody">
-                  <div>
-                    <Profile
-                      symbols={intervalSymbols}
-                      rate={rate}
-                      eligible={trendActive ? bandIds : eligible}
-                      color={color}
-                      site={site}
-                      depth={depth}
-                      filter={filter}
-                      year={year}
-                      onPick={(s, d) => {
-                        select(s.id);
-                        setIntervalId(d);
-                      }}
+              {outside && (
+                <button className="restore" onClick={() => slice()}>
+                  Outside depth band · All depths
+                </button>
+              )}
+              {nearby && (
+                <button className="restore" onClick={() => choose(nearby)}>
+                  Inspect matching depths here
+                </button>
+              )}
+              {filtered && !outside && !trendActive && (
+                <button className="restore" onClick={review}>
+                  Outside current filters · Review filters
+                </button>
+              )}
+              {!outside && (!filtered || trendActive) && (
+                <>
+                  {trend && selectedScreen && (
+                    <TrendChart
+                      key={trend.id + analyte}
+                      trend={trend}
+                      analyte={analyte}
+                      label={
+                        site.name +
+                        " · " +
+                        selectedScreen.top_ft +
+                        "–" +
+                        selectedScreen.bottom_ft +
+                        " ft below land"
+                      }
+                      rows={site.rows.filter(
+                        (r) =>
+                          r.analyte_id === analyte && r.interval_id === depth,
+                      )}
                     />
+                  )}
+                  <div className="siteBody">
+                    <div>
+                      <Profile
+                        symbols={intervalSymbols}
+                        rate={rate}
+                        eligible={trendActive ? bandIds : eligible}
+                        color={color}
+                        site={site}
+                        depth={depth}
+                        filter={filter}
+                        year={year}
+                        onPick={(s, d) => {
+                          select(s.id);
+                          setIntervalId(d);
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <hr />
+                      {!trend && (
+                        <>
+                          {" "}
+                          <div className="row">
+                            <strong>
+                              <FlaskConical />
+                              {title}
+                            </strong>
+                            <small>{history.length} results</small>
+                          </div>
+                          {latest ? (
+                            <>
+                              <h1>
+                                {latest.reported} <small>µmol/L</small>
+                              </h1>
+                              <small>
+                                Latest result {format(latest.sampled)}
+                              </small>
+                              {expanded && <Stats rows={history} />}
+                              <Chart rows={history} />
+                              {history.some((r) => r.upper_bound !== null) && (
+                                <p>○ Open circles show reporting limits.</p>
+                              )}
+                              <details>
+                                <summary>Sample records</summary>
+                                {history
+                                  .slice()
+                                  .reverse()
+                                  .map((r) => (
+                                    <p key={r.sample_id}>
+                                      {r.sampled} · {r.reported} µmol/L
+                                      <br />
+                                      Sample {r.sample_id}
+                                    </p>
+                                  ))}
+                              </details>
+                            </>
+                          ) : (
+                            <p>No {analyte} result for this selection.</p>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <hr />
-                    {!trend && (
-                      <>
-                        {" "}
-                        <div className="row">
-                          <strong>
-                            <FlaskConical />
-                            {title}
-                          </strong>
-                          <small>{history.length} results</small>
-                        </div>
-                        {latest ? (
-                          <>
-                            <h1>
-                              {latest.reported} <small>µmol/L</small>
-                            </h1>
-                            <small>
-                              Latest result {format(latest.sampled)}
-                            </small>
-                            {expanded && <Stats rows={history} />}
-                            <Chart rows={history} />
-                            {history.some((r) => r.upper_bound !== null) && (
-                              <p>○ Open circles show reporting limits.</p>
-                            )}
-                            <details>
-                              <summary>Sample records</summary>
-                              {history
-                                .slice()
-                                .reverse()
-                                .map((r) => (
-                                  <p key={r.sample_id}>
-                                    {r.sampled} · {r.reported} µmol/L
-                                    <br />
-                                    Sample {r.sample_id}
-                                  </p>
-                                ))}
-                            </details>
-                          </>
-                        ) : (
-                          <p>No {analyte} result for this selection.</p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-          </section>
-        )}
+                </>
+              )}
+            </section>
+          )}
         {section && (
           <Section
             snapshot={snapshot}

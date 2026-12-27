@@ -81,6 +81,65 @@ try {
   await click("Auto layout");
   await click("Close figure");
   console.log("Figure workflow passed");
+  await click("Central preset");
+  await p.waitForTimeout(2400);
+  await p.screenshot({ path: "/tmp/select4.png" });
+  assert((await p.locator(".areaOverlay").boundingBox()).width > 500);
+  const symbol = p.locator('.areaOverlay circle[r="7"]').first();
+  const rect = await symbol.boundingBox();
+  const x = rect.x + 7,
+    y = rect.y + 7;
+  assert.equal(
+    (await p.locator(".areaOverlay").boundingBox()).y,
+    (await p.locator("#map canvas").first().boundingBox()).y,
+  );
+
+  await click("Pick wells");
+  await p.mouse.click(x, y);
+  const stats = p.locator(".reports .filterStats");
+  await stats.filter({ hasText: "1 coordinate" }).waitFor({ timeout: 4000 });
+  await p.mouse.click(x, y);
+  await stats.filter({ hasText: "0 coordinates" }).waitFor({ timeout: 4000 });
+  await click("Rectangle");
+  await p.mouse.click(x - 12, y - 12);
+  await p.mouse.click(x + 12, y + 12);
+  await click("Create map figure");
+  await p.locator(".analytical").first().waitFor();
+  await p.getByLabel("Depths", { exact: true }).uncheck();
+  await p.getByLabel("Dates", { exact: true }).uncheck();
+  await click("Close figure");
+  await click("Polygon");
+  for (const [dx, dy] of [
+    [-15, -15],
+    [15, -15],
+    [0, 15],
+  ])
+    await p.mouse.click(x + dx, y + dy);
+  await click("Finish polygon");
+  await click("Edit boundary");
+  await p.mouse.click(x - 15, y - 15);
+  await p.mouse.click(x - 20, y - 20);
+  await click("Apply edits");
+  await click("Filters");
+  await click("Reports");
+  assert.equal(await p.locator(".areaOverlay polygon").count(), 1);
+
+  await p.getByLabel("Analytical callouts").uncheck();
+  await p.getByLabel("Map context").selectOption("1.5");
+  await click("Create map figure");
+  await p
+    .getByText("Groundwater Monitoring Locations", { exact: true })
+    .waitFor();
+  assert.equal(await p.locator(".analytical").count(), 0);
+  assert.equal(await p.locator(".figSheet .plot polygon").count(), 1);
+  await click("Close figure");
+  await click("Map view");
+  await click("Filter results");
+  assert.equal(
+    await p.getByLabel("Limit eligible intervals").isChecked(),
+    true,
+  );
+  console.log("Reporting area checks passed");
 } finally {
   await b.close();
 }

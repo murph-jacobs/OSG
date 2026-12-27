@@ -60,3 +60,17 @@ table size. Check leaders visually before release. Run node checksample.mjs
 and node checkfigure.mjs with the dev server running. FIG_IMAGE accepts a
 local JPEG of the same Esri extent for offline browser testing. FIG_DIR
 sets the export folder. Single-analyte peak figures remain available.
+
+## Figure Studio R3 / R4
+
+Reports.tsx owns the interactive MapLibre overlay. App retains geometry,
+coordinate overrides and the filter toggle across panel switches. Selection
+is temporary. Saved areas and reusable configurations are next. The central
+preset retains previous local locks at default scale. Custom locks last
+while the builder stays mounted. See README for interval vs result scope.
+reportingArea.ts validates boundaries and calculates imagery extent and scale.
+Figure.tsx consumes selected screens and limits automated callouts to 30
+groups to bound layout time. Location sheets have no such cap.
+Run node checkarea.mjs, node checksample.mjs, node checkfigure.mjs on Vite
+port 3000 and npm run build:pages. FIG_IMAGE stubs imagery for geometry/UI
+tests only. Use live imagery when reviewing custom geographic exports.

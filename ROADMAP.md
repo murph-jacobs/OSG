@@ -41,7 +41,8 @@ Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
 | 8.1 / 8.4 | Intelligence | Interval briefings and guided Cape Cod tour (initial release) |
 | R0 / R1 | Figure Studio | Initial predefined area, station callouts and SiteLens landscape PDF and SVG |
 | R2 | Figure Studio | Paired analytical tables, prior sampling dates and automatic placement across multiple candidate layouts |
-| Planned | Produce | Advanced leader routing, detail sheets, report assembly and GIS exports |
+| R3 / R4 | Figure Studio | Editable reporting areas, coordinate selection, filter eligibility, map context, analytical and location figures |
+| Planned | Produce | Saved areas and reusable figure configurations, advanced leader routing, detail sheets, report assembly and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
 | 10 | Explore | Temporal comparison, clipped volumes and modeled sections |
 
