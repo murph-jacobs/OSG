@@ -23,11 +23,13 @@ export function Depth({
   change,
   screens,
   count,
+  analysis,
 }: {
   band?: Band;
   change: (v?: Band) => void;
   screens: Screen[];
   count: number;
+  analysis?: boolean;
 }) {
   function extent(axis: Band["axis"]) {
     const bounds = screens.map((s) => limits(axis, s));
@@ -40,9 +42,9 @@ export function Depth({
   const range = band && extent(band.axis);
   return (
     <details className="depthFilter">
-      <summary>Depth filter</summary>
+      <summary>{analysis ? bandLabel(band) : "Depth filter"}</summary>
       <select
-        aria-label="Depth reference"
+        aria-label={analysis ? "Analysis depth reference" : "Depth reference"}
         value={band?.axis ?? "all"}
         onChange={(e) =>
           change(

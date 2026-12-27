@@ -434,15 +434,17 @@ export function Plumes(p: Props) {
     );
   return (
     <div className={"plume" + (grid ? " built" : "")}>
-      <strong>
-        {p.analyte === "nitrate" ? "Nitrate" : "Chloride"} · {p.year}
-      </strong>
-      <p>{bandLabel(p.band)} · Peak detection per coordinate</p>
       {!ready && (
         <>
           <p>
-            Choose a sampling year and a depth or elevation band.
-            {p.blocked ? " The location class filter will be cleared." : ""}
+            {p.year === "All years" && !p.band
+              ? "Choose a year and vertical range, or use the preset."
+              : !p.band
+                ? "Choose a vertical range or use the preset."
+                : p.year === "All years"
+                  ? "Choose a single sampling year or use the preset."
+                  : "Apply these inputs to select locations."}
+            {p.blocked && " Applying clears the location class filter."}
           </p>
           <button
             className="action"
@@ -457,7 +459,6 @@ export function Plumes(p: Props) {
             Use {p.year === "All years" ? "2016" : p.year} ·{" "}
             {bandLabel(p.band ?? preset)}
           </button>
-          <small>Change the year above or set a band in Filters.</small>
         </>
       )}
       {ready && !grid && (
@@ -865,10 +866,17 @@ export function Plumes(p: Props) {
           ))}
         </>
       )}
-      <p>
-        Exploratory only. Non-detects and missing results are excluded. The
-        prediction extent is not a contamination boundary.
-      </p>
+      <details className="analysisMethods">
+        <summary>Methodology & limitations</summary>
+        <p>
+          Inverse distance weighting uses the peak detection at each coordinate
+          in the selected year and range. Nearby locations carry more weight.
+        </p>
+        <p>
+          Exploratory only. Non-detects and missing results are excluded. The
+          prediction extent is not a contamination boundary.
+        </p>
+      </details>
       <dialog
         aria-label="Review plume inputs"
         className="reviewPlume"

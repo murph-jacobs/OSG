@@ -1,9 +1,9 @@
+import { Waves, TrendingUp } from "lucide-react";
 import type { IntervalSymbols } from "./trendDisplay";
 import { TrendChart } from "./TrendChart";
 import type { Trend } from "./trends";
 import { Trends } from "./Trends";
 import { Plumes } from "./Plumes";
-import { Waves } from "lucide-react";
 import { Bookmark, Route, Scan, ScanLine, HelpCircle } from "lucide-react";
 
 import {
@@ -997,6 +997,56 @@ function App() {
       </label>
     </>
   );
+  const analysisInputs = (
+    <div className="analysisInputs">
+      <h3>{trending ? "Mann–Kendall" : "Plume modeling"}</h3>
+      <label>
+        Contaminant
+        <select
+          value={analyte}
+          onChange={(e) => {
+            setAnalyte(e.target.value);
+            isolate(null);
+          }}
+        >
+          <option value="nitrate">Nitrate</option>
+          <option value="chloride">Chloride</option>
+        </select>
+      </label>
+      {trending ? (
+        <div>
+          Time span <strong>Full history</strong>
+        </div>
+      ) : (
+        <label>
+          Sampling year
+          <select
+            aria-label="Model year"
+            value={year}
+            onChange={(e) => {
+              setYear(e.target.value);
+              isolate(null);
+            }}
+          >
+            {[
+              "All years",
+              ...Array.from({ length: 24 }, (_, i) => String(2017 - i)),
+            ].map((y) => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <span>Vertical range</span>
+      <Depth
+        analysis
+        band={band}
+        change={slice}
+        count={sliced.length}
+        screens={screens}
+      />
+    </div>
+  );
   const clamp = (x: number) => divide(Math.max(30, Math.min(70, x)));
   const stacked = () => window.matchMedia("(max-width: 760px)").matches;
   const globe: CameraLink = useRef({});
@@ -1743,19 +1793,30 @@ function App() {
             )}
           </div>
           {tool === "Analysis" && (
-            <div className="analysisTabs">
+            <div
+              className="analysisTools"
+              role="group"
+              aria-label="Analysis tools"
+            >
               <button
                 aria-pressed={!trending}
                 onClick={() => setTrending(false)}
               >
+                <Waves aria-hidden size={22} />
                 Plumes
               </button>
-              <button aria-pressed={trending} onClick={() => setTrending(true)}>
-                Trend analysis
+              <button
+                aria-label="Trend analysis"
+                aria-pressed={trending}
+                onClick={() => setTrending(true)}
+              >
+                <TrendingUp aria-hidden size={22} />
+                Trends
               </button>
             </div>
           )}
           <div className="toolScroll" hidden={tool !== "Analysis" || !trending}>
+            {tool === "Analysis" && trending && analysisInputs}
             {three && trendActive && (
               <div className="trendCamera">
                 <label>
@@ -1789,7 +1850,6 @@ function App() {
                 screens={sliced}
                 sites={sites}
                 analyte={analyte}
-                band={band ? bandLabel(band) : "All depths"}
                 depth={depth}
                 focus={(s) => {
                   select(s.site_id);
@@ -1804,6 +1864,7 @@ function App() {
             )}
           </div>
           <div className="toolScroll" hidden={tool !== "Analysis" || trending}>
+            {tool === "Analysis" && !trending && planar && analysisInputs}
             <Plumes
               setGrayBase={setGrayBase}
               active={modeling}

@@ -35,7 +35,8 @@ Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
 | Phase | Workflow | Scope |
 | --- | --- | --- |
 | 6.3 (deferred until after trends) | Compare | Exploratory ordinary kriging alongside IDW using matched observations, grid, coverage and color scale |
-| 7.5 | Compare | Periods, saved analyses and refinement |
+| 7.5 | Analysis workspace | Shared inputs, Plumes and Trends tool selector, expandable methods (complete) |
+| 7.6 | Compare | Periods, saved analyses and refinement |
 | 8 | Produce | Plan-view reports and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
 | 10 | Explore | Temporal comparison, clipped volumes and modeled sections |

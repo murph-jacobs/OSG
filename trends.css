@@ -212,3 +212,103 @@ button.trendPin:focus-visible {
 .trendCamera p {
   line-height: 1.5;
 }
+.analysisTools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 14px 17px 0;
+  flex: none;
+}
+.analysisTools button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid #cfdee3;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #496373;
+}
+.analysisTools button:hover {
+  background: #f3f8f9;
+}
+.analysisTools button[aria-pressed="true"] {
+  background: #e5f6f3;
+  color: #006b63;
+  border-color: #00867b;
+  box-shadow: inset 0 0 0 0.5px #00867b;
+}
+.analysisInputs {
+  font-size: 13px;
+  color: #496373;
+  border-bottom: 1px solid #dfebed;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.analysisInputs h3 {
+  font-size: 17px;
+  color: #153549;
+  margin: 0 0 12px;
+}
+.analysisInputs > label,
+.analysisInputs > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  min-height: 33px;
+}
+.analysisInputs select,
+.analysisInputs summary {
+  background: white;
+  border: 1px solid #cfdee3;
+  border-radius: 7px;
+  padding: 8px;
+  color: #183c4c;
+  font-size: 13px;
+  cursor: pointer;
+}
+.analysisInputs > label select {
+  width: 52%;
+}
+.analysisInputs .depthFilter select {
+  width: 100%;
+  margin: 8px 0;
+}
+.analysisInputs summary {
+  list-style: none;
+  padding: 9px;
+}
+.analysisInputs summary::after {
+  content: "";
+  float: right;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  margin: 3px 6px;
+}
+.analysisInputs details[open] summary::after {
+  transform: rotate(225deg);
+}
+.toolScroll .analysisMethods {
+  border-top: 1px solid #dfebed;
+  margin: 17px 0 0;
+  padding: 13px 0;
+  font-size: 13px;
+}
+.toolScroll .analysisMethods summary {
+  cursor: pointer;
+  color: #385968;
+  font-weight: 600;
+}
+@media (max-height: 650px) {
+  .analysisTools button {
+    flex-direction: row;
+    justify-content: center;
+    padding: 6px;
+  }
+}

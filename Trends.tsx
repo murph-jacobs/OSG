@@ -21,7 +21,6 @@ export function Trends({
   screens,
   sites,
   analyte,
-  band,
   depth,
   focus,
 }: {
@@ -36,7 +35,6 @@ export function Trends({
     { name: string; rows: (Observation & { analyte_id: string })[] }
   >;
   analyte: string;
-  band: string;
   depth?: string;
   focus: (s: Screen) => void;
 }) {
@@ -221,11 +219,9 @@ export function Trends({
   const tested = results?.filter((r) => r.estimate).length;
   return (
     <div className="trends">
-      <h3>Mann–Kendall</h3>
       <p>
-        All groundwater intervals · {band}
-        <br />
-        Full {analyte} history, independent of map year and legend filters.
+        All groundwater intervals in range, regardless of map year or legend
+        filters.
       </p>
       <button disabled={busy} className="runTrend" onClick={run}>
         {busy ? "Calculating…" : results ? "Run again" : "Run analysis"}
@@ -233,6 +229,7 @@ export function Trends({
       {error && <p role="alert">Analysis failed. Please retry.</p>}
       {results && (
         <div aria-live="polite">
+          <h4>Trend results</h4>
           <div className="analysisTabs">
             <button
               aria-pressed={!rate}
@@ -376,8 +373,8 @@ export function Trends({
             )}
         </div>
       )}
-      <details>
-        <summary>How results are screened</summary>
+      <details className="analysisMethods">
+        <summary>Methodology & limitations</summary>
         <p>
           At least 8 dates spanning 730 days. Any non-detect in a qualifying
           record makes it indeterminate. Same-day detections use their median.
