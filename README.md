@@ -379,6 +379,35 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+### Batch production and QA
+
+Under **Reports → Site layer**, select AOCs 1–3, turn on **Batch production**
+and choose **Create 24 figures**. Demo selects annual nitrate and chloride
+peak sheets for 1997, 2007, 2012 and 2016. Change the years or add paired
+tables for the latest sampling date in each year. Draw & pick also offers
+batch production. Batch mode requests analytical sheets even for an area saved
+as a location map. Every selected combination stays in the package, including
+years with no results. A non-detect with a reported limit counts as a result.
+
+The production review lists every sheet. Choose a row to inspect it. Reopen
+**QA review** to see updated findings and download **QA CSV**. A layout score
+of 100 and a Review status can coexist. The layout score only checks geometry.
+
+- **Blocked** prevents set export for missing imagery or attribution, inconsistent
+  or missing units, table collisions, covered symbols, missing or duplicate
+  numbers, membership mismatch or a change to the planned batch chemistry/year.
+- **Review** allows export. Check incomplete station groups, leader conflicts
+  and text below 9 points at the original 17 × 11 print size. These checks do
+  not assess scientific adequacy or detect all visual readability issues.
+- **Loading** waits for imagery. **Pass** means no automated findings.
+
+Large runs are partitioned into PDF volumes targeting up to 32 sheets each.
+A single index and its details stay together even when larger. Select, review
+and export each volume separately. The PDF and QA CSV cover the current volume.
+Individual sheet changes should be exported before closing the preview.
+
+### Figure setup and layout
+
 **Leader routing and review**. SiteLens places the tables, then compares
 straight and bent leaders to multiple attachment points on each table edge.
 It favors short, axis-aligned paths and tries to avoid tables, unrelated

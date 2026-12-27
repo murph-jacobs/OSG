@@ -337,3 +337,131 @@
   max-height: 22vh;
   overflow: auto;
 }
+.runToggle,
+.batchOptions label,
+.qaCounts,
+.batchYears {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+.runToggle {
+  font-weight: 650;
+  border-top: 1px solid #d4e1e3;
+  padding-top: 12px;
+}
+.batchOptions {
+  padding: 12px;
+  border-radius: 9px;
+  background: #eef6f6;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.batchOptions input,
+.reports .runToggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.batchYears {
+  margin: 16px 0 8px;
+}
+.batchYears strong {
+  margin-right: auto;
+}
+.batchYears button {
+  font-size: 12px;
+  color: #006b65;
+}
+.yearGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 11px;
+}
+.yearGrid button {
+  background: white;
+  border: 1px solid #d8e6e8;
+  color: #163547;
+  border-radius: 5px;
+  padding: 6px 2px;
+  font-size: 12px;
+}
+.yearGrid button[aria-pressed="true"],
+.qaCounts button {
+  background: #007b74;
+  color: white;
+}
+.qaPanel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #f6fafa;
+  padding: 18px clamp(12px, 3vw, 55px);
+  font-size: 14px;
+}
+.qaCounts {
+  flex-wrap: wrap;
+  position: sticky;
+  top: -18px;
+  background: #f6fafa;
+  padding: 12px 0;
+}
+.qaPanel [data-state],
+.qaCounts button {
+  padding: 7px 12px;
+  border-radius: 6px;
+  width: fit-content;
+}
+.qaCounts button {
+  margin-left: auto;
+}
+.qaPanel [data-state="Pass"] {
+  background: #d8f3eb;
+  color: #006855;
+}
+.qaPanel [data-state="Review"] {
+  background: #fff1cc;
+  color: #7d4b07;
+}
+.qaPanel [data-state="Blocked"] {
+  background: #ffe5e1;
+  color: #a32a16;
+}
+.qaPanel p {
+  max-width: 950px;
+}
+.qaRows button {
+  display: grid;
+  grid-template-columns: 95px 1fr 1fr 1fr 2fr;
+  gap: 12px;
+  width: 100%;
+  background: white;
+  border-bottom: 1px solid #dfebeb;
+  padding: 13px;
+  text-align: left;
+  align-items: center;
+  color: #102c3e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.qaRows button:hover {
+  background: #e3f6f3;
+}
+.qaRows span:last-child {
+  color: #485d70;
+  overflow-wrap: anywhere;
+}
+.bookBar select {
+  max-width: min(500px, 65vw);
+  width: auto;
+  margin: 0;
+}
+@media (max-width: 850px) {
+  .qaRows button {
+    grid-template-columns: 90px 1fr;
+  }
+  .qaRows span:last-child {
+    grid-column: 1/-1;
+  }
+}

@@ -112,3 +112,17 @@ Run node checkatlas.mjs and node checkbook.mjs as well as the R4–R6 checks.
 For cached imagery run URLS=1 node checkatlas.mjs, download the URLs from
 /tmp/atlas.urls in order as /tmp/detail0.jpg through /tmp/detail7.jpg, then run
 URLS=1 node checkbook.mjs with Vite on port 3000. FIG_DIR controls PDF output.
+
+## Figure Studio R8
+
+Book.tsx uses production.ts for batch expansion, volume boundaries and the
+per-sheet audit. Both the drawn selection and Site layer expose batch options.
+Figure.tsx supplies current geometry and analytical coverage to the rendered
+sheet. sheetImagery.ts shares requests during preview. The QA CSV is scoped
+to one volume. Keep the distinction between missing results and non-detects.
+
+Run node checkproduction.mjs plus node checkbatch.mjs on Vite port 3000,
+using URLS=1 and the R5 image cache if needed. FIG_DIR controls the sample
+PDF and CSV destination. Re-run R4–R7 checks and npm run build:pages. The
+24-page demonstration has partial sampling coverage on all sheets. Review
+warnings are expected. Do not commit generated packages.

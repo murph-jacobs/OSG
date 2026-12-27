@@ -1,5 +1,6 @@
 import type { Screen } from "./Globe";
 export type Reading = {
+  unit?: string;
   interval_id: string | null;
   sample_id: string;
   analyte_id: string;

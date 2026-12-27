@@ -1,3 +1,4 @@
+import { imagery } from "./sheetImagery";
 import { type IndexMap, stationName } from "./sheetPlan";
 import { SheetIndex, Locator } from "./SheetIndex";
 import { routeLeaders, type Paths } from "./leaders";
@@ -201,6 +202,25 @@ export function Figure(
       ),
     [labels, opened, dense, stations, positions, W, H, manual],
   );
+  const diagnostics = useMemo(() => {
+    const missing: string[] = [];
+    let invalid = false;
+    if (labels)
+      for (const station of stations) {
+        const rows = dual
+          ? (station.sample?.columns
+              .slice(0, compare ? 2 : 1)
+              .flatMap((c) => c.values) ?? [])
+          : station.samples;
+        if (!rows.length || rows.some((r) => !r || !r.reported?.trim()))
+          missing.push(station.name);
+        if (rows.some((r) => r && r.unit !== "µmol/L")) invalid = true;
+      }
+    return {
+      missing: JSON.stringify(missing),
+      units: invalid ? "invalid" : "ok",
+    };
+  }, [stations, dual, compare, labels]);
   const flagged = new Set(findings.flatMap((f) => f.names));
   function clearPath(name: string) {
     const next = { ...manual };
@@ -211,24 +231,8 @@ export function Figure(
     locations = stations.reduce((n, s) => n + s.points.length, 0);
   useEffect(() => {
     if (!opened) return;
-    const abort = new AbortController();
     setImage("");
-    fetch(url, { signal: abort.signal })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const blob = await r.blob();
-        const bitmap = await createImageBitmap(blob);
-        bitmap.close();
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (!abort.signal.aborted) setImage(String(reader.result));
-        };
-        reader.readAsDataURL(blob);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setImage("failed");
-      });
-    return () => abort.abort();
+    return imagery(url, setImage);
   }, [opened, retry, url]);
   function update(p: Positions) {
     lock(p);
@@ -255,6 +259,8 @@ export function Figure(
       sheet.setAttribute("height", "11in");
       const file =
         "SiteLens-" +
+        number.replace(/[^a-z0-9.-]+/gi, "-") +
+        "-" +
         (labels ? analyte : "Locations") +
         (entry
           ? "-" + entry.name.replace(/[^a-z0-9]+/gi, "-")
@@ -397,6 +403,7 @@ export function Figure(
               busy ||
               !image ||
               image === "failed" ||
+              diagnostics.units !== "ok" ||
               !!issues.length ||
               !number.trim()
             }
@@ -497,6 +504,7 @@ export function Figure(
             {dual && compare && "Previous date uses the same interval."}
           </>
         )}{" "}
+        {diagnostics.units !== "ok" && "Invalid source units. "}
         {message}
       </div>
       {labels && (review || editing) && (
@@ -528,6 +536,21 @@ export function Figure(
       <div className="figSheet">
         <svg
           ref={svg}
+          data-analyte={analyte}
+          data-year={year}
+          data-number={number}
+          data-score={score}
+          data-missing={diagnostics.missing}
+          data-units={diagnostics.units}
+          data-overlaps={issues.map((i) => i.name).join(", ")}
+          data-leaders={findings
+            .filter((f) => f.cost === 10)
+            .map((f) => f.reason + " · " + f.names.join(" / "))
+            .join(", ")}
+          data-image={
+            !image ? "loading" : image === "failed" ? "failed" : "ready"
+          }
+
           data-ready={
             image.startsWith("data:") && !issues.length && !!number.trim()
               ? "yes"
@@ -604,7 +627,7 @@ export function Figure(
             ))}
           {stations.map((s) => {
             return (
-              <g key={s.name}>
+              <g key={s.name} data-group={s.name}>
                 {s.points.map(([a, b], i) => (
                   <circle
                     key={i}
@@ -927,7 +950,7 @@ export function Figure(
                 : "Groundwater network"
               : dual
                 ? "Bold = detected · < = below limit · — = unavailable"
-                : "Labels show peak detection and year by station group."}
+                : "Peak detection (µmol/L) and year by station group."}
           </text>
           <text x="350" y="1020">
             {labels && dual && depth
@@ -982,7 +1005,7 @@ export function Figure(
             <text x="1655" y="962" fontSize="22" fontWeight="bold">
               {!labels
                 ? overview
-                  ? "Monitoring Network · Sheet Index"
+                  ? "Sheet Index · " + (dual ? "Nitrate + Chloride" : analyte)
                   : "Groundwater Monitoring Locations"
                 : dual
                   ? "Nitrate and Chloride in Groundwater"
@@ -995,7 +1018,7 @@ export function Figure(
                   (preset
                     ? "Central Monitoring Area"
                     : "Selected locations"))}{" "}
-              · {labels && year ? year : "1994–2017"}
+              · {(labels || overview) && year ? year : "1994–2017"}
               {labels && dual && compare ? " + prior dates" : ""}
             </text>
             <text x="1655" y="1011">

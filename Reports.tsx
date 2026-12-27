@@ -492,9 +492,7 @@ export function Reports(props: Inputs) {
             <p>Finish or cancel drawing to preview.</p>
           ) : !area.selected.length ? (
             <p>Select at least one groundwater location.</p>
-          ) : labels &&
-            clusters(area.selected, sites).length >
-              ((initial?.analyte ?? "Both") === "Both" ? 12 : 15) ? (
+          ) : (
             <Book
               sites={sites}
               save={save}
@@ -508,19 +506,23 @@ export function Reports(props: Inputs) {
                   config: { ...(initial ?? defaults), ...area.figure },
                 },
               ]}
-            />
-          ) : (
-            <Figure
-              key={template}
-              initial={initial}
-              save={save}
-              sites={sites}
-              screens={area.selected}
-              boundary={ring}
-              preset={preset}
-              settings={area.figure}
-              filtered={filtered}
-            />
+            >
+              {labels &&
+              clusters(area.selected, sites).length >
+                ((initial?.analyte ?? "Both") === "Both" ? 12 : 15) ? null : (
+                <Figure
+                  key={template}
+                  initial={initial}
+                  save={save}
+                  sites={sites}
+                  screens={area.selected}
+                  boundary={ring}
+                  preset={preset}
+                  settings={area.figure}
+                  filtered={filtered}
+                />
+              )}
+            </Book>
           )}
         </>
       )}{" "}
