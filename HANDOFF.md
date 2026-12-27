@@ -124,5 +124,8 @@ to one volume. Keep the distinction between missing results and non-detects.
 Run node checkproduction.mjs plus node checkbatch.mjs on Vite port 3000,
 using URLS=1 and the R5 image cache if needed. FIG_DIR controls the sample
 PDF and CSV destination. Re-run R4–R7 checks and npm run build:pages. The
-24-page demonstration has partial sampling coverage on all sheets. Review
-warnings are expected. Do not commit generated packages.
+24-page demonstration has partial sampling coverage on all sheets. R8.1 treats
+104 partial gaps as information (120/224 reported). Expect 24 Pass by
+default and 24 Review with the explicit completeness check enabled.
+Verify that changing location display preserves coverage and that sheets
+without results require review. Do not commit generated packages.

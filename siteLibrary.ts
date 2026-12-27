@@ -2,7 +2,9 @@ import type { Paths } from "./leaders";
 import type { XY } from "./plume";
 import type { Positions } from "./tableLayout";
 import { valid } from "./reportingArea";
+export type DisplayMode = "all" | "sampled" | "context";
 export const defaults = {
+  display: "all" as DisplayMode,
   dates: true,
   depth: true,
   analyte: "Both",

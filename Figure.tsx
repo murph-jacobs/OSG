@@ -1,3 +1,4 @@
+import { DisplayPicker } from "./ProductionPanel";
 import { imagery } from "./sheetImagery";
 import { type IndexMap, stationName } from "./sheetPlan";
 import { SheetIndex, Locator } from "./SheetIndex";
@@ -115,7 +116,8 @@ export function Figure(
   const dual = analyte === "Both",
     W = dual ? (compare ? 300 : 222) : 200,
     H = dual ? 124 : 68;
-  const stations = useMemo(
+  const [display, setDisplay] = useState(config.display ?? "all");
+  const allStations = useMemo(
     () =>
       groups.map((s) => {
         const sample = dual
@@ -153,6 +155,53 @@ export function Figure(
       }),
     [groups, props.sites, dual, year, deep, labels, analyte, xy],
   );
+  const diagnostics = useMemo(() => {
+    const missing: string[] = [],
+      empty: string[] = [],
+      previous: string[] = [];
+    let invalid = false;
+    if (labels)
+      for (const station of allStations) {
+        const rows = dual
+          ? (station.sample?.columns[0].values ?? [])
+          : station.samples;
+        const has = rows.some((r) => r?.reported?.trim());
+        if (!has) empty.push(station.name);
+        if (dual) {
+          for (const [i, a] of ["Nitrate", "Chloride"].entries())
+            if (!rows[i]?.reported?.trim())
+              missing.push(station.name + " · " + a);
+        } else if (!has) missing.push(station.name);
+        const prior =
+          dual && compare && has
+            ? station.sample?.columns[1].values
+            : undefined;
+        if (prior?.some((r) => !r?.reported?.trim()))
+          previous.push(station.name);
+        if ([...rows, ...(prior ?? [])].some((r) => r && r.unit !== "µmol/L"))
+          invalid = true;
+      }
+    return {
+      missing: JSON.stringify(missing),
+      empty: new Set(empty),
+      previous,
+      units: invalid ? "invalid" : "ok",
+    };
+  }, [allStations, dual, compare, labels]);
+  const stations = useMemo(
+    () =>
+      display === "all"
+        ? allStations
+        : allStations.filter((s) => !diagnostics.empty.has(s.name)),
+    [display, allStations, diagnostics],
+  );
+  const context = useMemo(
+    () =>
+      display === "context"
+        ? allStations.filter((s) => diagnostics.empty.has(s.name))
+        : [],
+    [display, allStations, diagnostics],
+  );
   const key = dual ? baseKey + ".table." + W : baseKey;
   const [layouts, setLayouts] = useState<Record<string, Positions>>(
     () =>
@@ -177,8 +226,8 @@ export function Figure(
             positions: {} as Positions,
             issues: [] as typeof stations,
           }
-        : arrange(stations, locked, W, H, outline),
-    [stations, locked, W, H, outline, labels, dense, opened],
+        : arrange(stations, locked, W, H, outline, context),
+    [stations, context, locked, W, H, outline, labels, dense, opened],
   );
   const [edits, setEdits] = useState<Record<string, Paths>>(
     () => entry?.bends ?? {},
@@ -199,28 +248,10 @@ export function Figure(
         W,
         H,
         manual,
+        context,
       ),
-    [labels, opened, dense, stations, positions, W, H, manual],
+    [labels, opened, dense, stations, positions, W, H, manual, context],
   );
-  const diagnostics = useMemo(() => {
-    const missing: string[] = [];
-    let invalid = false;
-    if (labels)
-      for (const station of stations) {
-        const rows = dual
-          ? (station.sample?.columns
-              .slice(0, compare ? 2 : 1)
-              .flatMap((c) => c.values) ?? [])
-          : station.samples;
-        if (!rows.length || rows.some((r) => !r || !r.reported?.trim()))
-          missing.push(station.name);
-        if (rows.some((r) => r && r.unit !== "µmol/L")) invalid = true;
-      }
-    return {
-      missing: JSON.stringify(missing),
-      units: invalid ? "invalid" : "ok",
-    };
-  }, [stations, dual, compare, labels]);
   const flagged = new Set(findings.flatMap((f) => f.names));
   function clearPath(name: string) {
     const next = { ...manual };
@@ -313,6 +344,7 @@ export function Figure(
         </label>
         {labels && (
           <>
+            <DisplayPicker value={display} change={setDisplay} />
             <select
               aria-label="Figure analyte"
               value={analyte}
@@ -441,6 +473,7 @@ export function Figure(
                   filtered: props.filtered,
                   config: {
                     ...settings,
+                    display,
                     labels: overview || labels,
                     dates,
                     depth,
@@ -504,6 +537,16 @@ export function Figure(
             {dual && compare && "Previous date uses the same interval."}
           </>
         )}{" "}
+        {labels && diagnostics.empty.size > 0 && (
+          <span className="coverageNote">
+            {diagnostics.empty.size === allStations.length
+              ? "Review · No results on this sheet"
+              : diagnostics.empty.size +
+                " of " +
+                allStations.length +
+                " groups without results"}
+          </span>
+        )}
         {diagnostics.units !== "ok" && "Invalid source units. "}
         {message}
       </div>
@@ -541,6 +584,9 @@ export function Figure(
           data-number={number}
           data-score={score}
           data-missing={diagnostics.missing}
+          data-empty={JSON.stringify([...diagnostics.empty])}
+          data-previous={JSON.stringify(diagnostics.previous)}
+          data-display={labels ? display : "all"}
           data-units={diagnostics.units}
           data-overlaps={issues.map((i) => i.name).join(", ")}
           data-leaders={findings
@@ -625,17 +671,23 @@ export function Figure(
                 ))}
               </g>
             ))}
-          {stations.map((s) => {
+          {[...context, ...stations].map((s) => {
+            const muted =
+              display === "context" && diagnostics.empty.has(s.name);
             return (
-              <g key={s.name} data-group={s.name}>
+              <g
+                key={s.name}
+                data-group={s.name}
+                data-context={muted ? "yes" : "no"}
+              >
                 {s.points.map(([a, b], i) => (
                   <circle
                     key={i}
                     cx={a}
                     cy={b}
-                    r="8"
-                    fill="#ffc14c"
-                    stroke="#112739"
+                    r={muted ? 6 : 8}
+                    fill={muted ? "#778591" : "#ffc14c"}
+                    stroke={muted ? "#fff" : "#112739"}
                     strokeWidth="3"
                   />
                 ))}
@@ -650,6 +702,7 @@ export function Figure(
                 <g
                   key={s.name}
                   className="stationBox"
+                  data-station={s.name}
                   transform={`translate(${x},${y})`}
                   onDoubleClick={() => {
                     const next = { ...locked };
@@ -704,7 +757,7 @@ export function Figure(
                               s.sample.screen.bottom_ft +
                               " ft bgs"
                             : "Selected interval"
-                          : "No sample in " + (year || "period")}
+                          : "No result in " + (year || "period")}
                       </text>
                       {shade && (
                         <rect
@@ -949,15 +1002,27 @@ export function Figure(
                 ? "Numbered frames show detail map extents."
                 : "Groundwater network"
               : dual
-                ? "Bold = detected · < = below limit · — = unavailable"
+                ? "µmol/L · Bold = detected · < = limit · — = unavailable"
                 : "Peak detection (µmol/L) and year by station group."}
           </text>
           <text x="350" y="1020">
-            {labels && dual && depth
-              ? "ft bgs = feet below ground"
-              : overview
-                ? "Frames may overlap. Each group is listed once."
-                : "Reporting selection only"}
+            {labels && diagnostics.empty.size > 0
+              ? (dual && depth ? "ft bgs · " : "") +
+                (display === "context"
+                  ? "Gray = no result"
+                  : display === "sampled"
+                    ? "No result · hidden"
+                    : "No result") +
+                " · " +
+                diagnostics.empty.size +
+                " of " +
+                allStations.length +
+                " groups"
+              : labels && dual && depth
+                ? "ft bgs = feet below ground"
+                : overview
+                  ? "Frames may overlap. Each group is listed once."
+                  : "Reporting selection only"}
           </text>
           <text x="350" y="1046">
             USGS Cape Cod v1.1 · Imagery © Esri and contributors

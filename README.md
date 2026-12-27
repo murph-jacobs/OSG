@@ -396,10 +396,21 @@ of 100 and a Review status can coexist. The layout score only checks geometry.
 - **Blocked** prevents set export for missing imagery or attribution, inconsistent
   or missing units, table collisions, covered symbols, missing or duplicate
   numbers, membership mismatch or a change to the planned batch chemistry/year.
-- **Review** allows export. Check incomplete station groups, leader conflicts
+- **Review** allows export. Check empty analytical sheets, leader conflicts
   and text below 9 points at the original 17 × 11 print size. These checks do
   not assess scientific adequacy or detect all visual readability issues.
-- **Loading** waits for imagery. **Pass** means no automated findings.
+- **Loading** waits for imagery. **Pass** means no blockers or review findings.
+
+Partial gaps are informational unless **Expect results for every selected
+group, analyte and year** is checked. Coverage counts reported results across
+the requested station groups and analytes on each analytical sheet. A missing
+result alone cannot tell us whether sampling was scheduled. The demo has
+120 of 224 results (53.6%) and 104 gaps across 24 passing sheets.
+
+**Show all locations** keeps the full network and labels. **Sampled locations
+only** hides groups with no reported result. **Context locations** keeps those
+groups as muted symbols without tables. All three use the same coverage
+denominator. A paired table with one reported analyte stays visible.
 
 Large runs are partitioned into PDF volumes targeting up to 32 sheets each.
 A single index and its details stay together even when larger. Select, review

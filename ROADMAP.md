@@ -46,6 +46,7 @@ Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
 | R6 | Figure Studio | Automatic leader routing, saved manual bends, conflict highlighting and geometry score |
 | R7 | Figure Studio | Spatial sheet splitting, overview index, locator insets and high-density AOC 4 |
 | R8 | Figure Studio | Multi-area annual batches, volume planning, sheet QA and CSV, multipage PDF production |
+| R8.1 | Figure Studio | Separate coverage from QA, optional completeness checks and three location display modes |
 | Planned | Produce | Scientific figure types, report assembly and GIS exports |
 | 9 | Analyze | Validated kriging, variograms, cross-validation and uncertainty |
 | 10 | Explore | Temporal comparison, clipped volumes and modeled sections |

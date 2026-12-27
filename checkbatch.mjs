@@ -58,7 +58,29 @@ try {
   );
   await p.screenshot({ path: "/tmp/review8.png" });
   assert.equal(await p.locator(".qaRows [data-state=Blocked]").count(), 0);
-  assert((await p.locator(".qaRows [data-state=Review]").count()) > 0);
+  assert.equal(await p.locator(".qaRows [data-state=Pass]").count(), 24);
+  const summary = p.locator(".coverageCards");
+  assert.match(await summary.innerText(), /53.6%/);
+  assert.match(await summary.innerText(), /104/);
+  await rows.first().click();
+  const sheet = p.locator(".bookPage:visible");
+  const display = sheet.getByLabel("Location display");
+  await display.selectOption("context");
+  assert.equal(await sheet.locator("[data-context=yes]").count(), 2);
+  assert.equal(await sheet.locator(".stationBox").count(), 7);
+  await p.getByRole("button", { name: /QA review/ }).click();
+  await rows.first().filter({ hasText: "7 / 9 results" }).waitFor();
+  await rows.first().click();
+  await display.selectOption("sampled");
+  assert.equal(await sheet.locator("[data-group]").count(), 7);
+  assert.equal(await sheet.locator(".stationBox").count(), 7);
+  await p.getByRole("button", { name: /QA review/ }).click();
+  await p.waitForTimeout(350);
+  assert.equal(await p.locator(".qaRows [data-state=Pass]").count(), 24);
+  assert.match(await summary.innerText(), /53.6%/);
+  await rows.first().click();
+  await display.selectOption("all");
+  await p.getByRole("button", { name: /QA review/ }).click();
   await rows.first().click();
   const number = p.locator(".bookPage:visible").getByLabel("Figure number");
   await number.fill("8-02");
@@ -83,6 +105,20 @@ try {
     ).saveAs((process.env.FIG_DIR ?? "/tmp") + "/SiteLens-Batch." + extension);
   }
   await click("Close figure");
+  await click("Clear");
+  await click("1995");
+  await p
+    .getByRole("combobox", { name: "Location display" })
+    .selectOption("context");
+  await click("Create 6 figures");
+  await p.locator(".qaRows [data-state=Review]").nth(5).waitFor({ timeout: 90000 });
+  assert.match(await rows.first().innerText(), /No analytical results/);
+  await click("Close figure");
+  await click("Demo");
+  await p.getByLabel(/Expect results/).check();
+  await click("Create 24 figures");
+  await p.locator(".qaRows [data-state=Review]").nth(23).waitFor({ timeout: 90000 });
+  assert.match(await rows.first().innerText(), /Expected results missing/);
   console.log("Production checks passed");
 } finally {
   await b.close();

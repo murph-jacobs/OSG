@@ -134,6 +134,7 @@ export function routeLeaders(
   w: number,
   h: number,
   manual: Paths,
+  context: Station[] = [],
 ) {
   const options = new Map<string, Route[]>();
   const base: Finding[] = [];
@@ -143,9 +144,10 @@ export function routeLeaders(
       s.name,
       candidates([s.x, s.y], a, w, h, positions, manual[s.name]),
     );
-    for (const [j, t] of stations.entries()) {
+    for (const [j, t] of [...stations, ...context].entries()) {
       const b = positions[t.name];
       if (
+        j < stations.length &&
         i < j &&
         Math.abs(a[0] - b[0]) < w + 8 &&
         Math.abs(a[1] - b[1]) < h + 8
@@ -177,6 +179,9 @@ export function routeLeaders(
       issues.push({ names: [...new Set([s.name, other])], reason, cost: 10 });
     if (r.lines.some((l, i) => r.lines.slice(i + 2).some((k) => crosses(l, k))))
       flag("Leader crosses itself");
+    for (const t of context)
+      if (t.points.some((p) => r.lines.some((l) => near(l, p) < 12)))
+        flag("Leader near context well", t.name);
     for (const t of stations) {
       const own = t.name === s.name;
       if (

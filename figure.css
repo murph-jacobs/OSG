@@ -465,3 +465,39 @@
     grid-column: 1/-1;
   }
 }
+.coverageCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+  margin: 5px 0 16px;
+}
+.coverageCards div {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #d8e5eb;
+  border-radius: 9px;
+  color: #476179;
+  font-size: 13px;
+}
+.coverageCards span {
+  font-weight: 650;
+  color: #173648;
+}
+.coverageCards strong {
+  font-size: 24px;
+  color: #007870;
+}
+.coverageCards div:nth-child(2) strong,
+.coverageNote,
+.qaRows span:last-child .coverageNote {
+  color: #245e8b;
+}
+.coverageNote {
+  display: block;
+  font-size: 13px;
+}
+.batchOptions .yearGrid {
+  margin-bottom: 16px;
+}

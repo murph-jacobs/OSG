@@ -1,5 +1,25 @@
+import type { DisplayMode } from "./siteLibrary";
+export function DisplayPicker({
+  value,
+  change,
+}: {
+  value: DisplayMode;
+  change: (v: DisplayMode) => void;
+}) {
+  return (
+    <select
+      aria-label="Location display"
+      value={value}
+      onChange={(e) => change(e.target.value as DisplayMode)}
+    >
+      <option value="all">Show all locations</option>
+      <option value="sampled">Sampled locations only</option>
+      <option value="context">Context locations</option>
+    </select>
+  );
+}
 import type { Audit, Batch } from "./production";
-import { csv, status } from "./production";
+import { csv, status, summarize } from "./production";
 export const example: Batch = {
   years: ["1997", "2007", "2012", "2016"],
   analytes: ["Nitrate", "Chloride"],
@@ -55,6 +75,27 @@ export function BatchOptions({
           </button>
         ))}
       </div>
+      <strong>Location display</strong>
+      <DisplayPicker
+        value={batch.display ?? "all"}
+        change={(display) => change({ ...batch, display })}
+      />
+      <p>
+        {batch.display === "context"
+          ? "Gray symbols mark groups without results."
+          : batch.display === "sampled"
+            ? "Hide groups without results for the selected analyte and year."
+            : "Keep tables even where results are unavailable."}{" "}
+        Coverage uses all selected groups.
+      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={!!batch.expectedAll}
+          onChange={(e) => change({ ...batch, expectedAll: e.target.checked })}
+        />
+        Expect results for every selected group, analyte and year
+      </label>
       <b>{total} sheets</b> · {count} areas × {batch.analytes.length} outputs ×{" "}
       {batch.years.length} years
     </div>
@@ -69,6 +110,7 @@ export function Summary({
   go: (i: number) => void;
   volume: number;
 }) {
+  const metrics = summarize(rows);
   function download() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
@@ -93,11 +135,30 @@ export function Summary({
           QA CSV
         </button>
       </div>
+      {metrics.requested > 0 && (
+        <div className="coverageCards">
+          <div>
+            <span>Analytical coverage</span>
+            <strong>{metrics.coverage}%</strong>
+            {metrics.reported} of {metrics.requested} results
+          </div>
+          <div>
+            <span>Informational gaps</span>
+            <strong>{metrics.gaps}</strong>Station and analyte combinations
+          </div>
+          <div>
+            <span>Average layout score</span>
+            <strong>{metrics.layout || "—"} / 100</strong>Analytical sheets only
+          </div>
+        </div>
+      )}
       <p>
-        Choose a sheet to inspect it. Review flags allow export. Resolve
-        blockers first. Non-detects count as reported results. Checks cover
-        geometry, membership, units, 9 pt minimum text, numbering, imagery and
-        attribution.
+        Coverage counts reported results, including non-detects, for each
+        requested station group and analyte per sheet.{" "}
+        {rows.some((r) => r.expectedAll)
+          ? "All selected results are expected."
+          : "No sampling schedule assumed."}{" "}
+        Empty analytical sheets require review. Select a row to inspect it.
       </p>
       <div className="qaRows">
         {rows.map((r, i) => (
@@ -110,11 +171,23 @@ export function Summary({
               {r.content} · {r.period}
             </span>
             <span>
-              {r.groups} groups {r.score && " · " + r.score + "/100"}
+              {r.slots
+                ? r.slots - r.missing.length + " / " + r.slots + " results"
+                : r.groups + " groups"}{" "}
+              {r.score && " · " + r.score + "/100"}
             </span>
             <span>
               {[...r.blocks, ...r.warnings].join(" / ") ||
-                (r.loading ? "Waiting for imagery" : "Checks passed")}
+                (r.loading
+                  ? "Waiting for imagery"
+                  : r.info.length
+                    ? ""
+                    : "Checks passed")}{" "}
+              {r.info.map((note) => (
+                <small className="coverageNote" key={note}>
+                  {note}
+                </small>
+              ))}
             </span>
           </button>
         ))}

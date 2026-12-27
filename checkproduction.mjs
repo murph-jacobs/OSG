@@ -62,7 +62,7 @@ try {
                   closest: () => ({ getAttribute: () => font }),
                 },
               ]
-            : [{}],
+            : [{ dataset: { station: "0" } }],
     };
     const host = { querySelectorAll: () => [{ querySelector: () => svg }] };
     return audit(host, [{ ...jobs[0], coverage }], sites)[0];

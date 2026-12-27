@@ -16,6 +16,7 @@ export function arrange(
   W: number,
   H: number,
   outline: XY[],
+  context: Anchor[] = [],
 ) {
   let positions = { ...locked };
   const overlap = ([x, y]: XY, [a, b]: XY) =>
@@ -37,7 +38,8 @@ export function arrange(
     );
   }
   const blocked = (p: XY) =>
-    stations.some((t) => t.points.some((q) => covers(p, q)));
+    stations.some((t) => t.points.some((q) => covers(p, q))) ||
+    context.some((t) => t.points.some((q) => covers(p, q)));
   const conflict = (s: Anchor, p: XY, t: Anchor, q: XY) =>
     intersects(leader(s, p), leader(t, q)) ||
     cuts(leader(s, p), q) ||
