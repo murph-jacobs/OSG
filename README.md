@@ -6,6 +6,13 @@ For current status, setup and the next development phase, start with [HANDOFF.md
 
 SiteLens is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
 
+**PFAS explorer** · [Open the map](https://murph-jacobs.github.io/OSG/pfas/) or
+choose PFAS from the Cape Cod dataset selector. Explore 921 field samples,
+50 compounds and 13 EPA screening comparisons. Choose an EPA tapwater
+table and enable groundwater comparison to map above-level results and
+unresolved non-detects. Select a point, then a sample name to inspect depths,
+qualifiers and laboratory limits. [Sources and packaging](PFAS.md).
+
 **Status:** The Cape Cod 2D and 3D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
 
 ## What we want to build

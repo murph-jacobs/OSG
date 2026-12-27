@@ -130,6 +130,9 @@ default and 24 Review with the explicit completeness check enabled.
 Verify that changing location display preserves coverage and that sheets
 without results require review. Do not commit generated packages.
 
-## PFAS branch · P1 and P1.5
+## PFAS explorer
 
-See [PFAS.md](PFAS.md) for packaging, test cases and pre-release checks. Historical thresholds only. No Pages deployment yet.
+See [PFAS.md](PFAS.md) for packaging and local tests. Before building
+for Pages restore both cape/ and pfas/samples.json from gh-pages or
+regenerate from original sources. EPA only, November 2024 RSL snapshot.
+Do not run GitHub Actions or open PRs without explicit approval.

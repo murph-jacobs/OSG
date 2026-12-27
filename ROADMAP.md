@@ -54,3 +54,10 @@ Phase 7.4 added trend direction and slope to sections, pins and PDF/SVG reports.
 Phase 6 supports location selection, masked IDW and GeoJSON contours.
 Review predictions against held-out observations before quantitative use.
 Check the kriging solver against an independent reference before exposing it. Phase 9 expands validation and uncertainty analysis beyond the initial comparison.
+
+## PFAS
+
+P1, P1.5 and P2 cover USGS v2.0 ingestion, EPA November 2024 screening
+tables and the interactive 2D map. Upcoming candidates include depth
+profiles and Figure Studio multi-compound reporting. Use example sheets
+only for presentation. All Cape Cod screening criteria must come from EPA.

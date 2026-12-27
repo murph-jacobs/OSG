@@ -1,0 +1,119 @@
+{
+  "cas": {
+    "HFPO-DA": "13252-13-6",
+    "PFBA": "375-22-4",
+    "PFBS": "375-73-5",
+    "PFHxS": "355-46-4",
+    "PFHxA": "307-24-4",
+    "PFNA": "375-95-1",
+    "PFOS": "1763-23-1",
+    "PFOA": "335-67-1",
+    "PFDA": "335-76-2",
+    "PFDoDA": "307-55-1",
+    "PFPrA": "422-64-0",
+    "PFTeDA": "376-06-7",
+    "PFuNDA": "2058-94-8"
+  },
+  "rules": [
+    {
+      "id": "tap-2024-11-405272",
+      "name": "Tapwater",
+      "date": "November 2024",
+      "units": "ng/L",
+      "source": "EPA Summary RSL 405272",
+      "hq": 0.1,
+      "url": "https://semspub.epa.gov/src/document/HQ/405272",
+      "limits": {
+        "HFPO-DA": 1.5,
+        "PFBA": 1800.0,
+        "PFBS": 600.0,
+        "PFHxS": 39.0,
+        "PFHxA": 990.0,
+        "PFNA": 5.9,
+        "PFOS": 0.2,
+        "PFOA": 0.0027,
+        "PFDA": 0.004,
+        "PFDoDA": 100.0,
+        "PFPrA": 980.0,
+        "PFTeDA": 2000.0,
+        "PFuNDA": 600.0
+      },
+      "reference": "Acid basis \u00b7 (ug/L) \u00d7 1,000"
+    },
+    {
+      "id": "soil-2024-11-405272",
+      "name": "Residential soil",
+      "date": "November 2024",
+      "units": "ng/g",
+      "source": "EPA Summary RSL 405272",
+      "hq": 0.1,
+      "url": "https://semspub.epa.gov/src/document/HQ/405272",
+      "limits": {
+        "HFPO-DA": 23.0,
+        "PFBA": 7800.0,
+        "PFBS": 1900.0,
+        "PFHxS": 130.0,
+        "PFHxA": 3200.0,
+        "PFNA": 19.0,
+        "PFOS": 0.63,
+        "PFOA": 0.019,
+        "PFDA": 0.013,
+        "PFDoDA": 320.0,
+        "PFPrA": 3900.0,
+        "PFTeDA": 6300.0,
+        "PFuNDA": 1900.0
+      },
+      "reference": "Acid basis \u00b7 (mg/kg) \u00d7 1,000"
+    },
+    {
+      "id": "tap-2024-11-405270",
+      "name": "Tapwater",
+      "date": "November 2024",
+      "units": "ng/L",
+      "source": "EPA Summary RSL 405270",
+      "hq": 1,
+      "url": "https://semspub.epa.gov/src/document/HQ/405270",
+      "limits": {
+        "HFPO-DA": 15.0,
+        "PFBA": 18000.0,
+        "PFBS": 6000.0,
+        "PFHxS": 390.0,
+        "PFHxA": 9900.0,
+        "PFNA": 59.0,
+        "PFOS": 2.0,
+        "PFOA": 0.0027,
+        "PFDA": 0.04,
+        "PFDoDA": 1000.0,
+        "PFPrA": 9800.0,
+        "PFTeDA": 20000.0,
+        "PFuNDA": 6000.0
+      },
+      "reference": "Acid basis \u00b7 (ug/L) \u00d7 1,000"
+    },
+    {
+      "id": "soil-2024-11-405270",
+      "name": "Residential soil",
+      "date": "November 2024",
+      "units": "ng/g",
+      "source": "EPA Summary RSL 405270",
+      "hq": 1,
+      "url": "https://semspub.epa.gov/src/document/HQ/405270",
+      "limits": {
+        "HFPO-DA": 230.0,
+        "PFBA": 78000.0,
+        "PFBS": 19000.0,
+        "PFHxS": 1300.0,
+        "PFHxA": 32000.0,
+        "PFNA": 190.0,
+        "PFOS": 6.3,
+        "PFOA": 0.019,
+        "PFDA": 0.13,
+        "PFDoDA": 3200.0,
+        "PFPrA": 39000.0,
+        "PFTeDA": 63000.0,
+        "PFuNDA": 19000.0
+      },
+      "reference": "Acid basis \u00b7 (mg/kg) \u00d7 1,000"
+    }
+  ]
+}
