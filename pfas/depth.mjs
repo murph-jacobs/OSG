@@ -58,7 +58,7 @@ export async function depthScene(host,change,select){
      pixelSize:picked?16:g.key===v.key?10:7,outlineColor:color(picked?"#74ffff":"#ffffff"),
      outlineWidth:picked?4:1,disableDepthTestDistance:Infinity});
    if(picked)labels.add({position,text:point.z+" ft below land",font:"14px sans-serif",
-     pixelOffset:new C.Cartesian2(0,-26),showBackground:true,disableDepthTestDistance:Infinity});
+     horizontalOrigin:C.HorizontalOrigin.LEFT,pixelOffset:new C.Cartesian2(16,0),showBackground:true,disableDepthTestDistance:Infinity});
   }
   for(const [g,h] of deepest){
    const top=xyz(g.xy,0);

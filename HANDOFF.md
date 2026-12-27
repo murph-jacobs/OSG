@@ -137,9 +137,9 @@ for Pages restore both cape/ and pfas/samples.json from gh-pages or
 regenerate from original sources. EPA only, November 2024 RSL snapshot.
 Do not run GitHub Actions or open PRs without explicit approval.
 
-## Unified PFAS branch
+## Unified PFAS workspace
 
-P2.1–P3.3 work is isolated on feature/pfas-unified-depth. Read PFAS.md.
-Real-data aggregation checks passed in JavaScript. Before merging verify
-the build, node checkpfas-ui.mjs, the legacy app, narrow layouts and
-Cesium picks in the browser. Do not run cloud CI. Preserve gh-pages:pfas/samples.json.
+P2.1–P3.3 use the shared dataset header. See PFAS.md for restore and test
+commands. Choose Map → Explore 15 depths for the MA-MIW 211 example.
+The Cesium depth diagram aligns local land to zero. It is not absolute
+elevation. Preserve gh-pages:pfas/samples.json when deploying.

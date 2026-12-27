@@ -51,6 +51,12 @@ try {
   assert.equal(await p.locator(".pfPlot button").count(),15);
   assert.match(await p.locator(".pfSummary").innerText(),/3 compounds above/);
   assert.match(await p.locator(".pfPlot button[aria-pressed=true]").innerText(),/343/);
+  await p.waitForTimeout(2200); await p.screenshot({path:"/tmp/p3split.jpg"});
+  const canvas=p.locator(".pfHost .cesium-widget canvas").first();
+  const bounds=await canvas.boundingBox();
+  await canvas.click({position:{x:bounds.width/2,y:bounds.height*0.44}});
+  await p.waitForTimeout(400);
+  assert.equal(await p.getByLabel("Sample at location").inputValue(),"2");
   await p.locator(".pfPlot button").first().click();
   assert.equal(await p.getByLabel("Sample at location").inputValue(),"0");
   await button("3D").click();

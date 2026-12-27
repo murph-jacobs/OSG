@@ -72,7 +72,8 @@ console.log("Focus and restore passed");
 await p.getByLabel("Resize views").press("ArrowRight");
 assert.equal(await p.locator(".divider").getAttribute("aria-valuenow"), "55");
 await click("chloride");
-await p.getByLabel("Sampling year").selectOption("1995");
+// This station has a chloride result only in 2007. Filtered sites have no map pin.
+await p.getByLabel("Sampling year").selectOption("2007");
 await p.locator(".search input").fill("413828070323502");
 await p.locator(".search input").press("Enter");
 await p.getByText("USGS 413828070323502").waitFor();
@@ -89,7 +90,7 @@ await click("Split");
 await p.locator(".selected").waitFor();
 await click("2D");
 
-assert.equal(await p.getByLabel("Sampling year").inputValue(), "1995");
+assert.equal(await p.getByLabel("Sampling year").inputValue(), "2007");
 assert.deepEqual(errors, []);
 await b.close();
 console.log("Split passed");

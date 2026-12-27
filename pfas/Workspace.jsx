@@ -38,7 +38,7 @@ function View({deep,view,change,select}){
  return <div className="pfPane">
   <div ref={host} className="pfHost" aria-label={deep?"Underground sample depths":"PFAS map"}/>
   {error?<span className="pfBadge">View unavailable · check WebGL</span>:
-   <span className="pfBadge">{deep?"3D · "+view.scale+"× depth · drag to orbit":"2D · "+view.groups.length+" locations"}</span>}
+   <span className="pfBadge">{deep?"3D · "+view.scale+"× depth · drag to orbit":"2D · "+view.groups.length+(view.groups.length===1?" location":" locations")}</span>}
   {deep&&<>
     {!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
     <div className="pfZoom">
