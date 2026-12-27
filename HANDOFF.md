@@ -87,3 +87,14 @@ For a system-CA imagery test, run URLS=1 node checksites.mjs, fetch each exact
 URL from /tmp/1.url through /tmp/3.url with curl to /tmp/aoc1.jpg through
 /tmp/aoc3.jpg respectively, then run URLS=1 node checklibrary.mjs. FIG_DIR
 sets the PDF destination. No aerials or user library data belong in main.
+
+## Figure Studio R6
+
+tableLayout.ts places boxes using straight lines as an initial estimate.
+leaders.ts then tests candidate edge attachments and paths, revisits routes
+in reverse order and scores the final geometry. The score is for sheet
+geometry only. Figure.tsx and SiteLayer.tsx remove preview-only SVG elements
+before export. Optional bends use the same frame and width keys as locks
+and load from R5 setups without requiring migration. Run node checkleaders.mjs,
+the R4 checks and the R5 checks. The library test also covers manual edits,
+SVG cleanup, saved bend restoration and reset.

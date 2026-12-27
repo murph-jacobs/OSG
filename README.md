@@ -379,6 +379,24 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+**Leader routing and review**. SiteLens places the tables, then compares
+straight and bent leaders to multiple attachment points on each table edge.
+It favors short, axis-aligned paths and tries to avoid tables, unrelated
+station symbols and other leaders. Results are heuristic. Click the layout
+score to review the findings. The score starts at 100, subtracts 25 per
+overlapping table pair or table covering a station, and subtracts 10 per
+leader conflict, with a floor of zero. Checks include clearance buffers.
+A score of 100 indicates no detected geometry problems. Review readability,
+basemap features, boundary visibility and scientific content separately.
+
+**Edit leaders** shows hollow handles for adding bends and solid handles
+for moving them. Double-click a solid handle to restore that leader.
+**Reset leaders** clears manual bends for this layout. **Auto layout**
+also releases locked tables. Save a setup to retain edits. Manual bends
+remain at their sheet coordinates when tables move. Editing handles and
+red review highlights never print. Leader warnings allow export while
+table overlaps and covered symbols block it.
+
 **Reports → Site layer** offers three demonstration polygons. North, East and
 West are illustrative groupings of USGS monitoring locations. They have no
 regulatory status and do not delineate contamination. Check one or more areas

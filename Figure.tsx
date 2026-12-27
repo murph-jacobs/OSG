@@ -1,3 +1,4 @@
+import { routeLeaders, type Paths } from "./leaders";
 import { defaults, type Config, type Entry } from "./siteLibrary";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Screen } from "./Globe";
@@ -163,17 +164,44 @@ export function Figure(
   const locked = useMemo(() => layouts[key] ?? {}, [layouts, key]);
   const lock = (p: Positions) => setLayouts((old) => ({ ...old, [key]: p }));
   const drag = useRef<{ name: string; dx: number; dy: number } | null>(null);
-  const { positions, issues, crossings } = useMemo(
+  const { positions, issues } = useMemo(
     () =>
       !labels || dense || !opened
         ? {
             positions: {} as Positions,
             issues: [] as typeof stations,
-            crossings: 0,
           }
         : arrange(stations, locked, W, H, outline),
     [stations, locked, W, H, outline, labels, dense, opened],
   );
+  const [edits, setEdits] = useState<Record<string, Paths>>(
+    () => entry?.bends ?? {},
+  );
+  const [editing, edit] = useState(false),
+    [review, report] = useState(false);
+  const moving = useRef<{ name: string; index: number; via: XY[] } | null>(
+    null,
+  );
+  const manual = useMemo(() => edits[key] ?? {}, [edits, key]);
+  const setManual = (value: Paths) =>
+    setEdits((old) => ({ ...old, [key]: value }));
+  const { paths, findings, crossings, score } = useMemo(
+    () =>
+      routeLeaders(
+        labels && opened && !dense ? stations : [],
+        positions,
+        W,
+        H,
+        manual,
+      ),
+    [labels, opened, dense, stations, positions, W, H, manual],
+  );
+  const flagged = new Set(findings.flatMap((f) => f.names));
+  function clearPath(name: string) {
+    const next = { ...manual };
+    delete next[name];
+    setManual(next);
+  }
   const count = stations.reduce((n, s) => n + s.members.length, 0),
     locations = stations.reduce((n, s) => n + s.points.length, 0);
   useEffect(() => {
@@ -217,6 +245,7 @@ export function Figure(
     try {
       const sheet = svg.current!.cloneNode(true) as SVGSVGElement;
       sheet.removeAttribute("class");
+      sheet.querySelectorAll("[data-preview]").forEach((n) => n.remove());
       sheet.setAttribute("width", "17in");
       sheet.setAttribute("height", "11in");
       const file =
@@ -343,7 +372,17 @@ export function Figure(
                 </label>
               </>
             )}
-            <button onClick={() => update({})}>Auto layout</button>
+            <button aria-pressed={editing} onClick={() => edit(!editing)}>
+              {editing ? "Done editing" : "Edit leaders"}
+            </button>
+            <button
+              onClick={() => {
+                update({});
+                setManual({});
+              }}
+            >
+              Auto layout
+            </button>
           </>
         )}
         {["SVG", "PDF"].map((t) => (
@@ -398,6 +437,11 @@ export function Figure(
                     shade,
                     number,
                   },
+                  bends: Object.fromEntries(
+                    Object.entries(edits).filter(([k]) =>
+                      k.startsWith(baseKey),
+                    ),
+                  ),
                   locks: Object.fromEntries(
                     Object.entries(layouts).filter(([k]) =>
                       k.startsWith(baseKey),
@@ -427,13 +471,53 @@ export function Figure(
         )}{" "}
         {labels && (
           <>
+            <button
+              className={findings.length ? "needsReview" : ""}
+              aria-expanded={review}
+              onClick={() => report(!review)}
+            >
+              Layout {score}/100 ·{" "}
+              {findings.length
+                ? findings.length +
+                  (findings.length === 1 ? " issue" : " issues")
+                : "Checks"}
+            </button>{" "}
             · Drag to lock · Double-click to release ·{" "}
             {Object.keys(locked).length} locked · {crossings} leader conflicts.{" "}
-            {dual && "Previous date uses the same interval."}
+            {Object.keys(manual).length > 0 && (
+              <span>{Object.keys(manual).length} edited</span>
+            )}{" "}
+            {dual && compare && "Previous date uses the same interval."}
           </>
         )}{" "}
         {message}
       </div>
+      {labels && (review || editing) && (
+        <div className="leaderNotes">
+          {editing && (
+            <>
+              <span>
+                Drag a hollow handle to add a bend or a solid one to move it.
+                Double-click a solid handle to restore that leader.
+              </span>
+              <button onClick={() => setManual({})}>Reset leaders</button>
+            </>
+          )}
+          {review && (
+            <>
+              <span>
+                Start at 100. Deduct 25 per table overlap or covered station and
+                10 per leader conflict. Minimum 0. Geometry only.
+              </span>
+              {findings.map((f, i) => (
+                <span key={i}>
+                  −{f.cost} {f.reason} · {[...new Set(f.names)].join(" / ")}
+                </span>
+              ))}
+            </>
+          )}
+        </div>
+      )}
       <div className="figSheet">
         <svg
           ref={svg}
@@ -449,6 +533,16 @@ export function Figure(
           fontSize="16"
           fill="#102c3e"
           onPointerMove={(e) => {
+            if (moving.current) {
+              const p = cursor(e),
+                { name, index, via } = moving.current;
+              via[index] = [
+                Math.max(34, Math.min(1666, p.x)),
+                Math.max(34, Math.min(896, p.y)),
+              ];
+              setManual({ ...manual, [name]: [...via] });
+              return;
+            }
             if (!drag.current) return;
             const p = cursor(e),
               { name, dx, dy } = drag.current;
@@ -461,6 +555,10 @@ export function Figure(
             });
           }}
           onLostPointerCapture={() => {
+            if (moving.current) {
+              moving.current = null;
+              return;
+            }
             drag.current = null;
             update(locked);
           }}
@@ -480,22 +578,25 @@ export function Figure(
               strokeDasharray="14 6"
             />
           )}
+          {labels &&
+            stations.map((s) => (
+              <g key={s.name} className="leader">
+                {[6, 2].map((w) => (
+                  <polyline
+                    key={w}
+                    fill="none"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    points={paths[s.name].map((p) => p.join(",")).join(" ")}
+                    stroke={w === 6 ? "white" : "#132d41"}
+                    strokeWidth={w}
+                  />
+                ))}
+              </g>
+            ))}
           {stations.map((s) => {
-            const [x, y] = positions[s.name] ?? [0, 0];
             return (
               <g key={s.name}>
-                {labels &&
-                  [6, 2].map((w) => (
-                    <line
-                      key={w}
-                      x1={s.x}
-                      y1={s.y}
-                      x2={x + W / 2}
-                      y2={y + H / 2}
-                      stroke={w === 6 ? "white" : "#132d41"}
-                      strokeWidth={w}
-                    />
-                  ))}
                 {s.points.map(([a, b], i) => (
                   <circle
                     key={i}
@@ -662,6 +763,78 @@ export function Figure(
                 </g>
               );
             })}
+          {labels && (
+            <g data-preview="true">
+              {stations.map(({ name }) => {
+                const [x, y] = positions[name],
+                  path = paths[name];
+                const via = path.slice(1, -1);
+                return (
+                  <g key={name}>
+                    {flagged.has(name) && (
+                      <g pointerEvents="none">
+                        <polyline
+                          fill="none"
+                          stroke="#dc401f"
+                          strokeWidth="4"
+                          strokeDasharray="8 3"
+                          points={path.map((p) => p.join(",")).join(" ")}
+                        />
+                        <rect
+                          x={x - 3}
+                          y={y - 3}
+                          width={W + 6}
+                          height={H + 6}
+                          stroke="#dc401f"
+                          strokeWidth="5"
+                          fill="none"
+                        />
+                      </g>
+                    )}
+                    {editing &&
+                      path.slice(1).flatMap(([a, b], i) => {
+                        const [c, d] = path[i];
+                        const handle = (u: number, v: number, add: boolean) => (
+                          <circle
+                            key={i + "-" + add}
+                            className="bend"
+                            cx={u}
+                            cy={v}
+                            r={add ? 9 : 11}
+                            fill={add ? "white" : "#007e78"}
+                            stroke={add ? "#007e78" : "white"}
+                            strokeWidth="3"
+                            onDoubleClick={() => clearPath(name)}
+                            onPointerDown={(e) => {
+                              const vertices = [...via];
+                              if (add) vertices.splice(i, 0, [u, v]);
+                              moving.current = {
+                                name,
+                                index: i,
+                                via: vertices,
+                              };
+                              (add
+                                ? svg.current!
+                                : e.currentTarget
+                              ).setPointerCapture(e.pointerId);
+                            }}
+                          >
+                            <title>
+                              {name} · {add ? "Add bend" : "Move bend"}
+                            </title>
+                          </circle>
+                        );
+                        return [
+                          Math.hypot(a - c, b - d) > 22 &&
+                            handle((a + c) / 2, (b + d) / 2, true),
+                          i < via.length && handle(a, b, false),
+                        ];
+                      })}
+                  </g>
+                );
+              })}
+            </g>
+          )}
           <rect
             x="25"
             y="25"

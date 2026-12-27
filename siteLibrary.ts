@@ -1,3 +1,4 @@
+import type { Paths } from "./leaders";
 import type { XY } from "./plume";
 import type { Positions } from "./tableLayout";
 import { valid } from "./reportingArea";
@@ -21,6 +22,7 @@ export type Entry = {
   ids?: string[];
   config?: Config;
   locks?: Record<string, Positions>;
+  bends?: Record<string, Paths>;
   filtered?: boolean;
   preset?: boolean;
 };

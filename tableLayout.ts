@@ -104,10 +104,5 @@ export function arrange(
         (t, j) => i < j && overlap(positions[s.name], positions[t.name]),
       ),
   );
-  const crossings = stations.flatMap((s, i) =>
-    stations
-      .slice(i + 1)
-      .filter((t) => conflict(s, positions[s.name], t, positions[t.name])),
-  );
-  return { positions, issues, crossings: crossings.length };
+  return { positions, issues };
 }

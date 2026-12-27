@@ -51,6 +51,10 @@ try {
     .nth(2)
     .waitFor({ state: "attached" });
   console.log(await p.locator(".figStatus").allTextContents());
+  assert.equal(
+    await p.locator(".figStatus").filter({ hasText: "Layout 100/100" }).count(),
+    3,
+  );
   await p.screenshot({ path: "/tmp/r5fig.png" });
   const d = p.waitForEvent("download");
   await click("Export set PDF");
@@ -60,6 +64,30 @@ try {
   await click("AOC 2 · East");
   const page = p.locator(".bookPage:visible");
   await page.getByLabel("Previous date").check();
+  await click("Edit leaders");
+  const handle = page.locator('.bend[r="9"]').first();
+  const editedName = (await handle.locator("title").textContent()).split(
+    " · ",
+  )[0];
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + 17, y + 17, { steps: 4 });
+  await p.mouse.up();
+  await page.getByText("1 edited").waitFor({ timeout: 5000 });
+  const lines = await page
+    .locator(".leader polyline")
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("points")));
+  const file = p.waitForEvent("download");
+  await click("Export SVG");
+  const xml = readFileSync(await (await file).path(), "utf8");
+  assert(
+    xml.includes("<polyline") &&
+      !xml.includes("data-preview") &&
+      !xml.includes('class="bend"'),
+  );
   await page.getByLabel("Save area as").fill("Annual review");
   await click("Save setup");
   await page
@@ -73,6 +101,20 @@ try {
   await click("Create map figure");
   assert(await p.getByLabel("Previous date").isChecked());
   assert.equal(await p.locator(".analytical").count(), 11);
+  assert.deepEqual(
+    await page
+      .locator(".leader polyline")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("points"))),
+    lines,
+  );
+  await page.getByText("1 edited").waitFor({ timeout: 5000 });
+  await click("Edit leaders");
+  await page
+    .locator('.bend[r="11"]')
+    .filter({ hasText: editedName })
+    .first()
+    .dblclick({ timeout: 4000 });
+  assert.equal(await page.getByText("1 edited").count(), 0);
   await click("Close figure");
   await p.getByRole("checkbox", { name: /Annual review/ }).uncheck();
   await p.getByLabel("Reuse settings").selectOption({ label: "Annual review" });

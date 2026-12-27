@@ -290,3 +290,34 @@
 .bookBar span {
   color: #9c3010;
 }
+.bend {
+  cursor: grab;
+  touch-action: none;
+}
+.bend:active {
+  cursor: grabbing;
+}
+.leaderNotes {
+  display: flex;
+  gap: 6px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #f4faf9;
+  color: #16404b;
+  padding: 8px 18px;
+  font-size: 13px;
+  max-height: 120px;
+  overflow: auto;
+}
+.leaderNotes button {
+  color: #006663;
+  font-weight: 650;
+}
+.figStatus button.needsReview {
+  background: #a53715;
+}
+.figBar button[aria-pressed="true"],
+.figStatus button[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px #04d0bb;
+  background: #0f3548;
+}

@@ -105,6 +105,7 @@ export function SiteLayer({
       for (const [i, svg] of pages.entries()) {
         if (i) doc.addPage([1224, 792], "landscape");
         svg.removeAttribute("class");
+        svg.querySelectorAll("[data-preview]").forEach((n) => n.remove());
         svg.setAttribute("width", "1224");
         svg.setAttribute("height", "792");
         await svg2pdf(svg, doc, { width: 1224, height: 792 });
