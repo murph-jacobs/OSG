@@ -193,7 +193,7 @@ depth in feet and elevation in meters.
 
 ### Workspace navigation
 
-Choose Map, Filters, Sections or Views along the left edge (bottom on
+Choose Map, Filters, Sections, Analysis or Views along the left edge (bottom on
 phones). Select the same tool to collapse it. Use **Focus** or F to
 temporarily hide the panels, / to search and Escape to close a panel.
 The top bar keeps the analyte and year available in all map modes.
@@ -274,7 +274,7 @@ to exercise drawing and editing.
 Open a saved section or draw a transect. In **Section display**, choose
 **Trend direction** or **Rate of change**. SiteLens runs the full-history
 groundwater analysis automatically for the selected analyte and depth band.
-The year controls water readings and any location peak filter. The corridor
+The period controls water readings. Exploration criteria restrict the displayed intervals and peaks. The corridor
 selects which intervals appear. It does not redefine the network used to
 adjust p-values. Rate colors use the network’s 95th percentile of absolute
 slopes and include estimates whose direction is statistically inconclusive.
@@ -328,6 +328,31 @@ Escape leaves full screen. Expanded statistics describe detected values for
 the selected interval and period. Run `node checkstyle.mjs` with the local
 development server running to exercise classification and saved reports.
 
+### Unified exploration filters
+
+Choose **Filters** to combine inclusive years, depth or elevation, concentration
+limits, detection status, minimum matching records, and a well list or area.
+For a rectangle click two opposite corners on the 2D map. For a polygon
+click vertices in order, then **Apply area**. Sites are tested at their
+published coordinates. Click the area chip to remove the selection.
+
+The amber bar shows the exploration subset even during Focus and in sections.
+Click the count to review filters or remove a chip. **Pause filters** shows
+the unfiltered data. **Resume filters** restores the snapshot, including the
+analyte and legend style. **Clear all** also discards any paused snapshot.
+The badge counts filter groups. The bar counts intervals across the network.
+The Filters panel also counts distinct coordinates and observations, including
+surface locations when eligible. The section header counts only its corridor.
+Use **Saved filters** to reuse named criteria in this browser without changing
+the camera. Saved views and sections also restore their filter state.
+
+Analysis uses its own scope. Plumes use detected peaks for one year and
+vertical band at selected coordinates. Trends use all dates for groundwater
+intervals within the selected vertical band. Neither calculation uses the
+exploration concentration limits, detection status, sample minimum, well
+list, drawn area or legend selection. Trend categories and 3D rendering
+options control their own displays separately.
+
 ### Depth bands and saved views
 
 Open **Filters → Depth filter**. Choose feet below local ground (positive
@@ -336,7 +361,7 @@ bounds or type an exact value and press Enter. Any interval touching the
 closed band qualifies. Equal bounds select a plane. Geometry stays at its
 published extent. All depths also includes sites without interval geometry.
 
-Counts describe matching geometry, including intervals without chemistry.
+Without date or sample criteria the count includes intervals without chemistry.
 Location peaks, automatic class breaks and depth profiles use eligible
 intervals. The legend can further restrict locations. Cesium visibility
 settings such as hiding missing results still apply. A band change clears

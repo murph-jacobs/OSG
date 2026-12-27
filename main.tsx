@@ -1,3 +1,11 @@
+import { Filters } from "./Filters";
+import {
+  query,
+  describe,
+  inPeriod,
+  type Criteria,
+  type Scenario,
+} from "./criteria";
 import { Waves, TrendingUp } from "lucide-react";
 import type { IntervalSymbols } from "./trendDisplay";
 import { TrendChart } from "./TrendChart";
@@ -250,7 +258,7 @@ function Profile({
     .sort((a, b) => (a.top ?? Infinity) - (b.top ?? Infinity));
   const water = waterBySite
     .get(site.id)
-    ?.filter((w) => year === "All years" || w.measured.startsWith(year))
+    ?.filter((w) => inPeriod(w.measured, year))
     .at(-1);
   const floor =
     Math.ceil(
@@ -438,13 +446,33 @@ function App() {
   const [section, showSection] = useState(false);
   const [radius, setRadius] = useState(100);
   const [band, setBand] = useState<Band>();
-  const sliced = useMemo(
+  const [criteria, setCriteria] = useState<Criteria>({});
+  const [paused, pause] = useState<Scenario>();
+  const [draw, setDraw] = useState("");
+  const matchesData = useMemo(
+    () => query(sites, criteria, year, analyte),
+    [criteria, year, analyte],
+  );
+  const limited = year !== "All years" || describe(criteria).some(Boolean);
+  const network = useMemo(
     () => (band ? screens.filter((s) => overlaps(band, s)) : screens),
     [band],
   );
+  const sliced = useMemo(
+    () =>
+      limited
+        ? network.filter((s) => matchesData.intervals.has(s.interval_id))
+        : network,
+    [limited, network, matchesData],
+  );
   const eligible = useMemo(
-    () => (band ? new Set(sliced.map((s) => s.interval_id)) : undefined),
-    [sliced, band],
+    () =>
+      band || limited ? new Set(sliced.map((s) => s.interval_id)) : undefined,
+    [sliced, band, limited],
+  );
+  const bandIds = useMemo(
+    () => new Set(network.map((s) => s.interval_id)),
+    [network],
   );
   const projected = useMemo(() => projectSection(line, sliced), [line, sliced]);
   const included = useMemo(
@@ -462,6 +490,9 @@ function App() {
   const [symbols, setSymbols] = useState<IntervalSymbols>();
   const trendActive =
     !!trendResults && tool === "Analysis" && trending && !editing;
+  useEffect(() => {
+    if (!panel || tool !== "Filters" || !planar) setDraw("");
+  }, [panel, tool, planar]);
   const trendMap = trendActive && planar;
   const intervalSymbols = trendActive ? symbols : undefined;
   const modeling =
@@ -503,17 +534,18 @@ function App() {
 
   const map = useRef<maplibre.Map | null>(null);
   const site = sites.get(id);
+  const selectable = trendActive ? bandIds : eligible;
   const depth =
-    interval && (!eligible || eligible.has(interval))
+    interval && (!selectable || selectable.has(interval))
       ? interval
-      : site?.intervals.find((i) => !eligible || eligible.has(i));
-  const outside = !!site && !!band && !depth;
+      : site?.intervals.find((i) => !selectable || selectable.has(i));
+  const outside =
+    !!site && !!band && !site.intervals.some((d) => bandIds.has(d));
   const filter = (s: Site) =>
     s.rows.filter(
       (r) =>
-        (!eligible || (r.interval_id && eligible.has(r.interval_id))) &&
-        r.analyte_id === analyte &&
-        (year === "All years" || r.sampled.startsWith(year)),
+        matchesData.rows.has(r) &&
+        (!band || (!!r.interval_id && bandIds.has(r.interval_id))),
     );
   const [style, changeStyle] = useState(initialStyle);
   const [active, isolate] = useState<number | null>(null);
@@ -529,7 +561,13 @@ function App() {
       Array.from(groups.values())
         .map((g) =>
           eligible
-            ? g.filter((s) => s.intervals.some((d) => eligible.has(d)))
+            ? g.filter(
+                (s) =>
+                  s.intervals.some((d) => eligible.has(d)) ||
+                  (!band &&
+                    !s.intervals.length &&
+                    matchesData.locations.has(s.id)),
+              )
             : g,
         )
         .filter((g) => g.length)
@@ -539,40 +577,51 @@ function App() {
             .map((s) => ({ s, n: peak(filter(s)) }))
             .sort((a, b) => b.n - a.n)[0],
         })),
-    [year, analyte, eligible],
+    [eligible, matchesData, band],
   );
   const plumeData = useMemo(
     () =>
-      coordinates.map(({ g }) => {
-        const ground = g.filter((s) => ["W", "M", "C", "D"].includes(s.type));
-        const row = ground
-          .flatMap((s) =>
-            filter(s)
-              .filter((r) => r.interval_id)
-              .map((r) => ({ name: s.name, ...r })),
-          )
-          .sort(
-            (a, b) =>
-              (b.concentration ?? -1) - (a.concentration ?? -1) ||
-              b.sampled.localeCompare(a.sampled),
-          )[0];
-        const xy = g[0].xy;
-        return {
-          xy,
-          key: String(xy),
-          name: row?.name ?? g[0].name,
-          value: row?.concentration ?? null,
-          row,
-          reason: !ground.length
-            ? "Not groundwater"
-            : !row
-              ? "No result"
-              : row.concentration === null
-                ? "Below limit only"
-                : "Included",
-        };
-      }),
-    [coordinates],
+      Array.from(groups.values())
+        .map((g) =>
+          band ? g.filter((s) => s.intervals.some((d) => bandIds.has(d))) : g,
+        )
+        .filter((g) => g.length)
+        .map((g) => {
+          const ground = g.filter((s) => ["W", "M", "C", "D"].includes(s.type));
+          const row = ground
+            .flatMap((s) =>
+              s.rows
+                .filter(
+                  (r) =>
+                    r.analyte_id === analyte &&
+                    inPeriod(r.sampled, year) &&
+                    r.interval_id &&
+                    bandIds.has(r.interval_id),
+                )
+                .map((r) => ({ name: s.name, ...r })),
+            )
+            .sort(
+              (a, b) =>
+                (b.concentration ?? -1) - (a.concentration ?? -1) ||
+                b.sampled.localeCompare(a.sampled),
+            )[0];
+          const xy = g[0].xy;
+          return {
+            xy,
+            key: String(xy),
+            name: row?.name ?? g[0].name,
+            value: row?.concentration ?? null,
+            row,
+            reason: !ground.length
+              ? "Not groundwater"
+              : !row
+                ? "No result"
+                : row.concentration === null
+                  ? "Below limit only"
+                  : "Included",
+          };
+        }),
+    [band, bandIds, year, analyte],
   );
   const legend = useMemo(
     () =>
@@ -627,7 +676,7 @@ function App() {
   const results = useMemo(
     () =>
       new Map(
-        sliced.map((i) => {
+        network.map((i) => {
           const s = sites.get(i.site_id)!;
           const value = peak(
             filter(s).filter((r) => r.interval_id === i.interval_id),
@@ -643,14 +692,12 @@ function App() {
           ];
         }),
       ),
-    [year, analyte, legend, sliced],
+    [legend, network, matchesData],
   );
   const waterRecords = useMemo(() => {
     const values = new Map<string, Water>();
     for (const [id, rows] of waterBySite) {
-      const w = rows
-        .filter((r) => year === "All years" || r.measured.startsWith(year))
-        .at(-1);
+      const w = rows.filter((r) => inPeriod(r.measured, year)).at(-1);
       if (w) values.set(id, w);
     }
     return values;
@@ -697,7 +744,7 @@ function App() {
   // MapLibre installs listeners once. Always use the current year and analyte.
   const pickMap = useRef<(s: Site) => void>(() => {});
   pickMap.current = (s) => {
-    if (editing || modeling) return;
+    if (editing || modeling || draw) return;
     choose(s);
     if (split && linked) point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
@@ -989,6 +1036,7 @@ function App() {
         >
           {[
             "All years",
+            ...(year.includes("–") ? [year] : []),
             ...Array.from({ length: 24 }, (_, i) => String(2017 - i)),
           ].map((y) => (
             <option key={y}>{y}</option>
@@ -1030,6 +1078,7 @@ function App() {
           >
             {[
               "All years",
+              ...(year.includes("–") ? [year] : []),
               ...Array.from({ length: 24 }, (_, i) => String(2017 - i)),
             ].map((y) => (
               <option key={y}>{y}</option>
@@ -1042,7 +1091,7 @@ function App() {
         analysis
         band={band}
         change={slice}
-        count={sliced.length}
+        count={network.length}
         screens={screens}
       />
     </div>
@@ -1069,6 +1118,8 @@ function App() {
       ratio,
       id,
       interval: depth ?? "",
+      criteria,
+      paused,
       year,
       analyte,
       style,
@@ -1100,6 +1151,8 @@ function App() {
     select(v.id);
     setIntervalId(v.interval);
     setYear(v.year);
+    setCriteria(v.criteria ?? {});
+    pause(v.paused);
     setAnalyte(v.analyte);
     changeStyle(v.style);
     isolate(v.active);
@@ -1119,20 +1172,179 @@ function App() {
   }
   function resetFilters() {
     slice();
+    setCriteria({});
+    pause(undefined);
+    setDraw("");
     setYear("All years");
     show(true);
   }
-  const summary = [
-    year !== "All years" ? year : "",
-    band ? bandLabel(band) : "",
-    active !== null
-      ? labels[active] + (active < labels.length - 2 ? " µmol/L" : "")
-      : "",
-    !visible ? "Hidden" : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const scenario: Scenario = { criteria, year, band, active, style, analyte };
+  function applyFilters(v: Scenario) {
+    setDraw("");
+    pause(undefined);
+    setYear(v.year);
+    setBand(v.band);
+    setCriteria(v.criteria);
+    setAnalyte(v.analyte);
+    changeStyle(v.style);
+    isolate(v.active);
+    point(undefined);
+  }
+  function review() {
+    showSection(false);
+    edit(false);
+    inspect(false);
+    setQuiet(false);
+    setTool("Filters");
+    toggle(true);
+  }
+  const patch = (v: Criteria) => {
+    setCriteria(v);
+    isolate(null);
+  };
+  const chips = describe(criteria);
+  const clearParts = [
+    { min: undefined, max: undefined },
+    { status: undefined },
+    { samples: undefined },
+    { wells: undefined },
+    { area: undefined, shape: undefined },
+  ];
+  const count =
+    chips.filter(Boolean).length +
+    Number(!!band) +
+    Number(active !== null) +
+    Number(year !== "All years");
+  const locations =
+    active === null ? coordinates.length : (legend.counts[active] ?? 0);
+  const observations = useMemo(
+    () =>
+      [...sites.values()].reduce(
+        (n, s) => n + (!allowed || allowed.has(s.id) ? filter(s).length : 0),
+        0,
+      ),
+    [allowed, matchesData, bandIds],
+  );
+  const totals =
+    shownScreens.length.toLocaleString() +
+    " of " +
+    screens.length.toLocaleString() +
+    " intervals";
+  const indicator = (count > 0 || paused) && (
+    <div className="filterStrip" role="region" aria-label="Filter status">
+      <button onClick={review}>
+        <b>
+          {count
+            ? trendActive || modeling
+              ? "Exploration filtered"
+              : "Filtered"
+            : "Filters paused"}
+        </b>{" "}
+        · {totals}
+      </button>
+      <div className="filterChips">
+        {!section && trendActive && (
+          <strong>Trends · full history · {bandLabel(band)}</strong>
+        )}
+        {!section && modeling && (
+          <strong>Plumes · year & vertical range only</strong>
+        )}
+        {band && (
+          <button
+            className="chip"
+            title="Clear depth band"
+            onClick={() => slice()}
+          >
+            {bandLabel(band)} ×
+          </button>
+        )}
+        {year !== "All years" && (
+          <button
+            onClick={() => {
+              setYear("All years");
+              isolate(null);
+            }}
+          >
+            {year} ×
+          </button>
+        )}
+        {active !== null && (
+          <button title="Show all classes" onClick={() => isolate(null)}>
+            Peak {labels[active]} ×
+          </button>
+        )}
+        {chips.map(
+          (label, i) =>
+            label && (
+              <button
+                key={i}
+                onClick={() => patch({ ...criteria, ...clearParts[i] })}
+              >
+                {label} ×
+              </button>
+            ),
+        )}
+        {paused && (
+          <span>
+            Paused · {paused.analyte} · {paused.year} · {bandLabel(paused.band)}{" "}
+            {describe(paused.criteria).filter(Boolean).join(" · ")}
+            {paused.active !== null ? " · Peak class" : ""}
+          </span>
+        )}
+      </div>
+      <button
+        onClick={() => {
+          if (paused) applyFilters(paused);
+          else {
+            resetFilters();
+            pause(scenario);
+          }
+        }}
+      >
+        {paused
+          ? count
+            ? "Restore paused filters"
+            : "Resume filters"
+          : "Pause filters"}
+      </button>
+      <button onClick={resetFilters}>Clear all</button>
+    </div>
+  );
+  const scope = (
+    <div className="filterScope">
+      <b>{trending ? "Trend inputs" : "Model inputs"}</b>
+      <br />
+      {trending
+        ? "Full histories"
+        : year.includes("–")
+          ? "Choose one year"
+          : year === "All years"
+            ? "Choose one year"
+            : year}{" "}
+      · {bandLabel(band)}
+      <br />
+      {trending
+        ? "Map dates and all other exploration filters are ignored."
+        : "Uses detected peaks only. Other exploration filters are ignored."}{" "}
+      {!trending && band && /^\d{4}$/.test(year) && (
+        <div>
+          {plumeData.filter((r) => r.value !== null).length} of{" "}
+          {plumeData.length} locations have detections
+        </div>
+      )}
+      {count > 0 && <button onClick={review}>Review filters</button>}
+    </div>
+  );
+  const filteredSource = useMemo(
+    () =>
+      new Map(
+        [...sites].map(([id, s]) => [id, { name: s.name, rows: filter(s) }]),
+      ),
+    [matchesData, bandIds],
+  );
   const snapshot: Snapshot = {
+    criteria,
+    paused,
     style,
     band,
     isolate: active,
@@ -1149,6 +1361,8 @@ function App() {
   function openSaved(next: Snapshot | null) {
     if (next) {
       setBand(next.band);
+      setCriteria(next.criteria ?? {});
+      pause(next.paused);
       isolate(next.isolate ?? null);
       changeStyle(next.style ?? initialStyle);
     }
@@ -1298,6 +1512,7 @@ function App() {
           USGS Cape Cod data · v1.1
         </a>
       </dialog>
+      {indicator}
       <main
         className={[
           "workspace",
@@ -1307,6 +1522,7 @@ function App() {
           modeling ? "modeling" : "",
           quiet ? "quiet" : "",
           editing ? "sketch" : "",
+          draw ? "areaDrawing" : "",
         ].join(" ")}
         style={
           { "--pane": pane ? pane + "vw" : undefined } as React.CSSProperties
@@ -1314,32 +1530,9 @@ function App() {
       >
         <div className="syncbar">
           {chemistry}
-          {band && (
-            <button
-              className="chip"
-              title="Clear depth band"
-              onClick={() => slice()}
-            >
-              {bandLabel(band)} ×
-            </button>
-          )}
-          {active !== null && (
-            <button
-              className="chip"
-              title="Show all classes"
-              onClick={() => isolate(null)}
-            >
-              {labels[active]} ×
-            </button>
-          )}
           {!visible && (
             <button className="chip" onClick={() => show(true)}>
               Show network
-            </button>
-          )}
-          {summary && (
-            <button className="resetAll" onClick={resetFilters}>
-              Clear all
             </button>
           )}
           {split && (
@@ -1372,11 +1565,24 @@ function App() {
               )}
             </>
           )}
+          {trendActive && (
+            <small className="trendScope">
+              Trend display · {intervalSymbols?.size ?? 0} intervals · Full
+              history
+            </small>
+          )}
           <small className="totals">
             {active === null ? coordinates.length : legend.counts[active]}{" "}
             locations · {shownScreens.length.toLocaleString()} intervals
           </small>
         </div>
+        {!locations && count > 0 && !modeling && !trendActive && (
+          <div className="emptyFilters">
+            No monitoring locations match your filters.{" "}
+            <button onClick={review}>Review filters</button>
+            <button onClick={resetFilters}>Clear all</button>
+          </div>
+        )}
         <nav className="rail" aria-label="Workspace">
           {tools.map((name, i) => {
             const Icon = [Layers, SlidersHorizontal, Route, Waves, Bookmark][i];
@@ -1387,6 +1593,11 @@ function App() {
                 onClick={() => activate(name)}
               >
                 <Icon />
+                {name === "Filters" && (count > 0 || paused) && (
+                  <b aria-hidden className="filterBadge">
+                    {count || "Ⅱ"}
+                  </b>
+                )}
                 {name}
               </button>
             );
@@ -1457,7 +1668,7 @@ function App() {
               <Globe
                 bookmark={globe}
                 surfaceSites={shownSurface}
-                screens={trendActive ? sliced : shownScreens}
+                screens={trendActive ? network : shownScreens}
                 trends={intervalSymbols}
                 rate={rate}
                 transect={line}
@@ -1476,8 +1687,16 @@ function App() {
                 measured={measured}
                 width={width}
                 alpha={alpha}
-                missing={missing || active === labels.length - 1}
-                censored={censored || active === labels.length - 2}
+                missing={
+                  criteria.status === "Missing" ||
+                  missing ||
+                  active === labels.length - 1
+                }
+                censored={
+                  criteria.status === "Non-detect" ||
+                  censored ||
+                  active === labels.length - 2
+                }
                 markers={!trendActive && markers}
                 grid={grid}
                 gridMode={gridMode}
@@ -1729,21 +1948,30 @@ function App() {
             </div>
           </div>
           <div className="toolScroll" hidden={tool !== "Filters"}>
-            <p className="hint">
-              Choose analyte and year in the bar above. Narrow the results by
-              depth or elevation below.
-            </p>
-            <Depth
-              band={band}
-              change={slice}
-              count={shownScreens.length}
-              screens={screens}
-            />
-            <hr />
-            <strong>{shownScreens.length.toLocaleString()} intervals</strong>
-            <p>
-              {bandLabel(band)} · {year}
-            </p>
+            <div className="filterStats" aria-live="polite">
+              <strong>{totals}</strong>
+              <progress max={screens.length} value={shownScreens.length} />
+              <small>
+                {locations} locations · {observations.toLocaleString()}{" "}
+                observations
+              </small>
+            </div>
+            <Filters
+              state={scenario}
+              apply={applyFilters}
+              update={patch}
+              map={ready && planar ? map.current : null}
+              sites={sites}
+              draw={draw}
+              setDraw={setDraw}
+            >
+              <Depth
+                band={band}
+                change={slice}
+                count={network.length}
+                screens={screens}
+              />
+            </Filters>
             <button className="action" onClick={resetFilters}>
               Reset filters
             </button>
@@ -1816,7 +2044,12 @@ function App() {
             </div>
           )}
           <div className="toolScroll" hidden={tool !== "Analysis" || !trending}>
-            {tool === "Analysis" && trending && analysisInputs}
+            {tool === "Analysis" && trending && (
+              <>
+                {analysisInputs}
+                {count > 0 && scope}
+              </>
+            )}
             {three && trendActive && (
               <div className="trendCamera">
                 <label>
@@ -1847,7 +2080,7 @@ function App() {
                 onResults={setTrendResults}
                 rate={rate}
                 setRate={setRate}
-                screens={sliced}
+                screens={network}
                 sites={sites}
                 analyte={analyte}
                 depth={depth}
@@ -1864,7 +2097,12 @@ function App() {
             )}
           </div>
           <div className="toolScroll" hidden={tool !== "Analysis" || trending}>
-            {tool === "Analysis" && !trending && planar && analysisInputs}
+            {tool === "Analysis" && !trending && planar && (
+              <>
+                {analysisInputs}
+                {count > 0 && scope}
+              </>
+            )}
             <Plumes
               setGrayBase={setGrayBase}
               active={modeling}
@@ -1872,8 +2110,8 @@ function App() {
               switchMap={() => mode("2D")}
               map={ready && planar ? map.current : null}
               locations={plumeData}
-              blocked={active !== null}
-              year={year}
+              blocked={false}
+              year={year.includes("–") ? "All years" : year}
               band={band}
               analyte={analyte}
               apply={(v) => {
@@ -2006,8 +2244,10 @@ function App() {
             {three &&
               !trendActive &&
               depth &&
-              ((!history.length && !missing) ||
-                (!censored && peak(history) === -1)) && (
+              ((!history.length && !missing && criteria.status !== "Missing") ||
+                (!censored &&
+                  criteria.status !== "Non-detect" &&
+                  peak(history) === -1)) && (
                 <p className="notice">
                   Interval hidden ·{" "}
                   {history.length
@@ -2036,12 +2276,12 @@ function App() {
                 Inspect matching depths here
               </button>
             )}
-            {filtered && !outside && (
-              <button className="restore" onClick={() => isolate(null)}>
-                Outside legend filter · Show all
+            {filtered && !outside && !trendActive && (
+              <button className="restore" onClick={review}>
+                Outside current filters · Review filters
               </button>
             )}
-            {!outside && (
+            {!outside && (!filtered || trendActive) && (
               <>
                 {trend && selectedScreen && (
                   <TrendChart
@@ -2067,7 +2307,7 @@ function App() {
                     <Profile
                       symbols={intervalSymbols}
                       rate={rate}
-                      eligible={eligible}
+                      eligible={trendActive ? bandIds : eligible}
                       color={color}
                       site={site}
                       depth={depth}
@@ -2136,7 +2376,9 @@ function App() {
             changePins={setPins}
             changeSettings={setSettings}
             saved={setSectionName}
-            network={sliced}
+            network={network}
+            indicator={indicator}
+            filteredSource={filteredSource}
             rows={sectionRows}
             length={projected.length}
             nearest={Math.min(...projected.rows.map((s) => s.offset))}

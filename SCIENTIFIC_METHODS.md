@@ -53,3 +53,18 @@ within that period and have no physical concentration interpretation.
 Slope colors saturate at the selected nearest-rank percentile of absolute
 tested slopes (default 95, minimum scale extent 0.01 µmol/L/year).
 The reference distribution stays fixed when filtering categories.
+
+## Exploration subsets
+
+Calendar years and concentration bounds include both endpoints. At each
+interval, or per site for surface observations, match the analyte and period,
+then the status and concentration. Numeric bounds apply only to detections.
+A reported non-detect retains its qualifier. Missing means no analyte record
+in the period, never a zero. A positive sample minimum counts matching
+records, including replicates, before peak aggregation. This differs from
+the distinct-date eligibility rule for Mann–Kendall. Well lists and areas
+select sites before aggregating peaks at coincident coordinates. Legend class
+isolation follows aggregation. The selected subset controls which intervals
+appear on a section. Trend fitting and adjustment still use the complete
+groundwater network within the vertical band. IDW inputs come from the
+single model year, vertical band and explicit model location selection.

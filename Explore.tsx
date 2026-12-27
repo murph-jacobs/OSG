@@ -104,8 +104,8 @@ export function Depth({
             );
           })}
           <small>
-            {count.toLocaleString()} intervals overlap this band. Full screens
-            shown.
+            {count.toLocaleString()} intervals overlap this band before other
+            filters.
           </small>
           <button onClick={() => change()}>All depths</button>
         </>
@@ -121,6 +121,8 @@ export type Pose = {
 };
 export type CameraLink = RefObject<{ capture?: () => Pose; pending?: Pose }>;
 export type BookmarkView = {
+  criteria?: import("./criteria").Criteria;
+  paused?: import("./criteria").Scenario;
   layout: string;
   view: string;
   scale: number;

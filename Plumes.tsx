@@ -335,6 +335,8 @@ export function Plumes(p: Props) {
       min_neighbors: 3,
       max_neighbors: 12,
       aggregation: "Highest detection per coordinate",
+      model_scope:
+        "Selected coordinates, analyte, year and vertical band. Other exploration filters ignored.",
       cuts,
       style,
     };

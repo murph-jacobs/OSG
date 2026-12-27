@@ -24,6 +24,8 @@ export const defaults = {
 };
 export type Settings = typeof defaults;
 export type Snapshot = {
+  criteria?: import("./criteria").Criteria;
+  paused?: import("./criteria").Scenario;
   band?: import("./Explore").Band;
   style?: import("./Symbology").Style;
   isolate?: number | null;

@@ -1,3 +1,4 @@
+import { describe } from "./criteria";
 import { useSectionTrends } from "./sectionTrends";
 import { bandLabel } from "./Explore";
 import { Report } from "./Report";
@@ -25,6 +26,8 @@ import type { Station } from "./sectionData";
 import "./section.css";
 
 type Props = {
+  indicator: React.ReactNode;
+  filteredSource: import("./Callouts").Source;
   network: import("./Globe").Screen[];
   snapshot: Snapshot;
   source: Source;
@@ -77,7 +80,10 @@ export function Section(p: Props) {
     display = "peak",
   } = settings;
   const trends = useSectionTrends(p.network, p.source, p.analyte, display);
-  const missing = trends ? "Show" : settings.missing;
+  const missing =
+    trends || p.snapshot.criteria?.status === "Missing"
+      ? "Show"
+      : settings.missing;
   const results = useMemo(
     () =>
       trends
@@ -296,6 +302,7 @@ export function Section(p: Props) {
         p.close();
       }}
     >
+      {p.indicator}
       <div className="sectHead">
         <div>
           <h1>
@@ -929,7 +936,7 @@ export function Section(p: Props) {
             pins={pins}
             change={p.changePins}
             rows={rows}
-            source={p.source}
+            source={p.filteredSource}
             year={p.year}
             metric={metric}
             width={width}
@@ -942,6 +949,17 @@ export function Section(p: Props) {
       </div>
       {report && (
         <Report
+          filterData={JSON.stringify({
+            criteria: p.snapshot.criteria,
+            period: p.year,
+            verticalRange: p.snapshot.band,
+            peakClass: p.locationClass,
+            missing,
+            analyte: p.analyte,
+            trendHistory: trends
+              ? "Full network within vertical range"
+              : undefined,
+          })}
           trendTitle={trends?.title}
           viewer={viewer}
           close={() => setReport(false)}
@@ -958,7 +976,12 @@ export function Section(p: Props) {
             (trends
               ? "Full history / Water & peak filters: " + p.year
               : p.year) +
+            (missing === "Hide" ? " / Missing hidden" : "") +
             (p.snapshot.band ? "   /   " + bandLabel(p.snapshot.band) : "") +
+            describe(p.snapshot.criteria ?? {})
+              .filter(Boolean)
+              .map((x) => " / " + x)
+              .join("") +
             (p.locationClass
               ? "   /   Location peak " +
                 p.locationClass.replace("≥", ">=").replace("≤", "<=") +

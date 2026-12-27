@@ -1,0 +1,233 @@
+#root:has(> .filterStrip) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+#root:has(> .filterStrip) > header {
+  flex: none;
+}
+#root:has(> .filterStrip) > main {
+  flex: 1;
+  min-height: 0;
+}
+.filterStrip,
+.filterChips,
+.filterFields .pair {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.filterStrip {
+  flex: none;
+  background: #fff4d9;
+  border-block: 1px solid #ecd19b;
+  color: #684306;
+  padding: 6px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.filterStrip button,
+.filterScope button,
+.emptyFilters button {
+  color: inherit;
+  font-size: inherit;
+  padding: 5px 7px;
+  border: none;
+  background: none;
+  font-weight: 600;
+  flex: none;
+}
+.filterChips {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.filterChips button,
+.sectionView .filterChips button {
+  background: #fffdf6;
+  border: 1px solid #e6c88d;
+  border-radius: 14px;
+  color: #704a0f;
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.filterStrip button:hover {
+  background: #ffe7b4;
+}
+.rail button {
+  position: relative;
+}
+.filterBadge {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  line-height: 17px;
+  min-width: 17px;
+  background: #a45406;
+  color: white;
+  border-radius: 15px;
+  font-size: 11px;
+}
+.filterStats {
+  padding: 12px;
+  background: #eef7f6;
+  border-radius: 9px;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.filterStats progress {
+  width: 100%;
+  accent-color: #007c74;
+  height: 8px;
+}
+.filterFields {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.filterFields details {
+  border-bottom: 1px solid #dae5ea;
+  padding: 0 0 8px;
+}
+.filterFields summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 13px 0 6px;
+}
+.filterFields label,
+.filterFields small {
+  color: #496373;
+  font-size: 12px;
+  display: block;
+  line-height: 1.5;
+}
+.filterFields :is(input:not([type="checkbox"], [type="range"]), select) {
+  width: 100%;
+  background: white;
+  border: 1px solid #cfdee3;
+  border-radius: 7px;
+  padding: 8px;
+  color: #183c4c;
+  font-size: 13px;
+  margin: 5px 0 9px;
+}
+.filterFields .pair > * {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.filterFields button {
+  color: #006960;
+  background: #ebf5f4;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.wellChoices {
+  max-height: 145px;
+  overflow: auto;
+}
+.wellChoices label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+}
+.areaSketch {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #fff;
+  stroke-width: 2;
+  fill: #00857966;
+}
+.areaSketch circle {
+  fill: #007c74;
+}
+.filterScope,
+.emptyFilters {
+  background: #fff6e2;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #704a0f;
+  margin-bottom: 12px;
+}
+.emptyFilters {
+  position: absolute;
+  top: calc(var(--bar) + 12px);
+  left: calc(var(--rail) + var(--left) + 10px);
+  max-width: 280px;
+  z-index: 5;
+  box-shadow: 0 3px 12px #16313732;
+}
+@media (max-width: 800px) {
+  .filterStrip {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    padding: 4px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .filterStrip button {
+    padding: 5px 3px;
+  }
+  .filterChips {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .emptyFilters {
+    left: 10px;
+    max-width: 210px;
+  }
+}
+.areaSketch.applied polygon {
+  fill: none;
+  stroke: #ffbe46;
+  stroke-dasharray: 6 4;
+  filter: drop-shadow(0 0 2px #372b0f);
+}
+.areaSketch.applied circle {
+  display: none;
+}
+.workspace.modeling .areaSketch,
+.workspace.sketch .areaSketch {
+  display: none;
+}
+.trendScope {
+  background: #e0f2ef;
+  color: #075f56;
+  padding: 7px;
+  border-radius: 6px;
+}
+@media (max-width: 760px) {
+  .workspace.areaDrawing .toolPanel {
+    width: 100%;
+    height: 155px;
+    top: auto;
+  }
+  .areaDrawing
+    .toolPanel
+    :is(
+      .filterStats,
+      .panelHead,
+      .filterFields details:not(.areaControls),
+      .action,
+      .areaControls summary
+    ) {
+    display: none;
+  }
+  .workspace.areaDrawing .panes {
+    bottom: calc(var(--foot) + 155px);
+  }
+  .workspace.areaDrawing .toolScroll {
+    padding: 6px 16px;
+  }
+}

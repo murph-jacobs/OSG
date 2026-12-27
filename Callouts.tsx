@@ -1,3 +1,4 @@
+import { inPeriod } from "./criteria";
 import { useMemo, useRef, useState } from "react";
 import { GripHorizontal, RotateCcw, X } from "lucide-react";
 import type { Pin } from "./SavedSections";
@@ -53,7 +54,7 @@ export function summary(
     if (
       r.interval_id !== s.interval_id ||
       r.analyte_id !== a ||
-      (year !== "All years" && !r.sampled.startsWith(year))
+      !inPeriod(r.sampled, year)
     )
       continue;
     const v = r.concentration ?? -Infinity,

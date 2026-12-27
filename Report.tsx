@@ -1,5 +1,6 @@
 import { useRef, useLayoutEffect, useState, type RefObject } from "react";
 type Props = {
+  filterData: string;
   trendTitle?: string;
   viewer: RefObject<HTMLDivElement | null>;
   close: () => void;
@@ -333,6 +334,7 @@ export function Report(p: Props) {
           format: [1224, 792],
           compress: true,
         });
+        doc.setProperties({ subject: p.filterData });
         for (const [i, page] of sheets.entries()) {
           if (i) doc.addPage();
           const copy = page.cloneNode(true) as SVGSVGElement;
@@ -344,6 +346,7 @@ export function Report(p: Props) {
         doc.save(file + ".pdf");
       } else {
         const root = document.createElementNS(ns, "svg");
+        node(root, "metadata", {}).textContent = p.filterData;
         root.setAttribute("width", String(W));
         root.setAttribute("height", String(H * sheets.length));
         root.setAttribute("viewBox", "0 0 " + W + " " + H * sheets.length);

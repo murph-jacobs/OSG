@@ -7,7 +7,7 @@ The full network has 2,211 groundwater intervals. Nitrate has 379 tested,
 42 indeterminate and 1,457 insufficient. Phase 7.1 direction mapping and category isolation are live.
 Phase 7.2 includes slope mapping and expandable charts. Phase 7.3 links trend symbols and depth profiles in Split and 3D. Run node checktrend3.mjs with Vite. Phase 7.4 adds section trend displays, callouts and vector reports.
 Run checkreport.mjs with TREND_REPORT=direction or TREND_REPORT=rate
-and without the variable for peak chemistry. Phase 7.5 adds shared Analysis controls for contaminant, plume year and vertical range. Next is Phase 7.6 temporal
+and without the variable for peak chemistry. Phase 7.5 adds shared Analysis controls for contaminant, plume year and vertical range. Phase 7.6 adds unified exploration filters, persistent status and saved criteria. Run node checkfilters.mjs against Vite on port 3000 or set OSG_URL. Next is Phase 7.7 temporal
 comparison and saved analyses. See ROADMAP.md.
 
 Read [AGENTS.md](AGENTS.md), [project goals](PROJECT_CONTEXT.md), [architecture](ARCHITECTURE.md), [design principles](DESIGN_PRINCIPLES.md), [methods](SCIENTIFIC_METHODS.md) and [roadmap](ROADMAP.md). The [README](README.md) includes the user guide.

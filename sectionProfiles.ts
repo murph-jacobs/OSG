@@ -1,3 +1,4 @@
+import { inPeriod } from "./criteria";
 import type { Station } from "./sectionData";
 
 export type Reading = { measured: string; elevation_ft_ngvd29: number };
@@ -9,7 +10,7 @@ export function campaigns(
   const days = new Map<string, Map<string, Reading>>();
   for (const s of sites)
     for (const w of records.get(s.site_id) ?? []) {
-      if (year !== "All years" && !w.measured.startsWith(year)) continue;
+      if (!inPeriod(w.measured, year)) continue;
       if (!days.has(w.measured)) days.set(w.measured, new Map());
       days.get(w.measured)!.set(s.site_id, w);
     }
