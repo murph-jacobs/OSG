@@ -125,7 +125,7 @@ try {
   await click("Close figure");
   p.once("dialog", (d) => d.accept());
   await click("Delete Annual review");
-  assert.equal(await p.locator(".siteRow").count(), 3);
+  assert.equal(await p.locator(".siteRow").count(), 4);
   console.log("Library checks passed");
 } finally {
   await b.close();

@@ -30,7 +30,11 @@ try {
         ),
     );
     console.log(name, names.size, chosen.length);
-    assert(names.size >= 4 && names.size <= 15);
+    assert(
+      name.startsWith("AOC 4")
+        ? names.size >= 40 && names.size <= 60
+        : names.size >= 4 && names.size <= 15,
+    );
     for (const s of chosen) {
       assert(!used.has(s.interval_id));
       used.add(s.interval_id);

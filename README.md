@@ -397,8 +397,8 @@ remain at their sheet coordinates when tables move. Editing handles and
 red review highlights never print. Leader warnings allow export while
 table overlaps and covered symbols block it.
 
-**Reports → Site layer** offers three demonstration polygons. North, East and
-West are illustrative groupings of USGS monitoring locations. They have no
+**Reports → Site layer** offers four demonstration polygons. North, East,
+West and High density are illustrative groupings of USGS monitoring locations. They have no
 regulatory status and do not delineate contamination. Check one or more areas
 or click a polygon. Create the figures, review each tab and use **Export set PDF**
 for a multipage file. Individual PDF and SVG files remain available.
@@ -425,8 +425,24 @@ eligible intervals within an existing selection. Map criteria select intervals,
 while the figure independently chooses chemistry and dates from their history.
 Counts cover both analytes in 1994–2017. Selection survives panel changes until
 reload. Wider map context changes only the printed frame. Each callout groups
-selected positions sharing the USGS station prefix and number. Above 30 station
-groups, turn off analytical callouts for an overview or narrow the selection.
+selected positions sharing the USGS station prefix and number. Dense analytical selections generate a sheet index and detail maps.
+
+**Try AOC 4** under Reports → Site layer. The default set shows 52 groups
+and 545 intervals in an index and seven detail sheets. Use **Detail content**
+to choose chemistry or a two-date comparison across the set. Adjust
+**Tables per detail** to change the partition before creating the figures.
+An index frame represents the actual printed map extent. Adjacent extents
+can overlap. Each station group and its selected intervals belong to exactly
+one detail per area. The locator inset highlights that frame. An analytical
+table still summarizes results per group. It does not list every interval.
+
+Automatic mode keeps up to 12 paired or 15 peak tables on one page. Larger
+paired selections use up to eight tables per detail. The partitioner favors
+geographic gaps, landscape fit and similar counts. Check each page's layout
+score and adjust density if needed. Location-only figures remain single sheets.
+**Save area set** on the index saves membership, initial settings and capacity.
+Per-sheet changes and manual placements can be saved separately with **Save
+detail**. Review sheet numbering and content after individual page edits.
 
 **Nitrate + Chloride** uses each station’s latest sampling date within the
 chosen year or across 1994–2017. Dates can differ across stations. Choose

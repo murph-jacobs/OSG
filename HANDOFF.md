@@ -98,3 +98,17 @@ before export. Optional bends use the same frame and width keys as locks
 and load from R5 setups without requiring migration. Run node checkleaders.mjs,
 the R4 checks and the R5 checks. The library test also covers manual edits,
 SVG cleanup, saved bend restoration and reset.
+
+## Figure Studio R7
+
+Book.tsx is shared by Site layer and dense Draw & pick selections. sheetPlan.ts
+keeps station groups together, uses screen membership to assign details, and
+computes their printed extents via frame(). SheetIndex.tsx draws the index
+and footer locators. AOC 4 is an illustrative polygon. The paired default has
+one index and seven details. The table limits are heuristics. Review individual
+pages for conflicts. Per-sheet edits are independent of the saved area set.
+
+Run node checkatlas.mjs and node checkbook.mjs as well as the R4–R6 checks.
+For cached imagery run URLS=1 node checkatlas.mjs, download the URLs from
+/tmp/atlas.urls in order as /tmp/detail0.jpg through /tmp/detail7.jpg, then run
+URLS=1 node checkbook.mjs with Vite on port 3000. FIG_DIR controls PDF output.

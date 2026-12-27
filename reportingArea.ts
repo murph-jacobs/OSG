@@ -86,5 +86,10 @@ export function frame(points: XY[], padding: number, preset: boolean) {
     [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
       .filter((n) => n * unit <= target)
       .at(-1)! * unit;
-  return { xy, url, feet, bar: (feet * 0.3048 * 1650) / width };
+  const corner = (i: number, j: number): XY => [
+    (cx + (i * 825) / scale) / R / rad,
+    Math.atan(Math.sinh((cy + (j * 440) / scale) / R)) / rad,
+  ];
+  const extent = [corner(-1, 1), corner(1, -1)];
+  return { xy, url, extent, feet, bar: (feet * 0.3048 * 1650) / width };
 }

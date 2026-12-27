@@ -23,6 +23,7 @@ export type Entry = {
   config?: Config;
   locks?: Record<string, Positions>;
   bends?: Record<string, Paths>;
+  capacity?: number;
   filtered?: boolean;
   preset?: boolean;
 };
@@ -58,6 +59,17 @@ export const demos: Entry[] = [
       [-70.54235, 41.6355],
       [-70.5436, 41.63639],
       [-70.54615, 41.63645],
+    ],
+  },
+  {
+    name: "AOC 4 · High density",
+    ring: [
+      [-70.5475, 41.6382],
+      [-70.5469, 41.637],
+      [-70.54229, 41.637],
+      [-70.54229, 41.64086],
+      [-70.54306, 41.64147],
+      [-70.54697, 41.64147],
     ],
   },
 ];

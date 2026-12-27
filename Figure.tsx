@@ -1,3 +1,5 @@
+import { type IndexMap, stationName } from "./sheetPlan";
+import { SheetIndex, Locator } from "./SheetIndex";
 import { routeLeaders, type Paths } from "./leaders";
 import { defaults, type Config, type Entry } from "./siteLibrary";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -22,11 +24,7 @@ function group({ sites, screens }: Props, xy: (p: XY) => XY) {
   for (const s of screens) {
     const ll: XY = [s.longitude, s.latitude];
 
-    const name =
-      sites
-        .get(s.site_id)!
-        .name.match(/MA-\w+\s+\d+/)?.[0]
-        .replace(/\s+/g, " ") ?? s.site_id;
+    const name = stationName(s, sites);
     const [x, y] = xy(ll);
     const g =
       groups.get(name) ?? ({ name, points: [], members: [], x, y } as Station);
@@ -53,15 +51,21 @@ export function Figure(
     entry?: Entry;
     save: (data: Entry) => string;
     embedded?: boolean;
+    indexMap?: IndexMap;
+    fit?: XY[];
 
     preset: boolean;
     filtered: boolean;
     settings: { boundary: boolean; labels: boolean; padding: number };
   },
 ) {
-  const { settings, preset, entry, embedded } = props;
+  const { settings, preset, entry, embedded, indexMap } = props;
+  const detail = indexMap && indexMap.detail >= 0;
+  const overview = indexMap?.detail === -1;
   const config = props.initial ?? entry?.config ?? defaults;
-  const [title, titleChange] = useState(entry?.ids ? entry.name : "");
+  const [title, titleChange] = useState(
+    entry?.ids && !detail ? entry.name : "",
+  );
   const [notice, say] = useState("");
   const boundary = props.boundary;
   const showBoundary = settings.boundary && boundary.length > 0;
@@ -70,12 +74,13 @@ export function Figure(
       frame(
         [
           ...boundary,
+          ...(props.fit ?? []),
           ...props.screens.map((s): XY => [s.longitude, s.latitude]),
         ],
         settings.padding,
         preset,
       ),
-    [boundary, props.screens, settings.padding, preset],
+    [boundary, props.screens, settings.padding, preset, props.fit],
   );
   const outline = useMemo(
     () => (showBoundary ? trace(boundary, xy) : []),
@@ -423,11 +428,13 @@ export function Figure(
                 props.save({
                   name: title.trim(),
                   ring: boundary,
+                  capacity: overview ? indexMap.capacity : undefined,
                   ids: props.screens.map((s) => s.interval_id),
                   preset,
                   filtered: props.filtered,
                   config: {
                     ...settings,
+                    labels: overview || labels,
                     dates,
                     depth,
                     analyte,
@@ -451,7 +458,7 @@ export function Figure(
               )
             }
           >
-            Save setup
+            {overview ? "Save area set" : detail ? "Save detail" : "Save setup"}
           </button>
           {notice}
         </div>
@@ -568,6 +575,7 @@ export function Figure(
           {image.startsWith("data:") && (
             <image href={image} x="25" y="25" width="1650" height="880" />
           )}
+          {overview && <SheetIndex index={indexMap} xy={xy} />}
           {showBoundary && (
             <polygon
               points={boundary.map((p) => xy(p).join(",")).join(" ")}
@@ -845,45 +853,65 @@ export function Figure(
             strokeWidth="2"
           />
           <path d="M25 905H1675" stroke="#122a37" strokeWidth="2" />
-          <g fontWeight="bold" fontSize="18">
-            <text x="45" y="938">
-              Legend
-            </text>
-            <text x="350" y="938">
-              Groundwater monitoring
-            </text>
-          </g>
-          <circle
-            cx="56"
-            cy="969"
-            r="8"
-            strokeWidth="3"
-            stroke="#112739"
-            fill="#ffc14c"
-          />
-          <text x="79" y="975">
-            Sampling position
-          </text>
-          {showBoundary && (
+          {detail ? (
             <>
-              <rect
-                x="46"
-                y="994"
-                width="21"
-                height="17"
-                fill="#e4fcf9"
-                stroke="#008d83"
-                strokeDasharray="5 2"
+              <Locator index={indexMap} />
+              <circle
+                cx="334"
+                cy="932"
+                r="8"
+                stroke="#112739"
+                fill="#ffc14c"
                 strokeWidth="2"
               />
-              <text x="79" y="1009">
-                Reporting area
+              <text x="350" y="938" fontWeight="bold">
+                Sampling position · {groups.length} groups on this sheet
+              </text>
+            </>
+          ) : (
+            <>
+              {" "}
+              <g fontWeight="bold" fontSize="18">
+                <text x="45" y="938">
+                  Legend
+                </text>
+                <text x="350" y="938">
+                  Groundwater monitoring
+                </text>
+              </g>
+              <circle
+                cx="56"
+                cy="969"
+                r="8"
+                strokeWidth="3"
+                stroke="#112739"
+                fill="#ffc14c"
+              />
+              <text x="79" y="975">
+                Sampling position
+              </text>
+              {showBoundary && (
+                <>
+                  <rect
+                    x="46"
+                    y="994"
+                    width="21"
+                    height="17"
+                    fill="#e4fcf9"
+                    stroke="#008d83"
+                    strokeDasharray="5 2"
+                    strokeWidth="2"
+                  />
+                  <text x="79" y="1009">
+                    Reporting area
+                  </text>
+                </>
+              )}
+              <text x="45" y="1046">
+                {props.filtered ? "Filtered intervals" : "Demonstration figure"}
               </text>
             </>
           )}
-          <text x="45" y="1046">
-            {props.filtered ? "Filtered intervals" : "Demonstration figure"}
-          </text>
           <text x="350" y="968">
             {!labels
               ? locations + " sampling positions"
@@ -894,7 +922,9 @@ export function Figure(
           </text>
           <text x="350" y="994">
             {!labels
-              ? "Groundwater network"
+              ? overview
+                ? "Numbered frames show detail map extents."
+                : "Groundwater network"
               : dual
                 ? "Bold = detected · < = below limit · — = unavailable"
                 : "Labels show peak detection and year by station group."}
@@ -902,7 +932,9 @@ export function Figure(
           <text x="350" y="1020">
             {labels && dual && depth
               ? "ft bgs = feet below ground"
-              : "Reporting selection only"}
+              : overview
+                ? "Frames may overlap. Each group is listed once."
+                : "Reporting selection only"}
           </text>
           <text x="350" y="1046">
             USGS Cape Cod v1.1 · Imagery © Esri and contributors
@@ -949,23 +981,29 @@ export function Figure(
             </text>
             <text x="1655" y="962" fontSize="22" fontWeight="bold">
               {!labels
-                ? "Groundwater Monitoring Locations"
+                ? overview
+                  ? "Monitoring Network · Sheet Index"
+                  : "Groundwater Monitoring Locations"
                 : dual
                   ? "Nitrate and Chloride in Groundwater"
                   : analyte + " in Groundwater"}
             </text>
             <text x="1655" y="987">
-              {entry?.name ??
-                (preset
-                  ? "Central Monitoring Area"
-                  : "Selected locations")}{" "}
+              {detail && entry
+                ? entry.name.slice(0, -5).slice(0, 19) + entry.name.slice(-5)
+                : (entry?.name ??
+                  (preset
+                    ? "Central Monitoring Area"
+                    : "Selected locations"))}{" "}
               · {labels && year ? year : "1994–2017"}
               {labels && dual && compare ? " + prior dates" : ""}
             </text>
             <text x="1655" y="1011">
-              {entry && !entry.ids
-                ? "Cape Cod · Demo boundary"
-                : "Cape Cod, Massachusetts"}
+              {detail
+                ? "Cape Cod · " + indexMap.total + " groups in set"
+                : entry && !entry.ids
+                  ? "Cape Cod · Demo boundary"
+                  : "Cape Cod, Massachusetts"}
             </text>
             <text
               x="1655"

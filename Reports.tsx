@@ -1,3 +1,5 @@
+import { Book } from "./Book";
+import { clusters } from "./sheetPlan";
 import { SiteLayer } from "./SiteLayer";
 import {
   demos,
@@ -490,6 +492,23 @@ export function Reports(props: Inputs) {
             <p>Finish or cancel drawing to preview.</p>
           ) : !area.selected.length ? (
             <p>Select at least one groundwater location.</p>
+          ) : labels &&
+            clusters(area.selected, sites).length >
+              ((initial?.analyte ?? "Both") === "Both" ? 12 : 15) ? (
+            <Book
+              sites={sites}
+              save={save}
+              areas={[
+                {
+                  name: "Selected area",
+                  ring,
+                  screens: area.selected,
+                  filtered,
+                  ids: [...area.intervals],
+                  config: { ...(initial ?? defaults), ...area.figure },
+                },
+              ]}
+            />
           ) : (
             <Figure
               key={template}
