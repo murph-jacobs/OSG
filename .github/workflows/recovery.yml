@@ -2,6 +2,11 @@ name: SiteLens recovery
 on:
   push:
     branches: ['recovery/r81-reproducible']
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/restore.py
+      - .github/workflows/recovery.yml
   workflow_dispatch:
 permissions:
   contents: read

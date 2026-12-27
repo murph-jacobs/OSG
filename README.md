@@ -6,7 +6,18 @@ For current status, setup and the next development phase, start with [HANDOFF.md
 
 SiteLens is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
 
-**Status:** The Cape Cod 2D and 3D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
+**R8.1** · [Open SiteLens](https://murph-jacobs.github.io/OSG/) · [Run locally](#run-the-cape-cod-map) · [Recovery guide](RECOVERY.md)
+
+Explore Cape Cod groundwater in linked 2D and 3D views. Inspect a screened
+interval, follow a guided investigation, draw a cross section or compare
+nitrate and chloride observations. Analysis includes exploratory IDW plumes
+and interval-level Mann–Kendall trends with Sen’s slope.
+
+Figure Studio turns drawn selections and saved reporting areas into maps
+with paired chemistry tables, movable labels, routed leaders and PDF/SVG
+exports. Batch production includes atlas pages and a QA CSV. R8.1 reports
+sampling coverage separately from layout checks. See [the 24-sheet
+demo](#batch-production-and-qa) and [scientific methods](SCIENTIFIC_METHODS.md).
 
 ## What we want to build
 
@@ -16,20 +27,19 @@ SiteLens is a personal research and development lab for exploring what modern op
 - **Time as a dimension:** Replay actual sampling events, compare historical campaigns, visualize changing concentrations and export scientifically faithful time-lapse sequences.
 - **AI-assisted exploration:** Find relationships and anomalies, suggest useful analyses, explain patterns with traceable evidence, and experiment with cinematic communication of scientific results. AI is an assistant, not a substitute for validated data or scientific judgment.
 
-## Proposed architecture
+## Current architecture
 
-One application, one shared data model, and two complementary rendering engines:
-
-| Component | Initial direction |
+| Component | Role |
 | --- | --- |
-| Application shell | React + TypeScript (proposed) |
-| Surface map and 2D analytics | [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), with [deck.gl](https://deck.gl/) where useful |
-| 3D terrain and subsurface | [CesiumJS](https://cesium.com/platform/cesiumjs/) |
-| Data ingestion and analysis | Reproducible Python or TypeScript scripts; evaluate DuckDB/SQLite and open geospatial formats as needed |
-| Shared application state | Project, selected location, analyte, sampling date, depth, filters, legend and view extent |
-| Future data delivery | GeoJSON for small prototypes; evaluate GeoParquet, PMTiles, COGs and 3D Tiles where they provide a real advantage |
+| React, TypeScript and Vite | Shared selection, filters and application build |
+| MapLibre GL JS and CesiumJS | 2D mapping, terrain and underground exploration |
+| Python, DuckDB and SQL | Offline ingestion and validation of USGS data |
+| JSON, GeoJSON and binary terrain | Six browser assets copied by Vite |
+| jsPDF and svg2pdf.js | Client-side figure and report export |
+| GitHub Pages | Static application published separately from main |
 
-Start with a 2D/3D toggle and add synchronized split views after both renderers work independently. The two engines should consume the same canonical data and selection state, not maintain separate datasets. Use lazy loading to avoid running two graphics-intensive viewers when unnecessary.
+No database service is required. See [architecture](ARCHITECTURE.md)
+for code locations. External imagery and basemaps require network access.
 
 ## Public data starting points
 
@@ -43,39 +53,10 @@ Start with a 2D/3D toggle and add synchronized split views after both renderers 
 
 For above-ground terrain, explore [USGS 3DEP / The National Map](https://www.usgs.gov/3d-elevation-program). Clip elevation products and point clouds to the selected study area and document the source, resolution and vertical datum.
 
-## Experimental roadmap
+## Roadmap
 
-### 01 — One well, end to end
-- [ ] Fetch a small public Cape Cod subset and record provenance.
-- [ ] Normalize stable location, sample and result identifiers with dates, coordinates, depth/screen interval, units, analyte, detection limit and qualifiers.
-- [ ] Plot the actual wells in a clean MapLibre workspace.
-- [ ] Select a well and display its chemistry history.
-- [ ] Toggle to Cesium and display the same selected well at its true underground elevation.
-
-**Success:** The same observation can be traced from the source record to the 2D marker, 3D screen interval and the concentration chart.
-
-### 02 — Site exploration
-- [ ] Add analyte/date/depth filters and documented screening criteria.
-- [ ] Load and visualize clipped terrain, imagery and elevation contours.
-- [ ] Add cross-sections, terrain transparency and synchronized 2D/3D browsing.
-- [ ] Add a well/sample inspector and linked interactive charts.
-
-### 03 — Space and time
-- [ ] Profile repeated sampling coverage by location, screen, analyte and date.
-- [ ] Build a timeline that advances through actual sampling events.
-- [ ] Compare historical campaigns and distinguish measured data from modeled/interpolated data.
-- [ ] Experiment with a defensible 2D plume, followed by 3D concentration volumes, after the data supports it.
-
-### 04 — Tell a story with real data
-- [ ] Create a repeatable camera path from a site overview to an underground cutaway.
-- [ ] Render a short time-lapse with explicit dates, a fixed concentration legend and a clear treatment of missing observations.
-- [ ] Experiment with Astra for analysis, visual storytelling and alternative edits using the same evidence-based scene.
-- [ ] Explore AI-assisted insights and communicate uncertainty, not just the most visually impressive answer.
-
-### 05 — EDD-to-visualization
-- [ ] Import a public native lab EDD and link its original report.
-- [ ] Reconcile identifiers, units, result qualifiers and sample coordinates.
-- [ ] Reuse the same map, well inspector, charts, and reproducible processing pipeline.
+See [ROADMAP.md](ROADMAP.md) for delivered work and future experiments.
+Kriging and PFAS integration are outside the current demo.
 
 ## Scientific and data principles
 
@@ -97,16 +78,23 @@ For above-ground terrain, explore [USGS 3DEP / The National Map](https://www.usg
 
 ## How we will work
 
-This repository is the durable home for the project. Develop in Codex Cloud or clone it on a personal machine. Use small, testable experiments and commit meaningful milestones. Maintain a short record of design decisions and what was learned. Establish the application structure, tooling and run instructions as the first implementation takes shape.
+This repository is the durable home for the project. Develop in Codex Cloud or clone it on a personal machine. Use small, testable experiments and commit meaningful milestones. Maintain a short record of design decisions and what was learned.
 
 The goal is discovery, not a production release deadline. Build something compelling, verify it with real public data, and let each successful experiment inform the next one.
 
 ## Run the Cape Cod map
 
-Build the local exports including the Cesium terrain step following [INGESTION.md](INGESTION.md). With Node
-24.22 and npm installed, run `npm ci && npm run dev` in the repository root.
-Use `npm run build` for the static site. Vite copies the six required
-exports into public/cape at startup. Restart after rebuilding the data.
+Use Git, Python 3.12 and Node 24.22 with npm. From a fresh clone run
+
+```sh
+python3 scripts/restore.py
+npm run dev
+```
+
+The first command retrieves the pinned public dataset, installs locked npm
+dependencies, runs the IDW check and builds for Pages locally. It never
+publishes. See [recovery](RECOVERY.md) for existing workspaces, the separate
+DuckDB rebuild and verification. Restart Vite after changing exports.
 
 Search by USGS ID or site name, or select a marker. Each marker represents
 the highest detected primary result at a coordinate across depths within
