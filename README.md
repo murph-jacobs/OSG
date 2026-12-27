@@ -193,7 +193,7 @@ depth in feet and elevation in meters.
 
 ### Workspace navigation
 
-Choose Map, Filters, Sections, Analysis or Views along the left edge (bottom on
+Choose Map, Filters, Sections, Analysis, Intelligence or Views along the left edge (bottom on
 phones). Select the same tool to collapse it. Use **Focus** or F to
 temporarily hide the panels, / to search and Escape to close a panel.
 The top bar keeps the analyte and year available in all map modes.
@@ -376,6 +376,23 @@ Run `node checkdepth.mjs` and `node checkviews.mjs` against the local dev
 server to compare counts with source intervals and verify camera restoration.
 
 See [the roadmap](ROADMAP.md) for the next development milestones.
+
+## SiteLens Intelligence
+
+Choose **Intelligence → Take me underground** for a seven-chapter nitrate
+tour. Pause or choose a chapter to explore at your own pace. Picking a
+different interval opens its briefing. Use **Resume tour** to return or
+the close button to return to your unchanged workspace. Reduced-motion
+preferences start the tour paused and skip camera animation.
+
+Choose a sampled interval and **Investigate this well** to see its full
+history for the selected analyte. Eight nitrate intervals feature
+prewritten AI-assisted interpretations. Other intervals and chloride
+use calculated summaries. Expand the chart, review the original results
+and compare other depths at the same coordinate. The trend worker uses
+all groundwater intervals across the network. No exploration filters
+apply inside this separate investigation. Dates, slopes and adjusted
+p-values describe the observed period only. No external AI service is used.
 
 ## Trend analysis
 

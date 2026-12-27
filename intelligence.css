@@ -1,0 +1,275 @@
+.investigate,
+.tourStart,
+.intelHead,
+.feature,
+.intelNav,
+.intelRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.investigate {
+  background: #e2f5f1;
+  color: #006961;
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 12px 0;
+  padding: 9px;
+  font-weight: 600;
+}
+.tourStart {
+  background: linear-gradient(120deg, #143547, #006d69);
+  color: white;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 18px 12px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.intelLaunch h3 {
+  font-size: 14px;
+  margin: 22px 0 10px;
+}
+.intelLaunch small {
+  display: block;
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.tourStart small {
+  width: 100%;
+  text-align: left;
+  padding-left: 29px;
+}
+.feature {
+  width: 100%;
+  text-align: left;
+  padding: 12px 0;
+  border-top: 1px solid #dae5e8;
+  font-size: 13px;
+  font-weight: 600;
+}
+.feature span {
+  color: #007c74;
+  font-size: 11px;
+}
+.feature svg,
+.intelHead button {
+  margin-left: auto;
+}
+.feature:hover,
+.intelRow:hover {
+  background: #edf8f6;
+}
+.intelligence[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr clamp(360px, 32vw, 480px);
+  grid-template-rows: 54px minmax(0, 1fr);
+  color: #143547;
+  background: white;
+  overflow: hidden;
+}
+.intelHead {
+  grid-column: 1/-1;
+  font-size: 17px;
+  font-weight: 700;
+  border-bottom: 1px solid #dae5e8;
+  padding: 0 20px;
+}
+.intelHead svg {
+  color: #007c74;
+}
+.intelStage {
+  position: relative;
+  overflow: hidden;
+  background: #142f40;
+}
+#storyEarth {
+  position: absolute;
+  inset: 0;
+}
+.intelStage .orientation {
+  left: 14px;
+  transform: none;
+  justify-content: start;
+}
+.intelStage .orbit {
+  bottom: 70px;
+}
+.intelKey {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #102834ed;
+  color: white;
+  padding: 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.intelKey b {
+  display: inline-block;
+  text-align: center;
+  border-radius: 50%;
+  width: 17px;
+  line-height: 17px;
+  margin-right: 3px;
+}
+.intelSide {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.intelNav {
+  padding: 12px 16px;
+  border-bottom: 1px solid #dae5e8;
+  color: #007c74;
+}
+.intelNav button {
+  padding: 8px;
+  background: #007c74;
+  border-radius: 7px;
+  color: white;
+}
+.intelNav select {
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  padding: 8px;
+  border: 1px solid #d1e0e3;
+  border-radius: 7px;
+}
+.intelBody {
+  padding: 20px 24px;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.intelBody > small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #00716b;
+}
+.intelBody h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+  margin: 9px 0;
+}
+.intelBody p {
+  color: #405864;
+}
+.intelStation {
+  background: #edf7f6;
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+.intelStation small,
+.intelFoot {
+  font-size: 12px;
+}
+.intelBody details {
+  border-top: 1px solid #dae5e8;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.intelBody summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.intelRow {
+  width: 100%;
+  justify-content: space-between;
+  padding: 6px;
+  font-size: 13px;
+}
+@media (max-width: 1050px) {
+  .intelKey {
+    width: 96%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  .intelStage .orbit {
+    bottom: 92px;
+  }
+}
+@media (max-width: 760px) {
+  .intelligence[open] {
+    grid-template-columns: 100%;
+    grid-template-rows: 44px 40dvh minmax(0, 1fr);
+  }
+  .intelStage .orientation {
+    top: 3px;
+    font-size: 10px;
+    max-width: calc(100% - 28px);
+    padding: 4px;
+  }
+  .intelNav {
+    padding: 6px 10px;
+  }
+  .intelBody {
+    padding: 12px 16px;
+  }
+  .intelStage .orbit {
+    bottom: 23px;
+  }
+  .intelStage .orbit button {
+    font-size: 10px;
+    padding: 5px;
+  }
+  .intelKey {
+    display: none;
+  }
+  .rail button {
+    font-size: 9px;
+    min-width: 0;
+    padding-inline: 1px;
+  }
+}
+.intelNav button:hover,
+.tourStart:hover {
+  background: #005b56;
+  color: #fff;
+}
+.intelNav strong + button {
+  margin-left: auto;
+  font-size: 12px;
+}
+.pairLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #006963;
+  font-weight: 600;
+  padding: 9px 0;
+}
+.intelStage .orientation {
+  font-size: 11px;
+}
+.rail button[aria-label="Intelligence"] {
+  letter-spacing: -0.3px;
+}
+@media (max-width: 760px) {
+  .workspace .rail button {
+    font-size: 9px;
+    padding-inline: 1px;
+    min-width: 0;
+    letter-spacing: -0.2px;
+  }
+}

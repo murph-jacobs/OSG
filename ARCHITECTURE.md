@@ -7,6 +7,7 @@ SiteLens is a static React and TypeScript application built with Vite. Python an
 | Data | scripts/build.py, scripts/schema.sql, scripts/checks.sql, scripts/terrain.py | Verify inputs, normalize observations and generate terrain |
 | Packaging | vite.config.js | Copy six processed exports and Cesium resources into public, proxy development tiles |
 | Exploration filters | Filters.tsx, criteria.ts | Query individual samples and intervals, draw areas, store named criteria |
+| Intelligence | Intelligence.tsx, Globe.tsx, TrendChart.tsx | Curated narratives and computed interval summaries in an independent full-network scene, with chapter camera transitions |
 | Workspace | main.tsx | Group coordinates, filter records, synchronize cameras and selection, prepare plume inputs |
 | Exploration | Explore.tsx, Symbology.tsx, Globe.tsx | Filters, symbols, depth exploration and Cesium rendering |
 | Sections | Transect.tsx, sectionData.ts, sectionProfiles.ts, Section.tsx | Draw, project, derive profiles and inspect intervals |

@@ -24,6 +24,7 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  story?: { chapter: number; playing: boolean; loaded: (v: boolean) => void };
   trends?: IntervalSymbols;
   rate: boolean;
   bookmark: import("./Explore").CameraLink;
@@ -191,6 +192,14 @@ function pinInterval(
   });
 }
 export function Globe(p: Props) {
+  const story = useRef(p.story);
+  story.current = p.story;
+  const previousShot = useRef<{
+    center: Engine.Cartesian3;
+    distance: number;
+    heading: number;
+    pitch: number;
+  } | null>(null);
   const followMap = useRef(
     (aim: NonNullable<Props["aim"]>, screen?: Screen, scale?: number) => {},
   );
@@ -659,7 +668,9 @@ export function Globe(p: Props) {
           font: "13px sans-serif",
           showBackground: true,
           pixelOffset: new C.Cartesian2(trend ? 0 : 16, trend ? -42 : -16),
-          horizontalOrigin: trend ? C.HorizontalOrigin.CENTER : C.HorizontalOrigin.LEFT,
+          horizontalOrigin: trend
+            ? C.HorizontalOrigin.CENTER
+            : C.HorizontalOrigin.LEFT,
           id: s,
         });
       if (!visited.has(id)) {
@@ -920,6 +931,7 @@ export function Globe(p: Props) {
       pivot: pack(center),
     });
     const cleanup = () => {
+      if (p.story) previousShot.current = { center, distance, heading, pitch };
       bookmark.capture = undefined;
       stop();
       canvas.removeEventListener("pointerdown", stop);
@@ -1034,6 +1046,46 @@ export function Globe(p: Props) {
       pitch = camera.pitch;
       distance = C.Cartesian3.distance(camera.positionWC, center);
       scene.requestRender();
+    } else if (p.story) {
+      p.story.loaded(true);
+      limit(false);
+      const from = previousShot.current;
+      const angle = 0.45 + Math.max(0, p.story.chapter) * 0.56;
+      const finish = () => {
+        center = home;
+        distance = range;
+        heading = angle;
+        pitch = defaultPitch;
+        draw();
+      };
+      if (
+        !from ||
+        p.story.chapter < 0 ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        finish();
+      else {
+        const span = C.Cartesian3.distance(from.center, home);
+        let last = performance.now(),
+          elapsed = 0;
+        const animate = (now: number) => {
+          if (story.current?.playing) elapsed += now - last;
+          last = now;
+          const t = Math.min(1, elapsed / 3800),
+            u = t * t * (3 - 2 * t);
+          center = C.Cartesian3.lerp(from.center, home, u, new C.Cartesian3());
+          distance =
+            from.distance * (1 - u) +
+            range * u +
+            Math.sin(Math.PI * u) * span * 0.55;
+          heading = from.heading + (angle - from.heading) * u;
+          pitch = from.pitch + (defaultPitch - from.pitch) * u;
+          draw();
+          if (t < 1) frame = requestAnimationFrame(animate);
+        };
+        if (p.story.playing) frame = requestAnimationFrame(animate);
+        else finish();
+      }
     } else draw();
     if (!underground) return cleanup;
     controller.enableInputs = false;
@@ -1080,7 +1132,7 @@ export function Globe(p: Props) {
     // its navigation pivot until an explicit preset, search or reset.
   }, [state, p.focus, p.view, p.view === "Underground" ? p.scale : null]);
   useEffect(() => {
-    if (p.view === "Underground" && target && !p.aim?.spotlight)
+    if (!p.story && p.view === "Underground" && target && !p.aim?.spotlight)
       trackDepth.current(target, p.scale);
   }, [p.selected]);
   useEffect(() => {
@@ -1089,7 +1141,7 @@ export function Globe(p: Props) {
   }, [state, p.aim]);
   return (
     <>
-      <div id="earth" ref={host} />
+      <div id={p.story ? "storyEarth" : "earth"} ref={host} />
       {focused && target && result && (
         <>
           <div className="focusPin" ref={locator} hidden>

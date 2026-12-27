@@ -1,3 +1,5 @@
+import { Intelligence, Launcher, type Investigation } from "./Intelligence";
+import { Sparkles } from "lucide-react";
 import { Filters } from "./Filters";
 import {
   query,
@@ -386,7 +388,15 @@ function App() {
     three = layout !== "2D",
     planar = layout !== "3D";
   const [linked, link] = useState(true);
-  const tools = ["Map", "Filters", "Sections", "Analysis", "Views"] as const;
+  const [investigation, startInvestigation] = useState<Investigation>();
+  const tools = [
+    "Map",
+    "Filters",
+    "Sections",
+    "Analysis",
+    "Intelligence",
+    "Views",
+  ] as const;
   const [trending, setTrending] = useState(false);
   const [tool, setTool] = useState<(typeof tools)[number]>(() => {
     try {
@@ -1585,10 +1595,18 @@ function App() {
         )}
         <nav className="rail" aria-label="Workspace">
           {tools.map((name, i) => {
-            const Icon = [Layers, SlidersHorizontal, Route, Waves, Bookmark][i];
+            const Icon = [
+              Layers,
+              SlidersHorizontal,
+              Route,
+              Waves,
+              Sparkles,
+              Bookmark,
+            ][i];
             return (
               <button
                 key={name}
+                aria-label={name}
                 aria-pressed={panel && tool === name}
                 onClick={() => activate(name)}
               >
@@ -1719,6 +1737,7 @@ function App() {
                   Filters: "Data filters",
                   Sections: "Cross sections",
                   Analysis: "Analysis",
+                  Intelligence: "Intelligence",
                   Views: "Saved views",
                 }[tool]
               }
@@ -2122,6 +2141,14 @@ function App() {
               }}
             />
           </div>
+          {panel && tool === "Intelligence" && (
+            <Launcher
+              selected={selectedScreen}
+              sites={sites}
+              analyte={analyte}
+              start={startInvestigation}
+            />
+          )}
           {panel && tool === "Views" && (
             <div className="toolScroll">
               <Views capture={capture} restore={restoreView} />
@@ -2227,6 +2254,20 @@ function App() {
             </div>
             <h2>{site.name}</h2>
             <small>USGS {id}</small>
+            {selectedScreen && (
+              <button
+                className="investigate"
+                onClick={() =>
+                  startInvestigation({
+                    id: selectedScreen.interval_id,
+                    analyte,
+                  })
+                }
+              >
+                <Sparkles size={15} />
+                Investigate this well
+              </button>
+            )}
             {three && (
               <p>
                 {selectedScreen
@@ -2422,6 +2463,14 @@ function App() {
           · {split ? "MapLibre + CesiumJS" : three ? "CesiumJS" : "MapLibre"}
         </footer>
       </main>
+      {investigation && (
+        <Intelligence
+          start={investigation}
+          screens={screens}
+          sites={sites}
+          close={() => startInvestigation(undefined)}
+        />
+      )}
     </>
   );
 }
