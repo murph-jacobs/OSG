@@ -193,7 +193,7 @@ depth in feet and elevation in meters.
 
 ### Workspace navigation
 
-Choose Map, Filters, Sections, Analysis, Intelligence or Views along the left edge (bottom on
+Choose Map, Filters, Sections, Analysis, Intelligence, Reports or Views along the left edge (bottom on
 phones). Select the same tool to collapse it. Use **Focus** or F to
 temporarily hide the panels, / to search and Escape to close a panel.
 The top bar keeps the analyte and year available in all map modes.
@@ -376,6 +376,20 @@ Run `node checkdepth.mjs` and `node checkviews.mjs` against the local dev
 server to compare counts with source intervals and verify camera restoration.
 
 See [the roadmap](ROADMAP.md) for the next development milestones.
+
+## Figure Studio
+
+Open **Reports → Create map figure** for a SiteLens 17 × 11 inch landscape sheet.
+The fixed central Cape Cod polygon includes groundwater positions at all depths.
+Map filters are excluded. Each label groups positions sharing the USGS station
+prefix and number, and shows the highest detection in 1994–2017 for the
+selected analyte. Ties use the latest date. The polygon is a reporting extent.
+
+Drag a box to lock its placement locally, double-click to release it or choose
+**Auto layout** to reset all positions. Review leaders before exporting. Box
+and symbol collisions block export. Both PDF and SVG embed the Esri World
+Imagery raster and retain vector annotation. Loading the imagery requires
+network access. The scale bar uses Web Mercator ground scale at map center.
 
 ## SiteLens Intelligence
 

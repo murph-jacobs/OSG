@@ -1,0 +1,94 @@
+.reports h3 {
+  margin-top: 0;
+}
+.figureStudio[open] {
+  margin: 0;
+  inset: 0;
+  padding: 0;
+  border: none;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #e6edef;
+  color: #102c3e;
+}
+.figBar,
+.figStatus {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: white;
+  padding: 10px 18px;
+}
+.figBar strong {
+  font-size: 18px;
+  margin-right: auto;
+}
+.figBar button,
+.figStatus button {
+  background: #007c74;
+  color: white;
+  padding: 9px;
+  border-radius: 6px;
+}
+.figBar input {
+  border: 1px solid #d1dddf;
+  width: 92px;
+  padding: 8px;
+  border-radius: 6px;
+}
+.figBar button:disabled {
+  opacity: 0.45;
+}
+.figStatus {
+  font-size: 13px;
+  border-top: 1px solid #dde6eb;
+  padding-block: 7px;
+}
+.figSheet {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+.figSheet svg.plot {
+  display: block;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  min-width: 760px;
+  min-height: 490px;
+  user-select: none;
+}
+.stationBox {
+  cursor: move;
+  touch-action: none;
+}
+@media (max-width: 760px) {
+  .workspace .rail {
+    overflow-x: auto;
+  }
+  .workspace .rail button {
+    min-width: 48px;
+  }
+  .workspace .rail button[aria-label="Intelligence"] {
+    min-width: 59px;
+  }
+}
+.figSheet svg.plot {
+  fill: #102c3e;
+  font-size: 16px;
+}
+.figureStudio .figBar select {
+  width: auto;
+  margin: 0;
+}
+.figBar button:hover,
+.figStatus button:hover {
+  color: white;
+  background: #005d56;
+}

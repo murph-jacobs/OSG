@@ -47,3 +47,5 @@ Open Analysis → Plumes, select nitrate, 2016, elevation 0–5 m NGVD29, All, t
 Phase 6.3 is proposed. Kriging and Mann–Kendall are still pending. Begin with an ordinary kriging comparison inside Plumes. Keep existing IDW available. Decide how to fit a variogram, reject inadequate support or unstable fits, communicate uncertainty and compare identical inputs with a shared scale. Test the solver independently before UI integration. Avoid interpreting smoother contours as greater accuracy.
 
 For the later trend analysis, work at the interval level and decide how to handle censoring, changing reporting limits, ties, uneven sampling and seasonality before assigning trend labels.
+
+Figure Studio uses Figure.tsx for the fixed central reporting polygon. Run node checkfigure.mjs on Vite port 3000. Set SYSTEM_CA=1 for the cloud test browser when Esri requires the system trust store. FIG_DIR overrides the default /tmp export directory.

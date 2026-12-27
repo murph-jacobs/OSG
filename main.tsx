@@ -1,3 +1,5 @@
+import { Reports } from "./Figure";
+import { FileText } from "lucide-react";
 import { Intelligence, Launcher, type Investigation } from "./Intelligence";
 import { Sparkles } from "lucide-react";
 import { Filters } from "./Filters";
@@ -395,6 +397,7 @@ function App() {
     "Sections",
     "Analysis",
     "Intelligence",
+    "Reports",
     "Views",
   ] as const;
   const [trending, setTrending] = useState(false);
@@ -1601,6 +1604,7 @@ function App() {
               Route,
               Waves,
               Sparkles,
+              FileText,
               Bookmark,
             ][i];
             return (
@@ -1738,6 +1742,7 @@ function App() {
                   Sections: "Cross sections",
                   Analysis: "Analysis",
                   Intelligence: "Intelligence",
+                  Reports: "Reports",
                   Views: "Saved views",
                 }[tool]
               }
@@ -2148,6 +2153,9 @@ function App() {
               analyte={analyte}
               start={startInvestigation}
             />
+          )}
+          {panel && tool === "Reports" && (
+            <Reports screens={screens} sites={sites} />
           )}
           {panel && tool === "Views" && (
             <div className="toolScroll">
