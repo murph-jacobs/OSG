@@ -43,7 +43,8 @@ Use a second clean clone at the same source revision. Do this before setup
 in that clone. The published data alone cannot reconstruct the complete
 DuckDB database. The three originals are listed in [the manifest](data/manifest.json).
 Place them unchanged in data/raw or allow the rebuild to request them by
-exact name from ScienceBase. The publisher has previously returned HTTP 403.
+exact name from ScienceBase. Direct requests are checked against the manifest.
+On connection failure the script tries the publisher inventory. The publisher has previously returned HTTP 403.
 Terrain processing also needs remote grids. See [INGESTION.md](INGESTION.md).
 
 ```sh

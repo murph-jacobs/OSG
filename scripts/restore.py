@@ -1,5 +1,9 @@
 """Restore the pinned SiteLens demo or audit a full rebuild. Run from repo root."""
 import argparse
+import hashlib
+from urllib.parse import quote
+from urllib.request import urlopen
+from urllib.error import URLError
 from collections import Counter
 import json
 import os
@@ -67,6 +71,31 @@ def compare(folder):
         raise SystemExit(f"Mismatch in {name}. Inspect before release.")
 
 
+def sources():
+    manifest = json.loads(Path("data/manifest.json").read_text())
+    raw = Path("data/raw")
+    raw.mkdir(exist_ok=True)
+    for entry in manifest["files"]:
+        name = entry["name"]
+        target = raw / name
+        if target.exists():
+            continue  # build.py verifies every input before ingestion
+        item = manifest["source"].rsplit("/", 1)[-1]
+        url = f"https://www.sciencebase.gov/catalog/file/get/{item}?name={quote(name)}"
+        print("Requesting", name, flush=True)
+        try:
+            with urlopen(url, timeout=35) as response:
+                data = response.read(entry["bytes"] + 1)
+        except (TimeoutError, URLError) as exc:
+            print("Direct download unavailable, trying catalog:", exc, flush=True)
+            run(sys.executable, "scripts/release.py", *[e["name"] for e in manifest["files"]])
+            return
+        if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            raise SystemExit(f"Unexpected publisher bytes for {name}. Review before importing.")
+        with target.open("xb") as stream:
+            stream.write(data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["setup", "check", "verify", "rebuild"],
@@ -86,9 +115,7 @@ def main():
         reference = Path(tmp) / "reference"
         snapshot(reference)
         if mode == "rebuild":
-            names = [e["name"] for e in json.loads(Path("data/manifest.json").read_text())["files"]]
-            if any(not (Path("data/raw") / name).is_file() for name in names):
-                run(sys.executable, "scripts/release.py", *names)
+            sources()
             run(sys.executable, "scripts/build.py")
             run(sys.executable, "scripts/terrain.py")
         if mode == "setup" and not DEST.exists():

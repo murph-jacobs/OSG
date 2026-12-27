@@ -1,7 +1,5 @@
 name: SiteLens recovery
 on:
-  push:
-    branches: ['recovery/r81-reproducible']
   pull_request:
     branches: [main]
     paths:
@@ -29,21 +27,6 @@ jobs:
           echo broken > data/processed/terrain.bin
           if python scripts/restore.py setup; then exit 1; fi
           grep -qx broken data/processed/terrain.bin
-  inventory:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    steps:
-      - uses: actions/checkout@v6
-      - run: python scripts/release.py
-      - name: Inspect public storage metadata
-        run: |
-          python - <<'PY'
-          from scripts.release import ITEM, urlopen, json
-          with urlopen(ITEM, timeout=60) as response:
-              files = json.load(response)["files"]
-          for item in files:
-              print(item["name"], list(item), item.get("cloud", {}).get("uri"))
-          PY
   sources:
     runs-on: ubuntu-latest
     timeout-minutes: 20
