@@ -1,0 +1,36 @@
+name: SiteLens recovery
+on:
+  push:
+    branches: ['recovery/r81-reproducible']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/restore.py
+      - run: python scripts/restore.py verify
+      - name: Check that a damaged export is rejected and preserved
+        run: |
+          echo broken > data/processed/terrain.bin
+          if python scripts/restore.py setup; then exit 1; fi
+          grep -qx broken data/processed/terrain.bin
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/restore.py rebuild
