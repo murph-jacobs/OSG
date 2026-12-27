@@ -8,38 +8,7 @@ import {
   ScaleControl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { position } from "./core.mjs";
-
-const el = (id) => document.getElementById(id);
-const palette = {
-  Above: "#cb334c",
-  Unresolved: "#9a5700",
-  "At or below": "#007a76",
-  "Non-detect": "#63778c",
-  "No result": "#a2a9b1",
-  "≥100 ng/L": "#b52154",
-  "10–<100": "#c85418",
-  "1–<10": "#007871",
-  "<1 detected": "#424ba9",
-};
-// Highest detected concentration first when no criterion applies.
-const priority = [
-  "Above",
-  "Unresolved",
-  "At or below",
-  "≥100 ng/L",
-  "10–<100",
-  "1–<10",
-  "<1 detected",
-  "Non-detect",
-  "No result",
-];
-function observed([value, remark]) {
-  if (remark === "<") return "Non-detect";
-  if (+value >= 100) return "≥100 ng/L";
-  if (+value >= 10) return "10–<100";
-  return +value >= 1 ? "1–<10" : "<1 detected";
-}
+import {category,colors} from "./model.mjs";
 const styles = [
   [
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -73,91 +42,42 @@ function style(index) {
     ],
   };
 }
-export function createMap(select) {
-  let map;
-  try {
-    map = new GLMap({
-      container: "map",
-      style: style(0),
-      center: [-70.48, 41.65],
-      zoom: 10,
-      dragRotate: false,
-    });
-  } catch {
-    el("map").textContent =
-      "Map unavailable. Enable WebGL to explore locations.";
-    return () => {};
-  }
-  map.addControl(new NavigationControl({ showCompass: false }));
-  map.addControl(new ScaleControl({ unit: "imperial" }));
-  map.on("error", (e) => {
-    if (e.sourceId === "tiles")
-      el("tileStatus").textContent = "Some basemap tiles could not load.";
-  });
-  let layer = 0,
-    markers = [],
-    bounds;
-  el("base").onclick = () => {
-    layer = 1 - layer;
-    el("tileStatus").textContent = "";
-    map.setStyle(style(layer), { diff: false });
-    el("base").textContent = layer ? "Satellite" : "Street map";
-  };
-  function fit() {
-    if (bounds)
-      map.fitBounds(bounds, { padding: 45, maxZoom: 18, duration: 0 });
-  }
-  el("fit").onclick = fit;
-  return (rows, compound, refit, active) => {
-    markers.forEach((m) => m.remove());
-    markers = [];
-    const groups = new Map();
-    for (const { sample, status } of rows) {
-      const coords = position(sample);
-      if (!coords) continue;
-      const key = coords.join(",");
-      const value = sample.results[compound];
-      const label = status === "No comparison" ? observed(value) : status;
-      const group = groups.get(key) ?? { coords, key, label, samples: [] };
-      group.samples.push(sample);
-      if (priority.indexOf(label) < priority.indexOf(group.label))
-        group.label = label;
-      groups.set(key, group);
-    }
-    const points = [...groups.values()].sort(
-      (a, b) => priority.indexOf(b.label) - priority.indexOf(a.label),
-    );
-    const xs = points.map((g) => g.coords[0]),
-      ys = points.map((g) => g.coords[1]);
-    bounds = points.length
-      ? [
-          [Math.min(...xs), Math.min(...ys)],
-          [Math.max(...xs), Math.max(...ys)],
-        ]
-      : null;
-    if (refit) fit();
-    for (const g of points) {
-      const button = document.createElement("button");
-      button.className = "well" + (active === g.key ? " chosen" : "");
-      button.style.background = palette[g.label];
-      button.title =
-        g.samples[0].name + " · " + g.samples.length + " samples · " + g.label;
-      button.setAttribute("aria-label", button.title);
-      button.onclick = () => select(g.key);
-      const marker = new Marker({ element: button })
-        .setLngLat(g.coords)
-        .addTo(map);
-      markers.push(marker);
-    }
-    el("legend").replaceChildren();
-    for (const label of priority) {
-      const n = points.filter((g) => g.label === label).length;
-      if (!n) continue;
-      const span = document.createElement("span");
-      span.style.setProperty("--ink", palette[label]);
-      span.textContent = label + " " + n;
-      el("legend").append(span);
-    }
-    el("locations").textContent = points.length + " locations";
-  };
+
+export function planar(host,change,select,initial){
+ const map=new GLMap({container:host,style:style(0),center:initial.xy,zoom:initial.zoom,dragRotate:false,pitchWithRotate:false,touchPitch:false});
+ map.touchZoomRotate.disableRotation();
+ map.addControl(new NavigationControl({showCompass:false})).addControl(new ScaleControl({unit:"imperial"}));
+ let marks=[],last,layer=0;
+ function sync(e){
+  if(e.shared)return;
+  const {lng,lat}=map.getCenter();
+  change({xy:[lng,lat],zoom:map.getZoom()});
+ }
+ map.on("moveend",sync);
+ const resize=new ResizeObserver(()=>map.resize({shared:true}));
+ resize.observe(host);
+ return {
+  update(v){
+   if(layer!==v.layer){layer=v.layer;map.setStyle(style(layer),{diff:false})}
+   const c=map.getCenter();
+   if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
+     map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
+   if(last&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
+   last=v;
+   marks.forEach(m=>m.remove());
+   marks=v.groups.map(g=>{
+    const label=category(g,v.mode);
+    const button=document.createElement("button");
+    button.className="pfMark"+(v.key===g.key?" picked":"");
+    button.style.background=colors[label];
+    button.style.zIndex=v.key===g.key?"20":String(g.above.length);
+    button.textContent=v.mode==="Status"&&g.above.length?String(g.above.length):"";
+    button.title=g.rows[0].name+" · "+label+" · "+g.rows.length+" samples";
+    button.setAttribute("aria-label",button.title);
+    button.onclick=()=>select(g);
+    return new Marker({element:button}).setLngLat(g.xy).addTo(map);
+   });
+  },
+  destroy(){resize.disconnect();map.remove()}
+ };
 }

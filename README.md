@@ -8,10 +8,9 @@ SiteLens is a personal research and development lab for exploring what modern op
 
 **PFAS explorer** · [Open the map](https://murph-jacobs.github.io/OSG/pfas/) or
 choose PFAS from the Cape Cod dataset selector. Explore 921 field samples,
-50 compounds and 13 EPA screening comparisons. Choose an EPA tapwater
-table and enable groundwater comparison to map above-level results and
-unresolved non-detects. Select a point, then a sample name to inspect depths,
-qualifiers and laboratory limits. [Sources and packaging](PFAS.md).
+50 compounds and 13 EPA screening comparisons. Groundwater opens on a conservative EPA HQ 0.1
+comparison. Select Analysis to review the criteria. Use Map → Explore 15
+depths for a linked example or select a point to open its inspector. [Sources and packaging](PFAS.md).
 
 **Status:** The Cape Cod 2D and 3D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
 

@@ -1,3 +1,4 @@
+import {DatasetIdentity} from "./DatasetIdentity";
 import { Reports, useSelection } from "./Reports";
 import { FileText } from "lucide-react";
 import { Intelligence, Launcher, type Investigation } from "./Intelligence";
@@ -1412,24 +1413,7 @@ function App() {
   return (
     <>
       <header>
-        <b className="brand">
-          <Layers size={31} />
-          <span>
-            Site<em>Lens</em>
-          </span>
-        </b>
-        <select
-          aria-label="Cape Cod dataset"
-          style={{ maxWidth: "min(26vw, 212px)", minWidth: 0 }}
-          value="cape"
-          onChange={(event) => {
-            if (event.target.value === "pfas")
-              window.location.assign(import.meta.env.BASE_URL + "pfas/");
-          }}
-        >
-          <option value="cape">Cape Cod · Nitrate / Chloride</option>
-          <option value="pfas">Cape Cod · PFAS</option>
-        </select>
+        <DatasetIdentity />
         <div className="tabs modes">
           {["2D", "3D", "Split"].map((v) => (
             <button

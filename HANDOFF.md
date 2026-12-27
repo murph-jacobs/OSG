@@ -136,3 +136,10 @@ See [PFAS.md](PFAS.md) for packaging and local tests. Before building
 for Pages restore both cape/ and pfas/samples.json from gh-pages or
 regenerate from original sources. EPA only, November 2024 RSL snapshot.
 Do not run GitHub Actions or open PRs without explicit approval.
+
+## Unified PFAS branch
+
+P2.1–P3.3 work is isolated on feature/pfas-unified-depth. Read PFAS.md.
+Real-data aggregation checks passed in JavaScript. Before merging verify
+the build, node checkpfas-ui.mjs, the legacy app, narrow layouts and
+Cesium picks in the browser. Do not run cloud CI. Preserve gh-pages:pfas/samples.json.

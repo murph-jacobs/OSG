@@ -1,0 +1,200 @@
+import React,{useEffect,useState,useMemo,useRef} from "react";
+import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,MapPin} from "lucide-react";
+import {DatasetIdentity} from "../DatasetIdentity";
+import {validate,ingest,criteria,position} from "./core.mjs";
+import {locations,underground,category,levels,colors,depthOf} from "./model.mjs";
+import {planar} from "./map.mjs";
+import {depthScene} from "./depth.mjs";
+import {Analysis,Inspector} from "./Inspector.jsx";
+
+const defaults={medium:"GW",search:"",year:"",min:"",max:"",compound:"",mode:"Status",filter:"",rule:criteria[0]};
+const home={xy:[-70.48,41.66],zoom:10};
+function extent(groups){
+ if(!groups.length)return home;
+ const xs=groups.map(g=>g.xy[0]),ys=groups.map(g=>g.xy[1]);
+ const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
+ return {xy:[Math.min(...xs)+dx/2,Math.min(...ys)+dy/2],
+  zoom:Math.min(17.5,Math.log2(160/Math.max(dx,dy*1.4,.0001)))};
+}
+
+function View({deep,view,change,select}){
+ const host=useRef(null), instance=useRef(null), latest=useRef({view,change,select});
+ latest.current={view,change,select};
+ const [error,setError]=useState(false);
+ useEffect(()=>{
+  let stopped=false;
+  const update=x=>latest.current.change(x);
+  const pick=(...args)=>latest.current.select(...args);
+  async function start(){
+   const api=deep?await depthScene(host.current,update,pick):planar(host.current,update,pick,latest.current.view);
+   if(stopped){api?.destroy();return}
+   instance.current=api;
+   api.update(latest.current.view);
+  }
+  start().catch(()=>{if(!stopped)setError(true)});
+  return ()=>{stopped=true;instance.current?.destroy();instance.current=null};
+ },[deep]);
+ useEffect(()=>{instance.current?.update(view)},[view]);
+ return <div className="pfPane">
+  <div ref={host} className="pfHost" aria-label={deep?"Underground sample depths":"PFAS map"}/>
+  {error?<span className="pfBadge">View unavailable · check WebGL</span>:
+   <span className="pfBadge">{deep?"3D · "+view.scale+"× depth · drag to orbit":"2D · "+view.groups.length+" locations"}</span>}
+  {deep&&<>
+    {!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
+    <div className="pfZoom">
+     <button aria-label="Zoom out" onClick={()=>change({zoom:view.zoom-.5})}>−</button>
+     <button aria-label="Zoom in" onClick={()=>change({zoom:view.zoom+.5})}>+</button>
+    </div>
+  </>}
+ </div>;
+}
+
+function Explorer({data,upload,error}){
+ const [options,set]=useState(defaults);
+ const [layout,display]=useState("2D"), [camera,move]=useState(home);
+ const [panel,open]=useState(""), [sample,pick]=useState(null);
+ const [scale,exaggerate]=useState(3),[layer,base]=useState(0);
+ const [legend,expand]=useState(innerWidth>760);
+ const {rule,compound,mode,medium,filter,min,max,search,year}=options;
+ const water=medium==="GW";
+ const supported=water&&(!compound||Object.hasOwn(rule.limits,compound));
+ const all=useMemo(()=>locations(data.samples,options),[data,options]);
+ const groups=useMemo(()=>all.filter(g=>!filter||category(g,mode)===filter),[all,filter,mode]);
+ const points=useMemo(()=>underground(groups,compound,rule),[groups,compound,rule]);
+ const selected=groups.find(g=>g.rows.includes(sample));
+ const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
+ const view={...camera,layer,scale,groups,points,mode,sample,key:selected?.key};
+ const fit=()=>move(extent(groups));
+ useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17});else fit()},[groups]);
+ function change(input){
+  move(prev=>({...prev,...input,zoom:Math.max(7,Math.min(20,input.zoom??prev.zoom))}));
+ }
+ function select(g,s){
+  const target=s??(layout==="2D"?g.rows[0]:g.rows.find(r=>depthOf(r)!==null)??g.rows[0]);
+  pick(target);open("");
+  change({xy:g.xy,zoom:Math.max(camera.zoom,17)});
+ }
+ function update(patch){
+  const next={...options,filter:"",...patch};
+  if(next.medium!=="GW"){
+   display("2D");next.min=next.max="";
+  }
+  const can=next.medium==="GW"&&(!next.compound||Object.hasOwn(next.rule.limits,next.compound));
+  if(!can){next.mode="Concentration";next.compound||="PFOS"}
+  else if(!next.compound&&next.mode==="Concentration")next.mode="Status";
+  else if(!supported&&can&&patch.mode===undefined)next.mode="Status";
+
+  set(next);
+ }
+ function show(v){
+  if(v!=="2D")expand(false);
+  display(v);
+  if(v!=="2D"&&selected&&depthOf(sample)===null)pick(selected.rows.find(s=>depthOf(s)!==null)??sample);
+ }
+ function demo(){
+  const scenario={...defaults,search:"MA-MIW 211-M01",year:"2022"};
+  const target=locations(data.samples,scenario)[0];
+  if(!target)return;
+  set(scenario);
+  display("Split");
+  expand(false);
+  select(target,target.rows.find(r=>r.depth==="76.32")??target.rows[0]);
+ }
+ const controls=[["Map",Layers],["Filters",SlidersHorizontal],["Analysis",Waves],["Sites",MapPin]];
+ const years=[...new Set(data.samples.map(s=>s.date.slice(0,4)))].sort();
+ const changed=search||min||max||year||filter||!water||compound||rule!==criteria[0]||mode!=="Status";
+ return <>
+  <header className="pfHeader">
+   <DatasetIdentity pfas/>
+   <div className="tabs modes">{["2D","3D","Split"].map(v=><button key={v} className={layout===v?"active":""}
+    disabled={!water&&v!=="2D"} title={!water?"Depth views require groundwater":v}
+    onClick={()=>show(v)}>{v}</button>)}</div>
+   <div className="search"><Search/><input type="search" aria-label="Find site" placeholder="Search site name or ID" value={search} onChange={e=>update({search:e.target.value})}
+    onKeyDown={e=>{if(e.key==="Enter"&&groups.length)select(groups[0])}}/></div>
+  </header>
+  <main className={"workspace pfWorkspace"+(panel?" hasPanel":"")+(selected?" inspecting":"")}>
+   <div className="syncbar">
+    <select aria-label="Medium" value={medium} onChange={e=>update({medium:e.target.value})}><option value="GW">Groundwater</option><option value="RV">River</option><option value="LK">Lake</option></select>
+    <select aria-label="Compound" value={compound} onChange={e=>update({compound:e.target.value})}>
+     {water&&<option value="">All screened · 13</option>}
+     {[...data.compounds].sort().map(n=><option key={n}>{n}</option>)}
+    </select>
+    <select aria-label="Year" value={year} onChange={e=>update({year:e.target.value})}>
+     <option value="">All years</option>{years.map(y=><option key={y}>{y}</option>)}
+    </select>
+    <select aria-label="Map meaning" value={mode} onChange={e=>update({mode:e.target.value,compound:e.target.value==="Concentration"&&!compound?"PFOS":compound})}>
+     {supported&&<><option value="Status">Screening status</option><option value="Magnitude">Exceedance magnitude</option></>}
+     <option>Concentration</option>
+    </select>
+    <button className="chip" onClick={()=>{pick(null);open("Analysis")}}>{supported?"EPA · HQ "+rule.hq+(compound?" · "+rule.limits[compound]+" ng/L":""):"No applicable RSL"}</button>
+    {(min||max)&&<button className="chip" onClick={()=>update({min:"",max:""})}>{min||0}–{max||"∞"} ft ×</button>}
+    {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
+    {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
+    {layout!=="2D"&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 ft</small>}
+   </div>
+   <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
+    <button key={name} aria-pressed={panel===name} onClick={()=>{open(panel===name?"":name);pick(null)}}><Icon/>{name}</button>)}</nav>
+   {panel&&<aside className="toolPanel">
+    <div className="panelHead">{panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
+    <div className="toolScroll">
+     {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
+     {panel==="Map"&&<>
+      <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><h3>Basemap</h3>
+      <select aria-label="Basemap" value={layer} onChange={e=>base(+e.target.value)}><option value="0">Satellite</option><option value="1">Street map</option></select>
+      {water&&<><h3>Depth exaggeration</h3><select aria-label="Depth exaggeration" value={scale} onChange={e=>exaggerate(+e.target.value)}>{[1,3,5,10,20].map(n=><option key={n} value={n}>{n}×</option>)}</select>
+       <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Drag to orbit.</p></>}
+      <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
+      <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}
+     </>}
+     {panel==="Filters"&&<>
+      <h3>Filter locations</h3>
+      <select aria-label="Location category" value={filter} onChange={e=>update({filter:e.target.value})}><option value="">All locations</option>{levels(mode).map(x=><option key={x}>{x}</option>)}</select>
+      {water&&<><h3>Feet below land</h3>
+       {["min","max"].map(k=><label key={k}>{k==="min"?"From":"To"}<input type="number" min="0" step="any" value={options[k]} onChange={e=>update({[k]:e.target.value})}/></label>)}
+       <p>{min&&max&&+min>+max?"From must not exceed To.":"A depth range excludes samples without measured depth."}</p></>}
+      <button className="pfAction" onClick={()=>set(defaults)}>Reset filters and screening</button>
+     </>}
+     {panel==="Sites"&&<><h3>{groups.length} locations</h3>
+      {groups.map(g=><button className="pfSite" key={g.key} onClick={()=>select(g)}>
+       <i style={{background:colors[category(g,mode)]}}/><span>{g.rows[0].name}<small>{g.rows.length} samples · {category(g,mode)}</small></span></button>)}</>}
+    </div></aside>}
+   <div className={"pfViews "+(layout==="Split"?"pair":"")}>
+    {layout!=="3D"&&<View key="flat" deep={false} view={view} change={change} select={select}/>}
+    {layout!=="2D"&&<View key="deep" deep view={view} change={change} select={select}/>}
+    <button className="pfFit" onClick={fit} aria-label="Fit visible locations"><LocateFixed/></button>
+    {!groups.length&&<div className="pfEmpty">No matching locations</div>}
+    <div className="pfLegend">
+     <button onClick={()=>expand(!legend)} aria-expanded={legend}>{mode==="Status"?"EPA screening":mode==="Magnitude"?"Highest ratio":"Peak · ng/L"} {legend?"−":"+"}</button>
+     {legend&&<>
+      {levels(mode).map(label=><button key={label} aria-pressed={label===filter} onClick={()=>update({filter:filter===label?"":label})}>
+       <i style={{background:colors[label]}}/>{label}<b>{all.filter(g=>category(g,mode)===label).length}</b>
+      </button>)}
+      <small>{mode==="Status"?"Red = above. Number = distinct compounds above in 2D. Orange = limit too high.":mode==="Magnitude"?"Result ÷ EPA level, not risk.":"Highest detection per point."} Counts include all matching locations, even those without depth.</small>
+     </>}
+    </div>
+   </div>
+   {selected&&<Inspector key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
+    compounds={data.compounds} close={()=>pick(null)} focus={()=>select(selected,sample)} onPick={pick}/>}
+  </main>
+ </>;
+}
+
+export default function Workspace(){
+ const [data,set]=useState(null),[error,fail]=useState("");
+ const version=useRef(0);
+ useEffect(()=>{
+  const token=version.current;
+  fetch(import.meta.env.BASE_URL+"pfas/samples.json").then(r=>r.json()).then(validate)
+   .then(d=>{if(version.current===token)set(d)})
+   .catch(()=>{if(version.current===token)fail("Choose the USGS Cape Cod PFAS v2.0 CSV to load samples.")});
+ },[]);
+ async function upload(e){
+  const file=e.target.files?.[0];if(!file)return;
+  const token=++version.current;
+  try{const payload=ingest(await file.text());if(token===version.current){set(payload);fail("")}}
+  catch(err){if(token===version.current)fail(err.message)}
+ }
+ if(!data)return <><header><DatasetIdentity pfas/></header><div className="toolScroll">
+  {error?<><p>{error}</p><input type="file" accept=".csv" onChange={upload}/></>:"Loading Cape Cod PFAS…"}</div></>;
+ return <Explorer data={data} upload={upload} error={error}/>;
+}
