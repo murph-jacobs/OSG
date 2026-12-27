@@ -8,3 +8,4 @@ node_modules/
 dist/
 public/cape/
 public/cesium/
+public/pfas/samples.json

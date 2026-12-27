@@ -129,3 +129,7 @@ PDF and CSV destination. Re-run R4–R7 checks and npm run build:pages. The
 default and 24 Review with the explicit completeness check enabled.
 Verify that changing location display preserves coverage and that sheets
 without results require review. Do not commit generated packages.
+
+## PFAS branch · P1 and P1.5
+
+See [PFAS.md](PFAS.md) for packaging, test cases and pre-release checks. Historical thresholds only. No Pages deployment yet.
