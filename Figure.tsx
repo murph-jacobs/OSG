@@ -3,16 +3,9 @@ import type { Screen } from "./Globe";
 import { inside, type XY } from "./plume";
 import "./figure.css";
 
-type Site = {
-  name: string;
-  rows: {
-    interval_id: string | null;
-    analyte_id: string;
-    concentration: number | null;
-    sampled: string;
-    reported: string;
-  }[];
-};
+import { arrange, type Positions } from "./tableLayout";
+import { selectSample, type Reading } from "./sampleTable";
+type Site = { name: string; rows: Reading[] };
 type Props = { sites: Map<string, Site>; screens: Screen[] };
 const boundary: XY[] = [
   [-70.54175, 41.63522],
@@ -70,13 +63,6 @@ function group({ sites, screens }: Props) {
   }
   return [...groups.values()].sort((a, b) => a.y - b.y);
 }
-const W = 200,
-  H = 68;
-type Positions = Record<string, XY>;
-const overlap = ([x, y]: XY, [a, b]: XY) =>
-  Math.abs(x - a) < W + 6 && Math.abs(y - b) < H + 6;
-const covers = ([x, y]: XY, [a, b]: XY) =>
-  a > x - 12 && a < x + W + 12 && b > y - 12 && b < y + H + 12;
 // Sample boundary segments more closely than the symbol clearance.
 const outline = boundary.map(xy).flatMap(([x, y], i, points) => {
   const [a, b] = points[(i + 1) % points.length];
@@ -86,62 +72,56 @@ const outline = boundary.map(xy).flatMap(([x, y], i, points) => {
     y + ((b - y) * j) / n,
   ]);
 });
-function layout(stations: Station[], locked: Positions) {
-  const positions = { ...locked };
-  for (const s of stations) {
-    if (positions[s.name]) continue;
-    const candidates: XY[] = [];
-    for (const distance of [1, 1.5, 2, 3, 4]) {
-      for (let i = 0; i < 16; i++) {
-        const angle = (i * Math.PI) / 8;
-        candidates.push([
-          s.x - W / 2 + (W / 2 + 52) * distance * Math.cos(angle),
-          s.y - H / 2 + (H / 2 + 46) * distance * Math.sin(angle),
-        ]);
-      }
-    }
-    for (let y = 42; y < 890 - H; y += H + 10)
-      for (const x of [45, 1655 - W]) candidates.push([x, y]);
-    positions[s.name] = candidates.find(
-      (p) =>
-        p[0] > 35 &&
-        p[0] < 1665 - W &&
-        p[1] > 35 &&
-        p[1] < 895 - H &&
-        !outline.some((q) => covers(p, q)) &&
-        !Object.values(positions).some((q) => overlap(q, p)) &&
-        !stations.some((t) => t.points.some((q) => covers(p, q))),
-    ) ?? [45, 45];
-  }
-  return positions;
-}
-const key = "sitelens.figure.564.v1";
+const baseKey = "sitelens.figure.564.v1";
 export function Reports(props: Props) {
-  const stations = useMemo(() => group(props), [props.sites, props.screens]);
+  const groups = useMemo(() => group(props), [props.sites, props.screens]);
   const dialog = useRef<HTMLDialogElement>(null),
     svg = useRef<SVGSVGElement>(null);
   const [opened, open] = useState(false),
     [image, setImage] = useState(""),
     [retry, reload] = useState(0),
-    [analyte, choose] = useState("Nitrate"),
+    [analyte, choose] = useState("Both"),
+    [year, setYear] = useState(""),
+    [deep, setDeep] = useState(false),
+    [compare, setCompare] = useState(false),
+    [shade, setShade] = useState(true),
     [number, numbering] = useState("2-3"),
     [busy, work] = useState(false),
     [message, warn] = useState("");
-  const [locked, lock] = useState<Positions>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(key) ?? "{}");
-    } catch {
-      return {};
-    }
-  });
-  const drag = useRef<{ name: string; dx: number; dy: number } | null>(null);
-  const positions = useMemo(() => layout(stations, locked), [stations, locked]);
-  const issues = stations.filter((s, i) =>
-    stations.some(
-      (t, j) =>
-        (i < j && overlap(positions[s.name], positions[t.name])) ||
-        t.points.some((p) => covers(positions[s.name], p)),
+  const dual = analyte === "Both",
+    W = dual ? (compare ? 300 : 222) : 200,
+    H = dual ? 124 : 68;
+  const stations = useMemo(
+    () =>
+      groups.map((s) => {
+        const sample = dual
+          ? selectSample(s.members, props.sites, year, deep)
+          : undefined;
+        const [x, y] = sample
+          ? xy([sample.screen.longitude, sample.screen.latitude])
+          : [s.x, s.y];
+        return { ...s, x, y, sample };
+      }),
+    [groups, props.sites, dual, year, deep],
+  );
+  const key = dual ? baseKey + ".table." + W : baseKey;
+  const [layouts, setLayouts] = useState<Record<string, Positions>>(() =>
+    Object.fromEntries(
+      [baseKey, baseKey + ".table.222", baseKey + ".table.300"].map((k) => {
+        try {
+          return [k, JSON.parse(localStorage.getItem(k) ?? "{}")];
+        } catch {
+          return [k, {}];
+        }
+      }),
     ),
+  );
+  const locked = layouts[key];
+  const lock = (p: Positions) => setLayouts((old) => ({ ...old, [key]: p }));
+  const drag = useRef<{ name: string; dx: number; dy: number } | null>(null);
+  const { positions, issues, crossings } = useMemo(
+    () => arrange(stations, locked, W, H, outline),
+    [stations, locked, W, H],
   );
   const count = stations.reduce((n, s) => n + s.members.length, 0),
     locations = stations.reduce((n, s) => n + s.points.length, 0);
@@ -257,9 +237,48 @@ export function Reports(props: Props) {
                 value={analyte}
                 onChange={(e) => choose(e.target.value)}
               >
-                <option>Nitrate</option>
-                <option>Chloride</option>
+                <option value="Both">Nitrate + Chloride</option>
+                <option value="Nitrate">Nitrate peak</option>
+                <option value="Chloride">Chloride peak</option>
               </select>
+              {dual && (
+                <>
+                  <select
+                    aria-label="Sampling period"
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                  >
+                    <option value="">Latest per station</option>
+                    {Array.from({ length: 24 }, (_, i) => 2017 - i).map((y) => (
+                      <option key={y}>{y}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Depth on latest date"
+                    value={deep ? "deep" : "shallow"}
+                    onChange={(e) => setDeep(e.target.value === "deep")}
+                  >
+                    <option value="shallow">Shallowest sampled</option>
+                    <option value="deep">Deepest sampled</option>
+                  </select>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={compare}
+                      onChange={(e) => setCompare(e.target.checked)}
+                    />{" "}
+                    Previous date
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={shade}
+                      onChange={(e) => setShade(e.target.checked)}
+                    />{" "}
+                    Shading
+                  </label>
+                </>
+              )}
               <button onClick={() => update({})}>Auto layout</button>
               {["SVG", "PDF"].map((t) => (
                 <button
@@ -294,8 +313,11 @@ export function Reports(props: Props) {
                 stations.length + " labels · No box or symbol overlaps"
               )}{" "}
               · Drag to lock · Double-click to release ·{" "}
-              {Object.keys(locked).length} locked · Review leader lines before
-              export. {message}
+              {Object.keys(locked).length} locked · {crossings} leader
+              conflicts.{" "}
+              {dual &&
+                "Depth shown for the selected sample. Previous date uses the same interval."}{" "}
+              {message}
             </div>
             <div className="figSheet">
               <svg
@@ -412,21 +434,125 @@ export function Reports(props: Props) {
                         stroke="#112c3d"
                         strokeWidth="2"
                       />
-                      <rect width="6" height={H} fill="#007d78" />
-                      <text x="16" y="26" fontSize="19" fontWeight="bold">
-                        {s.name}
-                      </text>
-                      <text x="16" y="51">
-                        {best ? best.reported + " µmol/L" : " "}
-                        {!best
-                          ? samples.length
-                            ? "Below limit only"
-                            : "No result"
-                          : ""}
-                      </text>
-                      <text textAnchor="end" x="188" y="51">
-                        {best?.sampled.slice(0, 4)}
-                      </text>
+                      {dual ? (
+                        <g className="analytical">
+                          <rect
+                            x="1"
+                            y="1"
+                            width={W - 2}
+                            height="43"
+                            fill="#f2f8f8"
+                          />
+                          <text
+                            x={W / 2}
+                            y="19"
+                            fontWeight="bold"
+                            textAnchor="middle"
+                            fontSize={W === 222 ? 14 : 17}
+                          >
+                            {s.sample
+                              ? props.sites
+                                  .get(s.sample.screen.site_id)!
+                                  .name.split(" (")[0]
+                                  .replace(/\s+/g, " ")
+                              : s.name}
+                          </text>
+                          <text
+                            x={W / 2}
+                            y="38"
+                            textAnchor="middle"
+                            fontSize="15"
+                          >
+                            {s.sample
+                              ? s.sample.screen.top_ft +
+                                "–" +
+                                s.sample.screen.bottom_ft +
+                                " ft bgs"
+                              : "No sample in " + (year || "period")}
+                          </text>
+                          {shade && (
+                            <rect
+                              x="1"
+                              y="71"
+                              width={W - 2}
+                              height="26"
+                              fill="#dfeff7"
+                            />
+                          )}
+                          <path
+                            d={
+                              `M0 44H${W} M0 71H${W} M0 97H${W} M94 44V124` +
+                              (compare ? " M197 44V124" : "")
+                            }
+                            fill="none"
+                            stroke="#223e4c"
+                            strokeWidth="1.3"
+                          />
+                          <text x="10" y="63" fontWeight="bold" fontSize="15">
+                            µmol/L
+                          </text>
+                          <text x="10" y="90">
+                            Nitrate
+                          </text>
+                          <text x="10" y="116">
+                            Chloride
+                          </text>
+                          {Array.from({ length: compare ? 2 : 1 }, (_, j) => {
+                            const col = s.sample?.columns[j];
+                            return (
+                              <g
+                                key={j}
+                                textAnchor="middle"
+                                transform={`translate(${94 + ((j + 0.5) * (W - 94)) / (compare ? 2 : 1)} 0)`}
+                              >
+                                <text y="63" fontWeight="bold" fontSize="15">
+                                  {col?.date ?? "—"}
+                                </text>
+                                {[0, 1].map((i) => {
+                                  const v = col?.values[i];
+                                  return (
+                                    <text
+                                      key={i}
+                                      y={90 + i * 26}
+                                      fontSize="17"
+                                      fill={
+                                        v?.concentration == null
+                                          ? "#536571"
+                                          : "#0e2836"
+                                      }
+                                      fontWeight={
+                                        v?.concentration == null
+                                          ? "normal"
+                                          : "bold"
+                                      }
+                                    >
+                                      {v?.reported ?? "—"}
+                                    </text>
+                                  );
+                                })}
+                              </g>
+                            );
+                          })}
+                        </g>
+                      ) : (
+                        <>
+                          <rect width="6" height={H} fill="#007d78" />
+                          <text x="16" y="26" fontSize="19" fontWeight="bold">
+                            {s.name}
+                          </text>
+                          <text x="16" y="51">
+                            {best ? best.reported + " µmol/L" : " "}
+                            {!best
+                              ? samples.length
+                                ? "Below limit only"
+                                : "No result"
+                              : ""}
+                          </text>
+                          <text textAnchor="end" x="188" y="51">
+                            {best?.sampled.slice(0, 4)}
+                          </text>
+                        </>
+                      )}
                     </g>
                   );
                 })}
@@ -476,13 +602,23 @@ export function Reports(props: Props) {
                   Demonstration figure
                 </text>
                 <text x="350" y="968">
-                  {locations} coordinates · {count} intervals · All depths
+                  {dual
+                    ? (deep ? "Deepest" : "Shallowest") +
+                      " interval on latest sampling date per station"
+                    : locations +
+                      " coordinates · " +
+                      count +
+                      " intervals · All depths"}
                 </text>
                 <text x="350" y="994">
-                  Labels show peak detection and year by station group.
+                  {dual
+                    ? "Bold = detected · < = below limit · — = unavailable"
+                    : "Labels show peak detection and year by station group."}
                 </text>
                 <text x="350" y="1020">
-                  The reporting area does not define a plume boundary.
+                  {dual
+                    ? "ft bgs = feet below ground · Boundary = report extent"
+                    : "The reporting area does not define a plume boundary."}
                 </text>
                 <text x="350" y="1046">
                   USGS Cape Cod v1.1 · Imagery © Esri and contributors
@@ -528,10 +664,14 @@ export function Reports(props: Props) {
                     Figure {number}
                   </text>
                   <text x="1655" y="962" fontSize="22" fontWeight="bold">
-                    {analyte} in Groundwater
+                    {dual
+                      ? "Nitrate and Chloride in Groundwater"
+                      : analyte + " in Groundwater"}
                   </text>
                   <text x="1655" y="987">
-                    Central Monitoring Area · 1994–2017
+                    Central Monitoring Area ·{" "}
+                    {dual && year ? year : "1994–2017"}
+                    {dual && compare ? " + prior dates" : ""}
                   </text>
                   <text x="1655" y="1011">
                     Cape Cod, Massachusetts

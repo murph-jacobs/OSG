@@ -49,3 +49,14 @@ Phase 6.3 is proposed. Kriging and Mann–Kendall are still pending. Begin with 
 For the later trend analysis, work at the interval level and decide how to handle censoring, changing reporting limits, ties, uneven sampling and seasonality before assigning trend labels.
 
 Figure Studio uses Figure.tsx for the fixed central reporting polygon. Run node checkfigure.mjs on Vite port 3000. Set SYSTEM_CA=1 for the cloud test browser when Esri requires the system trust store. FIG_DIR overrides the default /tmp export directory.
+
+## Figure Studio R2
+
+Reports → Create map figure defaults to paired nitrate and chloride. See
+README for selection rules and year scope. Sample matching lives in
+sampleTable.ts. The tableLayout.ts search tries multiple station orders
+to reduce overlaps and leader crossings. Manual locks are local to each
+table size. Check leaders visually before release. Run node checksample.mjs
+and node checkfigure.mjs with the dev server running. FIG_IMAGE accepts a
+local JPEG of the same Esri extent for offline browser testing. FIG_DIR
+sets the export folder. Single-analyte peak figures remain available.

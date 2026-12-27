@@ -382,8 +382,15 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 Open **Reports → Create map figure** for a SiteLens 17 × 11 inch landscape sheet.
 The fixed central Cape Cod polygon includes groundwater positions at all depths.
 Map filters are excluded. Each label groups positions sharing the USGS station
-prefix and number, and shows the highest detection in 1994–2017 for the
-selected analyte. Ties use the latest date. The polygon is a reporting extent.
+prefix and number. The polygon is a reporting extent.
+
+**Nitrate + Chloride** uses each station’s latest sampling date within the
+chosen year or across 1994–2017. Dates can differ across stations. Choose
+the shallowest (default) or deepest interval sampled that day. Each column
+matches the interval, date and sample ID. **Previous date** looks back in
+the same interval, including earlier years. Bold values are detections,
+< marks a reported limit and a dash means unavailable. Single-analyte
+figures show the highest detection across 1994–2017 with latest date breaking ties.
 
 Drag a box to lock its placement locally, double-click to release it or choose
 **Auto layout** to reset all positions. Review leaders before exporting. Box

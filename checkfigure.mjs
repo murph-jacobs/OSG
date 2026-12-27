@@ -11,7 +11,15 @@ try {
   p.on("requestfailed", (r) => {
     if (r.url().includes("export?")) console.log(r.url(), r.failure());
   });
-  if (process.env.SYSTEM_CA)
+  if (process.env.FIG_IMAGE)
+    await p.route("https://server.arcgisonline.com/**/export?*", (r) =>
+      r.fulfill({
+        path: process.env.FIG_IMAGE,
+        contentType: "image/jpeg",
+        headers: { "Access-Control-Allow-Origin": "*" },
+      }),
+    );
+  else if (process.env.SYSTEM_CA)
     await p.route("https://server.arcgisonline.com/**/export?*", (r) =>
       r.fulfill({
         body: execFileSync("curl", ["-fsS", r.request().url()], {
@@ -33,17 +41,26 @@ try {
   console.log(await status.innerText());
   await p.screenshot({ path: "/tmp/fig.png" });
   assert.match(await status.innerText(), /No box/);
-  for (const type of ["SVG", "PDF"]) {
-    const d = p.waitForEvent("download");
-    await click("Export " + type);
-    await (
-      await d
-    ).saveAs(
-      (process.env.FIG_DIR ?? "/tmp") +
-        "/SiteLens-Figure-2-3." +
-        type.toLowerCase(),
-    );
+  assert.equal(await p.locator(".analytical").count(), 11);
+  for (const compare of [false, true]) {
+    if (compare) await p.getByLabel("Previous date").check();
+    console.log(await status.innerText());
+    assert.match(await status.innerText(), /No box/);
+    for (const type of ["SVG", "PDF"]) {
+      const d = p.waitForEvent("download");
+      await click("Export " + type);
+      await (
+        await d
+      ).saveAs(
+        (process.env.FIG_DIR ?? "/tmp") +
+          (compare ? "/SiteLens-Comparison." : "/SiteLens-Paired.") +
+          type.toLowerCase(),
+      );
+    }
   }
+  await p.getByLabel("Sampling period").selectOption("2016");
+  await p.getByLabel("Depth on latest date").selectOption("deep");
+  await p.getByLabel("Shading").uncheck();
   await p.getByLabel("Figure analyte").selectOption("Chloride");
   await p.getByText("Chloride in Groundwater").waitFor();
   const first = p.locator(".stationBox").first();
