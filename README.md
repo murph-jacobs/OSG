@@ -670,7 +670,7 @@ overlaps and unplaced badges before export. A schematic label indicates
 missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
 More than 13 compounds requires additional sheets.
 
-### Report Studio · R10B
+### Report Studio · R10C
 
 Open **Reports → Report Studio** or [start in Cape Cod PFAS](https://murph-jacobs.github.io/OSG/pfas/#report).
 From nitrate/chloride this switches datasets. Choose one or more of the three
@@ -687,4 +687,10 @@ Choose Full investigation, Executive briefing or Technical review. Reorder
 sections with the arrows and optionally include a linked contents page in the
 preview. Page numbers update automatically. Area profiles generate one page
 per selected AOC, ranking up to five compounds by locations above a screening
-level, then by above-level result count. A full three-area draft has 12 pages.
+level, then by above-level result count. A full three-area draft has 15 pages.
+
+Full investigation and Technical review include Detection frequency,
+Concentrations and EPA levels, and Screening by area. Select any of these
+individually for an Executive briefing. The area matrix shows exceedances
+among locations with conclusive results for each compound. The executive
+summary uses all sampled locations. Check denominators before comparing areas.

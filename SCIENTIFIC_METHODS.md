@@ -98,3 +98,21 @@ detection using the map's EPA tap water rule. Count non-detects with limits
 above that rule separately as unresolved. Missing, uncomparable or review-only
 pairs are excluded from detections. A coordinate without a confirmed exceedance
 can still contain unresolved results. The location map projects the selected coordinates and area boundaries in Web Mercator, with a scale bar based on the center latitude. Imagery availability does not affect screening.
+
+## R10C report statistics
+
+Detection frequency is the number of detections divided by detections plus
+reported non-detects, including those with limits above the screening level.
+Missing, uncomparable and review-only records are excluded. A dash denotes
+no usable denominator. Medians use sorted detections only, averaging the two
+central values for even counts. Peaks divided by the selected EPA tap water
+level describe relative concentration. These ratios do not estimate risk.
+Screening precedes display rounding.
+
+The area matrix counts each coordinate once per compound and area. The
+denominator includes coordinates with a detection or a non-detect at or
+below the EPA level. The numerator requires at least one detection strictly
+above the level. A location with only unresolved or missing results cannot
+contribute. Cell shading changes at 25%, 50% and 75%, with separate styles
+for zero and no comparisons. The executive summary retains all sampled
+locations in its denominator.

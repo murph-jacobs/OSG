@@ -14,19 +14,25 @@ import { demos, inArea } from "./plan";
 import { assemble, templates, summarize } from "./report.mjs";
 import "./report.css";
 
-const titles = [
-  "Cover",
-  "Executive summary",
-  "Site overview",
-  "Analytical results",
-  "Screening exceedances",
-  "Location map",
-  "Findings and observations",
-  "Methods and limitations",
-  "Area profiles",
-  "Contents",
-  ...demos.map((a) => a.name),
-];
+import { analysisPages } from "./AnalysisPages";
+const titles = {
+  ...[
+    "Cover",
+    "Executive summary",
+    "Site overview",
+    "Analytical results",
+    "Screening exceedances",
+    "Location map",
+    "Findings and observations",
+    "Methods and limitations",
+    "Area profiles",
+    "Contents",
+    ...demos.map((a) => a.name),
+  ],
+  ...Object.fromEntries(
+    Object.entries(analysisPages).map(([key, item]) => [key, item.title]),
+  ),
+};
 const warning =
   "EPA tap water regional screening levels are used for groundwater screening only. An exceedance does not establish exposure, a regulatory violation or a need for cleanup.";
 const brand = (
@@ -834,7 +840,7 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
                     {pages.slice(2).map((key, j) => (
                       <button key={key} onClick={() => go(j + 2)}>
                         <span>
-                          {key >= 10 ? "Area profile · " : ""}
+                          {profiles[key] ? "Area profile · " : ""}
                           {titles[key]}
                         </span>
                         <i />
@@ -842,7 +848,12 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
                       </button>
                     ))}
                   </div>
-                ) : n >= 10 ? (
+                ) : Object.hasOwn(analysisPages, n) ? (
+                  React.createElement(analysisPages[n].component, {
+                    d,
+                    areas: Object.values(profiles),
+                  })
+                ) : profiles[n] ? (
                   <Profile area={profiles[n]} total={d} />
                 ) : (
                   <Content id={n} d={d} mapReady={mapReady} />

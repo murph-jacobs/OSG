@@ -199,3 +199,12 @@ R10B presentation update uses Figure Studio's frame for the PFAS report
 map. Run checkreports.mjs offline and with SYSTEM_CA=1 node --use-system-ca
 --use-env-proxy checkreports.mjs for the Esri print check. The executive
 percentage counts unique locations with confirmed EPA screening exceedances.
+
+## R10C · Report analytics
+
+pfas/AnalysisPages.jsx registers the frequency, magnitude and matrix sections
+with string IDs separate from the numbered AOC profiles. Full investigation
+with all three areas now prints 15 pages. Run node checkreports.mjs, also
+with SYSTEM_CA=1 node --use-system-ca --use-env-proxy for aerial imagery.
+Check pages 10, 11 and 13 of /tmp/rs.pdf. See SCIENTIFIC_METHODS.md for
+the different sample and site denominators.

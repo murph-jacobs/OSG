@@ -18,6 +18,25 @@ assert.deepEqual(
   [d.samples, d.detected, d.above, d.unresolved, d.other],
   [4, 2, 1, 1, 1],
 );
+const stats = d.stats[0];
+assert.deepEqual(
+  [stats.tested, stats.frequency, stats.median, stats.comparable, stats.sites],
+  [3, 2 / 3, (0.0027 + 0.01) / 2, 1, 1],
+);
+assert.equal(stats.multiple, 0.01 / options.rule.limits.PFOA);
+const onlyND = summarize(
+  [{ groups: [{ ...g, rows: g.rows.slice(2) }] }],
+  options,
+).stats[0];
+assert.deepEqual(
+  [onlyND.frequency, onlyND.median, onlyND.multiple, onlyND.comparable],
+  [0, null, null, 0],
+);
+const missing = summarize(
+  [{ groups: [{ ...g, rows: g.rows.slice(3) }] }],
+  options,
+).stats[0];
+assert.equal(missing.frequency, null);
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
@@ -78,9 +97,18 @@ try {
   assert.match(await page.innerText(), /94.4%/);
   assert.equal(await p.locator(".rsMap circle").count(), 72);
   await p.emulateMedia({ media: "print" });
-  assert.equal(await p.locator(".rsMast").count(), 12);
+  assert.equal(await p.locator(".rsSegments").count(), 13);
+  assert.equal(await p.locator(".rsMatrix tbody td").count(), 52);
+  assert.match(await p.locator(".rsPeak").innerText(), /100,000×/);
+  assert.match(await p.locator(".rsFrequency").innerText(), /338 \/ 381/);
+  assert.match(
+    await p.locator(".rsMatrix tbody tr").first().innerText(),
+    /23 \/ 23/,
+  );
+
+  assert.equal(await p.locator(".rsMast").count(), 15);
   assert.match(await p.locator(".rsPaper").nth(5).innerText(), /134\s*Samples/);
-  assert.equal(await p.locator(".rsPaper:visible").count(), 12);
+  assert.equal(await p.locator(".rsPaper:visible").count(), 15);
   assert.ok((await p.locator(".rsMap").boundingBox()).height > 350);
   assert.ok(
     await p
@@ -98,7 +126,7 @@ try {
   await click("Back to setup");
   await p.getByLabel("Location map", { exact: true }).uncheck();
   await click("Generate report");
-  assert.equal(await p.locator(".rsPaper").count(), 11);
+  assert.equal(await p.locator(".rsPaper").count(), 14);
   await click("Back to setup");
   await p.getByLabel("Report template").selectOption("Executive briefing");
   await click("Move Location map up");
@@ -114,7 +142,7 @@ try {
   await p.getByLabel("Report template").selectOption("Technical review");
   await p.getByLabel("Table of contents").uncheck();
   await click("Generate report");
-  assert.equal(await p.locator(".rsPaper").count(), 8);
+  assert.equal(await p.locator(".rsPaper").count(), 11);
   await click("Next");
   assert.match(await page.innerText(), /Site overview/);
   await click("Back to setup");

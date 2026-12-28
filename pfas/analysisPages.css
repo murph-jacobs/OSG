@@ -1,0 +1,100 @@
+.rsAnalysis .rsExplain {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.rsLegend,
+.rsSegments {
+  display: flex;
+}
+.rsLegend {
+  gap: 20px;
+  font-size: 14px;
+  margin: 22px 0;
+}
+.rsLegend span:before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 2px;
+}
+.rsSegments i:first-child,
+.rsLegend span:first-child:before {
+  background: #00796f;
+}
+.rsSegments i:nth-child(2),
+.rsLegend span:nth-child(2):before {
+  background: #95bacd;
+}
+.rsSegments i:last-child,
+.rsLegend span:last-child:before {
+  background: #e2e7ec;
+}
+.rsFrequency {
+  display: grid;
+  grid-template-columns: 90px 1fr 120px 72px;
+  gap: 0 10px;
+  align-items: center;
+  text-align: right;
+  font: 14px/31px Arial;
+}
+.rsFrequency > :nth-child(4n + 1),
+.rsFrequency > :nth-child(4n + 2) {
+  text-align: left;
+}
+.rsFrequency b {
+  font-size: 13px;
+  border-bottom: 1px solid #c1d4da;
+}
+.rsSegments {
+  height: 13px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.rsPeak {
+  background: #113749;
+  color: white;
+  padding: 13px 18px;
+  margin: 12px 0;
+  font: 15px/1.45 Arial;
+  border-left: 5px solid #46c9b9;
+}
+.rsPeak strong {
+  color: #87efda;
+}
+.rsAnalysis td.rsHigh {
+  background: #fae6dc;
+  color: #872e19;
+  font-weight: bold;
+}
+.rsAnalysis table :is(th, td) {
+  padding: 7px 6px;
+}
+.rsMatrix :is(th, td):not(:first-child) {
+  text-align: center;
+  border: 2px solid white;
+  font-weight: bold;
+}
+.rsMatrix td:first-child {
+  width: 130px;
+}
+.rsSegments i {
+  border-radius: 0;
+  height: 100%;
+  border: 0;
+  margin: 0;
+}
+.rsPeak strong {
+  display: inline;
+}
+.rsFrequency strong,
+.rsFrequency span {
+  font-variant-numeric: tabular-nums;
+}
+.rsFrequency {
+  line-height: 29px;
+}
+.rsAnalysis .rsMatrix th {
+  font-size: 13px;
+}

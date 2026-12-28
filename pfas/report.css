@@ -396,10 +396,12 @@
   border-radius: 0;
   width: 100%;
   font: 17px Arial;
-  padding: 15px 0;
+  padding: 10px 0;
   gap: 12px;
 }
 .rsContents i {
+  height: 0;
+  border-radius: 0;
   flex: 1;
   border-bottom: 1px dotted #91b4bb;
 }

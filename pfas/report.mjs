@@ -15,7 +15,9 @@ export function summarize(
     .sort();
   const aboveSites = new Set();
   const stats = names.map((name) => {
-    const sites = new Set();
+    const sites = new Set(),
+      comparable = new Set(),
+      values = [];
     let detected = 0,
       above = 0,
       unresolved = 0,
@@ -25,9 +27,12 @@ export function summarize(
     for (const g of groups)
       for (const s of g.rows) {
         const status = screen(s, name, rule);
+        if (["Above", "At or below", "Non-detect"].includes(status))
+          comparable.add(g.key);
         if (status === "Above" || status === "At or below") {
           detected++;
           const n = Number(s.results[name][0]);
+          values.push(n);
           if (peak === null || n > peak) peak = n;
           if (status === "Above") {
             above++;
@@ -38,7 +43,23 @@ export function summarize(
         else if (status === "Non-detect") nd++;
         else other++;
       }
+    values.sort((a, b) => a - b);
+    const mid = Math.floor(detected / 2);
+    const median =
+      detected === 0
+        ? null
+        : detected % 2
+          ? values[mid]
+          : (values[mid - 1] + values[mid]) / 2;
+    const tested = detected + nd + unresolved;
     return {
+      median,
+      tested,
+      frequency: tested ? detected / tested : null,
+      multiple:
+        peak === null || !(rule.limits[name] > 0)
+          ? null
+          : peak / rule.limits[name],
       name,
       limit: rule.limits[name],
       detected,
@@ -48,6 +69,7 @@ export function summarize(
       other,
       peak,
       sites: sites.size,
+      comparable: comparable.size,
     };
   });
   const sum = (k) => stats.reduce((n, s) => n + s[k], 0);
@@ -80,9 +102,21 @@ export function summarize(
 
 // Profiles expand in place. Keys stay tied to the demo area through reordering.
 export const templates = {
-  "Full investigation": [1, 2, 5, 8, 3, 4, 6, 7],
+  "Full investigation": [
+    1,
+    2,
+    5,
+    8,
+    3,
+    "frequency",
+    "magnitude",
+    4,
+    "matrix",
+    6,
+    7,
+  ],
   "Executive briefing": [1, 5, 6],
-  "Technical review": [2, 3, 4, 8, 7],
+  "Technical review": [2, 3, "frequency", "magnitude", 4, "matrix", 8, 7],
 };
 export function assemble(sections, selected, contents) {
   return [
