@@ -30,7 +30,20 @@ try {
     console.error(e.message);
   });
   p.setDefaultTimeout(15000);
-  await p.route("https://**/*", (r) => r.abort());
+  await p.route("https://**/*", async (r) => {
+    if (
+      process.env.SYSTEM_CA &&
+      r.request().url().includes("MapServer/export?")
+    ) {
+      const res = await fetch(r.request().url());
+      console.log("Basemap", res.status, res.headers.get("content-type"));
+      return r.fulfill({
+        body: Buffer.from(await res.arrayBuffer()),
+        contentType: res.headers.get("content-type"),
+      });
+    }
+    return r.abort();
+  });
   const url = process.env.OSG_URL || "http://localhost:4399/OSG/";
   await p.goto(url + "pfas/");
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
@@ -50,10 +63,20 @@ try {
   await p.locator(".rsContents button").first().click();
   const page = p.locator(".rsPaper[data-current=true]");
   assert.match(await page.innerText(), /67 of 71/);
-  assert.match(await page.innerText(), /1031 above/);
+  assert.match(await page.innerText(), /1,031 of 2,142/);
   assert.match(await page.innerText(), /2020-08-25/);
   await p.getByLabel("Reviewer note").fill("Check these measurements");
   await p.screenshot({ path: "/tmp/rs.png" });
+  await p
+    .locator(".rsSource")
+    .filter({
+      hasText: process.env.SYSTEM_CA
+        ? "Esri World Imagery"
+        : "Aerial imagery unavailable",
+    })
+    .waitFor({ state: "attached" });
+  assert.match(await page.innerText(), /94.4%/);
+  assert.equal(await p.locator(".rsMap circle").count(), 72);
   await p.emulateMedia({ media: "print" });
   assert.equal(await p.locator(".rsMast").count(), 12);
   assert.match(await p.locator(".rsPaper").nth(5).innerText(), /134\s*Samples/);

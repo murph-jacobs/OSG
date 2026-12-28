@@ -677,7 +677,7 @@ From nitrate/chloride this switches datasets. Choose one or more of the three
 demo AOCs, edit the title and select sections. Generate report opens a
 full-screen draft with a page outline, zoom controls and temporary reviewer
 notes. Use Print for browser printing or Save as PDF. Notes survive a return to setup for
-the same selection until you leave Report Studio. The map is a coordinate schematic.
+the same selection until you leave Report Studio. The location map uses Esri World Imagery with a labeled coordinate grid fallback.
 
 This groundwater report uses **all** eligible samples within the selected
 areas and active map filters. Figure Studio selects representative samples,

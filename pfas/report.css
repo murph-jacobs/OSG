@@ -403,3 +403,74 @@
   flex: 1;
   border-bottom: 1px dotted #91b4bb;
 }
+.rsReader .rsMap {
+  height: auto;
+  aspect-ratio: 3/2;
+  overflow: hidden;
+}
+.rsKey,
+.rsAreaRow,
+.rsLead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rsKey {
+  font-size: 14px;
+}
+.rsPaper .rsSource {
+  font-size: 13px;
+  color: #486477;
+}
+.rsLead {
+  background: #103549;
+  color: white;
+  padding: 20px 24px;
+  gap: 24px;
+  border-radius: 5px;
+}
+.rsLead .plot {
+  width: 114px;
+  flex: none;
+  margin: 0;
+}
+.rsLead small {
+  color: #8eeadd;
+  font: bold 11px Arial;
+  letter-spacing: 1.7px;
+}
+.rsLead strong {
+  display: block;
+  font: 30px Georgia;
+  margin: 5px 0;
+}
+.rsLead + .rsMetrics {
+  margin: 14px 0;
+}
+.rsLead + .rsMetrics > div {
+  padding: 12px;
+}
+.rsAreaRow {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.rsAreaRow > b:first-child {
+  width: 120px;
+}
+.rsAreaRow > b:last-child {
+  width: 68px;
+  text-align: right;
+}
+.rsAreaRow > div {
+  flex: 1;
+  background: #e4edef;
+}
+.rsAreaRow > div > div {
+  height: 10px;
+  background: #007e76;
+}
+.rsPaper th:first-child,
+.rsPaper th:last-child {
+  white-space: nowrap;
+}

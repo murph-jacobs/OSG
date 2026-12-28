@@ -1,3 +1,4 @@
+import { frame } from "../reportingArea";
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -224,115 +225,273 @@ export function ReportStudio({
     </div>
   );
 }
-function Network({ d }) {
-  const pts = d.areas.flatMap((a) => a.ring);
-  const xs = pts.map((p) => p[0]),
-    ys = pts.map((p) => p[1]);
-  const x0 = Math.min(...xs),
-    y0 = Math.max(...ys),
-    w = (Math.max(...xs) - x0) * 0.747,
-    h = y0 - Math.min(...ys);
-  const k = Math.min(525 / w, 390 / h);
-  const xy = ([x, y]) => [
-    290 + ((x - x0) * 0.747 - w / 2) * k,
-    222 + (y0 - y - h / 2) * k,
-  ];
+function Network({ d, mapReady }) {
+  const map = frame(
+    d.areas.flatMap((a) => a.ring),
+    1,
+    false,
+  );
+  const [status, set] = useState("loading");
+  const aerial = status === "ready";
+  useEffect(() => {
+    if (status !== "loading") mapReady(true);
+  }, [status, mapReady]);
+  useEffect(() => {
+    const timer = setTimeout(
+      () => set((s) => (s === "loading" ? "missing" : s)),
+      12000,
+    );
+    return () => clearTimeout(timer);
+  }, []);
+  const red = "#ce2848",
+    blue = "#155486";
   return (
-    <svg
-      className="rsMap plot"
-      viewBox="0 0 580 448"
-      aria-label="North-up schematic of selected locations"
-    >
-      <defs>
-        <pattern
-          id="rsGrid"
-          width="32"
-          height="32"
-          patternUnits="userSpaceOnUse"
-        >
-          <path d="M32 0H0V32" stroke="#d4e4e4" fill="none" />
-        </pattern>
-      </defs>
-      <rect width="580" height="448" fill="url(#rsGrid)" />
-      {d.areas.map((a) => {
-        const points = a.ring.map(xy);
-        return (
-          <g key={a.name}>
-            <polygon
-              points={points.join(" ")}
-              fill="#0083770d"
-              stroke="#008377"
-              strokeDasharray="5 3"
-            />
-            <text
-              x={Math.min(...points.map((p) => p[0]))}
-              y={Math.min(...points.map((p) => p[1])) - 7}
-              fontSize="12"
-            >
-              {a.name}
-            </text>
-          </g>
-        );
-      })}
-      {d.groups.map((g) => {
-        const [x, y] = xy(g.xy);
-        return (
-          <circle
-            key={g.key}
-            cx={x}
-            cy={y}
-            r="4"
-            stroke="white"
-            fill={d.aboveSites.has(g.key) ? "#b8324c" : "#315975"}
+    <>
+      <svg
+        className="plot rsMap"
+        viewBox="190 25 1320 880"
+        aria-label="Groundwater sampling locations by EPA tap water screening status"
+      >
+        <defs>
+          <pattern
+            id="rsGrid"
+            width="70"
+            height="70"
+            patternUnits="userSpaceOnUse"
           >
-            <title>{g.rows[0].name}</title>
-          </circle>
-        );
-      })}
-      <text x="535" y="24">
-        N ↑
-      </text>
-    </svg>
+            <path d="M70 0H0V70" stroke="#b8d0d6" fill="none" />
+          </pattern>
+        </defs>
+        <rect x="190" y="25" width="1320" height="880" fill="url(#rsGrid)" />
+        {status !== "missing" && (
+          <image
+            href={map.url}
+            x="25"
+            y="25"
+            width="1650"
+            height="880"
+            preserveAspectRatio="none"
+            onLoad={() => set("ready")}
+            onError={() => set("missing")}
+          />
+        )}
+        {aerial && (
+          <rect
+            x="190"
+            y="25"
+            width="1320"
+            height="880"
+            fill="#071d30"
+            opacity=".24"
+          />
+        )}
+        {d.areas.map((a) => {
+          const points = a.ring.map(map.xy);
+          const x = points.reduce((n, p) => n + p[0], 0) / points.length;
+          const y = Math.min(...points.map((p) => p[1]));
+          return (
+            <g key={a.name}>
+              <polygon
+                points={points.join(" ")}
+                stroke={aerial ? "#74ffea" : "#007972"}
+                strokeWidth="4"
+                strokeDasharray="14 7"
+                fill="#16bdb4"
+                fillOpacity=".08"
+              />
+              <g transform={`translate(${x},${y - 33})`}>
+                <rect
+                  x="-101"
+                  y="-23"
+                  width="202"
+                  height="46"
+                  rx="5"
+                  fill="#0a3042"
+                />
+                <text
+                  fill="white"
+                  textAnchor="middle"
+                  y="8"
+                  fontSize="23"
+                  fontWeight="bold"
+                >
+                  {a.name}
+                </text>
+              </g>
+            </g>
+          );
+        })}
+        {[...d.groups]
+          .sort(
+            (a, b) =>
+              Number(d.aboveSites.has(b.key)) - Number(d.aboveSites.has(a.key)),
+          )
+          .map((g) => {
+            const [x, y] = map.xy(g.xy);
+            return (
+              <circle
+                key={g.key}
+                cx={x}
+                cy={y}
+                r="10"
+                stroke="#fff"
+                strokeWidth="3.2"
+                fill={d.aboveSites.has(g.key) ? red : blue}
+              >
+                <title>{g.rows[0].name}</title>
+              </circle>
+            );
+          })}
+        <g transform="translate(1447 90)" fill="#103448">
+          <circle r="47" fill="white" opacity=".94" />
+          <text textAnchor="middle" y="-12" fontSize="23" fontWeight="bold">
+            N
+          </text>
+          <path d="M0 -7L-16 30L0 20L16 30Z" />
+        </g>
+        <g transform="translate(224 862)">
+          <rect
+            x="-12"
+            y="-28"
+            width={map.bar + 140}
+            height="52"
+            fill="white"
+            rx="4"
+            opacity=".94"
+          />
+          <path
+            d={`M0 -9v15h${map.bar}v-15`}
+            fill="none"
+            stroke="#113547"
+            strokeWidth="5"
+          />
+          <text x={map.bar + 14} y="7" fill="#113547" fontSize="23">
+            {map.feet} ft
+          </text>
+        </g>
+      </svg>
+      <div className="rsKey">
+        <b style={{ color: red }}>
+          ● EPA screening level exceeded ({d.aboveSites.size})
+        </b>
+        <b style={{ color: blue }}>
+          ● No confirmed exceedance ({d.groups.length - d.aboveSites.size})
+        </b>
+      </div>
+      <p className="rsSource">
+        {aerial
+          ? "Esri World Imagery"
+          : status === "loading"
+            ? "Loading aerial imagery…"
+            : "Aerial imagery unavailable · Coordinate grid"}{" "}
+        · USGS sampling locations · Dashed lines mark demo areas
+      </p>
+      <p>
+        Red marks locations where at least one PFAS detection exceeded its EPA
+        tap water screening level. Blue includes locations with inconclusive
+        results. Nearby symbols may overlap.
+      </p>
+    </>
   );
 }
-function Content({ id, d }) {
+function Highlights({ d }) {
+  const ratio = d.aboveSites.size / d.groups.length;
+  const fmt = (n) => n.toLocaleString("en-US");
+  return (
+    <>
+      <div className="rsLead">
+        <svg
+          className="plot"
+          viewBox="0 0 120 120"
+          aria-label="Share of sampled locations with exceedances"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="51"
+            fill="none"
+            stroke="#355669"
+            strokeWidth="10"
+          />
+          <circle
+            cx="60"
+            cy="60"
+            r="51"
+            fill="none"
+            stroke="#54e3cd"
+            strokeWidth="10"
+            pathLength="100"
+            strokeDasharray={ratio * 100 + " 100"}
+            transform="rotate(-90 60 60)"
+          />
+          <text
+            x="60"
+            y="69"
+            fill="white"
+            fontSize="27"
+            fontWeight="bold"
+            textAnchor="middle"
+          >
+            {(ratio * 100).toFixed(1)}%
+          </text>
+        </svg>
+        <div>
+          <small>GROUNDWATER SCREENING</small>
+          <strong>
+            {d.aboveSites.size} of {d.groups.length} locations
+          </strong>
+          had at least one PFAS detection above its EPA tap water screening
+          level.
+        </div>
+      </div>
+      <div className="rsMetrics">
+        {[
+          [d.groups.length, "Locations sampled"],
+          [d.samples, "Groundwater samples"],
+          [d.stats.length, "PFAS screened"],
+        ].map(([n, t]) => (
+          <div key={t}>
+            <strong>{fmt(n)}</strong>
+            {t}
+          </div>
+        ))}
+      </div>
+      <h4>Locations exceeding an EPA screening level</h4>
+      {d.areas.map((a) => {
+        const count = a.groups.filter((g) => d.aboveSites.has(g.key)).length;
+        return (
+          <div className="rsAreaRow" key={a.name}>
+            <b>{a.name}</b>
+            <div>
+              <div style={{ width: (100 * count) / a.groups.length + "%" }} />
+            </div>
+            <b>
+              {count} of {a.groups.length}
+            </b>
+          </div>
+        );
+      })}
+      <p>
+        Sampling period　{d.dates}
+        <br />
+        {d.detected
+          ? fmt(d.above) +
+            " of " +
+            fmt(d.detected) +
+            " detections exceeded EPA screening levels."
+          : "No comparable detections were recorded."}{" "}
+        Each location counts once per area across all included depths and dates.
+      </p>
+      <blockquote>{warning}</blockquote>
+    </>
+  );
+}
+function Content({ id, d, mapReady }) {
   const ranked = [...d.stats].sort((a, b) => b.sites - a.sites);
   const top = ranked[0];
   switch (id) {
     case 1:
-      return (
-        <>
-          <h3>
-            {d.aboveSites.size} of {d.groups.length} locations had a detection
-            above a screening level.
-          </h3>
-          <p>
-            The selected areas contain {d.samples} groundwater samples collected
-            during {d.dates}. Screening covered {d.stats.length}{" "}
-            {d.stats.length === 1 ? "compound" : "compounds"} and identified{" "}
-            {d.above} above-level results among {d.detected} detections.
-          </p>
-          <div className="rsMetrics">
-            {[
-              [d.groups.length, "Locations"],
-              [d.samples, "Samples"],
-              [d.unresolved, "Unresolved limits"],
-            ].map(([n, t]) => (
-              <div key={t}>
-                <strong>{n}</strong>
-                {t}
-              </div>
-            ))}
-          </div>
-          <h4>Reading the results</h4>
-          <p>
-            Each location counts once, even if multiple samples or compounds
-            exceeded a level. Sample counts reflect repeat visits and different
-            depths.
-          </p>
-          <blockquote>{warning}</blockquote>
-        </>
-      );
+      return <Highlights d={d} />;
     case 2:
       return (
         <>
@@ -346,7 +505,7 @@ function Content({ id, d }) {
                 <th>Area</th>
                 <th>Locations</th>
                 <th>Samples</th>
-                <th>Locations above</th>
+                <th>Locations exceeding EPA screening levels</th>
               </tr>
             </thead>
             <tbody>
@@ -386,7 +545,7 @@ function Content({ id, d }) {
                   "Detected",
                   "Peak",
                   "EPA level",
-                  "Above",
+                  "Exceeds EPA level",
                   "Unresolved",
                 ].map((t) => (
                   <th key={t}>{t}</th>
@@ -407,9 +566,9 @@ function Content({ id, d }) {
             </tbody>
           </table>
           <p>
-            Above counts detections strictly greater than the level. Unresolved
-            counts non-detects whose reporting limits exceed it. A dash
-            indicates no comparable detection.
+            Exceedances count detections above the EPA tap water screening
+            level. Unresolved counts non-detects whose reporting limits exceed
+            it. A dash indicates no comparable detection.
           </p>
         </>
       );
@@ -417,9 +576,9 @@ function Content({ id, d }) {
       return (
         <>
           <p>
-            Locations with at least one detection above the compound’s level,
-            out of {d.groups.length} selected coordinates. A location may
-            contribute to several rows.
+            Locations with at least one detection above the compound’s EPA tap
+            water screening level, out of {d.groups.length} selected
+            coordinates. A location may contribute to several rows.
           </p>
           {ranked.map((s) => (
             <div key={s.name} className="rsBar">
@@ -436,20 +595,7 @@ function Content({ id, d }) {
         </>
       );
     case 5:
-      return (
-        <>
-          <Network d={d} />
-          <p>
-            <b style={{ color: "#b8324c" }}>● Above ({d.aboveSites.size})</b>　●
-            No confirmed exceedance ({d.groups.length - d.aboveSites.size})
-          </p>
-          <p>
-            North up · Approximate coordinate plot of USGS sampling locations.
-            Teal outlines show demo areas. Nearby symbols can overlap.
-            Unresolved results alone do not count as exceedances.
-          </p>
-        </>
-      );
+      return <Network d={d} mapReady={mapReady} />;
     case 6:
       return (
         <>
@@ -460,9 +606,9 @@ function Content({ id, d }) {
                   .filter((s) => s.sites === top.sites)
                   .map((s) => s.name)
                   .join(", ") +
-                " had the widest footprint of above-level detections, at " +
+                " exceeded EPA screening levels at " +
                 top.sites +
-                " locations."
+                " locations, the highest count for any screened compound."
               : "No comparable detections exceeded the selected screening levels."}{" "}
             Sampling density and the number of visits vary by location.
           </p>
@@ -519,7 +665,7 @@ function Profile({ area, total }) {
         {[
           [area.groups.length, "Locations"],
           [area.samples, "Samples"],
-          [area.aboveSites.size, "Locations above"],
+          [area.aboveSites.size, "Locations exceeding EPA screening levels"],
         ].map(([n, t]) => (
           <div key={t}>
             <strong>{n}</strong>
@@ -533,7 +679,7 @@ function Profile({ area, total }) {
           ? area.above +
             " of " +
             area.detected +
-            " detections exceeded the selected EPA levels."
+            " detections exceeded the selected EPA screening levels."
           : "No comparable detections were recorded."}{" "}
         {total.aboveSites.size > 0 &&
           area.aboveSites.size +
@@ -547,8 +693,8 @@ function Profile({ area, total }) {
             <thead>
               <tr>
                 <th>Compound</th>
-                <th>Locations above</th>
-                <th>Results above</th>
+                <th>Locations with exceedances</th>
+                <th>Results exceeding EPA levels</th>
                 <th>Peak (ng/L)</th>
               </tr>
             </thead>
@@ -578,6 +724,7 @@ function Profile({ area, total }) {
   );
 }
 function Reader({ title, d, pages, close, profiles, notes, edit }) {
+  const [ready, mapReady] = useState(!pages.includes(5));
   const ref = useRef(null),
     stage = useRef(null);
   const [index, go] = useState(0),
@@ -630,8 +777,8 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
         >
           +
         </button>
-        <button onClick={() => window.print()}>
-          <Printer size={16} /> Print
+        <button disabled={!ready} onClick={() => window.print()}>
+          <Printer size={16} /> {ready ? "Print" : "Loading map…"}
         </button>
         <button onClick={close}>
           <X size={16} />
@@ -698,7 +845,7 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
                 ) : n >= 10 ? (
                   <Profile area={profiles[n]} total={d} />
                 ) : (
-                  <Content id={n} d={d} />
+                  <Content id={n} d={d} mapReady={mapReady} />
                 )}
               </>
             )}

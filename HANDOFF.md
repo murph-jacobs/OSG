@@ -194,3 +194,8 @@ Reviewer notes persist across setup changes for the same map scope until
 Report Studio closes. Run node checkreports.mjs and inspect /tmp/rs.pdf
 for the three-area, 12-page print case. Keep the page masthead separate
 from the app header styles.
+
+R10B presentation update uses Figure Studio's frame for the PFAS report
+map. Run checkreports.mjs offline and with SYSTEM_CA=1 node --use-system-ca
+--use-env-proxy checkreports.mjs for the Esri print check. The executive
+percentage counts unique locations with confirmed EPA screening exceedances.

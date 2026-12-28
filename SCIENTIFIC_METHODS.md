@@ -97,4 +97,4 @@ concentration, above-level detections and distinct coordinates with any such
 detection using the map's EPA tap water rule. Count non-detects with limits
 above that rule separately as unresolved. Missing, uncomparable or review-only
 pairs are excluded from detections. A coordinate without a confirmed exceedance
-can still contain unresolved results. The coordinate plot is schematic.
+can still contain unresolved results. The location map projects the selected coordinates and area boundaries in Web Mercator, with a scale bar based on the center latitude. Imagery availability does not affect screening.
