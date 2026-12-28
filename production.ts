@@ -1,3 +1,4 @@
+import { paperSizes, type Paper } from "./studio/export";
 import type { Props } from "./Figure";
 import type { Config, DisplayMode } from "./siteLibrary";
 import { plan, stationName, type Area, type Page } from "./sheetPlan";
@@ -213,7 +214,10 @@ export function audit(host: HTMLElement, jobs: Job[], sites: Props["sites"]) {
           const size = Number(
             t.closest("[font-size]")?.getAttribute("font-size") ?? 16,
           );
-          if (size * 0.72 < 9) {
+          if (
+            (size * (paperSizes[d?.paper as Paper]?.[0] ?? 17) * 72) / 1700 <
+            9
+          ) {
             warnings.push("Text below 9 pt");
             break;
           }

@@ -1,3 +1,5 @@
+import { PresentationPicker } from "./studio/Presentation";
+import type { Presentation } from "./studio/Cape";
 import { Studio } from "./Studio";
 import { Book } from "./Book";
 import { clusters } from "./sheetPlan";
@@ -50,6 +52,7 @@ export function Reports(props: Inputs) {
   const [library, libraryMode] = useState(false),
     [saved, store] = useState(readLibrary),
     [template, reuse] = useState("");
+  const [presentation, setPresentation] = useState<Presentation["style"]>();
   const initial = saved.find((e) => e.name === template)?.config;
   function persist(next: Entry[]) {
     try {
@@ -238,6 +241,9 @@ export function Reports(props: Inputs) {
               reuse(name);
               const c =
                 saved.find((item) => item.name === name)?.config ?? defaults;
+              setPresentation(
+                saved.find((item) => item.name === name)?.config?.presentation,
+              );
               label(c.labels);
               outline(c.boundary);
               pad(c.padding);
@@ -489,6 +495,9 @@ export function Reports(props: Inputs) {
             </label>
           )}
           <strong data-stage="2">3 · Layout</strong>
+          {labels && (
+            <PresentationPicker value={presentation} change={setPresentation} />
+          )}
           <label>
             Map context
             <select
@@ -516,7 +525,11 @@ export function Reports(props: Inputs) {
                   screens: area.selected,
                   filtered,
                   ids: [...area.intervals],
-                  config: { ...(initial ?? defaults), ...area.figure },
+                  config: {
+                    ...(initial ?? defaults),
+                    ...area.figure,
+                    presentation,
+                  },
                 },
               ]}
             >
@@ -524,8 +537,8 @@ export function Reports(props: Inputs) {
               clusters(area.selected, sites).length >
                 ((initial?.analyte ?? "Both") === "Both" ? 12 : 15) ? null : (
                 <Figure
-                  key={template}
-                  initial={initial}
+                  key={template + JSON.stringify(presentation)}
+                  initial={{ ...(initial ?? defaults), presentation }}
                   save={save}
                   sites={sites}
                   screens={area.selected}

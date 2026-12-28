@@ -611,7 +611,7 @@ more influence. Compare runs with the same inputs, radius, resolution
 and contour levels. The power is saved with the plume and recorded in
 GeoJSON metadata. Older saves default to 2.
 
-### Figure Studio · R9E
+### Figure Studio · R9F
 
 Open **Reports** on either map. Resize the panel by dragging its edge or
 collapse it while navigating. To demo PFAS, start with unfiltered groundwater
@@ -621,7 +621,17 @@ Clear them to draw or pick individual coordinates. Active filters apply even
 when reusing a saved setup. Setups live in this browser. Check the current
 screening choice and filters on reuse.
 
-Each table represents one coordinate. The default uses the shallowest measured
+**Nitrate and chloride**. In Reports choose Draw & pick or Site layer, enable
+analytical callouts and choose Presentation. Pick Executive presentation for
+numbered tables without lines, or Engineering standard for perimeter tables
+with leaders. Use Proximity to place tables closer to wells or Balanced for
+a mix. In preview, adjust the style and use **Apply style to set** to repeat
+it across a multi-sheet volume. Each sheet retains its own locations and
+edits. Save setup includes the presentation. Check the selected paper size
+and QA before printing. Nitrate and chloride retain their own interval
+selection, paired results and comparison dates.
+
+**PFAS**. Each table represents one coordinate. The default uses the shallowest measured
 interval and its latest eligible sample, standard eight compounds and landscape
 11 × 17 paper. **Two dates** matches site ID and depth. **Two depths** compares
 samples collected on one date. See [selection rules](SCIENTIFIC_METHODS.md#pfas-figure-selection).

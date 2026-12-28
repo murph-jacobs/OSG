@@ -1,3 +1,4 @@
+import { PresentationPicker } from "./studio/Presentation";
 import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { LngLatBounds, type Map as CanvasMap } from "maplibre-gl";
@@ -41,6 +42,7 @@ export function SiteLayer({
   const [names, pick] = useState<string[]>([]),
     [, refresh] = useState(0);
 
+  const [presentation, setPresentation] = useState<Config["presentation"]>();
   const selected = items.filter((e) => names.includes(e.name));
   function focus(rows: Sheet[]) {
     if (!map || !rows.length) return;
@@ -121,24 +123,36 @@ export function SiteLayer({
         Dense areas split into indexed sheets. Map filters do not change saved
         interval lists or demo areas.
       </p>
+      <PresentationPicker
+        value={
+          presentation ??
+          initial?.presentation ??
+          selected[0]?.config?.presentation
+        }
+        change={setPresentation}
+      />
       <strong data-sites-review="">Review &amp; export</strong>
       <Book
         sites={sites}
         save={save}
         areas={selected.map((e, i) => ({
           ...e,
-          config: initial
-            ? {
-                ...initial,
-                number:
-                  selected.length > 1
-                    ? initial.number + "-" + (i + 1)
-                    : initial.number,
-              }
-            : (e.config ?? {
-                ...defaults,
-                number: "5-" + (items.indexOf(e) + 1),
-              }),
+          config: {
+            ...(initial
+              ? {
+                  ...initial,
+                  number:
+                    selected.length > 1
+                      ? initial.number + "-" + (i + 1)
+                      : initial.number,
+                }
+              : (e.config ?? {
+                  ...defaults,
+                  number: "5-" + (items.indexOf(e) + 1),
+                })),
+            presentation:
+              presentation ?? initial?.presentation ?? e.config?.presentation,
+          },
         }))}
       />
       {map &&

@@ -1,12 +1,13 @@
-import { papers } from "./production.mjs";
+import { Links } from "../studio/Links";
+import { printPage, saveVector } from "../studio/export";
 import React, { useRef, useState, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { FigureMark } from "../FigureMark";
 import { imagery } from "../sheetImagery";
 import { screen } from "./core.mjs";
-import { Viewport } from "./Viewport";
-import { useEditor } from "./Editor";
+import { Viewport } from "../studio/Viewport";
+import { useEditor } from "../studio/Editor";
 
 function Table({ box, compounds, rule, limits, scale, style }) {
   const numbered = style.marker === "Numbered",
@@ -158,123 +159,7 @@ function Sheet({
           strokeDasharray="10 6"
         />
       )}
-      {style.leaders &&
-        links.map((b, i) => (
-          <g key={b.key} {...events(b, i)}>
-            {style.halo && (
-              <polyline
-                points={b.path.join(" ")}
-                stroke="white"
-                fill="none"
-                strokeWidth={style.weight + 2.4}
-                strokeLinejoin="round"
-              />
-            )}
-            <polyline
-              data-leader={b.num}
-              points={b.path.join(" ")}
-              stroke={active === b.key ? "#00b6a9" : style.color}
-              strokeWidth={style.weight}
-              fill="none"
-              strokeLinejoin="round"
-            />
-            {handlers &&
-              b.path
-                .slice(1)
-                .map(([x, y], j) => (
-                  <line
-                    key={j}
-                    data-item={i}
-                    data-segment={j}
-                    x1={b.path[j][0]}
-                    y1={b.path[j][1]}
-                    x2={x}
-                    y2={y}
-                    stroke="transparent"
-                    strokeWidth="10"
-                    cursor="crosshair"
-                  />
-                ))}
-          </g>
-        ))}
-      {links.map((b, i) => {
-        const [x, y] = b.point,
-          [a, c] = b.badge ?? b.point;
-        return (
-          <g key={b.key} {...events(b, i)}>
-            {b.badge && (
-              <>
-                <line
-                  x1={x}
-                  y1={y}
-                  x2={a}
-                  y2={c}
-                  stroke="black"
-                  strokeWidth="1.4"
-                />
-                <circle
-                  cx={a}
-                  cy={c}
-                  r={style.radius}
-                  fill={active === b.key ? "#00ffdd" : "#ffcf20"}
-                  stroke="black"
-                  strokeWidth="1.4"
-                />
-                <text
-                  x={a}
-                  y={c + style.radius * 0.39}
-                  fontSize={style.radius * 1.12}
-                  textAnchor="middle"
-                  fontWeight="bold"
-                >
-                  {b.num}
-                </text>
-              </>
-            )}
-            {b.tag && (
-              <g transform={`translate(${b.tag.x} ${b.tag.y})`}>
-                <rect
-                  width={b.tag.w}
-                  height={b.tag.h}
-                  fill="white"
-                  stroke="#15384a"
-                  rx="3"
-                />
-                <text
-                  x={b.tag.w / 2}
-                  y="12"
-                  textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="bold"
-                >
-                  {b.tag.text}
-                </text>
-              </g>
-            )}
-            <circle
-              cx={x}
-              cy={y}
-              r={style.symbol}
-              fill={style.marker === "Traditional" ? "white" : "#ffcf20"}
-              stroke="black"
-              strokeWidth="1.6"
-            />
-            {style.marker === "Traditional" && (
-              <path d={`M${x - 7} ${y}h14 M${x} ${y - 7}v14`} stroke="black" />
-            )}
-            {active === b.key && (
-              <circle
-                cx={x}
-                cy={y}
-                r="10"
-                fill="none"
-                stroke="#00ffdc"
-                strokeWidth="3"
-              />
-            )}
-          </g>
-        );
-      })}
+      <Links {...{ links, style, handlers }} />
       {tables.map((box, i) => (
         <g
           key={box.key}
@@ -439,6 +324,7 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
     page,
     o.placement,
     busy,
+    { initialStyle: o.presentation },
   );
   const photo = photos[sheet.map.url];
   const flagged = qa.flatMap((q, i) =>
@@ -572,35 +458,14 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
     const root = createRoot(holder);
     try {
       wait("Preparing…");
-      const [w, h] = papers[o.paper].map((n) => n * 72),
-        options = { orientation: "landscape", unit: "pt", format: [w, h] };
-      const { jsPDF } = await import("jspdf");
-      await import("svg2pdf.js");
-      const doc = new jsPDF(options),
-        batch = kind === "set",
+      let doc;
+      const batch = kind === "set",
         file = "SiteLens-PFAS-" + (batch ? "set" : page + 1);
       for (let i = batch ? 0 : page; i < (batch ? total : page + 1); i++) {
         wait("Rendering " + (i + 1) + " / " + total);
         flushSync(() => root.render(<Sheet {...info(i)} />));
-        const svg = holder.firstChild;
-        if (kind === "svg") {
-          svg.setAttribute("width", w + "pt");
-          svg.setAttribute("height", h + "pt");
-          save(
-            new XMLSerializer().serializeToString(svg),
-            "image/svg+xml",
-            file + ".svg",
-          );
-          return;
-        }
-        if (batch && i) doc.addPage([w, h], "landscape");
-        const k = Math.min(w / 1700, h / 1100);
-        await doc.svg(svg, {
-          x: (w - 1700 * k) / 2,
-          y: (h - 1100 * k) / 2,
-          width: 1700 * k,
-          height: 1100 * k,
-        });
+        if (kind === "svg") return saveVector(holder.firstChild, file, o.paper);
+        doc = await printPage(holder.firstChild, o.paper, doc);
       }
       doc.save(file + ".pdf");
     } catch (e) {

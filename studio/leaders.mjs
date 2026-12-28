@@ -1,4 +1,4 @@
-import { routes, checks, arrange, slots } from "./production.mjs";
+import { routes, checks, arrange, slots } from "./geometry.mjs";
 export const standard = {
   placement: "Perimeter",
   marker: "Numbered",
@@ -22,9 +22,20 @@ export function place(sheet, boxes, mode) {
   const locked = Object.fromEntries(
     boxes.filter((b) => b.lock).map((b) => [b.key, b]),
   );
+  const available = (kind) =>
+    slots(sheet.dim, kind).filter(
+      (b) =>
+        !sheet.obstacles?.some(
+          ([x, y]) =>
+            x > b.x - 10 &&
+            x < b.x + b.w + 10 &&
+            y > b.y - 10 &&
+            y < b.y + b.h + 10,
+        ),
+    );
   const next =
-    arrange(sheet.items, slots(sheet.dim, mode), locked, mode) ??
-    arrange(sheet.items, slots(sheet.dim, "Balanced"), locked, mode);
+    arrange(sheet.items, available(mode), locked, mode) ??
+    arrange(sheet.items, available("Balanced"), locked, mode);
   return (next ?? boxes).map((b) => {
     const { side, bends } = boxes.find((a) => a.key === b.key);
     return { ...b, side, bends };

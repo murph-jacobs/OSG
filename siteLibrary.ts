@@ -17,12 +17,16 @@ export const defaults = {
   boundary: true,
   padding: 1,
 };
-export type Config = typeof defaults;
+export type Config = typeof defaults & {
+  presentation?: import("./studio/Cape").Presentation["style"];
+  paper?: import("./studio/export").Paper;
+};
 export type Entry = {
   name: string;
   ring: XY[];
   ids?: string[];
   config?: Config;
+  studio?: Record<string, import("./studio/Cape").SavedLayout>;
   locks?: Record<string, Positions>;
   bends?: Record<string, Paths>;
   capacity?: number;

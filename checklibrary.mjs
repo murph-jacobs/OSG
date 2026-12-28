@@ -55,6 +55,16 @@ try {
     await p.locator(".figStatus").filter({ hasText: "Layout 100/100" }).count(),
     3,
   );
+  const template = p
+    .locator(".bookPage:visible")
+    .getByLabel("Presentation template");
+  await template.selectOption("Executive presentation");
+  await click("Apply style to set");
+  await p.locator("[data-leader]").first().waitFor({ state: "detached" });
+  assert.equal(await p.locator("[data-leader]").count(), 0);
+  await template.selectOption("Engineering standard");
+  await click("Apply style to set");
+  await p.locator("[data-leader]").nth(27).waitFor({ state: "attached" });
   await p.screenshot({ path: "/tmp/r5fig.png" });
   const d = p.waitForEvent("download");
   await click("Export set PDF");

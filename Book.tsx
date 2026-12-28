@@ -1,3 +1,4 @@
+import { printPage, paperSizes, type Paper } from "./studio/export";
 import { useEffect, type ReactNode, useRef, useState, useMemo } from "react";
 import { Figure, type Props } from "./Figure";
 import { produce, audit, type Audit, type Batch, status } from "./production";
@@ -15,6 +16,10 @@ export function Book({
   sites: Props["sites"];
   save: (e: Entry) => string;
 }) {
+  const [paper, setPaper] = useState<Paper>(
+    areas[0]?.config.paper ?? "11 × 17",
+  );
+  const [shared, share] = useState<import("./studio/Cape").Presentation>();
   const [content, setContent] = useState(""),
     [capacity, setCapacity] = useState(-1),
     [opened, open] = useState(false),
@@ -70,6 +75,7 @@ export function Book({
         "data-overlaps",
         "data-units",
         "data-score",
+        "data-paper",
       ],
     });
     return () => {
@@ -104,25 +110,13 @@ export function Book({
     work(true);
     warn("");
     try {
-      const { jsPDF } = await import("jspdf"),
-        { svg2pdf } = await import("svg2pdf.js");
-      const doc = new jsPDF({
-        orientation: "landscape",
-        unit: "pt",
-        format: [1224, 792],
-      });
+      let doc;
       for (const [i, sheet] of sheets.entries()) {
-        const svg = sheet.cloneNode(true) as SVGSVGElement;
         step(i + 1);
         await new Promise((r) => setTimeout(r, 0));
-        if (i) doc.addPage([1224, 792], "landscape");
-        svg.removeAttribute("class");
-        svg.querySelectorAll("[data-preview]").forEach((n) => n.remove());
-        svg.setAttribute("width", "1224");
-        svg.setAttribute("height", "792");
-        await svg2pdf(svg, doc, { width: 1224, height: 792 });
+        doc = await printPage(sheet, paper, doc);
       }
-      doc.save(
+      doc!.save(
         "SiteLens-Figure-Set" +
           (volumes.length > 1 ? "-" + (volume + 1) : "") +
           ".pdf",
@@ -227,9 +221,11 @@ export function Book({
                   (e.ids && e.screens.length !== e.ids.length),
               )
             }
-            data-generate="" className="action"
+            data-generate=""
+            className="action"
             onClick={() => {
               view(0);
+              share(undefined);
               record([]);
               show(!!batch);
               warn("");
@@ -252,6 +248,16 @@ export function Book({
             {opened && (
               <>
                 <div className="bookBar">
+                  <select
+                    aria-label="Landscape paper"
+                    disabled={busy}
+                    value={paper}
+                    onChange={(e) => setPaper(e.target.value as Paper)}
+                  >
+                    {Object.keys(paperSizes).map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
                   <button aria-pressed={review} onClick={() => show(!review)}>
                     QA review ·{" "}
                     {rows.length ? attention + " flagged" : "Checking…"}
@@ -319,7 +325,11 @@ export function Book({
                     hidden={review || index !== i}
                   >
                     <Figure
+                      paper={paper}
                       embedded
+                      active={!review && index === i && !busy}
+                      shared={shared}
+                      applyAll={selected.length > 1 ? share : undefined}
                       sites={sites}
                       screens={e.screens}
                       entry={e}

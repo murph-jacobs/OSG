@@ -15,24 +15,56 @@ try {
     errors.push(e.message);
     console.log(e.message);
   });
-  p.setDefaultTimeout(12000);
+  const cape = process.env.DATASET === "cape";
+  const expected = cape ? 11 : 24;
+  p.setDefaultTimeout(30000);
   await p.route("https://**/*", (r) => r.abort());
+  if (cape)
+    await p.route("**/MapServer/export?*", async (r) => {
+      const headers = { "access-control-allow-origin": "*" };
+      if (process.env.FIG_IMAGE)
+        return r.fulfill({
+          path: process.env.FIG_IMAGE,
+          headers,
+          contentType: "image/jpeg",
+        });
+      const res = await fetch(r.request().url());
+      return r.fulfill({
+        body: Buffer.from(await res.arrayBuffer()),
+        headers,
+        contentType: "image/jpeg",
+      });
+    });
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
-  await p.goto((process.env.OSG_URL || "http://localhost:4399/OSG/") + "pfas/");
+  await p.goto(
+    (process.env.OSG_URL || "http://localhost:4399/OSG/") +
+      (cape ? "" : "pfas/"),
+  );
   await click("Reports");
-  await p.getByRole("button", { name: /AOC 1 · West/ }).click();
+  if (!cape) await p.getByRole("button", { name: /AOC 1 · West/ }).click();
+  if (cape)
+    await p
+      .getByLabel("Figure presentation")
+      .selectOption("Executive presentation");
   await click("Generate preview");
   const dialog = p.locator(".pfProof");
   await dialog.waitFor();
   const count = async () => p.locator("[data-leader]").count();
-  assert.equal(await count(), 24);
-  assert.match(
-    await dialog.innerText(),
-    /0 crossings · 0 through tables · 0 disconnected/,
-  );
+  if (cape) {
+    assert.equal(await count(), 0);
+    await dialog
+      .getByLabel("Presentation template")
+      .selectOption("Engineering standard");
+  }
+  assert.equal(await count(), expected);
+  if (!cape)
+    assert.match(
+      await dialog.innerText(),
+      /0 crossings · 0 through tables · 0 disconnected/,
+    );
   const svg = async () => {
     const wait = p.waitForEvent("download");
-    await click("Sheet SVG");
+    await click(cape ? "Export SVG" : "Sheet SVG");
     return (await import("node:fs")).readFileSync(
       await (await wait).path(),
       "utf8",
@@ -101,10 +133,19 @@ try {
   await p.getByLabel("Markers").selectOption("Well IDs");
   assert.ok((await p.locator('.paper9 rect[rx="3"]').count()) > 0);
   await p.getByLabel("Markers").selectOption("Traditional");
-  assert.equal(await count(), 24);
+  assert.equal(await count(), expected);
   for (const mode of ["Proximity", "Balanced", "Perimeter"])
     await dialog.getByLabel("Placement").selectOption(mode);
-  await click("Back to setup");
+  await dialog
+    .getByLabel("Presentation template")
+    .selectOption("Executive presentation");
+  assert.equal(await count(), 0);
+  assert.ok(!(await svg()).includes("data-leader="));
+  await click(cape ? "Close figure" : "Back to setup");
+  if (cape)
+    await p
+      .getByLabel("Figure presentation")
+      .selectOption("Executive presentation");
   await click("Generate preview");
   await click("Restore layout");
   assert.equal(await svg(), edited);

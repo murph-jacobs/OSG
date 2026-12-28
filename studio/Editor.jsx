@@ -1,3 +1,4 @@
+import "./editor.css";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { standard, styles, layout, place } from "./leaders.mjs";
 const storage = "sitelens.layouts.9e";
@@ -13,7 +14,7 @@ function signature(p) {
 function library() {
   return JSON.parse(localStorage.getItem(storage) || "{}");
 }
-function snapshot(boxes) {
+export function snapshot(boxes) {
   return boxes.map(({ x, y, key, side, bends, lock }) => ({
     x,
     y,
@@ -23,11 +24,27 @@ function snapshot(boxes) {
     lock,
   }));
 }
-export function useEditor(pages, page, placement, busy) {
-  const [doc, set] = useState(() => ({
-    style: { ...standard, placement },
+export function useEditor(pages, page, placement, busy, options = {}) {
+  const { revision, initialStyle, disabled, shared } = options;
+  const fresh = () => ({
+    style: { ...standard, placement, ...initialStyle },
     sheets: pages.map((p) => p.boxes),
-  }));
+  });
+  const [state, write] = useState(() => ({ revision, doc: fresh() }));
+  const doc = state.revision === revision ? state.doc : fresh();
+  function set(next) {
+    write({ revision, doc: next });
+  }
+  if (state.revision !== revision) {
+    const style = state.doc.style;
+    set({
+      style,
+      sheets:
+        style.placement === doc.style.placement
+          ? doc.sheets
+          : pages.map((p) => place(p, p.boxes, style.placement)),
+    });
+  }
   const [key, select] = useState(null),
     [hover, highlight] = useState(null),
     [note, tell] = useState("");
@@ -55,7 +72,14 @@ export function useEditor(pages, page, placement, busy) {
     select(null);
     highlight(null);
     tell("");
-  }, [page]);
+  }, [page, revision]);
+  useEffect(() => {
+    past.current = [];
+    future.current = [];
+  }, [revision]);
+  useEffect(() => {
+    if (shared) change(shared.style);
+  }, [shared]);
   function commit(next, token) {
     if (!token || token !== gesture.current) {
       past.current = [...past.current.slice(-49), doc];
@@ -75,8 +99,10 @@ export function useEditor(pages, page, placement, busy) {
     tell("");
   }
   useEffect(() => {
+    if (disabled) return;
     function onKey(e) {
       if (
+        disabled ||
         busy ||
         e.target.matches("input,select,textarea") ||
         !(e.ctrlKey || e.metaKey)
@@ -125,7 +151,12 @@ export function useEditor(pages, page, placement, busy) {
       action = { b, p, bends };
     if (bend !== undefined) {
       if (twice) {
-        patch(b, { bends: bends.filter((_, i) => i !== +bend) });
+        patch(b, {
+          bends:
+            bends.length === 1
+              ? undefined
+              : bends.filter((_, i) => i !== +bend),
+        });
         return { noop: true };
       }
       return { ...action, vertex: +bend };
@@ -188,9 +219,9 @@ export function useEditor(pages, page, placement, busy) {
       }
       const next = sheets.map((s, i) =>
         matches[i]
-          ? s.map((t) => ({
+          ? matches[i].boxes.map((t) => ({
+              ...s.find((b) => b.key === t.key),
               ...t,
-              ...matches[i].boxes.find((b) => b.key === t.key),
             }))
           : s,
       );
@@ -262,7 +293,13 @@ export function useEditor(pages, page, placement, busy) {
         </button>
         <button
           onClick={() =>
-            update(place(pages[page], pages[page].boxes, style.placement))
+            update(
+              place(
+                pages[page],
+                pages[page].seed ?? pages[page].boxes,
+                style.placement,
+              ),
+            )
           }
         >
           Reset layout
@@ -360,5 +397,15 @@ export function useEditor(pages, page, placement, busy) {
       {note && <div role="status">{note}</div>}
     </div>
   );
-  return { controls, selected, handlers, style, qa, tables, sheets };
+  return {
+    controls,
+    selected,
+    handlers,
+    style,
+    qa,
+    tables,
+    sheets,
+    update,
+    change,
+  };
 }

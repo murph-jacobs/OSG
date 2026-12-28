@@ -164,3 +164,16 @@ figure and batch checks. Set OSG_URL to the Pages preview root including
 the trailing slash. The default studio test exercises schematic fallback.
 SYSTEM_CA=1 with Node system CA and proxy flags requests Esri imagery.
 Verify the release preserves both datasets on gh-pages.
+
+## R9F · Shared Figure Studio
+
+Both datasets use studio/ for presentation, editing, layout, leader routing,
+navigation and export. studio/Cape.jsx adapts nitrate/chloride station groups
+to the editor. Keep chemistry, sampling rules and QA coverage with the dataset.
+Saved Cape setups may lack presentation or studio fields. Preserve legacy
+locks and bends. Apply style to set affects the open volume.
+
+Run node checkeditor.mjs for PFAS and DATASET=cape node checkeditor.mjs for
+nitrate/chloride. FIG_IMAGE can supply a local JPEG for offline Cape tests.
+Also run checkfigure, checklibrary, checkbatch, checkbook and checkstudio
+(.mjs) against the Pages build.
