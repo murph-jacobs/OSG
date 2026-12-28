@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+R10E.1 completed the [PFAS investigation](PFAS_INVESTIGATION.md). The deployed R10E report is unchanged. For the next briefing, preserve the waterbody-bottom field separately and verify the data, criteria and area selection before showing any prewritten findings.
+
 Phase 7.0 adds Analysis → Trend analysis. Run node checktrends.mjs
 against Vite and python3 scripts/validate_trends.py with SciPy.
 The full network has 2,211 groundwater intervals. Nitrate has 379 tested,

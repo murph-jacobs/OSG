@@ -1,5 +1,7 @@
 # SiteLens | One site. Multiple perspectives.
 
+[Cape Cod PFAS investigation](PFAS_INVESTIGATION.md) covers depth profiles, sampling bias and reproducible comparisons across three demo areas.
+
 For current status, setup and the next development phase, start with [HANDOFF.md](HANDOFF.md).
 
 **An experimental environmental data command center, above and below ground.**

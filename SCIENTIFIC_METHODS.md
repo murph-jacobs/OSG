@@ -1,5 +1,7 @@
 # Scientific interpretation
 
+The [R10E.1 investigation](PFAS_INVESTIGATION.md) distinguishes groundwater depth below land in feet from depth below a waterbody bottom in centimeters. Never combine these as one vertical profile without a common elevation reference.
+
 ## Observations
 
 See [INGESTION.md](INGESTION.md) and the [manifest](data/manifest.json) for the [USGS Cape Cod release](https://doi.org/10.5066/F7DN448N), v1.1, April 2025. Sampling campaigns span 1978–2018. Individual analytes have different coverage. The uploaded archives are hash-pinned. Publisher attachment URLs were unresolved at ingestion.
