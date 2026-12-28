@@ -1,188 +1,535 @@
 import React, { useRef, useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import { frame } from "../reportingArea";
+import { createPortal, flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { FigureMark } from "../FigureMark";
 import { imagery } from "../sheetImagery";
-import { position, screen } from "./core.mjs";
+import { screen } from "./core.mjs";
+import { routes, arrange, checks, papers } from "./production.mjs";
 
-function Table({ s, names, rule, limits }) {
-  const date = s.date.replace(/(....)(..)(..)/, "$1-$2-$3");
+function Table({ box, compounds, rule, limits, scale }) {
+  const { w, h, cols } = box,
+    first = cols[0],
+    label = 88 * scale,
+    cw = (w - label) / cols.length;
+  const font = (t, width) =>
+    Math.min(13 * scale, width / (0.62 * String(t).length));
   return (
-    <g fontSize="15" textAnchor="middle">
+    <g textAnchor="middle" fontSize={13 * scale}>
       <rect
-        width="310"
-        height={99 + names.length * 23}
+        width={w}
+        height={h}
         fill="white"
-        stroke="black"
-        strokeWidth="2"
+        stroke="#102734"
+        strokeWidth="1.6"
       />
+      <rect width={w} height={19 * scale} fill="#123448" />
       <text
-        x="155"
-        y="20"
+        x={w / 2 + 11}
+        y={14 * scale}
+        fontSize={font(first.name, w - 32)}
         fontWeight="bold"
-        fontSize={Math.min(16, 480 / s.name.length)}
+        fill="white"
       >
-        {s.name}
+        {first.name}
       </text>
-      <text x="155" y="40">
-        Site ID {s.id}
+      <rect width="23" height={19 * scale} fill="#ffcf20" />
+      <text x="11.5" y={14 * scale} fontWeight="bold">
+        {box.num}
       </text>
-      <text x="155" y="60">
-        {date} {s.time} · {s.depth ? s.depth + " ft bgs" : "Depth unavailable"}
-      </text>
-      <rect y="72" width="310" height="27" fill="#e3eeee" stroke="black" />
-      <text x="66" y="91">
-        PFAS (ng/L)
-      </text>
-      <text x={limits ? 189 : 221} y="91">
-        Result
-      </text>
-      {limits && (
-        <text x="277" y="91">
-          RL
+      {["Site ID", "Date", "Depth (ft)"].map((l, i) => (
+        <text key={l} x={label / 2} y={(32 + i * 15) * scale}>
+          {l}
         </text>
-      )}
-      {names.map((n, i) => {
-        const [value, remark, flag, , rl] = s.results[n] ?? [];
-        const status = screen(s, n, rule);
-        const detected = value && remark === "" && Number.isFinite(+value);
-        const result = value
-          ? remark +
-            value +
-            (flag ? " " + flag : "") +
-            (status === "Unresolved" ? " *" : "")
-          : "—";
-        return (
-          <g key={n} transform={`translate(0 ${99 + 23 * i})`}>
-            <rect
-              x="131"
-              width={limits ? 113 : 179}
-              height="23"
-              fill={status === "Above" ? "#c2c2c2" : "white"}
-            />
-            <path d="M0 0H310M131 0V23" stroke="black" />
-            <text x="66" y="17">
-              {n}
-            </text>
+      ))}
+      {cols.map((s, i) => (
+        <g key={i} transform={`translate(${label + cw * i} 0)`}>
+          {[
+            s?.id,
+            s?.date?.replace(/(....)(..)(..)/, "$1-$2-$3"),
+            s ? s.depth || "Unknown" : "No match",
+          ].map((t, j) => (
             <text
-              x={limits ? 188 : 220}
-              y="17"
-              fontSize={Math.min(15, (limits ? 162 : 260) / result.length)}
-              fontWeight={detected ? "bold" : "normal"}
+              key={j}
+              x={cw / 2}
+              y={(32 + j * 15) * scale}
+              fontSize={font(t || "—", cw - 6)}
             >
-              {result}
+              {t || "—"}
             </text>
-            {limits && (
-              <>
-                <path d="M244 0V23" stroke="black" />
-                <text x="277" y="17">
-                  {rl || "—"}
+          ))}
+          {compounds.map((n, j) => {
+            const [v, r, f, , rl] = s?.results[n] ?? [];
+            const status = s && screen(s, n, rule);
+            const result = v
+              ? r +
+                v +
+                (f ? " " + f : "") +
+                (status === "Unresolved" ? " *" : "") +
+                (limits ? " / " + (rl || "—") : "")
+              : "—";
+            return (
+              <g key={n} transform={`translate(0 ${(69 + j * 17) * scale})`}>
+                {status === "Above" && (
+                  <rect width={cw} height={17 * scale} fill="#c1c4c6" />
+                )}
+                <text
+                  x={cw / 2}
+                  y={13 * scale}
+                  fontSize={font(result, cw - 4)}
+                  fontWeight={
+                    v && r === "" && Number.isFinite(+v) ? "bold" : "normal"
+                  }
+                >
+                  {result}
                 </text>
-              </>
-            )}
-          </g>
-        );
-      })}
+              </g>
+            );
+          })}
+          <path d={`M0 ${19 * scale}V${h}`} stroke="black" strokeWidth=".8" />
+        </g>
+      ))}
+      {compounds.map((n, j) => (
+        <g key={n} transform={`translate(0 ${(69 + j * 17) * scale})`}>
+          <path d={`M0 0H${w}`} stroke="#455860" strokeWidth={j ? 0.65 : 1.4} />
+          <text x={label / 2} y={13 * scale} fontSize={font(n, label - 5)}>
+            {n}
+          </text>
+        </g>
+      ))}
     </g>
   );
 }
 
-export function Proof({
-  samples,
-  names,
+function Sheet({
+  sheet,
+  photo,
+  tables,
   rule,
-  ring,
-  padding,
   title,
-  capacity,
   limits,
-  close,
+  page,
+  total,
+  o,
+  move,
+  unlock,
+  zoom,
 }) {
+  const { map, ring, compounds, dim, area } = sheet;
+  const drag = useRef(null);
+  const links = routes(tables);
+  function coords(e) {
+    return new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      e.currentTarget.getScreenCTM().inverse(),
+    );
+  }
+  return (
+    <svg
+      className="plot"
+      width="1700"
+      height="1100"
+      style={
+        move
+          ? {
+              width: zoom + "%",
+              height: "auto",
+              maxHeight: zoom === 100 ? "calc(100dvh - 166px)" : "none",
+              display: "block",
+              touchAction: "none",
+            }
+          : undefined
+      }
+      onPointerDown={(e) => {
+        const el = e.target.closest("[data-box]");
+        if (!el || !move) return;
+        const b = tables[+el.dataset.box],
+          p = coords(e);
+        drag.current = { b, x: p.x - b.x, y: p.y - b.y };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current || !move) return;
+        const { b, x, y } = drag.current,
+          p = coords(e);
+        move(
+          b,
+          Math.max(28, Math.min(1672 - b.w, p.x - x)),
+          Math.max(28, Math.min(902 - b.h, p.y - y)),
+        );
+      }}
+      onLostPointerCapture={() => (drag.current = null)}
+      viewBox="0 0 1700 1100"
+      xmlns="http://www.w3.org/2000/svg"
+      fontFamily="Arial, sans-serif"
+      fill="black"
+    >
+      <rect width="1700" height="1100" fill="white" />
+      <rect x="25" y="25" width="1650" height="880" fill="#e4edf0" />
+      {photo && photo !== "failed" && (
+        <image href={photo} x="25" y="25" width="1650" height="880" />
+      )}
+      {!!ring.length && (
+        <polygon
+          points={ring.map((p) => map.xy(p).join(",")).join(" ")}
+          fill="none"
+          stroke="#00dbc9"
+          strokeWidth="4"
+          strokeDasharray="10 6"
+        />
+      )}
+      {links.map(({ point: [a, b], badge: [c, d], direct, x, y, w, h }, i) => (
+        <g key={i}>
+          {[4, 1.5].map((sw) => (
+            <path
+              key={sw}
+              d={
+                `M${a} ${b} L${c} ${d}` +
+                (direct ? ` L${x + w / 2} ${y + h / 2}` : "")
+              }
+              fill="none"
+              stroke={sw === 4 ? "white" : "black"}
+              strokeWidth={sw}
+            />
+          ))}
+        </g>
+      ))}
+      {links.map(({ point: [a, b], badge: [c, d], num }, i) => (
+        <g key={i}>
+          <circle
+            cx={a}
+            cy={b}
+            r="4"
+            fill="#ffcf20"
+            stroke="black"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx={c}
+            cy={d}
+            r="12"
+            fill="#ffcf20"
+            stroke="black"
+            strokeWidth="1.5"
+          />
+          <text
+            x={c}
+            y={d + 5}
+            fontSize="14"
+            fontWeight="bold"
+            textAnchor="middle"
+          >
+            {num}
+          </text>
+        </g>
+      ))}
+      {tables.map((box, i) => (
+        <g
+          key={box.key}
+          data-box={i}
+          onDoubleClick={() => unlock?.(box)}
+          style={move ? { cursor: "grab", userSelect: "none" } : undefined}
+          transform={`translate(${box.x} ${box.y})`}
+        >
+          <Table {...{ box, compounds, rule, limits, scale: dim.scale }} />
+          {move && box.lock && (
+            <rect
+              width={box.w}
+              height={box.h}
+              fill="none"
+              stroke="#00f2c9"
+              strokeWidth="3"
+            />
+          )}
+        </g>
+      ))}
+      <rect
+        x="25"
+        y="25"
+        width="1650"
+        height="1050"
+        fill="none"
+        stroke="black"
+        strokeWidth="2"
+      />
+      <path d="M25 905H1675" stroke="black" />
+      <g fontSize="15">
+        <text x="40" y="930" fontWeight="bold">
+          Groundwater · Bold = detection · Gray = above EPA tap water RSL · &lt;
+          = non-detect · * = limit above RSL, unresolved
+        </text>
+        <text x="40" y="952">
+          — = unavailable · Letter flags as reported by USGS · RL = reporting
+          limit{limits ? " (result / RL)" : ""} · ft bgs = feet below land ·
+          Teal = area · Yellow dot = location · Number = table
+        </text>
+        <text x="40" y="974">
+          {rule.source} · {rule.date} · HQ {rule.hq} · ng/L · Screening only,
+          not a compliance determination. NC = no comparison.
+        </text>
+        {[0, 7].map((k, i) => (
+          <g key={k} transform={`translate(40 ${985 + i * 28})`}>
+            {compounds.slice(k, k + 7).map((n, j) => (
+              <g key={n} transform={`translate(${j * 143} 0)`}>
+                <rect width="143" height="28" stroke="#657581" fill="white" />
+                <text x="71" y="19" textAnchor="middle" fontSize="13">
+                  {n} · {rule.limits[n] ?? "NC"}
+                </text>
+              </g>
+            ))}
+          </g>
+        ))}
+        <text x="40" y="1063">
+          USGS Cape Cod PFAS v2.0 · doi:10.5066/P145WXTD ·{" "}
+          {photo === "failed"
+            ? "Schematic · imagery unavailable"
+            : "Esri World Imagery"}{" "}
+          · North up
+        </text>
+        <path
+          d={`M1060 1030v10h${map.bar}v-10`}
+          fill="none"
+          stroke="black"
+          strokeWidth="3"
+        />
+        <text x="1060" y="1062">
+          0
+        </text>
+        <text x={1060 + map.bar} y="1062" textAnchor="end">
+          {map.feet} ft
+        </text>
+        <text x="1150" y="958" fontWeight="bold">
+          N ↑
+        </text>
+        <g textAnchor="end">
+          <text x="1655" y="939" fontWeight="bold">
+            Figure {page + 1} of {total}
+          </text>
+          <text x="1655" y="970" fontSize="19" fontWeight="bold">
+            {title}
+          </text>
+          <text x="1655" y="996">
+            {area} · {o.format}
+          </text>
+        </g>
+        <FigureMark />
+      </g>
+    </svg>
+  );
+}
+function save(content, type, name) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+export function Proof({ pages, records, rule, o, title, limits, close }) {
   const [page, go] = useState(0),
     [zoom, set] = useState(100),
-    [photo, load] = useState(""),
-    [busy, wait] = useState(false);
-  const ref = useRef(null),
-    dialog = useRef(null);
-  const map = frame([...ring, ...samples.map(position)], padding * 1.75, false);
-  useEffect(() => {
-    const cancel = imagery(map.url, (value) => {
-      clearTimeout(timer);
-      load(value);
-    });
-    const timer = setTimeout(() => {
-      cancel();
-      load("failed");
-    }, 25000);
-    return () => {
-      clearTimeout(timer);
-      cancel();
-    };
-  }, [map.url]);
+    [photos, load] = useState({}),
+    [edits, edit] = useState({}),
+    [busy, wait] = useState("");
+  const dialog = useRef(null),
+    total = pages.length,
+    sheet = pages[page];
   useEffect(() => {
     dialog.current.showModal();
   }, []);
-  const parts = Math.ceil(names.length / 13),
-    total = Math.ceil(samples.length / capacity) * parts;
-  const start = Math.floor(page / parts) * capacity,
-    offset = (page % parts) * 13;
-  const compounds = names.slice(offset, offset + 13);
-  const group = samples
-    .slice(start, start + capacity)
-    .map((s) => ({ s, xy: map.xy(position(s)) }))
-    .sort((a, b) => a.xy[0] - b.xy[0]);
-  const half = Math.ceil(group.length / 2);
-  const tables = [group.slice(0, half), group.slice(half)].flatMap(
-    (side, col) =>
-      side
-        .sort((a, b) => a.xy[1] - b.xy[1])
-        .map(({ s, xy }, i) => ({
-          s,
-          xy,
-          x: col ? 1350 : 40,
-          y:
-            (side.length === 1 ? 465 : 245 + i * 440) -
-            (99 + 23 * compounds.length) / 2,
-          col,
-        })),
+  useEffect(() => {
+    load({});
+    const jobs = [...new Set(pages.map((p) => p.map.url))].map((url) => {
+      const done = (value) => {
+        clearTimeout(timer);
+        load((old) => ({ ...old, [url]: value }));
+      };
+      const cancel = imagery(url, done);
+      const timer = setTimeout(() => {
+        cancel();
+        done("failed");
+      }, 55000);
+      return () => {
+        clearTimeout(timer);
+        cancel();
+      };
+    });
+    return () => jobs.forEach((f) => f());
+  }, [pages]);
+  const boxes = (i) => edits[i] ?? pages[i].boxes;
+  const tables = boxes(page),
+    photo = photos[sheet.map.url];
+  const update = (next) => edit({ ...edits, [page]: next });
+  const move = (b, x, y) =>
+    update(
+      tables.map((t) => (t.key === b.key ? { ...t, x, y, lock: true } : t)),
+    );
+  const unlock = (b) =>
+    update(tables.map((t) => (t.key === b.key ? { ...t, lock: false } : t)));
+  function auto() {
+    const locks = Object.fromEntries(
+      tables.filter((t) => t.lock).map((t) => [t.key, t]),
+    );
+    update(arrange(sheet.items, sheet.cells, locks) ?? tables);
+  }
+  const qa = React.useMemo(
+    () =>
+      pages.map((p, i) => {
+        const r = routes(boxes(i));
+        return {
+          ...checks(boxes(i)),
+          leaders: r.filter((b) => !b.direct).length,
+          missing: r.filter((b) => b.badgeMissing).length,
+        };
+      }),
+    [pages, edits],
   );
-  const file = "SiteLens-PFAS-" + (page + 1);
-  async function download(pdf) {
-    wait(true);
-    try {
-      const svg = ref.current.cloneNode(true);
-      svg.removeAttribute("style");
-      svg.setAttribute("width", "1700");
-      svg.setAttribute("height", "1100");
-      if (pdf) {
-        const { jsPDF } = await import("jspdf");
-        await import("svg2pdf.js");
-        const doc = new jsPDF({
-          orientation: "landscape",
-          unit: "pt",
-          format: [1224, 792],
-        });
-        await doc.svg(svg, { width: 1224, height: 792 });
-        doc.save(file + ".pdf");
-      } else {
-        const url = URL.createObjectURL(
-          new Blob([new XMLSerializer().serializeToString(svg)], {
-            type: "image/svg+xml",
-          }),
+  const pending = pages.some((p) => !photos[p.map.url]);
+  const blocked = qa.some((q) => q.overlaps || q.missing);
+  const info = (i) => ({
+    sheet: pages[i],
+    photo: photos[pages[i].map.url],
+    tables: boxes(i),
+    rule,
+    o,
+    title,
+    limits,
+    page: i,
+    total,
+  });
+  function csv() {
+    const rows = [
+      [
+        "Sheet",
+        "Area",
+        "Table",
+        "Location",
+        "Site ID",
+        "Depth ft",
+        "Date",
+        "Time",
+        "Comparison ID",
+        "Depth ft",
+        "Date",
+        "Time",
+        "Issues",
+        "Overlaps",
+        "Indexed links",
+        "Crowded badges",
+        "Imagery",
+        "Above RSL",
+        "Unresolved",
+        "Missing results",
+        "EPA source",
+        "HQ",
+        "Compounds",
+      ],
+    ];
+    function row(r, p, i) {
+      const [a, b] = r.cols,
+        results = r.cols.flatMap((s) =>
+          s && p ? p.compounds.map((n) => screen(s, n, rule)) : [],
         );
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = file + ".svg";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      rows.push([
+        p ? i + 1 : "",
+        r.area,
+        p?.items.find((t) => t.key === r.key)?.num,
+        (a ?? r.rows[0]).name,
+        a?.id,
+        a?.depth,
+        a?.date,
+        a?.time,
+        b?.id,
+        b?.depth,
+        b?.date,
+        b?.time,
+        r.issues.join(" | "),
+        qa[i]?.overlaps,
+        qa[i]?.leaders,
+        qa[i]?.missing,
+        p ? (photos[p.map.url] === "failed" ? "Schematic" : "Esri") : "",
+        ...["Above", "Unresolved", "No result"].map(
+          (x) => results.filter((s) => s === x).length,
+        ),
+        rule.source,
+        rule.hq,
+        p?.compounds.join(" "),
+      ]);
+    }
+    pages.forEach((p, i) => p.items.forEach((r) => row(r, p, i)));
+    records.filter((r) => !r.cols[0]).forEach((r) => row(r));
+    save(
+      rows
+        .map((r) =>
+          r
+            .map((v) => {
+              const t = String(v ?? "");
+              return (
+                '"' +
+                (/^[=+@-]/.test(t) ? "'" : "") +
+                t.replaceAll('"', '""') +
+                '"'
+              );
+            })
+            .join(","),
+        )
+        .join("\r\n"),
+      "text/csv",
+      "SiteLens-PFAS-QA.csv",
+    );
+  }
+  async function download(kind) {
+    const holder = document.createElement("div");
+    holder.style.position = "fixed";
+    holder.style.left = "-5000px";
+    document.body.append(holder);
+    const root = createRoot(holder);
+    try {
+      wait("Preparing…");
+      const [w, h] = papers[o.paper].map((n) => n * 72),
+        options = { orientation: "landscape", unit: "pt", format: [w, h] };
+      const { jsPDF } = await import("jspdf");
+      await import("svg2pdf.js");
+      const doc = new jsPDF(options),
+        batch = kind === "set",
+        file = "SiteLens-PFAS-" + (batch ? "set" : page + 1);
+      for (let i = batch ? 0 : page; i < (batch ? total : page + 1); i++) {
+        wait("Rendering " + (i + 1) + " / " + total);
+        flushSync(() => root.render(<Sheet {...info(i)} />));
+        const svg = holder.firstChild;
+        if (kind === "svg") {
+          svg.setAttribute("width", w + "pt");
+          svg.setAttribute("height", h + "pt");
+          save(
+            new XMLSerializer().serializeToString(svg),
+            "image/svg+xml",
+            file + ".svg",
+          );
+          return;
+        }
+        if (batch && i) doc.addPage([w, h], "landscape");
+        const k = Math.min(w / 1700, h / 1100);
+        await doc.svg(svg, {
+          x: (w - 1700 * k) / 2,
+          y: (h - 1100 * k) / 2,
+          width: 1700 * k,
+          height: 1100 * k,
+        });
       }
-    } catch {
-      alert("Export failed. Try SVG or reopen the preview.");
+      doc.save(file + ".pdf");
+    } catch (e) {
+      console.error(e);
+      alert("Export failed. Try exporting individual sheets.");
     } finally {
-      wait(false);
+      root.unmount();
+      holder.remove();
+      wait("");
     }
   }
   return createPortal(
-    <dialog ref={dialog} className="pfProof" onCancel={close}>
+    <dialog
+      ref={dialog}
+      className="pfProof"
+      onCancel={(e) => (busy ? e.preventDefault() : close())}
+    >
       <div className="proofBar">
         <b>Figure Studio</b>
         <button disabled={busy || !page} onClick={() => go(page - 1)}>
@@ -195,163 +542,61 @@ export function Proof({
         >
           Next sheet
         </button>
-        <button onClick={() => set(zoom === 100 ? 160 : 100)}>
+        <button onClick={() => set(zoom === 100 ? 165 : 100)}>
           {zoom === 100 ? "Zoom in" : "Fit"}
         </button>
-        {photo === ""
-          ? "Loading imagery…"
-          : photo === "failed"
-            ? "Imagery unavailable · schematic"
-            : null}
-        <button disabled={!photo || busy} onClick={() => download(true)}>
+        <button
+          disabled={
+            busy || !photo || qa[page].overlaps > 0 || qa[page].missing > 0
+          }
+          onClick={() => download("pdf")}
+        >
           Sheet PDF
         </button>
-        <button disabled={!photo || busy} onClick={() => download(false)}>
+        <button
+          disabled={
+            busy || !photo || qa[page].overlaps > 0 || qa[page].missing > 0
+          }
+          onClick={() => download("svg")}
+        >
           Sheet SVG
         </button>
-        <button onClick={close}>Back to setup</button>
-      </div>
-      <div className="proofPages">
-        <svg
-          className="plot"
-          ref={ref}
-          style={{
-            width: zoom + "%",
-            display: "block",
-            maxHeight: zoom === 100 ? "calc(100dvh - 115px)" : "none",
-          }}
-          viewBox="0 0 1700 1100"
-          xmlns="http://www.w3.org/2000/svg"
-          fontFamily="Helvetica, Arial, sans-serif"
-          fill="black"
+        <button
+          disabled={busy || pending || blocked}
+          onClick={() => download("set")}
         >
-          <rect width="1700" height="1100" fill="white" />
-          <rect x="25" y="25" width="1650" height="880" fill="#e4edf0" />
-          {photo && photo !== "failed" && (
-            <image href={photo} x="25" y="25" width="1650" height="880" />
-          )}
-          {!!ring.length && (
-            <polygon
-              points={ring.map((p) => map.xy(p).join(",")).join(" ")}
-              fill="none"
-              stroke="#00dbc9"
-              strokeWidth="4"
-              strokeDasharray="10 6"
-            />
-          )}
-          {tables.map(({ xy: [a, b], x, y, col }, i) => (
-            <g key={i}>
-              {[5, 2].map((w) => (
-                <line
-                  key={w}
-                  x1={a}
-                  y1={b}
-                  x2={col ? x : x + 310}
-                  y2={y + 50}
-                  strokeWidth={w}
-                  stroke={w === 5 ? "white" : "black"}
-                />
-              ))}
-              <circle
-                cx={a}
-                cy={b}
-                r="8"
-                fill="#ffcf20"
-                stroke="black"
-                strokeWidth="2"
-              />
-            </g>
-          ))}
-          {tables.map(({ x, y, s }, i) => (
-            <g key={i} transform={`translate(${x} ${y})`}>
-              <Table {...{ s, rule, limits }} names={compounds} />
-            </g>
-          ))}
-          <rect
-            x="25"
-            y="25"
-            width="1650"
-            height="1050"
-            fill="none"
-            stroke="black"
-            strokeWidth="2"
-          />
-          <path d="M25 905H1675" stroke="black" />
-          <g fontSize="15">
-            <text x="40" y="930" fontWeight="bold">
-              Groundwater · Bold = detection · Gray = above EPA tap water RSL ·
-              &lt; = non-detect · * = limit above RSL, unresolved
-            </text>
-            <text x="40" y="952">
-              — = unavailable · Letter flags as reported by USGS · RL =
-              reporting limit · ft bgs = feet below land · Teal = area · Yellow
-              = sample location
-            </text>
-            <text x="40" y="974">
-              {rule.source} · {rule.date} · HQ {rule.hq} · ng/L · Screening
-              only, not a compliance determination. NC = no comparison.
-            </text>
-            {[0, 7].map((k, i) => (
-              <g key={k} transform={`translate(40 ${985 + i * 28})`}>
-                {compounds.slice(k, k + 7).map((n, j) => (
-                  <g key={n} transform={`translate(${j * 143} 0)`}>
-                    <rect
-                      width="143"
-                      height="28"
-                      stroke="#657581"
-                      fill="white"
-                    />
-                    <text x="71" y="19" textAnchor="middle" fontSize="13">
-                      {n} · {rule.limits[n] ?? "NC"}
-                    </text>
-                  </g>
-                ))}
-              </g>
-            ))}
-            <text x="40" y="1063">
-              USGS Cape Cod PFAS v2.0 · doi:10.5066/P145WXTD ·{" "}
-              {photo === "failed"
-                ? "Schematic · imagery unavailable"
-                : "Esri World Imagery"}{" "}
-              · North up
-            </text>
-            <path
-              d={`M1060 1030v10h${map.bar}v-10`}
-              fill="none"
-              stroke="black"
-              strokeWidth="3"
-            />
-            <text x="1060" y="1062">
-              0
-            </text>
-            <text x={1060 + map.bar} y="1062" textAnchor="end">
-              {map.feet} ft
-            </text>
-            <text x="1150" y="958" fontWeight="bold">
-              N ↑
-            </text>
-            <g textAnchor="end">
-              <text x="1655" y="939" fontWeight="bold">
-                Figure {page + 1} of {total}
-              </text>
-              <text x="1655" y="970" fontSize="19" fontWeight="bold">
-                {title}
-              </text>
-              <text x="1655" y="996">
-                Groundwater results · Cape Cod, MA
-              </text>
-              <text
-                x="1655"
-                y="1056"
-                fontSize="30"
-                fontWeight="bold"
-                fill="#007973"
-              >
-                SiteLens
-              </text>
-            </g>
-          </g>
-        </svg>
+          Export set PDF
+        </button>
+        <button disabled={busy || pending} onClick={csv}>
+          QA CSV
+        </button>
+        <button disabled={busy} onClick={close}>
+          Back to setup
+        </button>
+      </div>
+      <div className="proofBar">
+        <button disabled={!!busy} onClick={auto}>
+          Rearrange
+        </button>
+        <button disabled={!!busy} onClick={() => update(sheet.boxes)}>
+          Reset layout
+        </button>
+        <span>
+          {busy || "Drag to lock · Double-click to release"} ·{" "}
+          {tables.filter((t) => t.lock).length} locked · {qa[page].overlaps}{" "}
+          overlaps · {qa[page].missing} crowded badges · {qa[page].leaders}{" "}
+          indexed links · {tables.filter((t) => t.issues.length).length} to
+          review
+        </span>
+        {blocked ? "Resolve overlaps or crowded badges before export." : ""}
+        {pending
+          ? "Loading imagery…"
+          : Object.values(photos).includes("failed")
+            ? "Some imagery unavailable · schematic sheets"
+            : ""}
+      </div>
+      <div className="proofPages" inert={!!busy}>
+        <Sheet {...info(page)} {...{ move, unlock, zoom }} />
       </div>
     </dialog>,
     document.body,

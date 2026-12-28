@@ -68,3 +68,22 @@ isolation follows aggregation. The selected subset controls which intervals
 appear on a section. Trend fitting and adjustment still use the complete
 groundwater network within the vertical band. IDW inputs come from the
 single model year, vertical band and explicit model location selection.
+
+## PFAS figure selection
+
+Group by corrected coordinate after map filters. Select an interval within
+the requested date or year, then use its latest eligible event. Range selects
+the shallowest in range. Nearest target uses absolute depth difference.
+Per-location overrides select a specific site ID and depth. Ties use newest
+date, latest time and then ascending site ID. A single-site coordinate
+with no depth may appear as unknown on a single-event shallowest/deepest
+sheet and is flagged. Unknown depths cannot establish a pair.
+
+Historical comparison requires an earlier date at the same site ID and
+numeric depth. Annual comparison uses the most recent eligible sample in
+an earlier year, without averaging. Vertical comparison uses distinct depths
+on one day, defaulting to the most distant second depth. A missing partner
+is labeled. Locations without an eligible primary sample appear in QA only.
+The QA CSV counts results per sheet and includes excluded locations.
+Individual source results retain flags. Screening uses the active dated EPA
+tap water rule, independently for each cell. No result is imputed.

@@ -6,7 +6,8 @@ import { Proof } from "./Proof";
 import "../figure.css";
 import "./studio.css";
 
-const presets = ["MA-MIW 211-M01", "MA-FSW 631-M01", "MA-MIW 340"];
+import { plan, demos, inArea } from "./plan";
+import { initial, interval, papers } from "./production.mjs";
 const key = "sitelens.pfas.figures.v1";
 function library() {
   try {
@@ -15,7 +16,6 @@ function library() {
     return [];
   }
 }
-const norm = (s) => s.replace(/\s+/g, " ");
 export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
   const [keys, pick] = useState([]),
     [ring, bound] = useState([]),
@@ -23,28 +23,62 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
     [mode, tool] = useState("");
   const [names, choose] = useState(panel),
     [date, when] = useState(""),
-    [capacity, size] = useState(4),
+    [o, configure] = useState(initial),
+    [batch, setBatch] = useState([]),
     [padding, pad] = useState(1);
   const [saved, store] = useState(library),
     [proof, preview] = useState(false),
     [title, name] = useState("Cape Cod PFAS"),
     [limits, show] = useState(false);
-  const active = groups.filter((g) => keys.includes(g.key));
+  const patch = (x) => configure({ ...o, ...x });
+  const areas = React.useMemo(
+    () =>
+      batch.length
+        ? batch.map((i) => ({
+            ...demos[i],
+            groups: inArea(groups, demos[i].ring),
+          }))
+        : [
+            {
+              name: "Selected area",
+              ring,
+              groups: groups.filter((g) => keys.includes(g.key)),
+            },
+          ],
+    [groups, keys, batch, ring],
+  );
+  const active = areas.flatMap((a) => a.groups);
   const rows = active.flatMap((g) => g.rows),
-    dates = [...new Set(rows.map((s) => s.date))].sort();
-  const samples = rows.filter((s) => !date || s.date === date);
-  const sheets =
-    Math.ceil(samples.length / capacity) * Math.ceil(names.length / 13);
+    dates = [...new Set(rows.map((s) => s.date))].sort().reverse();
+  const annual = o.format === "Annual comparison";
+  const events = annual ? [...new Set(dates.map((d) => d.slice(0, 4)))] : dates;
+  const { pages, records } = React.useMemo(
+    () => plan(areas, o, names, limits, padding, date),
+    [areas, o, names, limits, padding, date],
+  );
+  const samples = records.flatMap((r) => r.cols.filter(Boolean)),
+    sheets = pages.length;
+  const warnings = records.filter((r) => r.issues.length);
   const above = samples.reduce(
     (n, s) => n + names.filter((c) => screen(s, c, rule) === "Above").length,
     0,
   );
-  const ready = sheets > 0 && !mode && title.trim() && options.medium === "GW";
+  const ready =
+    sheets > 0 &&
+    (o.depth !== "Nearest target" || o.target !== "") &&
+    (!(annual || o.format === "Two dates") ||
+      !date ||
+      !o.prior ||
+      o.prior < date) &&
+    !mode &&
+    title.trim() &&
+    options.medium === "GW";
   function clear() {
     tool("");
     draw([]);
   }
   function apply(r) {
+    setBatch([]);
     bound(r);
     pick(groups.filter((g) => contains(r, g.xy)).map((g) => g.key));
     when("");
@@ -62,47 +96,59 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
     const api = report.current;
     api.point = point;
     api.toggle = (g) =>
-      mode
-        ? point(g.xy)
-        : pick(
-            keys.includes(g.key)
-              ? keys.filter((k) => k !== g.key)
-              : [...keys, g.key],
-          );
+      batch.length && !mode
+        ? null
+        : mode
+          ? point(g.xy)
+          : pick(
+              keys.includes(g.key)
+                ? keys.filter((k) => k !== g.key)
+                : [...keys, g.key],
+            );
     const map = api.map;
     if (!map) return;
-    const line = mode ? draft : ring;
+    const lines = mode ? [draft] : areas.map((a) => a.ring);
     const host = map.getContainer();
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.classList.add("pfBoundary", "plot");
     host.append(svg);
     function render() {
-      const pts = line.map((xy) => map.project(xy));
-      svg.innerHTML =
-        '<polygon stroke="#00ffe4" stroke-width="3" fill="#00cfbc25" points="' +
-        pts.map((p) => p.x + "," + p.y).join(" ") +
-        '"/>' +
-        pts
-          .map(
-            (p) =>
-              '<circle r="5" fill="white" cx="' + p.x + '" cy="' + p.y + '"/>',
-          )
-          .join("");
+      svg.innerHTML = lines
+        .map((line) => {
+          const pts = line.map((xy) => map.project(xy));
+          return (
+            '<polygon stroke="#00ffe4" stroke-width="3" fill="#00cfbc25" points="' +
+            pts.map((p) => p.x + "," + p.y).join(" ") +
+            '"/>' +
+            pts
+              .map(
+                (p) =>
+                  '<circle r="5" fill="white" cx="' +
+                  p.x +
+                  '" cy="' +
+                  p.y +
+                  '"/>',
+              )
+              .join("")
+          );
+        })
+        .join("");
     }
     render();
     map.on("move", render);
-    host
-      .querySelectorAll(".pfMark")
-      .forEach((el) =>
-        el.classList.toggle("included", keys.includes(el.dataset.coord)),
-      );
+    host.querySelectorAll(".pfMark").forEach((el) =>
+      el.classList.toggle(
+        "included",
+        active.some((g) => g.key === el.dataset.coord),
+      ),
+    );
     return () => {
       svg.remove();
       map.off("move", render);
     };
   });
   function save() {
-    const item = { keys, ring, names, date, capacity, padding, title, limits };
+    const item = { keys, ring, names, date, o, batch, padding, title, limits };
     const next = [item, ...saved.filter((s) => s.title !== title)];
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -126,12 +172,13 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
       summary={
         <>
           <b>
-            {active.length} locations · {samples.length} samples · {sheets}{" "}
-            sheets
+            {records.filter((r) => r.cols[0]).length} of {active.length}{" "}
+            locations · {samples.length} samples · {sheets}{" "}
+            {sheets === 1 ? "sheet" : "sheets"}
           </b>
           <br />
-          {above} results above · EPA tap water HQ {rule.hq} ·{" "}
-          {year || "All years"}
+          {warnings.length} to review · {above} above · EPA tap water HQ{" "}
+          {rule.hq} · {year || "All years"}
           {min || max || search || filter ? " · Filtered" : ""}
         </>
       }
@@ -147,34 +194,30 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
     >
       <strong>1 · Reporting area</strong>
       <p>
-        Choose a demo area or click map points to include or remove locations.
-        Teal rings show your selection.
+        Select one or more demo areas for separate figures. Clear areas to pick
+        individual map points. Teal rings mark included locations.
       </p>
       <div className="areaButtons">
-        {presets.map((id, i) => {
-          const gs = groups.filter((g) =>
-            g.rows.some((s) => norm(s.name).includes(id)),
-          );
-          return (
-            <button
-              key={id}
-              disabled={!gs.length}
-              onClick={() => {
-                const xs = gs.map((g) => g.xy[0]),
-                  ys = gs.map((g) => g.xy[1]);
-                const r = rectangle(
-                  [Math.min(...xs) - 0.0003, Math.min(...ys) - 0.00025],
-                  [Math.max(...xs) + 0.0003, Math.max(...ys) + 0.00025],
-                );
-                apply(r);
-                fit([...gs, ...r.map((xy) => ({ xy }))]);
-                name("PFAS AOC " + (i + 1));
-              }}
-            >
-              AOC {i + 1} · {id.slice(3)}
-            </button>
-          );
-        })}
+        {demos.map((a, i) => (
+          <button
+            key={i}
+            aria-pressed={batch.includes(i)}
+            disabled={!inArea(groups, a.ring).length}
+            onClick={() => {
+              const next = batch.includes(i)
+                ? batch.filter((j) => j !== i)
+                : [...batch, i].sort();
+              clear();
+              bound([]);
+              pick([]);
+              setBatch(next);
+              if (next.length)
+                fit(next.flatMap((j) => demos[j].ring.map((xy) => ({ xy }))));
+            }}
+          >
+            {a.name} · {inArea(groups, a.ring).length}
+          </button>
+        ))}
         <button onClick={() => apply([])}>Clear area</button>
       </div>
       <div className="areaButtons">
@@ -241,11 +284,16 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
               bound(s.ring);
               choose(s.names);
               when(s.date);
-              size(s.capacity);
+              configure(s.o ?? initial);
+              setBatch(s.batch ?? []);
               pad(s.padding);
               name(s.title);
               show(s.limits);
-              fit(groups.filter((g) => s.keys.includes(g.key)));
+              fit(
+                s.batch?.length
+                  ? s.batch.flatMap((i) => demos[i].ring.map((xy) => ({ xy })))
+                  : groups.filter((g) => s.keys.includes(g.key)),
+              );
             }}
           >
             <option value="">Choose saved setup</option>
@@ -268,14 +316,125 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
         />
       </label>
       <label>
-        Sampling date
+        Table format
+        <select
+          value={o.format}
+          onChange={(e) => {
+            patch({ format: e.target.value, prior: "" });
+            when("");
+          }}
+        >
+          {["Single event", "Two dates", "Annual comparison", "Two depths"].map(
+            (x) => (
+              <option key={x}>{x}</option>
+            ),
+          )}
+        </select>
+      </label>
+      <label>
+        Interval per location
+        <select
+          value={o.depth}
+          onChange={(e) => patch({ depth: e.target.value })}
+        >
+          {["Shallowest", "Deepest", "Nearest target", "Range"].map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      {Object.entries({
+        ...(o.depth === "Nearest target"
+          ? { target: "Nearest depth" }
+          : o.depth === "Range"
+            ? { from: "Minimum", to: "Maximum" }
+            : {}),
+        ...(o.format === "Two depths"
+          ? { second: "Second target · blank for farthest" }
+          : {}),
+      }).map(([k, t]) => (
+        <label key={k}>
+          {t} (ft)
+          <input
+            className="pfTitle"
+            type="number"
+            step="any"
+            value={o[k]}
+            onChange={(e) => patch({ [k]: e.target.value })}
+          />
+        </label>
+      ))}
+      <label>
+        {annual ? "Year" : "Sampling date"}
         <select value={date} onChange={(e) => when(e.target.value)}>
-          <option value="">All matching dates and depths</option>
-          {[...new Set([...dates, ...(date ? [date] : [])])].map((d) => (
+          <option value="">Latest at selected interval</option>
+          {[...new Set([...events, ...(date ? [date] : [])])].map((d) => (
             <option key={d}>{d}</option>
           ))}
         </select>
       </label>
+      {(annual || o.format === "Two dates") && (
+        <label>
+          Earlier {annual ? "year" : "date"}
+          <select
+            value={o.prior}
+            onChange={(e) => patch({ prior: e.target.value })}
+          >
+            <option value="">Previous at same site and depth</option>
+            {[...new Set([...events, ...(o.prior ? [o.prior] : [])])].map(
+              (d) => (
+                <option key={d} disabled={!!date && d >= date}>
+                  {d}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+      )}
+      <details>
+        <summary>
+          Override intervals ·{" "}
+          {Object.values(o.manual).filter(Boolean).length +
+            Object.values(o.other ?? {}).filter(Boolean).length}
+        </summary>
+        <button onClick={() => patch({ manual: {}, other: {} })}>
+          Reset overrides
+        </button>
+        {active.map((g) => (
+          <label key={g.key}>
+            {g.rows[0].name}
+            <select
+              value={o.manual[g.key] || ""}
+              onChange={(e) =>
+                patch({ manual: { ...o.manual, [g.key]: e.target.value } })
+              }
+            >
+              <option value="">Use depth rule</option>
+              {[...new Set(g.rows.map(interval))].map((id) => (
+                <option key={id}>{id}</option>
+              ))}
+            </select>
+            {o.format === "Two depths" && (
+              <select
+                aria-label={"Second interval " + g.rows[0].name}
+                value={o.other?.[g.key] || ""}
+                onChange={(e) =>
+                  patch({ other: { ...o.other, [g.key]: e.target.value } })
+                }
+              >
+                <option value="">Use second depth rule</option>
+                {[...new Set(g.rows.map(interval))].map((id) => (
+                  <option key={id}>{id}</option>
+                ))}
+              </select>
+            )}
+          </label>
+        ))}
+      </details>
+      <p>
+        Depth is selected first within eligible dates, then the latest sample.
+        Two depths use one date. A lone interval with unknown depth can appear
+        in a single event and is flagged.
+      </p>
       <div className="areaButtons">
         <button onClick={() => choose(panel)}>Standard 8</button>
         <button onClick={() => choose(Object.keys(rule.limits))}>EPA 13</button>
@@ -312,16 +471,29 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
         Include lab reporting limits
       </label>
       <p>
-        Each sample gets its own table. Gray shading marks detections above the
-        selected EPA tap water screening level. Change HQ in Analysis.
+        One table per location. Gray shading marks detections above the selected
+        EPA tap water screening level. Change HQ in Analysis.
       </p>
       <strong data-stage="2">3 · Layout</strong>
       <label>
-        Tables per sheet
-        <select value={capacity} onChange={(e) => size(+e.target.value)}>
-          {[1, 2, 4].map((n) => (
-            <option key={n}>{n}</option>
+        Landscape paper · inches
+        <select
+          value={o.paper}
+          onChange={(e) => patch({ paper: e.target.value })}
+        >
+          {Object.keys(papers).map((x) => (
+            <option key={x}>{x}</option>
           ))}
+        </select>
+      </label>
+      <label>
+        Table placement
+        <select
+          value={o.placement}
+          onChange={(e) => patch({ placement: e.target.value })}
+        >
+          <option>Automatic</option>
+          <option>Perimeter</option>
         </select>
       </label>
       <label>
@@ -332,6 +504,20 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
         </select>
       </label>
       <strong data-stage="3">4 · Review &amp; export</strong>
+      {areas.map((a) => (
+        <p key={a.name}>
+          {a.name} · {a.groups.length} locations ·{" "}
+          {pages.filter((p) => p.area === a.name).length} sheet(s)
+        </p>
+      ))}
+      <details>
+        <summary>{warnings.length} locations to review</summary>
+        {warnings.map((r) => (
+          <p key={r.key}>
+            {r.rows[0].name} · {r.issues.join(" · ")}
+          </p>
+        ))}
+      </details>
       <p>
         {ready
           ? "Review each sheet before exporting. Groups of up to 13 compounds appear on separate sheets."
@@ -344,7 +530,7 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
       </button>
       {proof && ready && (
         <Proof
-          {...{ samples, names, title, limits, rule, capacity, padding, ring }}
+          {...{ pages, records, o, title, limits, rule }}
           close={() => preview(false)}
         />
       )}

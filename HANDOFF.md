@@ -144,16 +144,19 @@ commands. Choose Map → Explore 15 depths for the MA-MIW 211 example.
 The Cesium depth diagram aligns local land to zero. It is not absolute
 elevation. Preserve gh-pages:pfas/samples.json when deploying.
 
-## R9A · Figure Studio
+## R9B–D · Figure Studio
 
-Reports uses Studio.tsx and studio.css on both datasets. Open PFAS groundwater,
-Reports, AOC 1, Generate preview. The three AOCs are illustrative envelopes
-around named wells, not regulatory boundaries. PFAS uses current map eligibility
-and EPA tap water HQ. Saved setups store coordinates and sheet options locally,
-not a data snapshot or HQ. Recheck filters and screening on reuse.
-Run node checkstudio.mjs with OSG_URL set to the Pages preview root including
-the trailing slash. Default test exercises schematic fallback. SYSTEM_CA=1
-with Node system CA and proxy flags requests Esri imagery.
-PFAS exports one sheet at a time. R9B can extend leader placement and editing.
-R9C can add PFAS batch QA and multi-sheet export. Keep nitrate/chloride batch
-settings and exports compatible.
+Reports uses Studio.tsx and studio.css on both datasets. FigureMark.tsx
+is the shared vector title block mark. PFAS reporting uses pfas/Studio.jsx,
+plan.js, production.mjs and Proof.jsx. Start with unfiltered groundwater,
+Reports, AOC 1, Generate preview. See README for demo and limitations.
+The old setup key remains readable. Old sample-by-sample capacity is superseded
+by automatic sheet planning, and legacy date selections remain available.
+Saved presets store demo indices or picked coordinates, not an analytical
+snapshot. Manual positions are scoped to the open preview.
+
+Run node checkselection.mjs, node checkstudio.mjs and the existing PFAS,
+figure and batch checks. Set OSG_URL to the Pages preview root including
+the trailing slash. The default studio test exercises schematic fallback.
+SYSTEM_CA=1 with Node system CA and proxy flags requests Esri imagery.
+Verify the release preserves both datasets on gh-pages.

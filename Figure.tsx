@@ -1,3 +1,4 @@
+import {FigureMark} from "./FigureMark";
 import { DisplayPicker } from "./ProductionPanel";
 import { imagery } from "./sheetImagery";
 import { type IndexMap, stationName } from "./sheetPlan";
@@ -1093,22 +1094,8 @@ export function Figure(
                   ? "Cape Cod · Demo boundary"
                   : "Cape Cod, Massachusetts"}
             </text>
-            <text
-              x="1655"
-              y="1056"
-              fontWeight="bold"
-              fontSize="32"
-              fill="#007e78"
-            >
-              SiteLens
-            </text>
           </g>
-          <path
-            d="M1483 1034l17 -8 17 8 -17 8Z M1483 1042l17 8 17 -8 M1483 1050l17 8 17 -8"
-            fill="none"
-            stroke="#007e78"
-            strokeWidth="3"
-          />
+          <FigureMark/>
         </svg>
       </div>
     </>
