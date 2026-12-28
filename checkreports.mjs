@@ -47,6 +47,7 @@ try {
   assert.match(await summary.innerText(), /71 locations · 381 samples/);
   await click("Generate report");
   await click("Next");
+  await p.locator(".rsContents button").first().click();
   const page = p.locator(".rsPaper[data-current=true]");
   assert.match(await page.innerText(), /67 of 71/);
   assert.match(await page.innerText(), /1031 above/);
@@ -54,7 +55,9 @@ try {
   await p.getByLabel("Reviewer note").fill("Check these measurements");
   await p.screenshot({ path: "/tmp/rs.png" });
   await p.emulateMedia({ media: "print" });
-  assert.equal(await p.locator(".rsPaper:visible").count(), 8);
+  assert.equal(await p.locator(".rsMast").count(), 12);
+  assert.match(await p.locator(".rsPaper").nth(5).innerText(), /134\s*Samples/);
+  assert.equal(await p.locator(".rsPaper:visible").count(), 12);
   assert.ok((await p.locator(".rsMap").boundingBox()).height > 350);
   assert.ok(
     await p
@@ -70,9 +73,27 @@ try {
   await p.pdf({ path: "/tmp/rs.pdf", preferCSSPageSize: true });
   await p.emulateMedia({ media: "screen" });
   await click("Back to setup");
-  await p.getByLabel("Location map").uncheck();
+  await p.getByLabel("Location map", { exact: true }).uncheck();
   await click("Generate report");
-  assert.equal(await p.locator(".rsPaper").count(), 7);
+  assert.equal(await p.locator(".rsPaper").count(), 11);
+  await click("Back to setup");
+  await p.getByLabel("Report template").selectOption("Executive briefing");
+  await click("Move Location map up");
+  await click("Generate report");
+  await click("Next");
+  assert.match(
+    await p.locator(".rsContents button").first().innerText(),
+    /Location map/,
+  );
+  await p.locator(".rsContents button").nth(1).click();
+  assert.match(await page.innerText(), /Check these measurements/);
+  await click("Back to setup");
+  await p.getByLabel("Report template").selectOption("Technical review");
+  await p.getByLabel("Table of contents").uncheck();
+  await click("Generate report");
+  assert.equal(await p.locator(".rsPaper").count(), 8);
+  await click("Next");
+  assert.match(await page.innerText(), /Site overview/);
   await click("Back to setup");
   await click("Figure Studio");
   await p.getByText("Generate preview").waitFor();

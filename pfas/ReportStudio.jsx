@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { StudioTabs } from "../Studio";
 import { demos, inArea } from "./plan";
-import { summarize } from "./report.mjs";
+import { assemble, templates, summarize } from "./report.mjs";
 import "./report.css";
 
 const titles = [
@@ -22,6 +22,9 @@ const titles = [
   "Location map",
   "Findings and observations",
   "Methods and limitations",
+  "Area profiles",
+  "Contents",
+  ...demos.map((a) => a.name),
 ];
 const warning =
   "EPA tap water regional screening levels are used for groundwater screening only. An exceedance does not establish exposure, a regulatory violation or a need for cleanup.";
@@ -39,7 +42,9 @@ export function ReportStudio({
   back,
   reset,
 }) {
-  const [sections, set] = useState(titles.slice(1).map((_, i) => i + 1)),
+  const [sections, set] = useState(templates["Full investigation"]),
+    [contents, include] = useState(true),
+    [drafts, saveNotes] = useState({}),
     [open, show] = useState(false);
   const [title, name] = useState("PFAS investigation report");
   const areas = demos.map((a) => ({ ...a, groups: inArea(groups, a.ring) }));
@@ -47,6 +52,22 @@ export function ReportStudio({
     selected.map((i) => areas[i]),
     options,
   );
+  const pages = assemble(sections, selected, contents);
+  const template = Object.keys(templates).find(
+    (k) => templates[k].join() === sections.join(),
+  );
+  const scope = JSON.stringify([selected, options]);
+  const notes = drafts[scope] ?? {};
+  const profiles = Object.fromEntries(
+    selected.map((i) => [10 + i, summarize([areas[i]], options)]),
+  );
+  function move(n, delta) {
+    const next = [...sections];
+    const i = next.indexOf(n);
+    next.splice(i, 1);
+    next.splice(i + delta, 0, n);
+    set(next);
+  }
   const supported =
     d.rule.id.startsWith("tap-") && d.stats.every((s) => s.limit != null);
   const ready =
@@ -112,28 +133,75 @@ export function ReportStudio({
           <button onClick={reset}>Reset filters and screening</button>
         </div>
         <strong>2 · Report contents</strong>
-        <p>The cover and screening context are always included.</p>
-        {titles.slice(1).map((t, i) => (
-          <label key={t} className="rsChoice">
-            <input
-              type="checkbox"
-              checked={sections.includes(i + 1)}
-              onChange={(e) =>
-                set(
-                  e.target.checked
-                    ? [...sections, i + 1].sort()
-                    : sections.filter((j) => j !== i + 1),
-                )
-              }
-            />
-            {t}
-          </label>
-        ))}
+        <label>
+          Report template
+          <select
+            value={template ?? ""}
+            onChange={(e) => set(templates[e.target.value])}
+          >
+            <option disabled value="">
+              Custom order
+            </option>
+            {Object.keys(templates).map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <p>
+          The cover stays first. Area profiles add one page per selected AOC.
+        </p>
+        <label className="rsChoice">
+          <input
+            type="checkbox"
+            checked={contents}
+            onChange={(e) => include(e.target.checked)}
+          />
+          Table of contents
+        </label>
+        {[
+          ...sections,
+          ...templates["Full investigation"].filter(
+            (n) => !sections.includes(n),
+          ),
+        ].map((n) => {
+          const i = sections.indexOf(n);
+          return (
+            <div key={n} className="rsOrder">
+              <label className="rsChoice">
+                <input
+                  type="checkbox"
+                  checked={i >= 0}
+                  onChange={(e) =>
+                    set(
+                      e.target.checked
+                        ? [...sections, n]
+                        : sections.filter((j) => j !== n),
+                    )
+                  }
+                />
+                {titles[n]}
+              </label>
+              {i >= 0 &&
+                [-1, 1].map((dir) => (
+                  <button
+                    key={dir}
+                    disabled={i + dir < 0 || i + dir >= sections.length}
+                    aria-label={
+                      "Move " + titles[n] + (dir < 0 ? " up" : " down")
+                    }
+                    onClick={() => move(n, dir)}
+                  >
+                    {dir < 0 ? "↑" : "↓"}
+                  </button>
+                ))}
+            </div>
+          );
+        })}
       </div>
       <div className="studioSummary">
         <b>
-          {d.groups.length} locations · {d.samples} samples ·{" "}
-          {sections.length + 1} pages
+          {d.groups.length} locations · {d.samples} samples · {pages.length}{" "}
+          pages
         </b>
         <button
           className="studioPrimary"
@@ -147,7 +215,8 @@ export function ReportStudio({
         createPortal(
           <Reader
             {...{ title, d }}
-            pages={[0, ...sections]}
+            {...{ pages, profiles, notes }}
+            edit={(next) => saveNotes({ ...drafts, [scope]: next })}
             close={() => show(false)}
           />,
           document.body,
@@ -439,13 +508,81 @@ function Content({ id, d }) {
       );
   }
 }
-function Reader({ title, d, pages, close }) {
+function Profile({ area, total }) {
+  const ranked = area.stats
+    .filter((s) => s.sites)
+    .sort((a, b) => b.sites - a.sites || b.above - a.above);
+  return (
+    <>
+      <p>Groundwater sampling · {area.dates}</p>
+      <div className="rsMetrics">
+        {[
+          [area.groups.length, "Locations"],
+          [area.samples, "Samples"],
+          [area.aboveSites.size, "Locations above"],
+        ].map(([n, t]) => (
+          <div key={t}>
+            <strong>{n}</strong>
+            {t}
+          </div>
+        ))}
+      </div>
+      <h4>Screening results</h4>
+      <p>
+        {area.detected
+          ? area.above +
+            " of " +
+            area.detected +
+            " detections exceeded the selected EPA levels."
+          : "No comparable detections were recorded."}{" "}
+        {total.aboveSites.size > 0 &&
+          area.aboveSites.size +
+            " of the report’s " +
+            total.aboveSites.size +
+            " locations with confirmed exceedances fall in this area."}
+      </p>
+      {ranked.length > 0 && (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>Compound</th>
+                <th>Locations above</th>
+                <th>Results above</th>
+                <th>Peak (ng/L)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranked.slice(0, 5).map((s) => (
+                <tr key={s.name}>
+                  <td>{s.name}</td>
+                  <td>{s.sites}</td>
+                  <td>{s.above}</td>
+                  <td>{s.peak}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            Showing {Math.min(5, ranked.length)} of {ranked.length} compounds
+            with exceedances, ranked by location count and then result count.
+          </p>
+        </>
+      )}
+      <h4>Review flags</h4>
+      <p>
+        {area.unresolved} unresolved reporting limits · {area.other} missing or
+        incomparable results · {area.unknown} samples without depth
+      </p>
+    </>
+  );
+}
+function Reader({ title, d, pages, close, profiles, notes, edit }) {
   const ref = useRef(null),
     stage = useRef(null);
   const [index, go] = useState(0),
     [zoom, scale] = useState(0),
-    [fit, resize] = useState(1),
-    [notes, edit] = useState({});
+    [fit, resize] = useState(1);
   const id = pages[index],
     factor = zoom || fit;
   useEffect(() => {
@@ -522,10 +659,12 @@ function Reader({ title, d, pages, close }) {
             data-current={index === i}
             style={{ zoom: factor }}
           >
-            <header>
+            <div className="rsMast">
               {brand}
-              <span>CAPE COD　 /　 GROUNDWATER</span>
-            </header>
+              <span>
+                Cape Cod <i /> Groundwater
+              </span>
+            </div>
             {n === 0 ? (
               <>
                 <div className="rsHero">
@@ -543,7 +682,24 @@ function Reader({ title, d, pages, close }) {
             ) : (
               <>
                 <h2>{titles[n]}</h2>
-                <Content id={n} d={d} />
+                {n === 9 ? (
+                  <div className="rsContents">
+                    {pages.slice(2).map((key, j) => (
+                      <button key={key} onClick={() => go(j + 2)}>
+                        <span>
+                          {key >= 10 ? "Area profile · " : ""}
+                          {titles[key]}
+                        </span>
+                        <i />
+                        {String(j + 3).padStart(2, "0")}
+                      </button>
+                    ))}
+                  </div>
+                ) : n >= 10 ? (
+                  <Profile area={profiles[n]} total={d} />
+                ) : (
+                  <Content id={n} d={d} />
+                )}
               </>
             )}
             {notes[n] && (
@@ -574,7 +730,10 @@ function Reader({ title, d, pages, close }) {
             }
           />
         </label>
-        <p>Notes appear on this page until you return to setup.</p>
+        <p>
+          Notes stay with this selection while Report Studio is open. They print
+          with the report.
+        </p>
         <hr />
         <strong>Report scope</strong>
         <p>{d.scope}</p>

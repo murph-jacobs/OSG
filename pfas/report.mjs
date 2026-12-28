@@ -77,3 +77,17 @@ export function summarize(
     detected: sum("detected"),
   };
 }
+
+// Profiles expand in place. Keys stay tied to the demo area through reordering.
+export const templates = {
+  "Full investigation": [1, 2, 5, 8, 3, 4, 6, 7],
+  "Executive briefing": [1, 5, 6],
+  "Technical review": [2, 3, 4, 8, 7],
+};
+export function assemble(sections, selected, contents) {
+  return [
+    0,
+    ...(contents ? [9] : []),
+    ...sections.flatMap((n) => (n === 8 ? selected.map((i) => 10 + i) : [n])),
+  ];
+}

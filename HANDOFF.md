@@ -183,5 +183,14 @@ Also run checkfigure, checklibrary, checkbatch, checkbook and checkstudio
 Run node checkreports.mjs against the Pages preview at localhost:4399/OSG/.
 The PFAS deep link is pfas/#report. Studio.tsx shares navigation, pfas/Studio.jsx
 manages map boundaries, pfas/report.mjs summarizes screened records and
-pfas/ReportStudio.jsx renders a draft and browser print sheets. Notes last
+pfas/ReportStudio.jsx renders a draft and browser print sheets. R10A notes lasted
 only until preview closes. Figure Studio and its saved setups remain separate.
+
+## R10B · Report assembly
+
+pfas/report.mjs expands the selected template and ordered sections into pages.
+The cover is fixed, contents are optional and profile IDs follow the AOC.
+Reviewer notes persist across setup changes for the same map scope until
+Report Studio closes. Run node checkreports.mjs and inspect /tmp/rs.pdf
+for the three-area, 12-page print case. Keep the page masthead separate
+from the app header styles.
