@@ -158,6 +158,44 @@ try {
   await p
     .getByRole("button", { name: "Print", exact: true })
     .waitFor({ timeout: 30000 });
+  await click("Validate report");
+  const qa = p.locator(".rsQA");
+  const state = (title) =>
+    qa.locator('[data-check="' + title + '"] [data-status]').innerText();
+  assert.equal(await qa.locator("[data-check]").count(), 8);
+  assert.equal(await state("Analytical coverage"), "Review");
+  assert.equal(await state("Narrative and reviewer text"), "Review");
+  assert.equal(await state("Figure labels and leaders"), "Passed");
+  assert.equal(await state("Page and figure numbering"), "Passed");
+  assert.equal(await state("Analytical calculations"), "Passed");
+  assert.equal(await state("Source traceability"), "Passed");
+  assert.equal(await state("EPA screening criteria"), "Passed");
+  if (!process.env.SYSTEM_CA)
+    assert.equal(await state("Map imagery"), "Review");
+  assert.ok(
+    await qa
+      .locator(".qaRow")
+      .evaluateAll((rows) =>
+        rows.every(
+          (r, i) =>
+            !i ||
+            r.offsetTop >= rows[i - 1].offsetTop + rows[i - 1].offsetHeight - 1,
+        ),
+      ),
+  );
+  await p.screenshot({ path: "/tmp/rsF.png" });
+  await qa.getByRole("button", { name: /Page 19/ }).click();
+  assert.match(await page.innerText(), /Findings and observations/);
+  const caption = p.locator(".rsLead strong");
+  const correct = await caption.textContent();
+  await caption.evaluate((n) => (n.textContent = "Incorrect count"));
+  await click("Validate report");
+  assert.equal(await state("Analytical calculations"), "Error");
+  await click("Close validation");
+  await caption.evaluate((n, v) => (n.textContent = v), correct);
+  await click("Validate report");
+  assert.equal(await state("Analytical calculations"), "Passed");
+  await click("Close validation");
   assert.equal(await p.locator(".rsDepth").count(), 3);
   assert.equal(
     await p.locator(".rsDepth").first().locator("circle").count(),
@@ -322,6 +360,11 @@ try {
   assert.equal(await p.locator(".bi").count(), 0);
   assert.match(await page.innerText(), /245 of 270/);
   assert.doesNotMatch(await page.innerText(), /308 of 381/);
+  await click("Validate report");
+  assert.equal(await state("Narrative and reviewer text"), "Passed");
+  assert.equal(await state("Figure labels and leaders"), "Skipped");
+  assert.equal(await state("Page and figure numbering"), "Passed");
+  await p.keyboard.press("Escape");
   await click("Back to setup");
   await p.getByLabel(/AOC 3 · East/).check();
   await p.getByLabel("Narrative style").selectOption("Data only");
@@ -329,6 +372,10 @@ try {
   await p.getByLabel("Table of contents").uncheck();
   await click("Generate report");
   assert.equal(await p.locator(".rsPaper").count(), 17);
+  await click("Validate report");
+  assert.equal(await state("Narrative and reviewer text"), "Skipped");
+  assert.equal(await state("Page and figure numbering"), "Passed");
+  await click("Close validation");
   assert.equal(await p.locator(".rsPassage").count(), 0);
   await click("Next");
   assert.match(await page.innerText(), /Site overview/);

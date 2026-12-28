@@ -1,0 +1,114 @@
+.rsReader button.qaRun {
+  color: #fff;
+  background: #006f6c;
+  border-color: #006f6c;
+}
+.rsReader button.qaRun:hover {
+  background: #005956;
+  color: white;
+}
+.rsQA[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 94vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  color: #14384b;
+  background: white;
+  box-shadow: 0 14px 64px #123b5340;
+  font: 14px/1.45 system-ui;
+}
+.rsQA::backdrop {
+  background: #08273488;
+}
+.rsQA .qaTop,
+.rsQA .qaTotals,
+.rsQA .qaRow > div,
+.rsQA button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rsQA .qaTop {
+  padding: 20px 24px 12px;
+  color: #006f6c;
+}
+.rsQA h2,
+.rsQA h3 {
+  margin: 0;
+  color: #14384b;
+  font: 650 21px system-ui;
+}
+.rsQA h3 {
+  font-size: 15px;
+}
+.rsQA .qaTop button,
+.rsQA .qaRow span {
+  margin-left: auto;
+}
+.rsQA .qaTotals {
+  padding: 0 24px 16px;
+  border-bottom: 1px solid #dce6eb;
+  flex-wrap: wrap;
+}
+.rsQA [data-status] {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 650;
+  font-size: 13px;
+  background: #edf2f5;
+}
+.rsQA [data-status="Review"] {
+  background: #fff2d7;
+  color: #844500;
+}
+.rsQA [data-status="Passed"] {
+  background: #dcf5ee;
+  color: #006456;
+}
+.rsQA [data-status="Error"] {
+  background: #ffe4e8;
+  color: #aa1533;
+}
+.rsQA .qaBody {
+  overflow: auto;
+  padding: 0 24px;
+  overscroll-behavior: contain;
+}
+.rsQA .qaRow {
+  border-top: 1px solid #dce6eb;
+  padding: 14px 0;
+}
+.rsQA p {
+  margin: 9px 0;
+  color: #405e70;
+}
+.rsQA button,
+.rsQA summary {
+  cursor: pointer;
+  font: 600 13px system-ui;
+  color: #006b67;
+}
+.rsQA button {
+  padding: 6px 9px;
+  border: 0;
+  background: #ecf7f6;
+  border-radius: 6px;
+  display: inline-flex;
+  margin: 3px 6px 0 0;
+}
+.rsQA button:hover {
+  background: #d3efeb;
+}
+.rsQA .qaFoot {
+  padding: 14px 24px;
+  background: #f0f5f7;
+  font-size: 13px;
+}
+@media print {
+  .rsQA[open] {
+    display: none;
+  }
+}

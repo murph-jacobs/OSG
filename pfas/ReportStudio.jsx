@@ -1,3 +1,6 @@
+import { ShieldCheck } from "lucide-react";
+import { ReportQA } from "./ReportQA";
+import { validateReport } from "./reportQA.mjs";
 import { supportsBriefing } from "./briefing.mjs";
 import { criteria } from "./core.mjs";
 import { FieldBrief, SamplingBrief } from "./Briefing";
@@ -869,6 +872,7 @@ function Reader({
   overrides,
   change,
 }) {
+  const [validation, setValidation] = useState(null);
   const [reviewing, review] = useState(false);
   const stories = {};
   if (audience !== "Data only")
@@ -951,6 +955,28 @@ function Reader({
             Edit figure
           </button>
         )}
+        <button
+          className="qaRun"
+          disabled={!ready || pending}
+          onClick={() =>
+            setValidation(
+              validateReport({
+                d,
+                pages,
+                stage: stage.current,
+                stories,
+                notes,
+                figures,
+                overrides,
+                profiles,
+                photos,
+                label,
+              }),
+            )
+          }
+        >
+          <ShieldCheck size={16} /> Validate report
+        </button>
         <button disabled={!ready || pending} onClick={() => window.print()}>
           <Printer size={16} /> {ready && !pending ? "Print" : "Loading map…"}
         </button>
@@ -1118,6 +1144,13 @@ function Reader({
           <ChevronRight />
         </button>
       </footer>
+      {validation && (
+        <ReportQA
+          results={validation}
+          close={() => setValidation(null)}
+          go={go}
+        />
+      )}
       {reviewing && (
         <ReviewNarrative
           title={label(id)}

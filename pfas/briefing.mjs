@@ -47,3 +47,6 @@ export function supportsBriefing(d, options, standard) {
     d.groups.every((g) => g.rows.every((s) => verified.has(s)))
   );
 }
+
+// The import check covers the complete release, even for a filtered report.
+export const verifiedSource = (sample) => verified.has(sample);

@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+R10F adds on-demand report validation, compound-level coverage details and page links for technical review.
+
 D1 adds [clean installation](DEVELOPER_SETUP.md), verified restoration of both datasets, portable ZIP export and [feature reuse documentation](DEVELOPER_GUIDE.md).
 
 R10E.2 brings the [Cape Cod evidence review](PFAS_INVESTIGATION.md) into Report Studio with an East detail map, West duplicate comparison and paired screening charts.

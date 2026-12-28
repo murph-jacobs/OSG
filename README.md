@@ -743,3 +743,13 @@ only omits the assisted passages and retains the original calculated text.
 SiteLens selects AI-assisted wording prepared during development and inserts
 facts computed locally. It sends no data to a language model and requires
 no API key. Reviewer edits are labeled and are not automatically validated.
+
+### Validate a PFAS report · R10F
+
+In Report Studio, generate a draft. After maps finish loading, select **Validate report** beside Print. The dialog lists errors first, followed by items for review, passed checks and skipped checks. Expand analytical coverage for compound counts. Select a page link to inspect the corresponding evidence. After editing, run validation again.
+
+- **Error** means a consistency check failed. Resolve it before relying on the draft.
+- **Review** calls for judgment. For example, the three-area demo has 380 missing or incomparable results and 832 unresolved non-detects. These reflect the data available for screening. A missing basemap also prompts review.
+- **Passed** applies only to the stated check. **Skipped** means the relevant content was omitted.
+
+SiteLens recounts analytical results, compares selected criteria with the packaged EPA table, checks displayed draft passages, flags manual text, inspects current callout geometry and leaders, and verifies page and figure numbering. The source check uses sample identifiers and the import fingerprint. It does not establish publisher authenticity or check for newer screening tables. Prepared interpretations, reviewer edits, map readability and final print layout still need human review. Validation runs locally and does not change the report or block printing.

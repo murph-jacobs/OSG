@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+R10F adds Validate report in the PFAS preview. Run node checkreportqa.mjs and the checkreports.mjs browser suite in [Developer setup](DEVELOPER_SETUP.md). Test altered totals, unverified samples, edited text, label conflicts and image fallback. The eight checks run on demand. Validation is advisory and excluded from print.
+
 R10E.2 adds a two-page AI investigation briefing based on the [PFAS investigation](PFAS_INVESTIGATION.md). With the three default AOCs and all groundwater records the full report has 23 pages. Pages 4–5 follow the executive summary. Data only omits both pages. Repackage older samples.json files with scripts/package-pfas.mjs after moving the previous file aside. The briefing checks the release and EPA rule digest in pfas/briefing.mjs. Revalidate the findings before changing that digest. Run node checkreports.mjs against the Pages preview.
 
 Phase 7.0 adds Analysis → Trend analysis. Run node checktrends.mjs
