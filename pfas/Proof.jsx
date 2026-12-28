@@ -1,20 +1,24 @@
+import { papers } from "./production.mjs";
 import React, { useRef, useState, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { FigureMark } from "../FigureMark";
 import { imagery } from "../sheetImagery";
 import { screen } from "./core.mjs";
-import { routes, arrange, checks, papers } from "./production.mjs";
+import { Viewport } from "./Viewport";
+import { useEditor } from "./Editor";
 
-function Table({ box, compounds, rule, limits, scale }) {
+function Table({ box, compounds, rule, limits, scale, style }) {
+  const numbered = style.marker === "Numbered",
+    textScale = (scale * style.font) / 100;
   const { w, h, cols } = box,
     first = cols[0],
     label = 88 * scale,
     cw = (w - label) / cols.length;
   const font = (t, width) =>
-    Math.min(13 * scale, width / (0.62 * String(t).length));
+    Math.min(13 * textScale, width / (0.62 * String(t).length));
   return (
-    <g textAnchor="middle" fontSize={13 * scale}>
+    <g textAnchor="middle" fontSize={13 * textScale}>
       <rect
         width={w}
         height={h}
@@ -24,7 +28,7 @@ function Table({ box, compounds, rule, limits, scale }) {
       />
       <rect width={w} height={19 * scale} fill="#123448" />
       <text
-        x={w / 2 + 11}
+        x={w / 2 + (numbered ? 11 : 0)}
         y={14 * scale}
         fontSize={font(first.name, w - 32)}
         fontWeight="bold"
@@ -32,10 +36,14 @@ function Table({ box, compounds, rule, limits, scale }) {
       >
         {first.name}
       </text>
-      <rect width="23" height={19 * scale} fill="#ffcf20" />
-      <text x="11.5" y={14 * scale} fontWeight="bold">
-        {box.num}
-      </text>
+      {numbered && (
+        <>
+          <rect width="23" height={19 * scale} fill="#ffcf20" />
+          <text x="11.5" y={14 * scale} fontWeight="bold">
+            {box.num}
+          </text>
+        </>
+      )}
       {["Site ID", "Date", "Depth (ft)"].map((l, i) => (
         <text key={l} x={label / 2} y={(32 + i * 15) * scale}>
           {l}
@@ -110,53 +118,27 @@ function Sheet({
   page,
   total,
   o,
-  move,
-  unlock,
-  zoom,
+  handlers,
+  style,
+  links,
 }) {
   const { map, ring, compounds, dim, area } = sheet;
-  const drag = useRef(null);
-  const links = routes(tables);
-  function coords(e) {
-    return new DOMPoint(e.clientX, e.clientY).matrixTransform(
-      e.currentTarget.getScreenCTM().inverse(),
-    );
+  const active = handlers?.hover ?? handlers?.key;
+  function events(b, i) {
+    return handlers
+      ? {
+          "data-item": i,
+          onPointerEnter: () => handlers.highlight(b.key),
+          onPointerLeave: () => handlers.highlight(null),
+          opacity: handlers.hover && handlers.hover !== b.key ? 0.4 : 1,
+        }
+      : {};
   }
   return (
     <svg
       className="plot"
       width="1700"
       height="1100"
-      style={
-        move
-          ? {
-              width: zoom + "%",
-              height: "auto",
-              maxHeight: zoom === 100 ? "calc(100dvh - 166px)" : "none",
-              display: "block",
-              touchAction: "none",
-            }
-          : undefined
-      }
-      onPointerDown={(e) => {
-        const el = e.target.closest("[data-box]");
-        if (!el || !move) return;
-        const b = tables[+el.dataset.box],
-          p = coords(e);
-        drag.current = { b, x: p.x - b.x, y: p.y - b.y };
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        if (!drag.current || !move) return;
-        const { b, x, y } = drag.current,
-          p = coords(e);
-        move(
-          b,
-          Math.max(28, Math.min(1672 - b.w, p.x - x)),
-          Math.max(28, Math.min(902 - b.h, p.y - y)),
-        );
-      }}
-      onLostPointerCapture={() => (drag.current = null)}
       viewBox="0 0 1700 1100"
       xmlns="http://www.w3.org/2000/svg"
       fontFamily="Arial, sans-serif"
@@ -176,71 +158,166 @@ function Sheet({
           strokeDasharray="10 6"
         />
       )}
-      {links.map(({ point: [a, b], badge: [c, d], direct, x, y, w, h }, i) => (
-        <g key={i}>
-          {[4, 1.5].map((sw) => (
-            <path
-              key={sw}
-              d={
-                `M${a} ${b} L${c} ${d}` +
-                (direct ? ` L${x + w / 2} ${y + h / 2}` : "")
-              }
+      {style.leaders &&
+        links.map((b, i) => (
+          <g key={b.key} {...events(b, i)}>
+            {style.halo && (
+              <polyline
+                points={b.path.join(" ")}
+                stroke="white"
+                fill="none"
+                strokeWidth={style.weight + 2.4}
+                strokeLinejoin="round"
+              />
+            )}
+            <polyline
+              data-leader={b.num}
+              points={b.path.join(" ")}
+              stroke={active === b.key ? "#00b6a9" : style.color}
+              strokeWidth={style.weight}
               fill="none"
-              stroke={sw === 4 ? "white" : "black"}
-              strokeWidth={sw}
+              strokeLinejoin="round"
             />
-          ))}
-        </g>
-      ))}
-      {links.map(({ point: [a, b], badge: [c, d], num }, i) => (
-        <g key={i}>
-          <circle
-            cx={a}
-            cy={b}
-            r="4"
-            fill="#ffcf20"
-            stroke="black"
-            strokeWidth="1.5"
-          />
-          <circle
-            cx={c}
-            cy={d}
-            r="12"
-            fill="#ffcf20"
-            stroke="black"
-            strokeWidth="1.5"
-          />
-          <text
-            x={c}
-            y={d + 5}
-            fontSize="14"
-            fontWeight="bold"
-            textAnchor="middle"
-          >
-            {num}
-          </text>
-        </g>
-      ))}
+            {handlers &&
+              b.path
+                .slice(1)
+                .map(([x, y], j) => (
+                  <line
+                    key={j}
+                    data-item={i}
+                    data-segment={j}
+                    x1={b.path[j][0]}
+                    y1={b.path[j][1]}
+                    x2={x}
+                    y2={y}
+                    stroke="transparent"
+                    strokeWidth="10"
+                    cursor="crosshair"
+                  />
+                ))}
+          </g>
+        ))}
+      {links.map((b, i) => {
+        const [x, y] = b.point,
+          [a, c] = b.badge ?? b.point;
+        return (
+          <g key={b.key} {...events(b, i)}>
+            {b.badge && (
+              <>
+                <line
+                  x1={x}
+                  y1={y}
+                  x2={a}
+                  y2={c}
+                  stroke="black"
+                  strokeWidth="1.4"
+                />
+                <circle
+                  cx={a}
+                  cy={c}
+                  r={style.radius}
+                  fill={active === b.key ? "#00ffdd" : "#ffcf20"}
+                  stroke="black"
+                  strokeWidth="1.4"
+                />
+                <text
+                  x={a}
+                  y={c + style.radius * 0.39}
+                  fontSize={style.radius * 1.12}
+                  textAnchor="middle"
+                  fontWeight="bold"
+                >
+                  {b.num}
+                </text>
+              </>
+            )}
+            {b.tag && (
+              <g transform={`translate(${b.tag.x} ${b.tag.y})`}>
+                <rect
+                  width={b.tag.w}
+                  height={b.tag.h}
+                  fill="white"
+                  stroke="#15384a"
+                  rx="3"
+                />
+                <text
+                  x={b.tag.w / 2}
+                  y="12"
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="bold"
+                >
+                  {b.tag.text}
+                </text>
+              </g>
+            )}
+            <circle
+              cx={x}
+              cy={y}
+              r={style.symbol}
+              fill={style.marker === "Traditional" ? "white" : "#ffcf20"}
+              stroke="black"
+              strokeWidth="1.6"
+            />
+            {style.marker === "Traditional" && (
+              <path d={`M${x - 7} ${y}h14 M${x} ${y - 7}v14`} stroke="black" />
+            )}
+            {active === b.key && (
+              <circle
+                cx={x}
+                cy={y}
+                r="10"
+                fill="none"
+                stroke="#00ffdc"
+                strokeWidth="3"
+              />
+            )}
+          </g>
+        );
+      })}
       {tables.map((box, i) => (
         <g
           key={box.key}
           data-box={i}
-          onDoubleClick={() => unlock?.(box)}
-          style={move ? { cursor: "grab", userSelect: "none" } : undefined}
+          {...events(box, i)}
+          style={handlers ? { cursor: "grab" } : undefined}
           transform={`translate(${box.x} ${box.y})`}
         >
-          <Table {...{ box, compounds, rule, limits, scale: dim.scale }} />
-          {move && box.lock && (
+          <Table
+            {...{ box, compounds, rule, limits, style, scale: dim.scale }}
+          />
+          {handlers && (box.lock || active === box.key) && (
             <rect
               width={box.w}
               height={box.h}
               fill="none"
-              stroke="#00f2c9"
+              stroke={active === box.key ? "#00f2c9" : "#008e87"}
               strokeWidth="3"
             />
           )}
         </g>
       ))}
+      {handlers &&
+        links.map(
+          (b, i) =>
+            b.key === handlers.key &&
+            b.path
+              .slice(1, -1)
+              .map(([x, y], j) => (
+                <circle
+                  key={j}
+                  data-item={i}
+                  data-bend={j}
+                  cx={x}
+                  cy={y}
+                  r="7"
+                  fill="#007973"
+                  stroke="white"
+                  strokeWidth="2"
+                  cursor="move"
+                />
+              )),
+        )}
       <rect
         x="25"
         y="25"
@@ -259,7 +336,12 @@ function Sheet({
         <text x="40" y="952">
           — = unavailable · Letter flags as reported by USGS · RL = reporting
           limit{limits ? " (result / RL)" : ""} · ft bgs = feet below land ·
-          Teal = area · Yellow dot = location · Number = table
+          Teal = area ·{" "}
+          {style.marker === "Numbered"
+            ? "Number = table"
+            : style.marker === "Traditional"
+              ? "Cross = well"
+              : "Well IDs"}
         </text>
         <text x="40" y="974">
           {rule.source} · {rule.date} · HQ {rule.hq} · ng/L · Screening only,
@@ -325,9 +407,7 @@ function save(content, type, name) {
 }
 export function Proof({ pages, records, rule, o, title, limits, close }) {
   const [page, go] = useState(0),
-    [zoom, set] = useState(100),
     [photos, load] = useState({}),
-    [edits, edit] = useState({}),
     [busy, wait] = useState("");
   const dialog = useRef(null),
     total = pages.length,
@@ -354,40 +434,32 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
     });
     return () => jobs.forEach((f) => f());
   }, [pages]);
-  const boxes = (i) => edits[i] ?? pages[i].boxes;
-  const tables = boxes(page),
-    photo = photos[sheet.map.url];
-  const update = (next) => edit({ ...edits, [page]: next });
-  const move = (b, x, y) =>
-    update(
-      tables.map((t) => (t.key === b.key ? { ...t, x, y, lock: true } : t)),
-    );
-  const unlock = (b) =>
-    update(tables.map((t) => (t.key === b.key ? { ...t, lock: false } : t)));
-  function auto() {
-    const locks = Object.fromEntries(
-      tables.filter((t) => t.lock).map((t) => [t.key, t]),
-    );
-    update(arrange(sheet.items, sheet.cells, locks) ?? tables);
-  }
-  const qa = React.useMemo(
-    () =>
-      pages.map((p, i) => {
-        const r = routes(boxes(i));
-        return {
-          ...checks(boxes(i)),
-          leaders: r.filter((b) => !b.direct).length,
-          missing: r.filter((b) => b.badgeMissing).length,
-        };
-      }),
-    [pages, edits],
+  const { qa, sheets, controls, selected, handlers, style, tables } = useEditor(
+    pages,
+    page,
+    o.placement,
+    busy,
+  );
+  const photo = photos[sheet.map.url];
+  const flagged = qa.flatMap((q, i) =>
+    q.overlaps ||
+    q.missing ||
+    q.disconnected ||
+    q.through ||
+    q.crossings ||
+    q.hidden ||
+    q.idOnly
+      ? [i]
+      : [],
   );
   const pending = pages.some((p) => !photos[p.map.url]);
   const blocked = qa.some((q) => q.overlaps || q.missing);
   const info = (i) => ({
     sheet: pages[i],
     photo: photos[pages[i].map.url],
-    tables: boxes(i),
+    tables: sheets[i],
+    links: qa[i].links,
+    style,
     rule,
     o,
     title,
@@ -412,7 +484,15 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
         "Time",
         "Issues",
         "Overlaps",
-        "Indexed links",
+        "Leader crossings",
+        "Through tables",
+        "Obscured points",
+        "Disconnected",
+        "Manual edits",
+        "IDs in table only",
+        "Placement",
+        "Markers",
+        "Leaders",
         "Crowded badges",
         "Imagery",
         "Above RSL",
@@ -443,7 +523,15 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
         b?.time,
         r.issues.join(" | "),
         qa[i]?.overlaps,
-        qa[i]?.leaders,
+        qa[i]?.crossings,
+        qa[i]?.through,
+        qa[i]?.hidden,
+        qa[i]?.disconnected,
+        qa[i]?.manual,
+        qa[i]?.idOnly,
+        style.placement,
+        style.marker,
+        style.leaders,
         qa[i]?.missing,
         p ? (photos[p.map.url] === "failed" ? "Schematic" : "Esri") : "",
         ...["Above", "Unresolved", "No result"].map(
@@ -542,9 +630,6 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
         >
           Next sheet
         </button>
-        <button onClick={() => set(zoom === 100 ? 165 : 100)}>
-          {zoom === 100 ? "Zoom in" : "Fit"}
-        </button>
         <button
           disabled={
             busy || !photo || qa[page].overlaps > 0 || qa[page].missing > 0
@@ -574,20 +659,35 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
           Back to setup
         </button>
       </div>
-      <div className="proofBar">
-        <button disabled={!!busy} onClick={auto}>
-          Rearrange
-        </button>
-        <button disabled={!!busy} onClick={() => update(sheet.boxes)}>
-          Reset layout
-        </button>
+      <div className="proofBar audit9">
         <span>
           {busy || "Drag to lock · Double-click to release"} ·{" "}
           {tables.filter((t) => t.lock).length} locked · {qa[page].overlaps}{" "}
-          overlaps · {qa[page].missing} crowded badges · {qa[page].leaders}{" "}
-          indexed links · {tables.filter((t) => t.issues.length).length} to
-          review
+          overlaps · {qa[page].hidden} obscured · {qa[page].missing} crowded
+          badges ·{" "}
+          {style.leaders
+            ? qa[page].crossings +
+              " crossings · " +
+              qa[page].through +
+              " through tables · " +
+              qa[page].disconnected +
+              " disconnected"
+            : "Leaders off"}{" "}
+          ·{" "}
+          {qa[page].idOnly > 0
+            ? qa[page].idOnly + " IDs in tables only · "
+            : ""}
+          {qa[page].manual} manual edits ·{" "}
+          {tables.filter((t) => t.issues.length).length} to review
         </span>
+        {!!flagged.length && (
+          <button
+            disabled={!!busy}
+            onClick={() => go(flagged.find((i) => i > page) ?? flagged[0])}
+          >
+            Review layout · {flagged.length} sheets
+          </button>
+        )}
         {blocked ? "Resolve overlaps or crowded badges before export." : ""}
         {pending
           ? "Loading imagery…"
@@ -595,9 +695,10 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
             ? "Some imagery unavailable · schematic sheets"
             : ""}
       </div>
-      <div className="proofPages" inert={!!busy}>
-        <Sheet {...info(page)} {...{ move, unlock, zoom }} />
-      </div>
+      {controls}
+      <Viewport key={page} {...{ selected, handlers, photo, tables, busy }}>
+        <Sheet {...info(page)} handlers={handlers} />
+      </Viewport>
     </dialog>,
     document.body,
   );

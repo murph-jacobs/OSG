@@ -284,7 +284,17 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
               bound(s.ring);
               choose(s.names);
               when(s.date);
-              configure(s.o ?? initial);
+              configure(
+                s.o
+                  ? {
+                      ...s.o,
+                      placement:
+                        s.o.placement === "Automatic"
+                          ? "Balanced"
+                          : s.o.placement,
+                    }
+                  : initial,
+              );
               setBatch(s.batch ?? []);
               pad(s.padding);
               name(s.title);
@@ -486,16 +496,65 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
           ))}
         </select>
       </label>
-      <label>
-        Table placement
-        <select
-          value={o.placement}
-          onChange={(e) => patch({ placement: e.target.value })}
-        >
-          <option>Automatic</option>
-          <option>Perimeter</option>
-        </select>
-      </label>
+      <p>Table placement</p>
+      <span className="previews9">
+        {["Perimeter", "Proximity", "Balanced"].map((m, i) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={m === o.placement}
+            onClick={() => patch({ placement: m })}
+          >
+            <svg viewBox="0 0 100 58" className="plot" aria-hidden="true">
+              <path
+                d="M0 35L30 24L55 30L100 4"
+                stroke="#d2e2df"
+                strokeWidth="7"
+                fill="none"
+              />
+              {[
+                [38, 24],
+                [61, 21],
+                [52, 38],
+                [68, 34],
+              ].map(([x, y], j) => {
+                const X = [
+                    [3, 77, 3, 77],
+                    [13, 48, 30, 75],
+                    [3, 73, 28, 77],
+                  ][i][j],
+                  Y = [
+                    [3, 3, 43, 43],
+                    [14, 5, 40, 26],
+                    [3, 3, 39, 43],
+                  ][i][j];
+                return (
+                  <g key={j}>
+                    <line
+                      x1={x}
+                      y1={y}
+                      x2={X + 10}
+                      y2={Y + 6}
+                      stroke="#203e52"
+                    />
+                    <rect
+                      x={X}
+                      y={Y}
+                      width="20"
+                      height="12"
+                      rx="2"
+                      fill="white"
+                      stroke="#007973"
+                    />
+                    <circle cx={x} cy={y} r="3" fill="#007973" />
+                  </g>
+                );
+              })}
+            </svg>
+            {m}
+          </button>
+        ))}
+      </span>
       <label>
         Map context
         <select value={padding} onChange={(e) => pad(+e.target.value)}>

@@ -79,7 +79,7 @@ try {
       document.querySelector(".pfProof") &&
       !document.querySelector(".pfProof").innerText.includes("Loading"),
   );
-  console.log(await p.locator(".pfProof .proofBar:first-child").innerText());
+  console.log(await p.locator(".pfProof > .proofBar:first-child").innerText());
   await p.screenshot({ path: "/tmp/sheet9.png" });
   for (const ext of ["PDF", "SVG"]) {
     const wait = p.waitForEvent("download");
@@ -111,7 +111,7 @@ try {
   await click("All 50");
   await click("Generate preview");
   assert.match(
-    await p.locator(".pfProof .proofBar:first-child").innerText(),
+    await p.locator(".pfProof > .proofBar:first-child").innerText(),
     /Sheet 1 of /,
   );
   assert.deepEqual(errors, []);

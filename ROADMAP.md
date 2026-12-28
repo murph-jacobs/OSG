@@ -58,5 +58,5 @@ Check the kriging solver against an independent reference before exposing it. Ph
 ## PFAS
 
 P1, P1.5 and P2 cover USGS v2.0 ingestion, EPA November 2024 screening
-tables and the interactive 2D map. P2.1–P3.3 add shared navigation, automatic screening, linked schematic depth views and profiles. R9A adds shared Figure Studio navigation, PFAS groundwater callouts and individual sheet export. R9B–D add location selection rules, numbered layouts, locked tables, multi-area PDF production and QA CSV. R10 investigation reports remain planned. Use example sheets
+tables and the interactive 2D map. P2.1–P3.3 add shared navigation, automatic screening, linked schematic depth views and profiles. R9A adds shared Figure Studio navigation, PFAS groundwater callouts and individual sheet export. R9B–D add location selection rules, numbered layouts, locked tables, multi-area PDF production and QA CSV. R9E adds PFAS navigation, presentation styles, leader routing, saved layouts and conflict checks. R10 investigation reports remain planned. Use example sheets
 only for presentation. All Cape Cod screening criteria must come from EPA.

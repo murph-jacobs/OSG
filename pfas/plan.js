@@ -24,7 +24,7 @@ export function plan(areas, o, names, limits, padding, date) {
     if (!eligible.length) continue;
     const map = frame(
       [...area.ring, ...eligible.map((g) => g.xy)],
-      padding * 1.32,
+      padding * 1.6,
       false,
     );
     const items = eligible.map((g, i) => ({
@@ -40,7 +40,11 @@ export function plan(areas, o, names, limits, padding, date) {
       while (remaining.length) {
         let n = Math.min(cells.length, remaining.length),
           boxes;
-        while (n > 0 && !(boxes = arrange(remaining.slice(0, n), cells))) n--;
+        while (
+          n > 0 &&
+          !(boxes = arrange(remaining.slice(0, n), cells, {}, o.placement))
+        )
+          n--;
         if (!n) throw Error("No space for callout");
         pages.push({
           area: area.name,

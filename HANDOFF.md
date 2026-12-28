@@ -144,7 +144,7 @@ commands. Choose Map → Explore 15 depths for the MA-MIW 211 example.
 The Cesium depth diagram aligns local land to zero. It is not absolute
 elevation. Preserve gh-pages:pfas/samples.json when deploying.
 
-## R9B–D · Figure Studio
+## R9E · Figure Studio
 
 Reports uses Studio.tsx and studio.css on both datasets. FigureMark.tsx
 is the shared vector title block mark. PFAS reporting uses pfas/Studio.jsx,
@@ -153,7 +153,11 @@ Reports, AOC 1, Generate preview. See README for demo and limitations.
 The old setup key remains readable. Old sample-by-sample capacity is superseded
 by automatic sheet planning, and legacy date selections remain available.
 Saved presets store demo indices or picked coordinates, not an analytical
-snapshot. Manual positions are scoped to the open preview.
+snapshot. Editor.jsx keeps undo history in the preview and saves geometry only on
+explicit Save layout. Viewport.jsx handles navigation. leaders.mjs computes
+the paths shared by preview, export and QA. The view transform must stay out
+of exported SVG and PDF. Run node checkeditor.mjs for navigation, editing,
+layout persistence and SVG equivalence checks.
 
 Run node checkselection.mjs, node checkstudio.mjs and the existing PFAS,
 figure and batch checks. Set OSG_URL to the Pages preview root including

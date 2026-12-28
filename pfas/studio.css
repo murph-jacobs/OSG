@@ -54,3 +54,204 @@
 .pfProof button {
   cursor: pointer;
 }
+.pfProof .proofBar {
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid #d7e4e6;
+}
+.pfProof .proofBar button,
+.pfProof .proofBar select,
+.pfProof .proofBar input:not([type="checkbox"]) {
+  font: inherit;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #c8dadd;
+  background: white;
+  color: #17394c;
+}
+.pfProof button[aria-pressed="true"],
+.pfProof > .proofBar:first-child button:nth-last-child(3) {
+  background: #007973;
+  color: white;
+  border-color: #007973;
+}
+.pfProof label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pfProof input {
+  accent-color: #007973;
+}
+.pfProof .nav9 input {
+  width: 52px;
+}
+.pfProof .nav9 {
+  background: #f5f9fa;
+}
+.pfProof .proofBar b {
+  margin-right: 8px;
+}
+.pfProof > .proofBar:first-child b {
+  font-size: 17px;
+  margin-right: auto;
+}
+.edit9 details {
+  position: relative;
+  cursor: pointer;
+  font-weight: 600;
+  color: #007973;
+}
+.style9 {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: 26px;
+  width: 268px;
+  box-shadow: 0 6px 25px #12344833;
+  border: 1px solid #ccdadd;
+  border-radius: 10px;
+  background: white;
+  padding: 12px;
+}
+.style9 label {
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.style9 input[type="range"] {
+  width: 115px;
+}
+.edit9 [role="status"] {
+  padding: 5px 12px;
+  background: #d2f4ec;
+}
+.stage9 {
+  position: relative;
+  flex: 1;
+  min-height: 230px;
+}
+.view9 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.view9.panning * {
+  cursor: grab !important;
+}
+.view9.panning:active * {
+  cursor: grabbing !important;
+}
+.paper9 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1700px;
+  height: 1100px;
+  transform-origin: 0 0;
+  box-shadow: 0 2px 24px #102c3e30;
+}
+.paper9 > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.overview9 {
+  position: absolute;
+  right: 15px;
+  bottom: 12px;
+  background: white;
+  width: 158px;
+  height: 103px;
+  box-shadow: 0 1px 9px #12344877;
+  touch-action: none;
+  cursor: move;
+}
+.pfProof .proofBar select {
+  width: auto;
+  max-width: 155px;
+  margin: 0;
+}
+.pfProof .proofBar .style9 select {
+  max-width: 135px;
+}
+.pfProof .proofBar label {
+  margin: 0;
+}
+.pfProof .proofBar small {
+  font-size: 12px;
+}
+.previews9 {
+  display: flex;
+  gap: 6px;
+}
+.previews9 button {
+  flex: 1;
+  border: 1px solid #c9dbdd;
+  border-radius: 7px;
+  font-size: 12px;
+  padding: 4px;
+}
+.previews9 button[aria-pressed="true"] {
+  background: #ddf5ef;
+  border-color: #007973;
+}
+.previews9 svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.edit9 .proofBar {
+  min-height: 43px;
+}
+.edit9 .help9 {
+  color: #476579;
+  min-height: 43px;
+  background: #f7fafb;
+}
+.pfProof .edit9 [role="status"] {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  z-index: 3;
+  border-radius: 6px;
+}
+.pfProof .audit9 {
+  white-space: nowrap;
+  overflow: auto;
+  flex-wrap: nowrap;
+  min-height: 42px;
+  scrollbar-width: thin;
+  background: #f4fafa;
+}
+.pfProof .audit9 button {
+  color: #81430c;
+  background: #fff1d8;
+}
+.pfProof .proofBar select {
+  font-weight: 550;
+}
+@media (max-height: 740px) {
+  .pfProof .proofBar {
+    padding: 3px 8px;
+    gap: 4px;
+  }
+  .pfProof .proofBar small {
+    display: none;
+  }
+  .pfProof .proofBar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: none;
+  }
+  .pfProof .style9 {
+    position: fixed;
+    top: 146px;
+    right: 20px;
+  }
+}

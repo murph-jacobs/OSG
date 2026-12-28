@@ -14,7 +14,7 @@ export const initial = {
   to: "",
   prior: "",
   paper: "11 × 17",
-  placement: "Automatic",
+  placement: "Perimeter",
   manual: {},
   other: {},
 };
@@ -160,7 +160,7 @@ export function checks(boxes) {
   });
   return { overlaps, leaders };
 }
-export function arrange(items, cells, locks = {}) {
+export function arrange(items, cells, locks = {}, mode = "Perimeter") {
   const candidates = cells.filter(
     (c) => !items.some((a) => covers(c, a.point)),
   );
@@ -189,9 +189,15 @@ export function arrange(items, cells, locks = {}) {
       }
       const cost =
         overlaps * 1e6 +
-        leaders * 3000 +
+        leaders * (mode === "Proximity" ? 45 : 1400) +
         distance(item, c) +
-        (c.edge ? 0 : 50000);
+        (c.edge
+          ? 0
+          : mode === "Perimeter"
+            ? 50000
+            : mode === "Balanced"
+              ? 180
+              : 0);
       if (cost < best) {
         best = cost;
         index = j;
@@ -199,12 +205,37 @@ export function arrange(items, cells, locks = {}) {
     });
     boxes.push({ ...item, ...candidates.splice(index, 1)[0] });
   }
+  // Pairwise shortest assignments remove crossed straight segments without
+  // moving the table slots or changing the geographic anchors.
+  const port = ({ x, y, w, h }) => [
+    Math.min(x + w, Math.max(x, 850)),
+    Math.min(y + h, Math.max(y, 465)),
+  ];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (let pass = 0; pass < boxes.length; pass++) {
+    let changed = false;
+    for (const a of boxes)
+      for (const b of boxes) {
+        if (a.lock || b.lock || a === b) continue;
+        const u = port(a),
+          v = port(b);
+        if (
+          dist(a.point, u) + dist(b.point, v) >
+          dist(a.point, v) + dist(b.point, u) + 1e-6
+        ) {
+          [a.x, b.x] = [b.x, a.x];
+          [a.y, b.y] = [b.y, a.y];
+          changed = true;
+        }
+      }
+    if (!changed) break;
+  }
   return boxes;
 }
 
-// Retain direct leaders only when their route is clear. Offset index badges
+// Offset index badges
 // independently so samples with nearby coordinates remain distinguishable.
-export function routes(boxes) {
+export function routes(boxes, radius = 12) {
   const used = [],
     lines = [];
   const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -212,7 +243,7 @@ export function routes(boxes) {
     const p = b.point;
     let badge = null,
       best = Infinity;
-    for (let r = 18; r <= 200; r += 9) {
+    for (let r = radius + 6; r <= 200; r += 9) {
       for (let j = 0; j < 32; j++) {
         const angle =
           Math.atan2(center(b)[1] - p[1], center(b)[0] - p[0]) +
@@ -226,11 +257,17 @@ export function routes(boxes) {
           boxes.some(
             (v) =>
               covers(
-                { ...v, x: v.x - 6, y: v.y - 6, w: v.w + 12, h: v.h + 12 },
+                {
+                  ...v,
+                  x: v.x - radius + 6,
+                  y: v.y - radius + 6,
+                  w: v.w + 2 * radius - 12,
+                  h: v.h + 2 * radius - 12,
+                },
                 t,
-              ) || distance(t, v.point) < 18,
+              ) || distance(t, v.point) < radius + 6,
           ) ||
-          used.some((u) => distance(t, u) < 27)
+          used.some((u) => distance(t, u) < radius * 2 + 3)
         )
           continue;
         const cost =
@@ -247,19 +284,7 @@ export function routes(boxes) {
     lines.push([p, badge]);
     return { ...b, badge };
   });
-  return output.map((b) => {
-    const t = center(b);
-    const direct =
-      !boxes.some((v) => v.key !== b.key && intersects(b.badge, t, v)) &&
-      !lines.some(([a, c]) => cross(a, c, b.badge, t)) &&
-      !used.some(
-        (u) =>
-          u !== b.badge &&
-          intersects(b.badge, t, { x: u[0] - 12, y: u[1] - 12, w: 24, h: 24 }),
-      );
-    if (direct) lines.push([b.badge, t]);
-    return { ...b, direct };
-  });
+  return output;
 }
 function intersects(a, b, { x, y, w, h }) {
   const corners = [

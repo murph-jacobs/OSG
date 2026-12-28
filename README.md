@@ -611,7 +611,7 @@ more influence. Compare runs with the same inputs, radius, resolution
 and contour levels. The power is saved with the plume and recorded in
 GeoJSON metadata. Older saves default to 2.
 
-### Figure Studio · R9B–D
+### Figure Studio · R9E
 
 Open **Reports** on either map. Resize the panel by dragging its edge or
 collapse it while navigating. To demo PFAS, start with unfiltered groundwater
@@ -629,9 +629,33 @@ Black bold values are detections, gray shading marks detections above the EPA
 tap water RSL, and an asterisk marks a non-detect with a limit above the RSL.
 These are screening comparisons only.
 
-Match yellow numbers to table headers. Dots mark the actual coordinates.
-Drag tables to lock, double-click to release, or rearrange unlocked tables.
-Locks last for this preview. Reducing the compound count or choosing larger
-paper can reduce overflow. Check the sheet and QA CSV before use. A schematic
-label indicates missing imagery. Export an individual SVG or PDF, or the
-complete set as a PDF. More than 13 compounds requires additional sheets.
+**Navigation**. Wheel or pinch to zoom at the pointer. Use the percentage
+field, preset list or zoom buttons for precise changes. Drag the background
+to pan. Hold Space, use the middle mouse button or switch to Pan to drag
+over tables safely. Use Fit selection for a selected location and table,
+then Fit page to return. Drag the overview when zoomed in. Exports always
+render the entire sheet.
+
+**Presentation**. Perimeter with numbered markers and leaders is the default.
+Choose Proximity or Balanced to use interior space. Select placement in setup
+to plan page capacity. Changing placement in the preview preserves the sheet
+contents and may use interior slots when the perimeter is full. Templates
+apply placement and marker settings across the set. Turn Leaders off for
+numbered identification. Short ticks connect offset badges to the exact
+coordinate. Traditional and Well IDs use leaders. When a well ID has no clear
+space along its leader the ID remains in its table. Hover highlights the pair.
+
+**Editing**. In Select mode drag a table to lock it. Select a line to add
+a bend, drag handles, double-click a handle to remove it, or choose an
+attachment side. Rearrange preserves locks. Reset leader affects the
+selection. Reset layout affects the current sheet. Ctrl/Cmd+Z and Ctrl/Cmd+Y
+undo and redo. Save layout stores the set in this browser, separately from
+Save setup. Restore layout matches coordinates, map frame and table dimensions
+so new results can reuse the geometry without copying old values. The latest
+save replaces earlier layouts for matching geometry.
+
+**Review**. Inspect the sheet and QA CSV for sample issues, table overlaps,
+obscured locations and leader conflicts. Crossings are warnings. Resolve
+overlaps and unplaced badges before export. A schematic label indicates
+missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
+More than 13 compounds requires additional sheets.
