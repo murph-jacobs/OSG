@@ -54,6 +54,7 @@ export function planar(host,change,select,initial){
   change({xy:[lng,lat],zoom:map.getZoom()});
  }
  map.on("moveend",sync);
+ map.on("click",e=>{if(!e.originalEvent.target.closest(".pfMark"))last?.report?.current.point?.(e.lngLat.toArray())});
  const resize=new ResizeObserver(()=>map.resize({shared:true}));
  resize.observe(host);
  return {
@@ -62,7 +63,8 @@ export function planar(host,change,select,initial){
    const c=map.getCenter();
    if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
-   if(last&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
+   if(v.report)v.report.current.map=map;
+   if(last&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
    last=v;
    marks.forEach(m=>m.remove());
    marks=v.groups.map(g=>{
@@ -74,7 +76,8 @@ export function planar(host,change,select,initial){
     button.textContent=v.mode==="Status"&&g.above.length?String(g.above.length):"";
     button.title=g.rows[0].name+" · "+label+" · "+g.rows.length+" samples";
     button.setAttribute("aria-label",button.title);
-    button.onclick=()=>select(g);
+    button.onclick=()=>v.report?v.report.current.toggle?.(g):select(g);
+    button.dataset.coord=g.key;
     return new Marker({element:button}).setLngLat(g.xy).addTo(map);
    });
   },

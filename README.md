@@ -610,3 +610,15 @@ power from 1 to 3 and generate again. Higher powers give nearby wells
 more influence. Compare runs with the same inputs, radius, resolution
 and contour levels. The power is saved with the plume and recorded in
 GeoJSON metadata. Older saves default to 2.
+
+### Figure Studio · R9A
+
+Open **Reports** in either dataset. Drag the panel edge to resize or collapse
+it while working on the map. In PFAS groundwater, try **AOC 1 → Generate
+preview**. Choose Standard 8, EPA 13 or a custom list, then export the current
+sheet as PDF or SVG. Each table represents one source sample. Bold indicates
+a detection, gray marks a detection above the selected EPA tap water RSL,
+and an asterisk marks a non-detect whose limit exceeds the RSL. These are
+screening comparisons only. Demo areas are illustrative. Map filters apply
+to PFAS selections, including saved setups. When imagery is unavailable the
+sheet is explicitly marked schematic.

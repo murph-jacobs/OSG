@@ -1,0 +1,56 @@
+.pfBoundary {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pfMark.included {
+  outline: 4px solid #00ffe4;
+  outline-offset: 2px;
+}
+.pfTitle {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ccdcdf;
+  border-radius: 7px;
+  padding: 10px;
+}
+.pfChem {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pfProof[open] {
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: #e6edef;
+  color: #17394c;
+}
+.pfProof .proofBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: white;
+  font-size: 14px;
+}
+.pfProof .proofBar b {
+  margin-right: auto;
+}
+.pfProof .proofPages {
+  overflow: auto;
+  padding: 16px;
+}
+.pfProof button {
+  cursor: pointer;
+}

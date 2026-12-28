@@ -1,0 +1,157 @@
+.workspace.hasPanel:has(.studio) {
+  --left: min(var(--studioWidth, 420px), calc(100vw - var(--rail) - 10px));
+}
+.workspace.hasPanel:has(.studio.folded) {
+  --left: 48px;
+}
+.workspace .toolPanel:has(.studio) {
+  width: var(--left);
+  box-shadow: 4px 0 14px #102b3c17;
+}
+.toolPanel:has(.studio) > .panelHead {
+  height: 38px;
+  font-size: 13px;
+  color: #52697b;
+}
+.studio {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  background: white;
+}
+.studioTitle,
+.studioSteps,
+.studioActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.studioTitle {
+  padding: 14px 18px 10px;
+  color: #103247;
+}
+.studioTitle h3 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+.studioTitle button {
+  color: #007d76;
+  padding: 4px;
+}
+.studioSteps {
+  padding: 0 14px;
+  border-bottom: 1px solid #d9e4e6;
+}
+.studioSteps button {
+  padding: 10px 2px;
+  font-size: 13px;
+  color: #52697b;
+  border-bottom: 3px solid transparent;
+}
+.studioSteps button[aria-current] {
+  color: #00736c;
+  border-color: #007d76;
+  font-weight: bold;
+}
+.studio .toolScroll {
+  flex: 1;
+  padding: 16px 20px;
+  font-size: 14px;
+}
+.studio [data-stage],
+.studio [data-sites-review] {
+  display: block;
+  border-top: 1px solid #dce7ea;
+  padding: 20px 0 5px;
+  margin-top: 20px;
+  font-size: 16px;
+}
+.studio .areaButtons button {
+  text-align: center;
+  padding: 10px 4px;
+}
+.studio .studioSummary {
+  padding: 14px 18px;
+  border-top: 1px solid #cce0e2;
+  background: #f4faf9;
+  font-size: 13px;
+  color: #184a52;
+}
+.studioActions {
+  margin-top: 12px;
+  gap: 8px;
+}
+.studioActions button,
+.pfProof button {
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid #bfd3d7;
+  background: white;
+  font-weight: 600;
+}
+.studioActions .studioPrimary {
+  background: #007973;
+  color: white;
+  flex: 1;
+  border-color: transparent;
+}
+.studio button:disabled,
+.pfProof button:disabled {
+  opacity: 0.48;
+}
+.studioGrip {
+  position: absolute;
+  right: -5px;
+  top: 12%;
+  bottom: 12%;
+  width: 10px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.studioGrip:after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  height: 48px;
+  width: 5px;
+  background: #80aea9;
+  border-radius: 8px;
+}
+.studio.folded > :not(.studioTitle),
+.studio.folded h3,
+.toolPanel:has(.folded) > .panelHead {
+  display: none;
+}
+.studio.folded .studioTitle {
+  padding: 8px;
+}
+@media (max-width: 760px) {
+  .studioGrip {
+    display: none;
+  }
+  .studioSteps button {
+    font-size: 11px;
+  }
+  .studio .toolScroll {
+    padding: 12px;
+  }
+  .studio .studioSummary {
+    padding: 8px;
+  }
+  .studioTitle {
+    padding: 6px 12px;
+  }
+}
+.studio .studioSummary {
+  flex: none;
+  line-height: 1.45;
+}
+.studio .reports label:has(.pfTitle) {
+  display: block;
+}
+.studio .reports .pfTitle {
+  margin-top: 6px;
+}

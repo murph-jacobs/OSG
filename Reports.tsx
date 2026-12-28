@@ -1,3 +1,4 @@
+import { Studio } from "./Studio";
 import { Book } from "./Book";
 import { clusters } from "./sheetPlan";
 import { SiteLayer } from "./SiteLayer";
@@ -207,8 +208,18 @@ export function Reports(props: Inputs) {
     .map((p) => (map ? project(p) : null))
     .filter((p) => !!p);
   return (
-    <div className="toolScroll reports">
-      <h3>Figure Studio</h3>
+    <Studio
+      library={library}
+      summary={
+        library
+          ? "Site layer · Saved settings and batch production"
+          : area.coords.size +
+            " locations · " +
+            area.intervals.size +
+            " intervals · " +
+            (filtered ? "Map filters on" : "All records")
+      }
+    >
       <div className="areaButtons layerTabs">
         <button aria-pressed={!library} onClick={() => libraryMode(false)}>
           Draw & pick
@@ -458,7 +469,7 @@ export function Reports(props: Inputs) {
             </b>
             {area.results.toLocaleString()} results · 1994–2017
           </div>
-          <strong>2 · Figure content</strong>
+          <strong data-stage="1">2 · Figure content</strong>
           <label>
             <input
               type="checkbox"
@@ -477,6 +488,7 @@ export function Reports(props: Inputs) {
               Reporting boundary
             </label>
           )}
+          <strong data-stage="2">3 · Layout</strong>
           <label>
             Map context
             <select
@@ -488,6 +500,7 @@ export function Reports(props: Inputs) {
               <option value="1.5">50% wider</option>
             </select>
           </label>
+          <strong data-stage="3">4 · Review &amp; export</strong>
           {drawing ? (
             <p>Finish or cancel drawing to preview.</p>
           ) : !area.selected.length ? (
@@ -526,6 +539,6 @@ export function Reports(props: Inputs) {
           )}
         </>
       )}{" "}
-    </div>
+    </Studio>
   );
 }

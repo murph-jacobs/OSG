@@ -227,7 +227,7 @@ export function Book({
                   (e.ids && e.screens.length !== e.ids.length),
               )
             }
-            className="action"
+            data-generate="" className="action"
             onClick={() => {
               view(0);
               record([]);

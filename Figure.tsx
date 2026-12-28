@@ -1130,7 +1130,7 @@ export function Figure(
       )}
       <button
         disabled={dense}
-        className="action"
+        data-generate="" className="action"
         onClick={() => {
           open(true);
           dialog.current!.showModal();

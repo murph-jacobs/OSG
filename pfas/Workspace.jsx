@@ -1,5 +1,6 @@
+import {PFStudio} from "./Studio.jsx";
 import React,{useEffect,useState,useMemo,useRef} from "react";
-import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,MapPin} from "lucide-react";
+import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
 import {DatasetIdentity} from "../DatasetIdentity";
 import {validate,ingest,criteria,position} from "./core.mjs";
 import {locations,underground,category,levels,colors,depthOf} from "./model.mjs";
@@ -63,7 +64,8 @@ function Explorer({data,upload,error}){
  const points=useMemo(()=>underground(groups,compound,rule),[groups,compound,rule]);
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
- const view={...camera,layer,scale,groups,points,mode,sample,key:selected?.key};
+ const report=useRef({});
+ const view={report:panel==="Reports"?report:null,...camera,layer,scale,groups,points,mode,sample,key:selected?.key};
  const fit=()=>move(extent(groups));
  useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17});else fit()},[groups]);
  function change(input){
@@ -87,6 +89,7 @@ function Explorer({data,upload,error}){
   set(next);
  }
  function show(v){
+  if(panel==="Reports"&&v!=="2D")open("");
   if(v!=="2D")expand(false);
   display(v);
   if(v!=="2D"&&selected&&depthOf(sample)===null)pick(selected.rows.find(s=>depthOf(s)!==null)??sample);
@@ -100,7 +103,7 @@ function Explorer({data,upload,error}){
   expand(false);
   select(target,target.rows.find(r=>r.depth==="76.32")??target.rows[0]);
  }
- const controls=[["Map",Layers],["Filters",SlidersHorizontal],["Analysis",Waves],["Sites",MapPin]];
+ const controls=[["Map",Layers],["Filters",SlidersHorizontal],["Analysis",Waves],["Reports",FileText],["Sites",MapPin]];
  const years=[...new Set(data.samples.map(s=>s.date.slice(0,4)))].sort();
  const changed=search||min||max||year||filter||!water||compound||rule!==criteria[0]||mode!=="Status";
  return <>
@@ -133,10 +136,10 @@ function Explorer({data,upload,error}){
     {layout!=="2D"&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 ft</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
-    <button key={name} aria-pressed={panel===name} onClick={()=>{open(panel===name?"":name);pick(null)}}><Icon/>{name}</button>)}</nav>
+    <button key={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name}</button>)}</nav>
    {panel&&<aside className="toolPanel">
     <div className="panelHead">{panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
-    <div className="toolScroll">
+    {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className="toolScroll">
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
      {panel==="Map"&&<>
       <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><h3>Basemap</h3>
@@ -157,7 +160,7 @@ function Explorer({data,upload,error}){
      {panel==="Sites"&&<><h3>{groups.length} locations</h3>
       {groups.map(g=><button className="pfSite" key={g.key} onClick={()=>select(g)}>
        <i style={{background:colors[category(g,mode)]}}/><span>{g.rows[0].name}<small>{g.rows.length} samples · {category(g,mode)}</small></span></button>)}</>}
-    </div></aside>}
+    </div>}</aside>}
    <div className={"pfViews "+(layout==="Split"?"pair":"")}>
     {layout!=="3D"&&<View key="flat" deep={false} view={view} change={change} select={select}/>}
     {layout!=="2D"&&<View key="deep" deep view={view} change={change} select={select}/>}

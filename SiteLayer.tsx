@@ -121,6 +121,7 @@ export function SiteLayer({
         Dense areas split into indexed sheets. Map filters do not change saved
         interval lists or demo areas.
       </p>
+      <strong data-sites-review="">Review &amp; export</strong>
       <Book
         sites={sites}
         save={save}
