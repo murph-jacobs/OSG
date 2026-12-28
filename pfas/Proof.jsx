@@ -4,7 +4,8 @@ import React, { useRef, useState, useEffect } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { FigureMark } from "../FigureMark";
-import { imagery } from "../sheetImagery";
+import { useImages, covered } from "../sheetImagery";
+import { Basemap } from "../Basemap";
 import { screen } from "./core.mjs";
 import { Viewport } from "../studio/Viewport";
 import { useEditor } from "../studio/Editor";
@@ -112,6 +113,7 @@ function Table({ box, compounds, rule, limits, scale, style }) {
 export function Sheet({
   sheet,
   photo,
+  credit,
   tables,
   rule,
   title,
@@ -147,7 +149,7 @@ export function Sheet({
     >
       <rect width="1700" height="1100" fill="white" />
       <rect x="25" y="25" width="1650" height="880" fill="#e4edf0" />
-      {photo && photo !== "failed" && (
+      {photo?.startsWith("data:") && (
         <image href={photo} x="25" y="25" width="1650" height="880" />
       )}
       {!!ring.length && (
@@ -248,7 +250,7 @@ export function Sheet({
           USGS Cape Cod PFAS v2.0 · doi:10.5066/P145WXTD ·{" "}
           {photo === "failed"
             ? "Schematic · imagery unavailable"
-            : "Esri World Imagery"}{" "}
+            : (credit ?? "Loading basemap")}{" "}
           · North up
         </text>
         <path
@@ -291,6 +293,7 @@ function save(content, type, name) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 export function Proof({
+  inherited,
   pages,
   records,
   rule,
@@ -301,7 +304,7 @@ export function Proof({
   apply,
 }) {
   const [page, go] = useState(0),
-    [photos, load] = useState({}),
+    [mode, changeMode] = useState("auto"),
     [busy, wait] = useState("");
   const dialog = useRef(null),
     total = pages.length,
@@ -309,25 +312,12 @@ export function Proof({
   useEffect(() => {
     dialog.current.showModal();
   }, []);
-  useEffect(() => {
-    load({});
-    const jobs = [...new Set(pages.map((p) => p.map.url))].map((url) => {
-      const done = (value) => {
-        clearTimeout(timer);
-        load((old) => ({ ...old, [url]: value }));
-      };
-      const cancel = imagery(url, done);
-      const timer = setTimeout(() => {
-        cancel();
-        done("failed");
-      }, 55000);
-      return () => {
-        clearTimeout(timer);
-        cancel();
-      };
-    });
-    return () => jobs.forEach((f) => f());
-  }, [pages]);
+  const urls = pages.map((p) => p.map.url);
+  const { images, pending, failed, repeat } = useImages(
+    inherited ? [] : urls,
+    mode,
+  );
+  const background = (p) => inherited ?? images[p.map.url];
   const { qa, sheets, controls, selected, handlers, style, tables } = useEditor(
     pages,
     page,
@@ -335,7 +325,7 @@ export function Proof({
     busy,
     { initialStyle: o.presentation },
   );
-  const photo = photos[sheet.map.url];
+  const photo = background(sheet)?.image;
   const flagged = qa.flatMap((q, i) =>
     q.overlaps ||
     q.missing ||
@@ -347,11 +337,12 @@ export function Proof({
       ? [i]
       : [],
   );
-  const pending = pages.some((p) => !photos[p.map.url]);
+
   const blocked = qa.some((q) => q.overlaps || q.missing);
   const info = (i) => ({
     sheet: pages[i],
-    photo: photos[pages[i].map.url],
+    photo: background(pages[i])?.image,
+    credit: background(pages[i])?.credit,
     tables: sheets[i],
     links: qa[i].links,
     style,
@@ -428,7 +419,7 @@ export function Proof({
         style.marker,
         style.leaders,
         qa[i]?.missing,
-        p ? (photos[p.map.url] === "failed" ? "Schematic" : "Esri") : "",
+        p ? background(p)?.credit : "",
         ...["Above", "Unresolved", "No result"].map(
           (x) => results.filter((s) => s === x).length,
         ),
@@ -494,6 +485,19 @@ export function Proof({
     >
       <div className="proofBar">
         <b>Figure Studio</b>
+        {!inherited && (
+          <Basemap
+            mode={mode}
+            change={changeMode}
+            local={urls.every(covered)}
+            disabled={!!busy}
+          />
+        )}
+        {failed && (
+          <button disabled={pending || !!busy} onClick={repeat}>
+            Retry missing imagery
+          </button>
+        )}
         <button disabled={busy || !page} onClick={() => go(page - 1)}>
           Previous
         </button>
@@ -542,6 +546,11 @@ export function Proof({
         </button>
       </div>
       <div className="proofBar audit9">
+        {pending ? (
+          "Loading imagery…"
+        ) : (
+          <b title={background(sheet)?.trace}>{background(sheet)?.credit}</b>
+        )}
         <span>
           {busy || "Drag to lock · Double-click to release"} ·{" "}
           {tables.filter((t) => t.lock).length} locked · {qa[page].overlaps}{" "}
@@ -571,11 +580,6 @@ export function Proof({
           </button>
         )}
         {blocked ? "Resolve overlaps or crowded badges before export." : ""}
-        {pending
-          ? "Loading imagery…"
-          : Object.values(photos).includes("failed")
-            ? "Some imagery unavailable · schematic sheets"
-            : ""}
       </div>
       {controls}
       <Viewport key={page} {...{ selected, handlers, photo, tables, busy }}>

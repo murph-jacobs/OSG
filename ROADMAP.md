@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+R10F.1 adds figure basemap selection, bounded retries, local PFAS aerial coverage, alternate providers and per-map report diagnostics.
+
 R10F adds on-demand report validation, compound-level coverage details and page links for technical review.
 
 D1 adds [clean installation](DEVELOPER_SETUP.md), verified restoration of both datasets, portable ZIP export and [feature reuse documentation](DEVELOPER_GUIDE.md).

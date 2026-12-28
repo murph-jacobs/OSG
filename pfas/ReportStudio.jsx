@@ -1,3 +1,5 @@
+import { Basemap } from "../Basemap";
+import { useImages, covered } from "../sheetImagery";
 import { ShieldCheck } from "lucide-react";
 import { ReportQA } from "./ReportQA";
 import { validateReport } from "./reportQA.mjs";
@@ -13,7 +15,6 @@ import {
   FigureDetails,
   DepthPage,
   FigureEditor,
-  usePhotos,
 } from "./ReportFigures";
 import { frame } from "../reportingArea";
 import React, { useState, useRef, useEffect } from "react";
@@ -87,6 +88,7 @@ export function ReportStudio({
     () => exhibits(d.areas, options, depth, all),
     [groups, selected, options, depth, all],
   );
+  const [mode, changeMode] = useState("auto");
   const [brief, setBrief] = useState(true);
   const eligible = supportsBriefing(d, options, criteria[0]);
   const template = Object.keys(templates).find(
@@ -191,6 +193,10 @@ export function ReportStudio({
               <option key={t}>{t}</option>
             ))}
           </select>
+        </label>
+        <label>
+          Report basemap
+          <Basemap mode={mode} change={changeMode} />
         </label>
         <label>
           Narrative style
@@ -328,7 +334,7 @@ export function ReportStudio({
       {open &&
         createPortal(
           <Reader
-            {...{ title, d, audience, edits }}
+            {...{ title, d, audience, edits, mode, changeMode }}
             revise={(next) => revise({ ...revisions, [narrativeKey]: next })}
             {...{ pages, profiles, notes, appendix, overrides }}
             change={(v) => update({ ...changes, [signature]: v })}
@@ -340,24 +346,13 @@ export function ReportStudio({
     </div>
   );
 }
-function Network({ d, mapReady }) {
+function Network({ d, background }) {
   const map = frame(
     d.areas.flatMap((a) => a.ring),
     1,
     false,
   );
-  const [status, set] = useState("loading");
-  const aerial = status === "ready";
-  useEffect(() => {
-    if (status !== "loading") mapReady(true);
-  }, [status, mapReady]);
-  useEffect(() => {
-    const timer = setTimeout(
-      () => set((s) => (s === "loading" ? "missing" : s)),
-      12000,
-    );
-    return () => clearTimeout(timer);
-  }, []);
+  const aerial = background?.image.startsWith("data:");
   const red = "#ce2848",
     blue = "#155486";
   return (
@@ -378,16 +373,14 @@ function Network({ d, mapReady }) {
           </pattern>
         </defs>
         <rect x="190" y="25" width="1320" height="880" fill="url(#rsGrid)" />
-        {status !== "missing" && (
+        {aerial && (
           <image
-            href={map.url}
+            href={background.image}
             x="25"
             y="25"
             width="1650"
             height="880"
             preserveAspectRatio="none"
-            onLoad={() => set("ready")}
-            onError={() => set("missing")}
           />
         )}
         {aerial && (
@@ -495,10 +488,12 @@ function Network({ d, mapReady }) {
       </div>
       <p className="rsSource">
         {aerial
-          ? "Esri World Imagery"
-          : status === "loading"
+          ? background.credit
+          : !background
             ? "Loading aerial imagery…"
-            : "Aerial imagery unavailable · Coordinate grid"}{" "}
+            : background.image === "none"
+              ? "Coordinate grid · No basemap"
+              : "Aerial imagery unavailable · Coordinate grid"}{" "}
         · USGS sampling locations · Dashed lines mark demo areas
       </p>
       <p>
@@ -602,7 +597,7 @@ function Highlights({ d, story }) {
     </>
   );
 }
-function Content({ id, d, mapReady, story }) {
+function Content({ id, d, background, story }) {
   const ranked = [...d.stats].sort((a, b) => b.sites - a.sites);
   const top = ranked[0];
   switch (id) {
@@ -711,7 +706,7 @@ function Content({ id, d, mapReady, story }) {
         </>
       );
     case 5:
-      return <Network d={d} mapReady={mapReady} />;
+      return <Network d={d} background={background} />;
     case 6:
       return (
         <>
@@ -856,8 +851,10 @@ function Profile({ area, total, story }) {
     </>
   );
 }
-const empty = {};
+
 function Reader({
+  mode,
+  changeMode,
   audience,
   edits,
   revise,
@@ -892,12 +889,18 @@ function Reader({
     }
   const [editing, openEditor] = useState(false);
   const { figures, profiles: depths } = appendix;
-  const { photos, pending } = usePhotos(
-    pages.some((key) => figures[key]) ? figures : empty,
-  );
+  const overview = frame(
+    d.areas.flatMap((a) => a.ring),
+    1,
+    false,
+  ).url;
+  const urls = pages
+    .map((k) => (k === 5 ? overview : figures[k]?.sheet?.map.url))
+    .filter(Boolean);
+  const { images, pending, failed, repeat } = useImages(urls, mode);
   const label = (key) =>
     figures[key]?.title ?? depths[key]?.title ?? titles[key];
-  const [ready, mapReady] = useState(!pages.includes(5));
+
   const ref = useRef(null),
     stage = useRef(null);
   const [index, go] = useState(0);
@@ -945,6 +948,11 @@ function Reader({
         {brand}
         <span>Report Studio</span>
         {controls}
+        {failed && (
+          <button onClick={repeat} disabled={pending}>
+            Retry missing imagery
+          </button>
+        )}
         {stories[id] && (
           <button className="rsStoryBtn" onClick={() => review(true)}>
             Review narrative
@@ -957,7 +965,7 @@ function Reader({
         )}
         <button
           className="qaRun"
-          disabled={!ready || pending}
+          disabled={pending}
           onClick={() =>
             setValidation(
               validateReport({
@@ -969,7 +977,8 @@ function Reader({
                 figures,
                 overrides,
                 profiles,
-                photos,
+                images,
+                overview,
                 label,
               }),
             )
@@ -977,8 +986,8 @@ function Reader({
         >
           <ShieldCheck size={16} /> Validate report
         </button>
-        <button disabled={!ready || pending} onClick={() => window.print()}>
-          <Printer size={16} /> {ready && !pending ? "Print" : "Loading map…"}
+        <button disabled={pending} onClick={() => window.print()}>
+          <Printer size={16} /> {!pending ? "Print" : "Loading map…"}
         </button>
         <button onClick={close}>
           <X size={16} />
@@ -1053,7 +1062,7 @@ function Reader({
                   <FigurePage
                     figure={figures[n]}
                     rule={d.rule}
-                    photo={photos[figures[n].sheet?.map.url]}
+                    background={images[figures[n].sheet?.map.url]}
                     override={overrides[n]}
                   />
                 ) : depths[n] ? (
@@ -1069,7 +1078,7 @@ function Reader({
                   <Content
                     id={n}
                     d={d}
-                    mapReady={mapReady}
+                    background={images[overview]}
                     story={stories[n]}
                   />
                 )}
@@ -1091,12 +1100,29 @@ function Reader({
         ))}
       </main>
       <aside>
+        {!!urls.length && (
+          <div className="rsBasemap">
+            <strong>Report basemap</strong>
+            <Basemap
+              mode={mode}
+              change={changeMode}
+              local={urls.every(covered)}
+            />
+            <p>
+              {pending
+                ? "Loading backgrounds…"
+                : failed
+                  ? "Missing imagery · see Validate report"
+                  : "Source details in Validate report"}
+            </p>
+          </div>
+        )}
         <strong>Section details</strong>
         <h3>{label(id)}</h3>
         {figure?.sheet && (
           <FigureDetails
             figure={figure}
-            photo={photos[figure.sheet.map.url]}
+            background={images[figure.sheet.map.url]}
             rule={d.rule}
             onEdit={() => openEditor(true)}
           />
@@ -1167,6 +1193,7 @@ function Reader({
       )}
       {editing && (
         <FigureEditor
+          background={images[figure.sheet.map.url]}
           figure={figures[id]}
           rule={d.rule}
           override={overrides[id]}

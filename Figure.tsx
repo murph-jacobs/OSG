@@ -1,7 +1,8 @@
 import { printPage, saveVector, paperSizes, type Paper } from "./studio/export";
 import { FigureMark } from "./FigureMark";
 import { DisplayPicker } from "./ProductionPanel";
-import { imagery } from "./sheetImagery";
+import { Basemap } from "./Basemap";
+import { useImages, covered, type Source } from "./sheetImagery";
 import { type IndexMap, stationName } from "./sheetPlan";
 import { SheetIndex, Locator } from "./SheetIndex";
 import { useCapeEditor, type Presentation } from "./studio/Cape";
@@ -111,8 +112,7 @@ export function Figure(
   const dialog = useRef<HTMLDialogElement>(null),
     svg = useRef<SVGSVGElement>(null);
   const [opened, open] = useState(!!embedded),
-    [image, setImage] = useState(""),
-    [retry, reload] = useState(0),
+    [mode, changeMode] = useState<Source>("auto"),
     [analyte, choose] = useState(config.analyte),
     [year, setYear] = useState(config.year),
     [deep, setDeep] = useState(config.deep),
@@ -121,6 +121,9 @@ export function Figure(
     [number, numbering] = useState(config.number),
     [busy, work] = useState(false),
     [message, warn] = useState("");
+  const { images, repeat } = useImages(opened ? [url] : [], mode);
+  const background = images[url],
+    image = background?.image ?? "";
   const dual = analyte === "Both",
     W = dual ? (compare ? 300 : 222) : 200,
     H = dual ? 124 : 68;
@@ -260,11 +263,6 @@ export function Figure(
   const font = (n: number) => (n * style.font) / 100;
   const count = stations.reduce((n, s) => n + s.members.length, 0),
     locations = stations.reduce((n, s) => n + s.points.length, 0);
-  useEffect(() => {
-    if (!opened) return;
-    setImage("");
-    return imagery(url, setImage);
-  }, [opened, retry, url]);
   async function download(pdf: boolean) {
     work(true);
     warn("");
@@ -475,10 +473,16 @@ export function Figure(
           </button>
           {notice}
         </div>
+        <Basemap
+          mode={mode}
+          change={changeMode}
+          local={covered(url)}
+          disabled={busy}
+        />
         {!image ? (
-          "Loading Esri imagery…"
+          "Loading basemap…"
         ) : image === "failed" ? (
-          <button onClick={() => reload(retry + 1)}>
+          <button title={background?.trace} onClick={repeat}>
             Imagery unavailable · Retry
           </button>
         ) : !labels ? (
@@ -568,12 +572,21 @@ export function Figure(
               .filter((f) => !f.names.length)
               .map((f) => f.reason)
               .join(", ")}
+            data-credit={background?.credit}
             data-image={
-              !image ? "loading" : image === "failed" ? "failed" : "ready"
+              !image
+                ? "loading"
+                : image === "failed"
+                  ? "failed"
+                  : image === "none"
+                    ? "none"
+                    : "ready"
             }
 
             data-ready={
-              image.startsWith("data:") && !issues.length && !!number.trim()
+              (image.startsWith("data:") || image === "none") &&
+              !issues.length &&
+              !!number.trim()
                 ? "yes"
                 : "no"
             }
@@ -900,7 +913,7 @@ export function Figure(
                     : "Reporting selection only"}
             </text>
             <text x="350" y="1046">
-              USGS Cape Cod v1.1 · Imagery © Esri and contributors
+              USGS Cape Cod v1.1 · {background?.credit}
             </text>
             <g
               transform="translate(1020 955)"

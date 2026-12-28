@@ -247,7 +247,7 @@ export function Viewport({
               if (e.currentTarget.hasPointerCapture(e.pointerId)) jump(e);
             }}
           >
-            {photo && photo !== "failed" && (
+            {photo?.startsWith("data:") && (
               <image href={photo} x="25" y="25" width="1650" height="880" />
             )}
             {tables.map((b) => (

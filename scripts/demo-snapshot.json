@@ -1,5 +1,5 @@
 {
-  "ref": "aadf5311ad517efa53581d89662e6358049e5235",
+  "ref": "88c05c7b0617755f7fbfa1cb573b2800fc49425f",
   "files": {
     "cape/locations.geojson": "dcce8c37ad37febe32dc1408165f7eb0348934a462f31206aac958a5023485c5",
     "cape/result.json": "3778b4d2c5273b2d9e921afa98eaf564d76b6cca15e4069c10ab8050b506e1df",
@@ -7,6 +7,7 @@
     "cape/terrain.bin": "af3432fd7ac4d747d8a7698067bd9a66d8a2923a77812230fc6f19d99a9c7ea2",
     "cape/terrain.json": "c83e175c8dc64a38f6f8bab224b66721e5c6cadb1a0daa117b5184b77256f23a",
     "cape/water_level.json": "c2a460b7dbb8829c7f1b4ca9f041cf6e710522d43854d5075c9423ece5053524",
-    "pfas/samples.json": "98f61542de40d7199ff0e9027c77f4f344533643cdd7a62984b32eb21492a6a6"
+    "pfas/samples.json": "98f61542de40d7199ff0e9027c77f4f344533643cdd7a62984b32eb21492a6a6",
+    "pfas/naip-aoc.jpg": "d63e29fa30a871da33b45c29bc4e0cd91a6e614bc09586bdcf6741113f9ec68c"
   }
 }

@@ -150,7 +150,8 @@ export function validateReport({
   figures,
   overrides,
   profiles,
-  photos,
+  images,
+  overview,
   label,
 }) {
   const results = [];
@@ -174,6 +175,8 @@ export function validateReport({
     edited = [],
     conflicts = [],
     mapWarnings = [],
+    mapDetails = [],
+    sources = new Set(),
     profileErrors = [];
   const maps = pages.filter((k) => figures[k]?.sheet);
   const figureKeys = pages.filter((k) => figures[k]);
@@ -229,11 +232,29 @@ export function validateReport({
         : passage
     )
       changed.push(key);
-    if (
-      key === 5 &&
-      node?.querySelector(".rsSource")?.textContent.includes("unavailable")
-    )
-      mapWarnings.push(key);
+    if (key === 5 || figure?.sheet) {
+      const bg = images[key === 5 ? overview : figure.sheet.map.url];
+      const region = node?.querySelector(key === 5 ? ".rsSource" : ".rsSheet");
+      const present = !!node?.querySelector(
+        key === 5 ? ".rsMap image" : ".rsSheet image",
+      );
+      const error =
+        !bg ||
+        bg.image === "failed" ||
+        present !== bg.image.startsWith("data:") ||
+        !region?.textContent.includes(bg.credit);
+      if (error) mapWarnings.push(key);
+      if (bg) sources.add(bg.source);
+      mapDetails.push(
+        label(key) +
+          " · " +
+          (bg?.credit ?? "Missing background") +
+          (bg?.trace ? " · " + bg.trace : "") +
+          (error && bg?.image !== "failed"
+            ? " · Check image and attribution"
+            : ""),
+      );
+    }
     if (!figure || !node) continue;
     const issues = figureIssues(figure, overrides[key]);
     if (issues.length)
@@ -246,11 +267,6 @@ export function validateReport({
       )
     )
       numbering.push(key);
-    if (
-      !photos[figure.sheet.map.url] ||
-      photos[figure.sheet.map.url] === "failed"
-    )
-      mapWarnings.push(key);
   }
   if (articles.length !== pages.length || new Set(pages).size !== pages.length)
     numbering.push(0);
@@ -358,19 +374,27 @@ export function validateReport({
     [target(7, 2, 0)],
     ["USGS DOI 10.5066/P145WXTD"],
   );
+  const noMap = sources.has("none") && sources.size === 1;
   add(
     "Map imagery",
-    mapWarnings.length
+    mapWarnings.length || sources.size > 1
       ? "Review"
-      : pages.includes(5) || maps.length
-        ? "Passed"
-        : "Skipped",
+      : !mapDetails.length || noMap
+        ? "Skipped"
+        : "Passed",
     mapWarnings.length
-      ? "Aerial imagery unavailable. Inspect the fallback before printing."
-      : pages.includes(5) || maps.length
-        ? "Map backgrounds loaded."
-        : "No maps included.",
-    mapWarnings,
+      ? "Missing background or attribution. Inspect flagged maps and retry missing imagery."
+      : sources.size > 1
+        ? "Different sources used. Check dates and appearance before printing."
+        : noMap
+          ? "No basemap selected."
+          : mapDetails.length
+            ? "Backgrounds and source labels present on " +
+              mapDetails.length +
+              " maps."
+            : "No maps included.",
+    mapWarnings.length ? mapWarnings : sources.size > 1 ? [5, ...maps] : [],
+    mapDetails,
   );
   return results;
 }

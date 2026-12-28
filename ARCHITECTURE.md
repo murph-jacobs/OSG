@@ -19,3 +19,13 @@ The worker receives coordinate/value pairs and model settings. The grid drives c
 Saved configurations use browser storage. Plumes use `sitelens.idw.v1` and recompute when opened. A different browser profile or origin can have different saves. Git does not transfer them.
 
 Production uses the `/OSG/` base path and fetches Esri and CARTO tiles directly. Vite proxies development tiles. Diagnose external requests separately from WebGL and overlay rendering.
+
+## Figure imagery
+
+[The shared loader](sheetImagery.ts) consumes the EPSG:3857 rectangle from reportingArea.ts. It shares matching in-flight requests, cancels unused requests and checks image decoding and dimensions. Automatic Esri attempts each have 4.5 seconds. Other attempts have 10 seconds each. Explicit remote sources retry once. Only failed requests are resubmitted on manual retry. Successful sheet images are held in memory. The report validator checks credits and image elements, not pixel content, currency or survey accuracy.
+
+The local background is a public-domain USDA NAIP mosaic served by [USGS The National Map](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). The unmodified [JPEG request](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-7851300,5105700,-7847300,5108100&bboxSR=3857&imageSR=3857&size=3000,1800&format=jpg&f=image) covers the PFAS AOCs at 3000 × 1800 pixels. A 0.75 pixel per projected meter scale and north-up Y inversion map complete sheet extents into this image. The mosaic can change. Use the digest-pinned copy in the Pages snapshot for reproduction. Do not infer acquisition dates from the service update date.
+
+[MassGIS spring 2023 orthophotography](https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery#use-and-restrictions) uses the [state tile service](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer). The client combines adjacent Web Mercator tiles and crops to the same rectangle. An incomplete tile set fails the whole sheet. No Esri or MassGIS tiles are bundled.
+
+Online exports disclose the requested extent to the selected services. Automatic recovery may use server.arcgisonline.com, tiles.arcgis.com and imagery.nationalmap.gov. Verify provider terms, any additional attribution required for the area and corporate network policies. Local NAIP and No basemap avoid external requests for that figure, but the underlying interactive map can still request tiles.

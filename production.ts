@@ -184,7 +184,7 @@ export function audit(host: HTMLElement, jobs: Job[], sites: Props["sites"]) {
         (d?.image === "ready" && !svg?.querySelector("image[href]"))
       )
         blocks.push("Missing imagery");
-      if (!svg?.textContent?.includes("Imagery © Esri"))
+      if (!svg?.textContent?.includes(d?.credit || "Imagery © Esri"))
         blocks.push("Missing imagery attribution");
       if (
         labels &&

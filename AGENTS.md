@@ -14,5 +14,5 @@ Read [HANDOFF.md](HANDOFF.md) first. Check branch, recent commits and working tr
 ## D1 handoff maintenance
 
 - Test setup changes in a fresh clone. Keep scripts/setup-demo.mjs independent of npm hooks, the application and deployment. Preserve differing local files and exercise ZIP restore and repeat runs.
-- Keep the pinned snapshot and its seven hashes together. When changing a release, verify both datasets and the scientific briefing independently before updating references.
+- Keep the pinned snapshot and its eight hashes together. When changing a release, verify both datasets and the scientific briefing independently before updating references.
 - Keep internal mirrors separate from the public deployment. Never publish work data, credentials, or private configurations to the demo.

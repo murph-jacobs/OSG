@@ -476,3 +476,6 @@
 .rsPaper th:last-child {
   white-space: nowrap;
 }
+.rsBasemap {padding-bottom:8px;margin-bottom:14px;border-bottom:1px solid #cedddd}
+.rsBasemap select {width:100%;margin-top:8px}
+.rsReader .rsBasemap p {font-size:12px;margin:6px 0}

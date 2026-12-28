@@ -399,6 +399,19 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+### Figure and report basemaps · R10F.1
+
+For a dependable three-area PFAS demonstration, choose **Local NAIP · PFAS AOCs** under Report basemap before generating the draft. The image ships with the demo and needs no external imagery service. The app itself still needs a web server. Interactive exploration tiles are separate.
+
+Use the basemap selector in Figure Studio preview or PFAS report setup and preview. In Report Studio the selection applies to the location map and all analytical sheets. Figure edits inherit the report background. The setting lasts for the open workspace or preview.
+
+- **Automatic** requests Esri World Imagery, retries once, then tries the local NAIP photo where the whole frame fits, MassGIS 2023 aerials and online USDA NAIP. A slow external service can trigger a fallback even when the interactive map works.
+- Choose an individual source to keep it consistent. An explicit source stays selected on failure. Esri World Street Map and No basemap are also available. Local coverage is limited to the PFAS demonstration area.
+- **Retry missing imagery** retries failed sheets while keeping successful ones and existing edits. Nitrate/chloride sheets have individual retry controls. If all sources fail, PFAS sheets retain a labeled schematic and the overview uses a grid. Nitrate/chloride export requires a background or an explicit No basemap choice.
+- Open **Validate report → Map imagery → Show details** for per-map credits and request outcomes. Review mixed sources, acquisition dates and geographic alignment before issuing a report. Source labels describe the background, not the sample collection date.
+
+See [imagery provenance and network behavior](ARCHITECTURE.md#figure-imagery) before using a nonpublic study area.
+
 ### Batch production and QA
 
 Under **Reports → Site layer**, select AOCs 1–3, turn on **Batch production**
@@ -514,9 +527,7 @@ figures show the highest detection for the chosen year or all years with latest 
 
 Drag a box to lock its placement in the current preview session, double-click to release it or choose
 **Auto layout** to reset all positions. Review leaders before exporting. Box
-and symbol collisions block export. Both PDF and SVG embed the Esri World
-Imagery raster and retain vector annotation. Loading the imagery requires
-network access. The scale bar uses Web Mercator ground scale at map center.
+and symbol collisions block export. Both PDF and SVG embed the selected raster when present and retain vector annotation. Remote sources require network access. The scale bar uses Web Mercator ground scale at map center.
 
 ## SiteLens Intelligence
 
@@ -691,7 +702,7 @@ From nitrate/chloride this switches datasets. Choose one or more of the three
 demo AOCs, edit the title and select sections. Generate report opens a
 full-screen draft with a page outline, zoom controls and temporary reviewer
 notes. Use Print for browser printing or Save as PDF. Notes survive a return to setup for
-the same selection until you leave Report Studio. The location map uses Esri World Imagery with a labeled coordinate grid fallback.
+the same selection until you leave Report Studio. The location map uses the report basemap with a labeled coordinate grid fallback.
 
 This groundwater report uses **all** eligible samples within the selected
 areas and active map filters. Figure Studio selects representative samples,

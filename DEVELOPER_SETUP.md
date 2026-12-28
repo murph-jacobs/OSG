@@ -20,7 +20,7 @@ For a corporate import substitute the internal clone URL and directory. Use the 
 
 ## 2. Restore the two datasets
 
-**Choose one route.** The setup utility uses only Node built-ins and Git for online restoration. It checks the seven SHA-256 values in [demo-snapshot.json](scripts/demo-snapshot.json) before writing missing files, skips matching files and stops on conflicts. It never publishes or installs packages.
+**Choose one route.** The setup utility uses only Node built-ins and Git for online restoration. It checks the eight SHA-256 values in [demo-snapshot.json](scripts/demo-snapshot.json) before writing missing files, skips matching files and stops on conflicts. It never publishes or installs packages.
 
 | Available source | Command |
 |---|---|
@@ -29,11 +29,11 @@ For a corporate import substitute the internal clone URL and directory. Use the 
 | Approved internal Git server containing the pinned commit | `node scripts/setup-demo.mjs --remote "INTERNAL_GIT_URL"` |
 | Extracted data ZIP | `node scripts/setup-demo.mjs --from "../SiteLens-data"` |
 
-The script looks for the pinned Pages commit `aadf531` locally before fetching that exact commit. A shallow import, rewritten history or server restrictions may make the commit unavailable. Use the ZIP route in that case. No branch switch is needed.
+The script looks for the pinned Pages commit `88c05c7` locally before fetching that exact commit. A shallow import, rewritten history or server restrictions may make the commit unavailable. Use the ZIP route in that case. No branch switch is needed.
 
 ### Transfer data to a restricted network
 
-On a permitted connected machine, use a normal clone of the public repository. Run `node scripts/setup-demo.mjs --zip ../SiteLens-data.zip`. This exports only the seven public files from the pinned Git snapshot. The target must be new. Review transfer permissions, then extract the ZIP outside the recipient's checkout.
+On a permitted connected machine, use a normal clone of the public repository. Run `node scripts/setup-demo.mjs --zip ../SiteLens-data.zip`. This exports only the eight public files from the pinned Git snapshot. The target must be new. Review transfer permissions, then extract the ZIP outside the recipient's checkout.
 
 **Windows PowerShell**
 
@@ -49,7 +49,7 @@ unzip -n ../SiteLens-data.zip -d ../SiteLens-data
 node scripts/setup-demo.mjs --from ../SiteLens-data
 ```
 
-The directory passed to `--from` must directly contain `cape/` and `pfas/`. The package excludes application source, npm dependencies, original USGS releases and basemap tiles. Use an approved internal npm registry or a populated platform-specific npm cache for isolated installs. A data ZIP alone cannot provide offline imagery.
+The directory passed to `--from` must directly contain `cape/` and `pfas/`. The package excludes application source, npm dependencies, original USGS releases and basemap tiles. Use an approved internal npm registry or a populated platform-specific npm cache for isolated installs. The ZIP includes a single NAIP photograph for the PFAS reporting areas. Choose Local NAIP in the report or figure preview to avoid remote basemap calls there. Interactive maps still need tiles. Older seven-file transfers work with a warning. Run setup again with a fresh ZIP to add the photograph before using --check.
 
 ## 3. Install and start
 
@@ -63,7 +63,7 @@ node checkselection.mjs
 npm run dev
 ```
 
-Expect six Cape Cod exports and PFAS verified. Some tests exit silently on success. Use the localhost URL printed by Vite, usually http://localhost:5173/. Use `/pfas/` for the second entry point. Serve over localhost or HTTPS for browser features including the briefing verification. Opening index.html directly bypasses Vite and asset routing.
+Expect six Cape Cod exports, PFAS and local imagery verified. Some tests exit silently on success. Use the localhost URL printed by Vite, usually http://localhost:5173/. Use `/pfas/` for the second entry point. Serve over localhost or HTTPS for browser features including the briefing verification. Opening index.html directly bypasses Vite and asset routing.
 
 ### Acceptance checklist
 
@@ -88,7 +88,7 @@ For the full browser regression on Linux, install Chromium at `/usr/bin/chromium
 | PFAS asks for a CSV | Verify public/pfas/samples.json. Check the network response for a 404 or an HTML fallback. |
 | Briefing missing | Check the original snapshot, all three areas, default EPA tap water HQ 0.1, all years and compounds, no filters, executive summary enabled, narrative style and HTTPS or localhost. |
 | npm or Git fails | Confirm registry access, approved proxy settings and trusted corporate CA with IT. Use `npm ci --cache ../sitelens-npm-cache` for an unwritable cache. Keep TLS verification enabled. |
-| Blank imagery or slow report | Inspect requests to server.arcgisonline.com and basemaps.cartocdn.com. Vite proxies some tile traffic. Static builds and exported imagery can need direct browser access. Review provider terms and what geographic bounds leave your network. |
+| Blank imagery or slow report | Inspect requests to server.arcgisonline.com and basemaps.cartocdn.com. Vite proxies some tile traffic. Static builds and exported imagery can need direct browser access. Automatic figure recovery can also contact tiles.arcgis.com and imagery.nationalmap.gov with geographic extents or tile coordinates. Review provider terms and what geographic bounds leave your network. |
 | Empty 3D view | Check WebGL 2, GPU policy, browser console, terrain.bin and Cesium worker paths. Remote desktops can restrict acceleration. |
 | Browser saves missing | Saved views and layouts belong to the browser origin and profile. Report edits are session-scoped. |
 

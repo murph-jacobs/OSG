@@ -148,9 +148,7 @@ try {
   await p
     .locator(".rsSource")
     .filter({
-      hasText: process.env.SYSTEM_CA
-        ? "Esri World Imagery"
-        : "Aerial imagery unavailable",
+      hasText: process.env.SYSTEM_CA ? "Esri World Imagery" : "USDA NAIP",
     })
     .waitFor({ state: "attached" });
   assert.match(await page.innerText(), /94.4%/);
@@ -171,7 +169,7 @@ try {
   assert.equal(await state("Source traceability"), "Passed");
   assert.equal(await state("EPA screening criteria"), "Passed");
   if (!process.env.SYSTEM_CA)
-    assert.equal(await state("Map imagery"), "Review");
+    assert.equal(await state("Map imagery"), "Passed");
   assert.ok(
     await qa
       .locator(".qaRow")

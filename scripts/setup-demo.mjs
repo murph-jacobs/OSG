@@ -41,6 +41,11 @@ function setup([mode, arg, ...extra]) {
       "Usage: node scripts/setup-demo.mjs [--check | --remote URL | --from FOLDER | --zip NEW_FILE]",
     );
   const names = Object.keys(snapshot.files);
+  // A D1 transfer predates the local background. Preserve its seven-file restore.
+  const legacy =
+    mode === "--from" &&
+    !stat(resolve(arg, "pfas/naip-aoc.jpg")) &&
+    !stat(destination("pfas/naip-aoc.jpg"));
   if (mode !== "--zip") {
     for (const parent of ["data", "data/processed", "public", "public/pfas"]) {
       const info = stat(join(root, parent));
@@ -56,6 +61,7 @@ function setup([mode, arg, ...extra]) {
     }
     const path = destination(name);
     const info = stat(path);
+    if (legacy && name === "pfas/naip-aoc.jpg") continue;
     if (!info) missing.push(name);
     else {
       if (!info.isFile()) throw Error("Expected a regular file at " + path);
@@ -105,8 +111,14 @@ function setup([mode, arg, ...extra]) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, bytes, { flag: "wx" });
   }
+  if (legacy)
+    console.warn(
+      "Older transfer lacks the local NAIP image. Restore from a current ZIP for offline figure backgrounds.",
+    );
   console.log(
-    "Verified 6 Cape Cod exports and PFAS. Files restored:",
+    legacy
+      ? "Verified 6 Cape Cod exports and PFAS. Files restored:"
+      : "Verified 6 Cape Cod exports, PFAS and local imagery. Files restored:",
     missing.length,
   );
 }

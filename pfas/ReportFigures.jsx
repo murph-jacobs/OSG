@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { panel } from "./core.mjs";
 import { underground } from "./model.mjs";
 import { plan } from "./plan";
 import { initial } from "./production.mjs";
 import { layout, standard } from "../studio/leaders.mjs";
-import { imagery } from "../sheetImagery";
+
 import { Sheet, Proof } from "./Proof";
 import "./reportFigures.css";
 
@@ -48,39 +48,7 @@ export function exhibits(areas, options, depth, all) {
   return { figures, profiles };
 }
 
-export function usePhotos(figures) {
-  const [photos, save] = useState({});
-  const urls = useMemo(
-    () => [
-      ...new Set(
-        Object.values(figures)
-          .map((f) => f.sheet?.map.url)
-          .filter(Boolean),
-      ),
-    ],
-    [figures],
-  );
-  useEffect(() => {
-    const jobs = urls.map((url) => {
-      let timer;
-      const cancel = imagery(url, (value) => {
-        clearTimeout(timer);
-        save((old) => ({ ...old, [url]: value }));
-      });
-      timer = setTimeout(() => {
-        cancel();
-        save((old) => ({ ...old, [url]: "failed" }));
-      }, 25000);
-      return () => {
-        clearTimeout(timer);
-        cancel();
-      };
-    });
-    return () => jobs.forEach((f) => f());
-  }, [urls]);
-  return { photos, pending: urls.some((url) => !photos[url]) };
-}
-export function FigurePage({ figure, rule, photo, override }) {
+export function FigurePage({ figure, rule, background, override }) {
   const { sheet, area, o, page, total } = figure;
   const style = override?.style ?? { ...standard, leaders: false };
   const tables = override?.tables ?? sheet?.boxes;
@@ -104,7 +72,8 @@ export function FigurePage({ figure, rule, photo, override }) {
             o,
             page,
             total,
-            photo: photo || "failed",
+            photo: background?.image,
+            credit: background?.credit,
             limits: false,
             title: "PFAS · " + o.depth + " depth",
             links: qa.links,
@@ -114,7 +83,7 @@ export function FigurePage({ figure, rule, photo, override }) {
     </>
   );
 }
-export function FigureDetails({ figure, photo, rule, onEdit }) {
+export function FigureDetails({ figure, background, rule, onEdit }) {
   const { sheet, area, o, records } = figure;
   const excluded = records.filter((r) => !r.cols[0]).length;
   return (
@@ -134,11 +103,8 @@ export function FigureDetails({ figure, photo, rule, onEdit }) {
       <p>Gray cells mark detections above screening levels.</p>
       <strong>Imagery</strong>
       <p>
-        {photo === "failed"
-          ? "Coordinate schematic · Imagery unavailable"
-          : photo
-            ? "Esri World Imagery"
-            : "Loading imagery…"}
+        {background?.credit ?? "Loading imagery…"}
+        {background?.trace && <small> · {background.trace}</small>}
       </p>
       <button className="rsEditFigure" onClick={onEdit}>
         Edit figure
@@ -146,7 +112,14 @@ export function FigureDetails({ figure, photo, rule, onEdit }) {
     </div>
   );
 }
-export function FigureEditor({ figure, rule, override, apply, close }) {
+export function FigureEditor({
+  background,
+  figure,
+  rule,
+  override,
+  apply,
+  close,
+}) {
   const { sheet, o, records } = figure;
   const pages = useMemo(
     () => [{ ...sheet, boxes: override?.tables ?? sheet.boxes }],
@@ -154,6 +127,7 @@ export function FigureEditor({ figure, rule, override, apply, close }) {
   );
   return (
     <Proof
+      inherited={background ?? { image: "", credit: "Loading" }}
       pages={pages}
       rule={rule}
       o={{
