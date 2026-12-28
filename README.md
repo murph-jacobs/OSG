@@ -1,6 +1,8 @@
 # SiteLens | One site. Multiple perspectives.
 
 [Cape Cod PFAS investigation](PFAS_INVESTIGATION.md) covers depth profiles, sampling bias and reproducible comparisons across three demo areas.
+For the prepared AI investigation briefing, open Cape Cod PFAS → Reports → Report Studio. Select all three demo areas with default groundwater settings and generate the full report. Pages 4–5 use prewritten analysis and require no API key. Data only suppresses these pages.
+
 
 For current status, setup and the next development phase, start with [HANDOFF.md](HANDOFF.md).
 

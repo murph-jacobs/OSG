@@ -183,7 +183,7 @@ export function DepthPage({ profile }) {
   if (!points.length)
     return (
       <p>
-        None of the {missing} selected samples has a measured depth. No
+        None of the {missing} selected samples has a measured land depth. No
         underground positions were inferred.
       </p>
     );
@@ -283,7 +283,7 @@ export function DepthPage({ profile }) {
           {above.length} of {points.length} sampled depths had an EPA screening
           exceedance.
         </b>{" "}
-        {missing} samples with unknown depth were omitted.
+        {missing} samples with unknown land depth were omitted.
       </p>
       <p className="rsCaption">
         Each point summarizes one location and depth across the selected dates

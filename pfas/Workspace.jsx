@@ -1,3 +1,4 @@
+import {verifyBriefing} from "./briefing.mjs";
 import {PFStudio} from "./Studio.jsx";
 import React,{useEffect,useState,useMemo,useRef} from "react";
 import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
@@ -187,14 +188,14 @@ export default function Workspace(){
  const version=useRef(0);
  useEffect(()=>{
   const token=version.current;
-  fetch(import.meta.env.BASE_URL+"pfas/samples.json").then(r=>r.json()).then(validate)
+  fetch(import.meta.env.BASE_URL+"pfas/samples.json").then(r=>r.json()).then(validate).then(d=>verifyBriefing(d,criteria[0]).catch(()=>d))
    .then(d=>{if(version.current===token)set(d)})
    .catch(()=>{if(version.current===token)fail("Choose the USGS Cape Cod PFAS v2.0 CSV to load samples.")});
  },[]);
  async function upload(e){
   const file=e.target.files?.[0];if(!file)return;
   const token=++version.current;
-  try{const payload=ingest(await file.text());if(token===version.current){set(payload);fail("")}}
+  try{const payload=ingest(await file.text());await verifyBriefing(payload,criteria[0]).catch(()=>payload);if(token===version.current){set(payload);fail("")}}
   catch(err){if(token===version.current)fail(err.message)}
  }
  if(!data)return <><header><DatasetIdentity pfas/></header><div className="toolScroll">

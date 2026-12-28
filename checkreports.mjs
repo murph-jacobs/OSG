@@ -88,6 +88,13 @@ try {
     await p.getByLabel(new RegExp("AOC " + n + " ·")).check();
   console.log(await summary.innerText());
   assert.match(await summary.innerText(), /71 locations · 381 samples/);
+  const brief = p.getByLabel(/AI investigation briefing/);
+  await brief.uncheck();
+  assert.match(await summary.innerText(), /21 pages/);
+  await brief.check();
+  await p.getByLabel("Narrative style").selectOption("Data only");
+  assert.match(await summary.innerText(), /21 pages/);
+  await p.getByLabel("Narrative style").selectOption("Project manager");
   await click("Generate report");
   await click("Next");
   await p.locator(".rsContents button").first().click();
@@ -104,7 +111,7 @@ try {
   await click("Review narrative");
   const dialog = p.locator(".rsReview");
   assert.match(await dialog.innerText(), /413809070304701/);
-  assert.match(await dialog.innerText(), /Depth unavailable/);
+  assert.match(await dialog.innerText(), /30 cm below the waterbody bottom/);
   await p.screenshot({ path: "/tmp/reviewE.png" });
   const draft = p.getByLabel("Report narrative");
   const original = await draft.inputValue();
@@ -169,9 +176,13 @@ try {
     /23 \/ 23/,
   );
 
-  assert.equal(await p.locator(".rsMast").count(), 21);
-  assert.match(await p.locator(".rsPaper").nth(5).innerText(), /134\s*Samples/);
-  assert.equal(await p.locator(".rsPaper:visible").count(), 21);
+  assert.equal(await p.locator(".bi").count(), 2);
+  assert.ok((await p.locator(".biPair svg").boundingBox()).width > 180);
+  assert.match(await p.locator(".bi").first().innerText(), /123×/);
+  assert.match(await p.locator(".bi").last().innerText(), /11 of 12/);
+  assert.equal(await p.locator(".rsMast").count(), 23);
+  assert.match(await p.locator(".rsPaper").nth(7).innerText(), /134\s*Samples/);
+  assert.equal(await p.locator(".rsPaper:visible").count(), 23);
   assert.ok((await p.locator(".rsMap").boundingBox()).height > 350);
   assert.ok(
     await p
@@ -288,7 +299,7 @@ try {
   await click("Back to setup");
   await p.getByLabel("Location map", { exact: true }).uncheck();
   await click("Generate report");
-  assert.equal(await p.locator(".rsPaper").count(), 20);
+  assert.equal(await p.locator(".rsPaper").count(), 22);
   await click("Back to setup");
   await p.getByLabel("Report template").selectOption("Executive briefing");
   await click("Move Location map up");
@@ -308,6 +319,7 @@ try {
     .locator(".rsReader nav button")
     .filter({ hasText: "Executive summary" })
     .click();
+  assert.equal(await p.locator(".bi").count(), 0);
   assert.match(await page.innerText(), /245 of 270/);
   assert.doesNotMatch(await page.innerText(), /308 of 381/);
   await click("Back to setup");

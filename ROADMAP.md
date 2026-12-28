@@ -1,6 +1,6 @@
 # SiteLens roadmap
 
-R10E.1 completed the [Cape Cod evidence review](PFAS_INVESTIGATION.md). R10E.2 can use the West duplicate, Central sampling comparison and East contrast in a dedicated briefing for the verified three-area preset.
+R10E.2 brings the [Cape Cod evidence review](PFAS_INVESTIGATION.md) into Report Studio with an East detail map, West duplicate comparison and paired screening charts.
 
 Keep the map as the home screen. Put advanced controls behind progressive
 disclosure, share filters and legends across views, and give analysis and

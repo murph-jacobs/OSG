@@ -1,6 +1,10 @@
 import { screen } from "./core.mjs";
 import { depthOf } from "./model.mjs";
 
+const reference = (s) =>
+  s.bottomCm
+    ? s.bottomCm + " cm below the waterbody bottom"
+    : "no depth below land";
 const date = (s) => s.date.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
 const qty = (n, unit) =>
   n.toLocaleString("en-US") + " " + unit + (n === 1 ? "" : "s");
@@ -87,7 +91,7 @@ export function narrative(d, section, audience) {
         (record.time?.replace(/^(\d{2})(\d{2})$/, "$1:$2") || "") +
         " · " +
         (depthOf(record) === null
-          ? "Depth unavailable"
+          ? reference(record)
           : depthOf(record) + " ft below land") +
         " · " +
         (sharedPeak ? [first, second] : [lead])
@@ -101,7 +105,7 @@ export function narrative(d, section, audience) {
       d.other +
       " missing or incomparable results · " +
       d.unknown +
-      " samples without depth",
+      " samples without land depth",
   ]);
   const noSignal = !d.detected
     ? "No comparable detections were available."
@@ -141,7 +145,9 @@ export function narrative(d, section, audience) {
           date(record) +
           ". " +
           (depthOf(record) === null
-            ? "Its depth is missing, so the depth profile omits the sample even though it contributes to the report totals."
+            ? "USGS reports " +
+              reference(record) +
+              ". The land-depth profile excludes this sample."
             : "The sample was collected " +
               depthOf(record) +
               " ft below land. Review the other dates for that interval.");
@@ -180,7 +186,7 @@ export function narrative(d, section, audience) {
           second.peak +
           " ng/L, respectively. " +
           (depthOf(record) === null
-            ? "The sample has no recorded depth and cannot be plotted underground."
+            ? "USGS reports " + reference(record) + "."
             : "The sample depth was " + depthOf(record) + " ft below land.");
       else if (
         together.length &&
@@ -201,7 +207,7 @@ export function narrative(d, section, audience) {
           peak +
           " " +
           (depth === null
-            ? "The peak sample lacks a measured depth."
+            ? "USGS reports " + reference(peakRow) + "."
             : "That sample was collected " + depth + " ft below land.");
       if (technical)
         text =
@@ -215,7 +221,7 @@ export function narrative(d, section, audience) {
           " on " +
           date(peakRow) +
           " (" +
-          (depth === null ? "depth unknown" : depth + " ft below land") +
+          (depth === null ? reference(peakRow) : depth + " ft below land") +
           ").";
     } else {
       text = together.length

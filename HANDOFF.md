@@ -1,6 +1,6 @@
 # SiteLens handoff for Remediation Experiment
 
-R10E.1 completed the [PFAS investigation](PFAS_INVESTIGATION.md). The deployed R10E report is unchanged. For the next briefing, preserve the waterbody-bottom field separately and verify the data, criteria and area selection before showing any prewritten findings.
+R10E.2 adds a two-page AI investigation briefing based on the [PFAS investigation](PFAS_INVESTIGATION.md). With the three default AOCs and all groundwater records the full report has 23 pages. Pages 4–5 follow the executive summary. Data only omits both pages. Repackage older samples.json files with scripts/package-pfas.mjs after moving the previous file aside. The briefing checks the release and EPA rule digest in pfas/briefing.mjs. Revalidate the findings before changing that digest. Run node checkreports.mjs against the Pages preview.
 
 Phase 7.0 adds Analysis → Trend analysis. Run node checktrends.mjs
 against Vite and python3 scripts/validate_trends.py with SciPy.

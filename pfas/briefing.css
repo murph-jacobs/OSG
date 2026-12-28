@@ -1,0 +1,82 @@
+.bi {
+  font:
+    15px/1.4 Arial,
+    sans-serif;
+  color: #16374b;
+}
+.biTag,
+.biSource {
+  font:
+    bold 12px/1.4 Arial,
+    sans-serif;
+  letter-spacing: 1.3px;
+  color: #00726e;
+  text-transform: uppercase;
+}
+.biLead {
+  font:
+    24px/1.22 Georgia,
+    serif;
+  margin: 9px 0 14px;
+}
+.biPair {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  align-items: center;
+  gap: 26px;
+  background: #12374b;
+  color: #e0f2f3;
+  font-size: 14px;
+}
+.rsPaper .biPair svg {
+  display: block;
+  width: 220px;
+  height: 190px;
+  overflow: hidden;
+}
+.biValue {
+  font: bold 25px Arial;
+  margin: 10px 0 1px;
+  color: #99ece0;
+}
+.rsPaper .bi p {
+  font: 15.5px/1.42 Arial;
+  margin: 12px 0 17px;
+}
+.biSource {
+  border-top: 1px solid #bdd5d6;
+  padding-top: 10px;
+  font-size: 11px;
+  font-weight: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #425e70;
+}
+.biSource a {
+  color: #00726e;
+}
+.biBars {
+  margin: 6px 0 15px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.biBars > div {
+  display: grid;
+  grid-template-columns: 68px 84px 1fr 56px;
+  align-items: center;
+  line-height: 23px;
+}
+.biBars > div > div {
+  background: #edf3f4;
+}
+.biBars > div > div > div {
+  height: 10px;
+  background: #007d76;
+}
+.biBars strong {
+  text-align: right;
+}
+.bi {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}

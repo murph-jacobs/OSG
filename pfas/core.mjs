@@ -155,6 +155,7 @@ export function ingest(text) {
       lon,
       datum,
       depth,
+      bottomCm: r["Sample_depth_below_SWBottom_cm"] ?? "",
       altitude,
       vertical,
       lab,

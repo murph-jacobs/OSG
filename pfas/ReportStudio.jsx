@@ -1,3 +1,6 @@
+import { supportsBriefing } from "./briefing.mjs";
+import { criteria } from "./core.mjs";
+import { FieldBrief, SamplingBrief } from "./Briefing";
 import { narrative } from "./narrative.mjs";
 import { Passage, ReviewNarrative } from "./Narrative";
 import { useReportViewport } from "./ReportViewport";
@@ -27,6 +30,8 @@ import "./report.css";
 
 import { analysisPages } from "./AnalysisPages";
 const titles = {
+  fieldBrief: "AI investigation briefing",
+  samplingBrief: "How sampling changes the picture",
   figures: "Figure Studio maps",
   depths: "Subsurface profiles",
   ...[
@@ -79,13 +84,17 @@ export function ReportStudio({
     () => exhibits(d.areas, options, depth, all),
     [groups, selected, options, depth, all],
   );
-  const pages = assemble(sections, selected, contents, appendix);
+  const [brief, setBrief] = useState(true);
+  const eligible = supportsBriefing(d, options, criteria[0]);
   const template = Object.keys(templates).find(
     (k) => templates[k].join() === sections.join(),
   );
   const scope = JSON.stringify([selected, options]);
   const notes = drafts[scope] ?? {};
   const [audience, chooseAudience] = useState("Project manager");
+  const pages = assemble(sections, selected, contents, appendix);
+  if (brief && eligible && audience !== "Data only" && pages.includes(1))
+    pages.splice(pages.indexOf(1) + 1, 0, "fieldBrief", "samplingBrief");
   const [revisions, revise] = useState({});
   const narrativeKey = JSON.stringify([scope, audience]);
   const edits = revisions[narrativeKey] ?? {};
@@ -198,6 +207,24 @@ export function ReportStudio({
             preview.
           </p>
         )}
+        {audience !== "Data only" &&
+          sections.includes(1) &&
+          (eligible ? (
+            <label className="rsChoice">
+              <input
+                type="checkbox"
+                checked={brief}
+                onChange={(e) => setBrief(e.target.checked)}
+              />
+              AI investigation briefing · 2 prepared pages
+            </label>
+          ) : (
+            <p>
+              For the AI investigation briefing, select all three AOCs with the
+              original USGS release, default EPA HQ 0.1 and all compounds, dates
+              and depths. Clear map filters.
+            </p>
+          ))}
         <p>
           The cover stays first. Area profiles add one page per selected AOC.
         </p>
@@ -611,7 +638,7 @@ function Content({ id, d, mapReady, story }) {
           <p>{d.scope}</p>
           <p>
             Combined totals count shared coordinates once. {d.unknown} samples
-            lack measured depth. Unknown depths are excluded when a depth range
+            lack depth below land. These samples are excluded when a depth range
             is active.
           </p>
         </>
@@ -821,7 +848,7 @@ function Profile({ area, total, story }) {
       <h4>Review flags</h4>
       <p>
         {area.unresolved} unresolved reporting limits · {area.other} missing or
-        incomparable results · {area.unknown} samples without depth
+        incomparable results · {area.unknown} samples without land depth
       </p>
     </>
   );
@@ -992,6 +1019,10 @@ function Reader({
                       </button>
                     ))}
                   </div>
+                ) : n === "fieldBrief" ? (
+                  <FieldBrief d={d} />
+                ) : n === "samplingBrief" ? (
+                  <SamplingBrief />
                 ) : figures[n] ? (
                   <FigurePage
                     figure={figures[n]}
@@ -1070,7 +1101,7 @@ function Reader({
           <br />
           {d.other} missing or incomparable results
           <br />
-          {d.unknown} samples without depth
+          {d.unknown} samples without land depth
         </p>
       </aside>
       <footer>
