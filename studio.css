@@ -155,3 +155,26 @@
 .studio .reports .pfTitle {
   margin-top: 6px;
 }
+.studioTabs {
+  display: flex;
+  flex: 1;
+  background: #edf3f4;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.studio .studioTabs button {
+  flex: 1;
+  padding: 9px 2px;
+  border-radius: 7px;
+  color: #38566a;
+  font-size: 14px;
+  font-weight: 650;
+}
+.studio .studioTabs button[aria-pressed="true"] {
+  background: #007973;
+  color: #fff;
+}
+.studio.folded .studioTabs {
+  display: none;
+}

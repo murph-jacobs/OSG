@@ -1,3 +1,4 @@
+import { ReportStudio } from "./ReportStudio";
 import { PresentationPicker } from "../studio/Presentation";
 import React, { useState, useEffect } from "react";
 import { Studio } from "../Studio";
@@ -18,6 +19,15 @@ function library() {
   }
 }
 export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
+  const [writing, write] = useState(location.hash === "#report"),
+    [selected, select] = useState([0]);
+  function focus(ids) {
+    if (ids.length)
+      fit(ids.flatMap((i) => demos[i].ring.map((xy) => ({ xy }))));
+  }
+  useEffect(() => {
+    if (writing) focus(selected);
+  }, [writing, selected]);
   const [keys, pick] = useState([]),
     [ring, bound] = useState([]),
     [draft, draw] = useState([]),
@@ -95,20 +105,26 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
   }
   useEffect(() => {
     const api = report.current;
-    api.point = point;
-    api.toggle = (g) =>
-      batch.length && !mode
-        ? null
-        : mode
-          ? point(g.xy)
-          : pick(
-              keys.includes(g.key)
-                ? keys.filter((k) => k !== g.key)
-                : [...keys, g.key],
-            );
+    api.point = writing ? undefined : point;
+    api.toggle = writing
+      ? undefined
+      : (g) =>
+          batch.length && !mode
+            ? null
+            : mode
+              ? point(g.xy)
+              : pick(
+                  keys.includes(g.key)
+                    ? keys.filter((k) => k !== g.key)
+                    : [...keys, g.key],
+                );
     const map = api.map;
     if (!map) return;
-    const lines = mode ? [draft] : areas.map((a) => a.ring);
+    const chosen = writing ? selected.map((i) => demos[i].ring) : [];
+    const included = writing
+      ? groups.filter((g) => chosen.some((r) => contains(r, g.xy)))
+      : active;
+    const lines = writing ? chosen : mode ? [draft] : areas.map((a) => a.ring);
     const host = map.getContainer();
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.classList.add("pfBoundary", "plot");
@@ -140,7 +156,7 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
     host.querySelectorAll(".pfMark").forEach((el) =>
       el.classList.toggle(
         "included",
-        active.some((g) => g.key === el.dataset.coord),
+        included.some((g) => g.key === el.dataset.coord),
       ),
     );
     return () => {
@@ -167,9 +183,26 @@ export function PFStudio({ data, groups, report, rule, options, reset, fit }) {
         </button>
       </div>
     );
+  if (writing)
+    return (
+      <ReportStudio
+        {...{ groups, options, selected, select, reset }}
+        back={() => {
+          write(false);
+          focus(batch);
+          if (location.hash === "#report")
+            history.replaceState(null, "", location.pathname + location.search);
+        }}
+      />
+    );
   const { year, min, max, search, filter } = options;
   return (
     <Studio
+      onReport={() => {
+        clear();
+        if (batch.length) select(batch);
+        write(true);
+      }}
       summary={
         <>
           <b>

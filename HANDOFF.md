@@ -177,3 +177,11 @@ Run node checkeditor.mjs for PFAS and DATASET=cape node checkeditor.mjs for
 nitrate/chloride. FIG_IMAGE can supply a local JPEG for offline Cape tests.
 Also run checkfigure, checklibrary, checkbatch, checkbook and checkstudio
 (.mjs) against the Pages build.
+
+## R10A · Report Studio
+
+Run node checkreports.mjs against the Pages preview at localhost:4399/OSG/.
+The PFAS deep link is pfas/#report. Studio.tsx shares navigation, pfas/Studio.jsx
+manages map boundaries, pfas/report.mjs summarizes screened records and
+pfas/ReportStudio.jsx renders a draft and browser print sheets. Notes last
+only until preview closes. Figure Studio and its saved setups remain separate.

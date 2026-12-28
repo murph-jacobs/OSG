@@ -1,0 +1,87 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { summarize } from "./pfas/report.mjs";
+import { criteria } from "./pfas/core.mjs";
+const options = { rule: criteria[0], compound: "PFOA", min: "", max: "" };
+const g = {
+  key: "same",
+  rows: ["0.0027", "0.01", "0.01", ""].map((n, i) => ({
+    date: "2022",
+    type: "GW",
+    units: "ng/L",
+    depth: "",
+    results: { PFOA: [n, i === 2 ? "<" : ""] },
+  })),
+};
+const d = summarize([{ groups: [g] }, { groups: [g] }], options);
+assert.deepEqual(
+  [d.samples, d.detected, d.above, d.unresolved, d.other],
+  [4, 2, 1, 1, 1],
+);
+const browser = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  p.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.error(e.message);
+  });
+  p.setDefaultTimeout(15000);
+  await p.route("https://**/*", (r) => r.abort());
+  const url = process.env.OSG_URL || "http://localhost:4399/OSG/";
+  await p.goto(url + "pfas/");
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await click("Reports");
+  await click("Report Studio");
+  const summary = p.locator(".studioSummary");
+  console.log(await summary.innerText());
+  assert.match(await summary.innerText(), /24 locations · 134 samples/);
+  await p.getByLabel(/AOC 1 · West/).uncheck();
+  assert.ok(await p.getByText("Generate report").isDisabled());
+  for (let n = 1; n <= 3; n++)
+    await p.getByLabel(new RegExp("AOC " + n + " ·")).check();
+  console.log(await summary.innerText());
+  assert.match(await summary.innerText(), /71 locations · 381 samples/);
+  await click("Generate report");
+  await click("Next");
+  const page = p.locator(".rsPaper[data-current=true]");
+  assert.match(await page.innerText(), /67 of 71/);
+  assert.match(await page.innerText(), /1031 above/);
+  assert.match(await page.innerText(), /2020-08-25/);
+  await p.getByLabel("Reviewer note").fill("Check these measurements");
+  await p.screenshot({ path: "/tmp/rs.png" });
+  await p.emulateMedia({ media: "print" });
+  assert.equal(await p.locator(".rsPaper:visible").count(), 8);
+  assert.ok((await p.locator(".rsMap").boundingBox()).height > 350);
+  assert.ok(
+    await p
+      .locator(".rsPaper")
+      .evaluateAll((ns) =>
+        ns.every(
+          (n) =>
+            n.lastChild.getBoundingClientRect().top >
+            n.lastChild.previousSibling.getBoundingClientRect().bottom,
+        ),
+      ),
+  );
+  await p.pdf({ path: "/tmp/rs.pdf", preferCSSPageSize: true });
+  await p.emulateMedia({ media: "screen" });
+  await click("Back to setup");
+  await p.getByLabel("Location map").uncheck();
+  await click("Generate report");
+  assert.equal(await p.locator(".rsPaper").count(), 7);
+  await click("Back to setup");
+  await click("Figure Studio");
+  await p.getByText("Generate preview").waitFor();
+  await p.goto(url);
+  await click("Reports");
+  await click("Report Studio");
+  await p.locator(".rsSetup").waitFor();
+  assert.deepEqual(errors, []);
+  console.log("Report checks passed");
+} finally {
+  await browser.close();
+}

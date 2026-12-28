@@ -87,3 +87,14 @@ is labeled. Locations without an eligible primary sample appear in QA only.
 The QA CSV counts results per sheet and includes excluded locations.
 Individual source results retain flags. Screening uses the active dated EPA
 tap water rule, independently for each cell. No result is imputed.
+
+## PFAS investigation drafts
+
+Use groundwater rows from the filtered map groups, across every eligible
+date and depth. Deduplicate overlapping demo areas by coordinate for combined
+totals. For each selected compound, count comparable detections, peak detected
+concentration, above-level detections and distinct coordinates with any such
+detection using the map's EPA tap water rule. Count non-detects with limits
+above that rule separately as unresolved. Missing, uncomparable or review-only
+pairs are excluded from detections. A coordinate without a confirmed exceedance
+can still contain unresolved results. The coordinate plot is schematic.

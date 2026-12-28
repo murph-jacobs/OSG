@@ -1,0 +1,357 @@
+.rsSetup .rsIntro,
+.rsSetup .rsChoice,
+.rsBrand,
+.rsReader button,
+.rsReader > header,
+.rsReader > footer,
+.rsPaper header,
+.rsPaper footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rsIntro,
+.rsScope {
+  padding: 14px;
+  border-radius: 9px;
+  background: #eaf6f4;
+  color: #185052;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.rsIntro strong {
+  font-size: 17px;
+}
+.rsSetup .rsIntro p {
+  margin: 0;
+}
+.rsSetup .rsChoice {
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1f3;
+  font-weight: 500;
+  margin: 0;
+}
+.rsChoice small {
+  margin-left: auto;
+  color: #506679;
+}
+.rsSetup .rsChoice input {
+  width: 16px;
+  margin: 0;
+  accent-color: #007973;
+}
+.rsSetup .rsScope button {
+  display: block;
+  color: #006c65;
+  text-decoration: underline;
+  padding: 6px 0;
+}
+.rsSetup .studioSummary button {
+  width: 100%;
+  margin-top: 8px;
+}
+.rsReader {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  background: white;
+  color: #163449;
+  font: 14px/1.5 system-ui;
+}
+.rsReader[open] {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr) 240px;
+  grid-template-rows: 62px minmax(0, 1fr) 48px;
+}
+.rsReader > header,
+.rsReader > footer {
+  grid-column: 1/-1;
+  padding: 0 18px;
+  border-bottom: 1px solid #d5e1e4;
+}
+.rsReader > footer {
+  justify-content: center;
+  border-top: 1px solid #d5e1e4;
+}
+.rsReader > header span {
+  margin-right: auto;
+  border-left: 1px solid #d5e1e4;
+  padding-left: 18px;
+}
+.rsBrand {
+  font: bold 22px system-ui;
+  letter-spacing: -1px;
+}
+.rsBrand svg,
+.rsReader small {
+  color: #008278;
+}
+.rsReader button {
+  background: white;
+  color: #14384b;
+  padding: 8px;
+  border: 1px solid #d7e4e7;
+  cursor: pointer;
+  font: 600 13px system-ui;
+  border-radius: 7px;
+  gap: 5px;
+}
+.rsReader button:disabled {
+  opacity: 0.4;
+}
+.rsReader button:hover,
+.rsReader button[aria-current] {
+  background: #dff4f0;
+  color: #00665f;
+}
+.rsReader > nav,
+.rsReader > aside {
+  display: block;
+  padding: 24px 14px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.rsReader > nav button {
+  border: none;
+  width: 100%;
+  text-align: left;
+  margin-top: 7px;
+  padding: 12px 6px;
+  gap: 10px;
+}
+.rsReader > aside p {
+  font-size: 13px;
+  color: #486478;
+  margin: 9px 0 20px;
+}
+.rsReader hr {
+  border: 0;
+  border-top: 1px solid #dfebed;
+  margin: 22px 0;
+}
+.rsReader textarea {
+  display: block;
+  width: 100%;
+  height: 102px;
+  border: 1px solid #b6cbd1;
+  border-radius: 6px;
+  padding: 8px;
+  resize: vertical;
+  margin-top: 6px;
+  font: inherit;
+}
+.rsReader > main {
+  background: #e3ebee;
+  display: block;
+  overflow: auto;
+  padding: 16px;
+}
+.rsPaper {
+  display: none;
+  position: relative;
+  width: 740px;
+  height: 958px;
+  margin: 0 auto;
+  padding: 44px 58px;
+  box-sizing: border-box;
+  background: white;
+  box-shadow: 0 3px 15px #102c4426;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+  color: #153346;
+  text-align: left;
+}
+.rsPaper[data-current="true"] {
+  display: block;
+}
+.rsPaper header,
+.rsPaper footer {
+  height: auto;
+  background: none;
+  padding: 0;
+  justify-content: space-between;
+  color: #386276;
+  font-size: 12px;
+  letter-spacing: 0.25px;
+}
+.rsPaper header {
+  padding-bottom: 18px;
+  border-bottom: 2px solid #00877e;
+}
+.rsPaper footer {
+  position: absolute;
+  bottom: 32px;
+  left: 58px;
+  right: 58px;
+  border-top: 1px solid #b3cace;
+  padding-top: 14px;
+}
+.rsPaper h2 {
+  font: normal 35px Georgia;
+  margin: 34px 0 20px;
+}
+.rsPaper h3 {
+  font: normal 26px/1.3 Georgia;
+  margin: 27px 0 15px;
+}
+.rsPaper h4 {
+  font: bold 18px Arial;
+  margin: 24px 0 10px;
+  color: #006b67;
+}
+.rsPaper p {
+  font: 16px/1.5 Arial;
+  color: #304e60;
+  margin: 14px 0;
+}
+.rsHero {
+  margin: 0 -58px;
+  padding: 68px 58px 45px;
+  background:
+    repeating-radial-gradient(
+      ellipse at 110% 124%,
+      transparent 0 22px,
+      #6adfce24 23px 24px
+    ),
+    linear-gradient(120deg, #0a293e, #006e6a);
+  color: white;
+}
+.rsHero small,
+.rsHero p {
+  color: #aceee3;
+  letter-spacing: 1px;
+}
+.rsHero h1 {
+  font: normal 46px/1.08 Georgia;
+  margin: 20px 0;
+  color: white;
+}
+.rsMetrics {
+  display: flex;
+  gap: 12px;
+  margin: 30px 0;
+}
+.rsMetrics > div {
+  flex: 1;
+  background: #edf6f6;
+  padding: 16px;
+  font-size: 14px;
+}
+.rsMetrics strong {
+  display: block;
+  color: #006d67;
+  font-size: 32px;
+}
+.rsPaper blockquote,
+.rsPaper .rsNote {
+  margin: 22px 0;
+  padding: 12px 16px;
+  border-left: 3px solid #008078;
+  background: #eef6f5;
+  font-size: 14px;
+}
+.rsPaper table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 14px Arial;
+}
+.rsPaper td,
+.rsPaper th {
+  text-align: right;
+  padding: 8px 6px;
+  border-bottom: 1px solid #d4e1e4;
+}
+.rsPaper th {
+  background: #10354a;
+  color: white;
+}
+.rsPaper :is(td, th):first-child {
+  text-align: left;
+  font-weight: bold;
+}
+.rsAbove {
+  background: #e3eaec;
+  font-weight: bold;
+}
+.rsBar {
+  display: grid;
+  grid-template-columns: 90px auto 36px;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.rsBar div {
+  height: 13px;
+  background: #e8eff1;
+}
+.rsBar div div {
+  background: #007d75;
+}
+.rsReader .rsMap {
+  display: block;
+  width: 100%;
+  height: 390px;
+  background: #f3f8f9;
+}
+@media (max-width: 1050px) {
+  .rsReader[open] {
+    grid-template-columns: 185px minmax(0, 1fr);
+  }
+  .rsReader > aside {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .rsReader[open] {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr) 50px;
+  }
+  .rsReader > nav,
+  .rsReader > header span,
+  .rsReader > header .rsBrand {
+    display: none;
+  }
+  .rsReader > header {
+    flex-wrap: wrap;
+    padding: 5px;
+    gap: 4px;
+  }
+}
+@media print {
+  body:has(.rsReader[open]) > :not(.rsReader),
+  .rsReader > :not(main) {
+    display: none !important;
+  }
+  html:has(.rsReader[open]),
+  body:has(.rsReader[open]),
+  .rsReader[open],
+  .rsReader > main {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white;
+  }
+  .rsReader .rsPaper {
+    display: block;
+    zoom: 1 !important;
+    break-after: page;
+    box-shadow: none;
+    print-color-adjust: exact;
+  }
+  .rsPaper:last-child {
+    break-after: auto;
+  }
+}

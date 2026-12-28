@@ -669,3 +669,16 @@ obscured locations and leader conflicts. Crossings are warnings. Resolve
 overlaps and unplaced badges before export. A schematic label indicates
 missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
 More than 13 compounds requires additional sheets.
+
+### Report Studio · R10A
+
+Open **Reports → Report Studio** or [start in Cape Cod PFAS](https://murph-jacobs.github.io/OSG/pfas/#report).
+From nitrate/chloride this switches datasets. Choose one or more of the three
+demo AOCs, edit the title and select sections. Generate report opens a
+full-screen draft with a page outline, zoom controls and temporary reviewer
+notes. Use Print for browser printing or Save as PDF. Returning to setup
+discards notes. The map is a coordinate schematic.
+
+This groundwater report uses **all** eligible samples within the selected
+areas and active map filters. Figure Studio selects representative samples,
+so totals can differ. The text uses calculated summaries without an AI service.

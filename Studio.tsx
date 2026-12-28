@@ -3,11 +3,13 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import "./studio.css";
 
 export function Studio({
+  onReport,
   children,
   summary,
   actions,
   library = false,
 }: {
+  onReport?: () => void;
   children: ReactNode;
   summary: ReactNode;
   actions?: ReactNode;
@@ -42,7 +44,7 @@ export function Studio({
   return (
     <div className={"studio" + (collapsed ? " folded" : "")}>
       <div className="studioTitle">
-        <h3>Figure Studio</h3>
+        <StudioTabs onReport={onReport} />
         <button
           aria-label={
             collapsed ? "Expand Figure Studio" : "Collapse Figure Studio"
@@ -154,6 +156,31 @@ export function Studio({
               );
         }}
       />
+    </div>
+  );
+}
+
+export function StudioTabs({
+  onReport,
+  onFigure,
+}: {
+  onReport?: () => void;
+  onFigure?: () => void;
+}) {
+  return (
+    <div className="studioTabs">
+      <button aria-pressed={!onFigure} onClick={onFigure}>
+        Figure Studio
+      </button>
+      <button
+        aria-pressed={!!onFigure}
+        onClick={
+          onReport ??
+          (() => location.assign(import.meta.env.BASE_URL + "pfas/#report"))
+        }
+      >
+        Report Studio
+      </button>
     </div>
   );
 }

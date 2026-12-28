@@ -53,7 +53,7 @@ function View({deep,view,change,select}){
 function Explorer({data,upload,error}){
  const [options,set]=useState(defaults);
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
- const [panel,open]=useState(""), [sample,pick]=useState(null);
+ const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
  const [scale,exaggerate]=useState(3),[layer,base]=useState(0);
  const [legend,expand]=useState(innerWidth>760);
  const {rule,compound,mode,medium,filter,min,max,search,year}=options;
