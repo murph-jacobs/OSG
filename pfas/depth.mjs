@@ -1,3 +1,4 @@
+import {bindGlobe} from "../liveBasemap";
 import {category,colors} from "./model.mjs";
 let engine;
 function cesium(){
@@ -20,9 +21,14 @@ function cesium(){
 export async function depthScene(host,change,select){
  const C=await cesium();
  if(!host.isConnected)return;
- const widget=new C.CesiumWidget(host,{baseLayer:false,globe:false,skyBox:false,
+ const widget=new C.CesiumWidget(host,{baseLayer:false,skyBox:false,
   skyAtmosphere:false,scene3DOnly:true,requestRenderMode:true,maximumRenderTimeChange:Infinity,msaaSamples:1});
  const scene=widget.scene;
+ scene.globe.showGroundAtmosphere=false;
+ scene.globe.baseColor=C.Color.fromCssColorString("#153649");
+ scene.globe.translucency.enabled=true;
+ scene.globe.translucency.frontFaceAlpha=scene.globe.translucency.backFaceAlpha=.38;
+ const release=bindGlobe(C,scene,true);
  scene.backgroundColor=C.Color.fromCssColorString("#112f40");
  if(scene.sun)scene.sun.show=false;
  if(scene.moon)scene.moon.show=false;
@@ -104,6 +110,6 @@ export async function depthScene(host,change,select){
       v.mode!==state.mode||v.sample!==state.sample)draw(v);
    state=v;camera();
   },
-  destroy(){resize.disconnect();widget.destroy()}
+  destroy(){release();resize.disconnect();widget.destroy()}
  };
 }

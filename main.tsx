@@ -1,4 +1,12 @@
-import {DatasetIdentity} from "./DatasetIdentity";
+import { BasemapGallery } from "./BasemapGallery";
+import {
+  useBasemap,
+  choose as pickBasemap,
+  attribution,
+  bindPlanar,
+  localBox,
+} from "./liveBasemap";
+import { DatasetIdentity } from "./DatasetIdentity";
 import { Reports, useSelection } from "./Reports";
 import { FileText } from "lucide-react";
 import { Intelligence, Launcher, type Investigation } from "./Intelligence";
@@ -376,6 +384,8 @@ function Profile({
 let screens: Screen[] = [];
 let surfaceSites: Site[] = [];
 function App() {
+  const baseState = useBasemap();
+  const sat = baseState.choice !== "carto" && baseState.choice !== "street";
   const [pathMode, setPathMode] = useState<PathMode>("uniform");
   const [measured, setMeasured] = useState(false);
   const [width, setWidth] = useState(1.5),
@@ -441,7 +451,6 @@ function App() {
     [search, setSearch] = useState(""),
     [visible, show] = useState(true),
     [grayBase, setGrayBase] = useState(false),
-    [sat, setSat] = useState(true),
     [open, toggle] = useState(() => {
       try {
         return (
@@ -851,6 +860,7 @@ function App() {
       "bottom-right",
     );
     m.addControl(new maplibre.ScaleControl(), "bottom-left");
+    let releaseBase: (() => void) | undefined;
     m.on("load", () => {
       m.addSource("network", {
         type: "geojson",
@@ -896,50 +906,15 @@ function App() {
         () => (m.getCanvas().style.cursor = "pointer"),
       );
       m.on("mouseleave", "dots", () => (m.getCanvas().style.cursor = ""));
+      releaseBase = bindPlanar(m, false);
       loaded(true);
     });
-    m.on("error", (e) => {
-      if ("sourceId" in e && e.sourceId === "base")
-        warn("Some basemap tiles failed. Try switching basemaps.");
-    });
     return () => {
+      releaseBase?.();
       m.remove();
       map.current = null;
     };
   }, [planar]);
-  useEffect(() => {
-    if (!ready) return;
-    const m = map.current!;
-    warn("");
-    if (m.getLayer("base")) {
-      m.removeLayer("base");
-      m.removeSource("base");
-    }
-    m.addSource("base", {
-      type: "raster",
-      tiles: [
-        import.meta.env.DEV
-          ? "/tiles/" + (sat ? "sat" : "street") + "/{z}/{x}/{y}"
-          : sat
-            ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            : "https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-      ],
-      tileSize: 256,
-      maxzoom: 18,
-    });
-    m.addLayer(
-      {
-        id: "base",
-        type: "raster",
-        source: "base",
-        paint: {
-          "raster-brightness-max": sat ? 0.84 : 1,
-          "raster-saturation": sat ? -0.28 : 0,
-        },
-      },
-      m.getLayer("idw") ? "idw" : "dots",
-    );
-  }, [ready, sat]);
   useEffect(() => {
     const m = map.current;
     if (!ready || !m?.getLayer("base")) return;
@@ -955,7 +930,7 @@ function App() {
       "raster-brightness-max",
       gray ? 1 : sat ? 0.84 : 1,
     );
-  }, [ready, sat, modeling, grayBase]);
+  }, [ready, sat, modeling, grayBase, baseState.revision]);
   useEffect(() => {
     if (!ready) return;
     const source = map.current!.getSource("network") as maplibre.GeoJSONSource;
@@ -1143,6 +1118,8 @@ function App() {
       active,
       band,
       sat,
+      basemap: baseState.choice,
+      baseOpacity: baseState.opacity,
       map: m
         ? {
             center: m.getCenter().toArray(),
@@ -1174,7 +1151,7 @@ function App() {
     changeStyle(v.style);
     isolate(v.active);
     setBand(v.band);
-    setSat(v.sat);
+    pickBasemap(v.basemap ?? (v.sat ? "esri" : "carto"), v.baseOpacity ?? 100);
     show(true);
     point(undefined);
     move((n) => n + 1);
@@ -1699,7 +1676,6 @@ function App() {
                 clearFocus={() => point(undefined)}
                 levels={levels}
                 visible={trendActive || visible}
-                sat={sat}
                 results={results}
                 pathMode={pathMode}
                 measured={measured}
@@ -1758,6 +1734,19 @@ function App() {
               Monitoring locations {visible ? <Eye /> : <EyeOff />}
             </button>
             <hr />
+            <BasemapGallery
+              focus={() => {
+                const [w, s, e, n] = localBox;
+                map.current?.fitBounds(
+                  [
+                    [w, s],
+                    [e, n],
+                  ],
+                  { padding: 24 },
+                );
+                if (three) point({ xy: [(w + e) / 2, (s + n) / 2] });
+              }}
+            />
             {three && (
               <div className="controls">
                 <div className="tabs">
@@ -2177,7 +2166,7 @@ function App() {
           )}
         </aside>
         <div className="base">
-          <button onClick={() => setSat(!sat)}>
+          <button onClick={() => pickBasemap(sat ? "carto" : "esri")}>
             {sat ? <MapIcon /> : <Satellite />}
             {sat ? "Street map" : "Satellite"}
           </button>
@@ -2490,10 +2479,9 @@ function App() {
           />
         )}
         <footer>
-          {sat
-            ? "Imagery © Esri and contributors"
-            : "© OpenStreetMap contributors © CARTO"}{" "}
-          · {split ? "MapLibre + CesiumJS" : three ? "CesiumJS" : "MapLibre"}
+          {attribution[baseState.active]}
+          {baseState.failed ? " · Unavailable" : ""} ·{" "}
+          {split ? "MapLibre + CesiumJS" : three ? "CesiumJS" : "MapLibre"}
         </footer>
       </main>
       {investigation && (

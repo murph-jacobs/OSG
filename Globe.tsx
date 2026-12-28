@@ -1,3 +1,4 @@
+import { bindGlobe } from "./liveBasemap";
 import type { IntervalSymbols } from "./trendDisplay";
 import { RotateCcw, RotateCw, Plus, Minus, Crosshair } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -42,7 +43,6 @@ type Props = {
   opacity: number;
   levels: boolean;
   visible: boolean;
-  sat: boolean;
   results: Map<
     string,
     { name: string; color: string; value: number; factor: number }
@@ -384,17 +384,8 @@ export function Globe(p: Props) {
   useEffect(() => {
     if (!state) return;
     const { C, widget } = state;
-    const layers = widget.scene.imageryLayers;
-    layers.removeAll();
-    const url = import.meta.env.DEV
-      ? "/tiles/" + (p.sat ? "sat" : "street") + "/{z}/{x}/{y}"
-      : p.sat
-        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
-    layers.addImageryProvider(
-      new C.UrlTemplateImageryProvider({ url, maximumLevel: 18 }),
-    );
-  }, [state, p.sat]);
+    return bindGlobe(C, widget.scene, false);
+  }, [state]);
   useEffect(() => {
     if (!state) return;
     const { scene } = state.widget;

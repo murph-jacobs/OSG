@@ -1,3 +1,4 @@
+import {bindPlanar} from "../liveBasemap";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { setWorkerUrl } from "maplibre-gl";
 setWorkerUrl(workerUrl);
@@ -9,45 +10,12 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {category,colors} from "./model.mjs";
-const styles = [
-  [
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    "Imagery © Esri and contributors",
-  ],
-  [
-    "https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-    "© OpenStreetMap contributors © CARTO",
-  ],
-];
-function style(index) {
-  const [url, attribution] = styles[index];
-  return {
-    version: 8,
-    sources: {
-      tiles: {
-        type: "raster",
-        tiles: [url],
-        tileSize: 256,
-        maxzoom: 18,
-        attribution,
-      },
-    },
-    layers: [
-      {
-        id: "base",
-        type: "background",
-        paint: { "background-color": "#dae7ed" },
-      },
-      { id: "tiles", type: "raster", source: "tiles" },
-    ],
-  };
-}
-
 export function planar(host,change,select,initial){
- const map=new GLMap({container:host,style:style(0),center:initial.xy,zoom:initial.zoom,dragRotate:false,pitchWithRotate:false,touchPitch:false});
+ const map=new GLMap({container:host,style:{version:8,sources:{},layers:[{id:"ground",type:"background",paint:{"background-color":"#dae7ed"}}]},center:initial.xy,zoom:initial.zoom,dragRotate:false,pitchWithRotate:false,touchPitch:false});
  map.touchZoomRotate.disableRotation();
  map.addControl(new NavigationControl({showCompass:false})).addControl(new ScaleControl({unit:"imperial"}));
- let marks=[],last,layer=0;
+ let marks=[],last,release;
+ map.on("load",()=>{release=bindPlanar(map,true)});
  function sync(e){
   if(e.shared)return;
   const {lng,lat}=map.getCenter();
@@ -59,7 +27,7 @@ export function planar(host,change,select,initial){
  resize.observe(host);
  return {
   update(v){
-   if(layer!==v.layer){layer=v.layer;map.setStyle(style(layer),{diff:false})}
+
    const c=map.getCenter();
    if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
@@ -81,6 +49,6 @@ export function planar(host,change,select,initial){
     return new Marker({element:button}).setLngLat(g.xy).addTo(map);
    });
   },
-  destroy(){resize.disconnect();map.remove()}
+  destroy(){release?.();resize.disconnect();map.remove()}
  };
 }

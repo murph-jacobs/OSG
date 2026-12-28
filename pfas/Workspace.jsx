@@ -1,3 +1,5 @@
+import {BasemapGallery} from "../BasemapGallery";
+import {useBasemap,attribution} from "../liveBasemap";
 import {verifyBriefing} from "./briefing.mjs";
 import {PFStudio} from "./Studio.jsx";
 import React,{useEffect,useState,useMemo,useRef} from "react";
@@ -55,7 +57,8 @@ function Explorer({data,upload,error}){
  const [options,set]=useState(defaults);
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
  const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
- const [scale,exaggerate]=useState(3),[layer,base]=useState(0);
+ const [scale,exaggerate]=useState(3);
+ const basemap=useBasemap();
  const [legend,expand]=useState(innerWidth>760);
  const {rule,compound,mode,medium,filter,min,max,search,year}=options;
  const water=medium==="GW";
@@ -66,7 +69,7 @@ function Explorer({data,upload,error}){
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
- const view={report:panel==="Reports"?report:null,...camera,layer,scale,groups,points,mode,sample,key:selected?.key};
+ const view={report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const fit=()=>move(extent(groups));
  useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17});else fit()},[groups]);
  function change(input){
@@ -143,8 +146,7 @@ function Explorer({data,upload,error}){
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className="toolScroll">
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
      {panel==="Map"&&<>
-      <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><h3>Basemap</h3>
-      <select aria-label="Basemap" value={layer} onChange={e=>base(+e.target.value)}><option value="0">Satellite</option><option value="1">Street map</option></select>
+      <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><BasemapGallery expanded focus={()=>move({xy:[-70.51145,41.638],zoom:14})}/>
       {water&&<><h3>Depth exaggeration</h3><select aria-label="Depth exaggeration" value={scale} onChange={e=>exaggerate(+e.target.value)}>{[1,3,5,10,20].map(n=><option key={n} value={n}>{n}×</option>)}</select>
        <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Drag to orbit.</p></>}
       <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
@@ -165,6 +167,7 @@ function Explorer({data,upload,error}){
    <div className={"pfViews "+(layout==="Split"?"pair":"")}>
     {layout!=="3D"&&<View key="flat" deep={false} view={view} change={change} select={select}/>}
     {layout!=="2D"&&<View key="deep" deep view={view} change={change} select={select}/>}
+    <div className="pfGroundCredit">{attribution[basemap.active]}{basemap.failed?" · Unavailable":""}</div>
     <button className="pfFit" onClick={fit} aria-label="Fit visible locations"><LocateFixed/></button>
     {!groups.length&&<div className="pfEmpty">No matching locations</div>}
     <div className="pfLegend">

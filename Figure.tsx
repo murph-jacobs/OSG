@@ -1,3 +1,4 @@
+import {figureDefault} from "./liveBasemap";
 import { printPage, saveVector, paperSizes, type Paper } from "./studio/export";
 import { FigureMark } from "./FigureMark";
 import { DisplayPicker } from "./ProductionPanel";
@@ -112,7 +113,7 @@ export function Figure(
   const dialog = useRef<HTMLDialogElement>(null),
     svg = useRef<SVGSVGElement>(null);
   const [opened, open] = useState(!!embedded),
-    [mode, changeMode] = useState<Source>("auto"),
+    [mode, changeMode] = useState<Source>(figureDefault),
     [analyte, choose] = useState(config.analyte),
     [year, setYear] = useState(config.year),
     [deep, setDeep] = useState(config.deep),

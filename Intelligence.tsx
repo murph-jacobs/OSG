@@ -295,7 +295,6 @@ export function Intelligence({
             clearFocus={() => {}}
             levels={false}
             visible
-            sat
             pathMode="uniform"
             measured={false}
             width={1.6}

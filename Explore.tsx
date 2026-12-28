@@ -137,6 +137,8 @@ export type BookmarkView = {
   active: number | null;
   band?: Band;
   sat: boolean;
+  basemap?: import("./liveBasemap").Choice;
+  baseOpacity?: number;
   map?: {
     center: [number, number];
     pitch: number;

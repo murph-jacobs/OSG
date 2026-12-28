@@ -137,8 +137,7 @@ among co-located sites or depth intervals to compare their records.
 Open circles show upper bounds. Lines between detections are visual guides.
 
 The development server forwards basemap requests to Esri and CARTO using
-system certificates. Static builds request tiles directly. Internet access
-and WebGL 2 are required for the basemaps. For the browser smoke test, run
+system certificates. Static builds request tiles directly. Online sources require internet access. The map requires WebGL 2. For the browser smoke test, run
 `node test.mjs` with Chromium installed at /usr/bin/chromium and the
 development server on port 5173.
 
@@ -398,6 +397,14 @@ server to compare counts with source intervals and verify camera restoration.
 See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
+
+### Interactive basemaps · R10F.2
+
+Open **Map → Basemap** in either Cape Cod workspace. The gallery controls 2D, 3D and both panes in Split. Source, opacity and print preference are saved in this browser. PFAS groundwater 3D uses a translucent surface at local land zero. The nitrate terrain control remains independent.
+
+- **Automatic** starts with Esri imagery. Repeated tile failures advance to MassGIS 2023, online USDA NAIP and CARTO light. PFAS then tries the bundled aerial. If sources run out, the data remain visible without imagery. Choose **Retry** to restart.
+- Pick a source directly to keep it fixed. **Local NAIP → Zoom to coverage** shows the bundled photo around the three PFAS areas. Beyond that footprint the background is blank. Online mosaics can contain mixed acquisition dates.
+- **Use for new figures and reports** starts new previews with the selected source at full opacity. Automatic runs the print recovery sequence independently. CARTO is for browsing and uses Automatic in print. You can override the choice in the studio.
 
 ### Figure and report basemaps · R10F.1
 

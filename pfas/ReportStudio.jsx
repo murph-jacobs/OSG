@@ -1,3 +1,4 @@
+import {figureDefault} from "../liveBasemap";
 import { Basemap } from "../Basemap";
 import { useImages, covered } from "../sheetImagery";
 import { ShieldCheck } from "lucide-react";
@@ -88,7 +89,7 @@ export function ReportStudio({
     () => exhibits(d.areas, options, depth, all),
     [groups, selected, options, depth, all],
   );
-  const [mode, changeMode] = useState("auto");
+  const [mode, changeMode] = useState(figureDefault);
   const [brief, setBrief] = useState(true);
   const eligible = supportsBriefing(d, options, criteria[0]);
   const template = Object.keys(templates).find(

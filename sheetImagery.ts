@@ -18,11 +18,11 @@ const credits = {
   naip: "USDA NAIP · USGS The National Map",
   mass: "MassGIS · 2023 orthophotography",
 };
-const naip =
+export const naip =
   "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage";
-const mass =
+export const mass =
   "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer/tile/";
-const bounds = [-7851300, 5105700, -7847300, 5108100];
+export const bounds = [-7851300, 5105700, -7847300, 5108100];
 const W = 2475,
   H = 1320;
 function extent(url: string) {

@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+R10F.2 shares Map → Basemap across both datasets. After restoring the snapshot and building for Pages, run `OSG_URL=http://localhost:4510/OSG/ node checkbasemaps.mjs` against the production preview on port 4510. It blocks external sources to exercise recovery. Run checkimagery.mjs for print coverage.
+
 R10F.1 adds automatic recovery and selectable backgrounds for Figure Studio and PFAS reports. Restore the eight-file snapshot before building. Run checkimagery.mjs, checkreports.mjs and checkstudio.mjs against the Pages preview. The first test blocks external services and simulates successful remote responses. Confirm that dist/pfas/naip-aoc.jpg is present and matches the manifest before publication.
 
 R10F adds Validate report in the PFAS preview. Run node checkreportqa.mjs and the checkreports.mjs browser suite in [Developer setup](DEVELOPER_SETUP.md). Test altered totals, unverified samples, edited text, label conflicts and image fallback. The eight checks run on demand. Validation is advisory and excluded from print.

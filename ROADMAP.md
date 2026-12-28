@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+R10F.2 adds an interactive basemap gallery, synchronized fallback and opacity in Split, and optional print defaults in both workspaces.
+
 R10F.1 adds figure basemap selection, bounded retries, local PFAS aerial coverage, alternate providers and per-map report diagnostics.
 
 R10F adds on-demand report validation, compound-level coverage details and page links for technical review.

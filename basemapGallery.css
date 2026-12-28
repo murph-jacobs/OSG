@@ -1,0 +1,164 @@
+.toolScroll .bgGallery {
+  margin: 12px 0 16px;
+  padding: 10px 0;
+  border-block: 1px solid #d7e5e6;
+  font-size: 13px;
+}
+.bgGallery summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  color: #103a4b;
+}
+.bgGallery summary::-webkit-details-marker {
+  display: none;
+}
+.bgGallery summary span {
+  margin-left: auto;
+  color: #00746f;
+  font-size: 12px;
+}
+.bgGallery[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.bgGallery .bgChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+.toolScroll .bgChoices button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 600 12px/1.3 system-ui;
+  padding: 3px 3px 5px;
+  color: #204259;
+  border: 1px solid #c9dbde;
+  border-radius: 8px;
+  background: white;
+  text-indent: 3px;
+}
+.toolScroll .bgChoices button:is(:hover, [aria-pressed="true"]) {
+  border-color: #00847d;
+  box-shadow: inset 0 0 0 1px #00847d;
+  background: #e9f8f6;
+  color: #00635d;
+}
+.bgThumb {
+  height: 39px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: start;
+  padding: 4px;
+  border-radius: 5px;
+  margin-bottom: 4px;
+  background: var(--photo) 50% 44% / cover;
+}
+.bgGallery .bgThumb svg {
+  background: #006c68;
+  color: white;
+  border-radius: 100%;
+  padding: 2px;
+  box-shadow: 0 0 0 1px white;
+}
+.bg-auto {
+  background:
+    linear-gradient(
+      110deg,
+      transparent 49%,
+      white 49% 51%,
+      #d4e8db 51% 69%,
+      #9ccede 69%
+    ),
+    var(--photo) center/cover;
+}
+.bg-esri {
+  background-position: 20% 60%;
+  background-size: 165%;
+}
+.bg-mass {
+  background-position: 80% 38%;
+  background-size: 195%;
+}
+.bg-naip {
+  background-position: 66% 65%;
+  background-size: 150%;
+}
+.bg-street,
+.bg-carto {
+  background:
+    linear-gradient(
+      23deg,
+      transparent 34%,
+      white 34% 38%,
+      #ffd179 38% 44%,
+      white 44% 48%,
+      transparent 48%
+    ),
+    linear-gradient(
+      109deg,
+      #dcead5 32%,
+      white 32% 36%,
+      #eee9da 36% 76%,
+      #9cd0da 76%
+    );
+}
+.bg-carto {
+  filter: grayscale(0.9);
+  background-position: right;
+  background-size: 130%;
+}
+.bg-none {
+  background-color: #eff3f5;
+  background-image:
+    linear-gradient(#ccdfe3 1px, transparent 1px),
+    linear-gradient(90deg, #ccdfe3 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.bgInfo,
+.bgGallery small {
+  display: block;
+  font: 12px/1.45 system-ui;
+  color: #496474;
+  margin: 10px 0;
+}
+.bgInfo button {
+  color: #006b68;
+  text-decoration: underline;
+  margin-left: 4px;
+}
+.toolScroll .bgAlpha {
+  display: block;
+  font: 600 12px system-ui;
+}
+.bgAlpha b {
+  float: right;
+  color: #00746f;
+}
+.bgAlpha input {
+  display: block;
+  margin: 8px 0;
+  width: 100%;
+}
+.toolScroll .bgPrint {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: 12px system-ui;
+}
+.bgPrint input {
+  width: 15px;
+  margin: 0;
+}
+.pfGroundCredit {
+  position: absolute;
+  bottom: 3px;
+  right: 6px;
+  background: #122f40cc;
+  color: white;
+  padding: 3px 6px;
+  font-size: 10px;
+  pointer-events: none;
+}

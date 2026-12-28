@@ -1,3 +1,4 @@
+import {figureDefault} from "../liveBasemap";
 import { Links } from "../studio/Links";
 import { printPage, saveVector } from "../studio/export";
 import React, { useRef, useState, useEffect } from "react";
@@ -304,7 +305,7 @@ export function Proof({
   apply,
 }) {
   const [page, go] = useState(0),
-    [mode, changeMode] = useState("auto"),
+    [mode, changeMode] = useState(figureDefault),
     [busy, wait] = useState("");
   const dialog = useRef(null),
     total = pages.length,
