@@ -1,0 +1,138 @@
+.rsPassage {
+  border-left: 3px solid #007973;
+  padding: 8px 13px;
+  margin: 12px 0;
+  background: #ecf6f5;
+  font: 15px/1.4 Arial;
+  color: #18394b;
+  overflow-wrap: anywhere;
+}
+.rsPassage small {
+  display: block;
+  color: #006b65;
+  font: bold 10px/1.6 Arial;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.rsPaper:has(.rsPassage) .rsMetrics {
+  margin: 12px 0;
+}
+.rsPaper:has(.rsPassage) p {
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 10px 0;
+}
+.rsPaper:has(.rsPassage) h4 {
+  margin: 14px 0 7px;
+}
+.rsPaper:has(.rsPassage) blockquote,
+.rsPaper:has(.rsPassage) .rsNote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.rsReview {
+  border: none;
+  border-radius: 14px;
+  padding: 0;
+  width: min(880px, 94vw);
+  max-height: 90dvh;
+  color: #14384b;
+  font: 14px/1.5 system-ui;
+  box-shadow: 0 15px 70px #071d3840;
+}
+.rsReview[open] {
+  display: flex;
+  flex-direction: column;
+}
+.rsReview::backdrop {
+  background: #0c233d88;
+}
+.rsReviewHead,
+.rsReviewActions,
+.rsReviewStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rsReviewHead {
+  padding: 17px 22px;
+  border-bottom: 1px solid #d4e4e8;
+  font-size: 17px;
+  font-weight: 650;
+}
+.rsReviewBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: auto;
+}
+.rsReviewBody section {
+  max-height: none;
+  overflow: visible;
+  position: static;
+  display: block;
+  padding: 20px;
+  overflow-wrap: anywhere;
+  background: white;
+  box-shadow: none;
+  border: 0;
+}
+.rsReviewBody section:last-child {
+  background: #f1f7f8;
+}
+.rsReviewBody h3 {
+  margin: 0 0 10px;
+}
+.rsReviewBody dt,
+.rsReviewBody label {
+  font-weight: bold;
+  color: #006c65;
+}
+.rsReviewBody dd {
+  margin: 3px 0 10px;
+}
+.rsReviewBody textarea {
+  display: block;
+  box-sizing: border-box;
+  resize: vertical;
+  width: 100%;
+  min-height: 175px;
+  margin: 7px 0;
+  border: 1px solid #9dbcc2;
+  border-radius: 7px;
+  color: #17354a;
+  padding: 12px;
+  font: 15px/1.45 system-ui;
+}
+.rsReviewStatus {
+  justify-content: space-between;
+  font-size: 12px;
+}
+.rsReviewActions {
+  padding: 12px 20px;
+  border-top: 1px solid #d4e4e8;
+  justify-content: flex-end;
+}
+.rsReview button,
+.rsReader button.rsStoryBtn {
+  border-radius: 6px;
+  padding: 9px 13px;
+  color: #00675f;
+  background: #e5f4f2;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rsReviewActions button:last-child {
+  background: #007973;
+  color: white;
+}
+.rsReview button:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 680px) {
+  .rsReviewBody {
+    grid-template-columns: 100%;
+  }
+}

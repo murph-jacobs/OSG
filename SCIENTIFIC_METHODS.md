@@ -127,3 +127,17 @@ and excluded from plotting. Within each point, a confirmed exceedance takes
 priority over unresolved results, then at-or-below results, then no comparison.
 The profile is an ordinal west-to-east display. It does not interpolate
 concentrations, estimate elevation or imply well construction.
+
+## R10E narrative evidence
+
+Report Studio uses the active EPA rule and scoped groundwater rows for all
+narrative calculations. Compounds are ranked by the number of distinct
+locations with an exceedance, then by the number of results exceeding the
+level. Ties retain panel order. Paired comparisons use PFOS and PFOA if both
+have exceedances, otherwise the first two ranked compounds. A paired
+exceedance requires two confirmed exceedances on the same sample record.
+Area counts use the selected samples in each area. The overall count uses
+deduplicated coordinates. A shared peak requires both detected maxima on
+one record. Unknown depths contribute to chemistry but not depth plots.
+Prepared language and human edits are separate from the underlying results.
+These comparisons cannot establish source, exposure or a trend.

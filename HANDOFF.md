@@ -224,3 +224,13 @@ pfas/ReportViewport.jsx handles scale, pointer navigation and panel expansion.
 Keep screen-only sizing separate from named print pages. Run checkreports.mjs
 to exercise fit modes, zoom anchoring, pan, resizing, orientation and figure
 editing. Verify Letter and landscape sheets with pdfinfo -f 18 -l 21 /tmp/rs.pdf.
+
+## R10E · Assisted report narratives
+
+pfas/narrative.mjs selects prepared AI-assisted passages and recomputes their
+facts from scoped PFAS results. No runtime model or API key. The Reader in
+pfas/ReportStudio.jsx tracks revisions by audience, selection and page. The
+review dialog in pfas/Narrative.jsx shows evidence, supports restoring the
+original draft and never changes map data. Run checkreports.mjs and inspect
+pages 3, 6–8 and 17 of the default three-area report. Include tests for
+missing depth and no comparable detections when changing narrative rules.

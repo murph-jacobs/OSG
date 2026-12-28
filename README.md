@@ -670,7 +670,7 @@ overlaps and unplaced badges before export. A schematic label indicates
 missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
 More than 13 compounds requires additional sheets.
 
-### Report Studio · R10D.1
+### Report Studio · R10E
 
 Open **Reports → Report Studio** or [start in Cape Cod PFAS](https://murph-jacobs.github.io/OSG/pfas/#report).
 From nitrate/chloride this switches datasets. Choose one or more of the three
@@ -681,7 +681,7 @@ the same selection until you leave Report Studio. The location map uses Esri Wor
 
 This groundwater report uses **all** eligible samples within the selected
 areas and active map filters. Figure Studio selects representative samples,
-so totals can differ. The text uses calculated summaries without an AI service.
+so totals can differ. The browser assembles drafts without calling a live AI service.
 
 Choose Full investigation, Executive briefing or Technical review. Reorder
 sections with the arrows and optionally include a linked contents page in the
@@ -717,3 +717,15 @@ hides the side panels. Restore panels to see sheet coverage, depth rule,
 compounds, screening criteria and imagery. Edit figure is in the details
 panel, or the toolbar when the panel is hidden. Page changes return to Fit
 page. Preview zoom never changes printed dimensions.
+
+**Narrative style** offers Project manager, Technical and Data only. The
+first two add editable paragraphs on the executive summary, AOC profiles
+and findings pages. Open **Review narrative** in the toolbar to compare
+a draft with its supporting measurements, edit the paragraph or restore
+the original. Apply narrative updates preview and print. Edits remain in
+memory for this selection and style until you leave Report Studio. Data
+only omits the assisted passages and retains the original calculated text.
+
+SiteLens selects AI-assisted wording prepared during development and inserts
+facts computed locally. It sends no data to a language model and requires
+no API key. Reviewer edits are labeled and are not automatically validated.

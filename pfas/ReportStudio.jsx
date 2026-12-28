@@ -1,3 +1,5 @@
+import { narrative } from "./narrative.mjs";
+import { Passage, ReviewNarrative } from "./Narrative";
 import { useReportViewport } from "./ReportViewport";
 import {
   exhibits,
@@ -83,6 +85,10 @@ export function ReportStudio({
   );
   const scope = JSON.stringify([selected, options]);
   const notes = drafts[scope] ?? {};
+  const [audience, chooseAudience] = useState("Project manager");
+  const [revisions, revise] = useState({});
+  const narrativeKey = JSON.stringify([scope, audience]);
+  const edits = revisions[narrativeKey] ?? {};
   const signature = JSON.stringify([scope, depth, all]);
   const overrides = changes[signature] ?? {};
   const profiles = Object.fromEntries(
@@ -174,6 +180,24 @@ export function ReportStudio({
             ))}
           </select>
         </label>
+        <label>
+          Narrative style
+          <select
+            value={audience}
+            onChange={(e) => chooseAudience(e.target.value)}
+          >
+            <option>Project manager</option>
+            <option>Technical</option>
+            <option>Data only</option>
+          </select>
+        </label>
+        {audience !== "Data only" && (
+          <p>
+            AI-assisted drafts use prepared text and current calculations.
+            Review and edit the executive summary, area profiles and findings in
+            preview.
+          </p>
+        )}
         <p>
           The cover stays first. Area profiles add one page per selected AOC.
         </p>
@@ -274,7 +298,8 @@ export function ReportStudio({
       {open &&
         createPortal(
           <Reader
-            {...{ title, d }}
+            {...{ title, d, audience, edits }}
+            revise={(next) => revise({ ...revisions, [narrativeKey]: next })}
             {...{ pages, profiles, notes, appendix, overrides }}
             change={(v) => update({ ...changes, [signature]: v })}
             edit={(next) => saveNotes({ ...drafts, [scope]: next })}
@@ -454,7 +479,7 @@ function Network({ d, mapReady }) {
     </>
   );
 }
-function Highlights({ d }) {
+function Highlights({ d, story }) {
   const ratio = d.aboveSites.size / d.groups.length;
   const fmt = (n) => n.toLocaleString("en-US");
   return (
@@ -516,6 +541,7 @@ function Highlights({ d }) {
           </div>
         ))}
       </div>
+      {story && <Passage story={story} />}
       <h4>Locations exceeding an EPA screening level</h4>
       {d.areas.map((a) => {
         const count = a.groups.filter((g) => d.aboveSites.has(g.key)).length;
@@ -546,12 +572,12 @@ function Highlights({ d }) {
     </>
   );
 }
-function Content({ id, d, mapReady }) {
+function Content({ id, d, mapReady, story }) {
   const ranked = [...d.stats].sort((a, b) => b.sites - a.sites);
   const top = ranked[0];
   switch (id) {
     case 1:
-      return <Highlights d={d} />;
+      return <Highlights d={d} story={story} />;
     case 2:
       return (
         <>
@@ -659,19 +685,29 @@ function Content({ id, d, mapReady }) {
     case 6:
       return (
         <>
-          <h4>Spatial coverage</h4>
-          <p>
-            {top.sites
-              ? ranked
-                  .filter((s) => s.sites === top.sites)
-                  .map((s) => s.name)
-                  .join(", ") +
-                " exceeded EPA screening levels at " +
-                top.sites +
-                " locations, the highest count for any screened compound."
-              : "No comparable detections exceeded the selected screening levels."}{" "}
-            Sampling density and the number of visits vary by location.
-          </p>
+          {story ? (
+            <>
+              <h4>What the samples show</h4>
+              <Passage story={story} />
+            </>
+          ) : (
+            <>
+              {" "}
+              <h4>Spatial coverage</h4>
+              <p>
+                {top.sites
+                  ? ranked
+                      .filter((s) => s.sites === top.sites)
+                      .map((s) => s.name)
+                      .join(", ") +
+                    " exceeded EPA screening levels at " +
+                    top.sites +
+                    " locations, the highest count for any screened compound."
+                  : "No comparable detections exceeded the selected screening levels."}{" "}
+                Sampling density and the number of visits vary by location.
+              </p>
+            </>
+          )}
           <h4>Data review</h4>
           <p>
             {d.unresolved} non-detects had reporting limits above the applicable
@@ -714,7 +750,7 @@ function Content({ id, d, mapReady }) {
       );
   }
 }
-function Profile({ area, total }) {
+function Profile({ area, total, story }) {
   const ranked = area.stats
     .filter((s) => s.sites)
     .sort((a, b) => b.sites - a.sites || b.above - a.above);
@@ -733,20 +769,27 @@ function Profile({ area, total }) {
           </div>
         ))}
       </div>
-      <h4>Screening results</h4>
-      <p>
-        {area.detected
-          ? area.above +
-            " of " +
-            area.detected +
-            " detections exceeded the selected EPA screening levels."
-          : "No comparable detections were recorded."}{" "}
-        {total.aboveSites.size > 0 &&
-          area.aboveSites.size +
-            " of the report’s " +
-            total.aboveSites.size +
-            " locations with confirmed exceedances fall in this area."}
-      </p>
+      {story ? (
+        <Passage story={story} />
+      ) : (
+        <>
+          {" "}
+          <h4>Screening results</h4>
+          <p>
+            {area.detected
+              ? area.above +
+                " of " +
+                area.detected +
+                " detections exceeded the selected EPA screening levels."
+              : "No comparable detections were recorded."}{" "}
+            {total.aboveSites.size > 0 &&
+              area.aboveSites.size +
+                " of the report’s " +
+                total.aboveSites.size +
+                " locations with confirmed exceedances fall in this area."}
+          </p>
+        </>
+      )}
       {ranked.length > 0 && (
         <>
           <table>
@@ -785,6 +828,9 @@ function Profile({ area, total }) {
 }
 const empty = {};
 function Reader({
+  audience,
+  edits,
+  revise,
   title,
   d,
   pages,
@@ -796,6 +842,23 @@ function Reader({
   overrides,
   change,
 }) {
+  const [reviewing, review] = useState(false);
+  const stories = {};
+  if (audience !== "Data only")
+    for (const n of pages) {
+      const area = profiles[n];
+      if (!area && n !== 1 && n !== 6) continue;
+      const section = area ? "area" : n === 1 ? "executive" : "findings";
+      const { text, facts } = narrative(area ?? d, section, audience);
+      stories[n] = {
+        original: text,
+        text: edits[n] ?? text,
+        edited: edits[n] != null,
+        audience,
+        facts,
+        limit: Math.max(text.length, n === 6 ? 440 : 210),
+      };
+    }
   const [editing, openEditor] = useState(false);
   const { figures, profiles: depths } = appendix;
   const { photos, pending } = usePhotos(
@@ -851,6 +914,11 @@ function Reader({
         {brand}
         <span>Report Studio</span>
         {controls}
+        {stories[id] && (
+          <button className="rsStoryBtn" onClick={() => review(true)}>
+            Review narrative
+          </button>
+        )}
         {figures[id]?.sheet && (
           <button className="rsEditFigure" onClick={() => openEditor(true)}>
             Edit figure
@@ -939,9 +1007,14 @@ function Reader({
                     areas: Object.values(profiles),
                   })
                 ) : profiles[n] ? (
-                  <Profile area={profiles[n]} total={d} />
+                  <Profile area={profiles[n]} total={d} story={stories[n]} />
                 ) : (
-                  <Content id={n} d={d} mapReady={mapReady} />
+                  <Content
+                    id={n}
+                    d={d}
+                    mapReady={mapReady}
+                    story={stories[n]}
+                  />
                 )}
               </>
             )}
@@ -1014,6 +1087,20 @@ function Reader({
           <ChevronRight />
         </button>
       </footer>
+      {reviewing && (
+        <ReviewNarrative
+          title={label(id)}
+          story={stories[id]}
+          close={() => review(false)}
+          save={(text) => {
+            revise({
+              ...edits,
+              [id]: text === stories[id].original ? undefined : text,
+            });
+            review(false);
+          }}
+        />
+      )}
       {editing && (
         <FigureEditor
           figure={figures[id]}

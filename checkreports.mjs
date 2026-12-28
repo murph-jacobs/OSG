@@ -1,3 +1,4 @@
+import { narrative } from "./pfas/narrative.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { summarize } from "./pfas/report.mjs";
@@ -37,6 +38,15 @@ const missing = summarize(
   options,
 ).stats[0];
 assert.equal(missing.frequency, null);
+const undetected = summarize(
+  [{ name: "Test", groups: [{ ...g, rows: g.rows.slice(2) }] }],
+  options,
+);
+assert.match(
+  narrative(undetected, "executive", "Project manager").text,
+  /No comparable detections/,
+);
+assert.doesNotMatch(narrative(d, "area", "Technical").text, /PFOS/);
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
@@ -85,6 +95,47 @@ try {
   assert.match(await page.innerText(), /67 of 71/);
   assert.match(await page.innerText(), /1,031 of 2,142/);
   assert.match(await page.innerText(), /2020-08-25/);
+  assert.equal(await p.locator(".rsPassage").count(), 5);
+  assert.match(
+    await p.locator(".rsPassage").last().textContent(),
+    /West 128 of 134, Central 103 of 136, East 77 of 111/,
+  );
+  assert.match(await page.innerText(), /308 of 381/);
+  await click("Review narrative");
+  const dialog = p.locator(".rsReview");
+  assert.match(await dialog.innerText(), /413809070304701/);
+  assert.match(await dialog.innerText(), /Depth unavailable/);
+  await p.screenshot({ path: "/tmp/reviewE.png" });
+  const draft = p.getByLabel("Report narrative");
+  const original = await draft.inputValue();
+  await draft.fill("Please confirm the sampling interval.");
+  await click("Apply narrative");
+  assert.match(await page.innerText(), /Please confirm/);
+  await click("Review narrative");
+  await click("Restore draft");
+  assert.equal(await draft.inputValue(), original);
+  await click("Cancel");
+  assert.match(await page.innerText(), /Please confirm/);
+  await click("Review narrative");
+  await click("Restore draft");
+  await click("Apply narrative");
+  assert.equal(
+    await page
+      .locator(".rsPassage")
+      .innerText()
+      .then((t) => t.includes(original)),
+    true,
+  );
+  await p
+    .locator(".rsReader nav button")
+    .filter({ hasText: "AOC 1 · West" })
+    .first()
+    .click();
+  assert.match(await page.innerText(), /peaked together/);
+  await p
+    .locator(".rsReader nav button")
+    .filter({ hasText: "Executive summary" })
+    .click();
   await p.getByLabel("Reviewer note").fill("Check these measurements");
   await p.screenshot({ path: "/tmp/rs.png" });
   await p
@@ -250,10 +301,23 @@ try {
   await p.locator(".rsContents button").nth(1).click();
   assert.match(await page.innerText(), /Check these measurements/);
   await click("Back to setup");
+  await p.getByLabel("Narrative style").selectOption("Technical");
+  await p.getByLabel(/AOC 3 · East/).uncheck();
+  await click("Generate report");
+  await p
+    .locator(".rsReader nav button")
+    .filter({ hasText: "Executive summary" })
+    .click();
+  assert.match(await page.innerText(), /245 of 270/);
+  assert.doesNotMatch(await page.innerText(), /308 of 381/);
+  await click("Back to setup");
+  await p.getByLabel(/AOC 3 · East/).check();
+  await p.getByLabel("Narrative style").selectOption("Data only");
   await p.getByLabel("Report template").selectOption("Technical review");
   await p.getByLabel("Table of contents").uncheck();
   await click("Generate report");
   assert.equal(await p.locator(".rsPaper").count(), 17);
+  assert.equal(await p.locator(".rsPassage").count(), 0);
   await click("Next");
   assert.match(await page.innerText(), /Site overview/);
   await click("Back to setup");
