@@ -112,16 +112,37 @@ export const templates = {
     "magnitude",
     4,
     "matrix",
+    "depths",
     6,
     7,
+    "figures",
   ],
   "Executive briefing": [1, 5, 6],
-  "Technical review": [2, 3, "frequency", "magnitude", 4, "matrix", 8, 7],
+  "Technical review": [
+    2,
+    3,
+    "frequency",
+    "magnitude",
+    4,
+    "matrix",
+    8,
+    "depths",
+    7,
+    "figures",
+  ],
 };
-export function assemble(sections, selected, contents) {
+export function assemble(sections, selected, contents, exhibits) {
   return [
     0,
     ...(contents ? [9] : []),
-    ...sections.flatMap((n) => (n === 8 ? selected.map((i) => 10 + i) : [n])),
+    ...sections.flatMap((n) =>
+      n === "figures"
+        ? Object.keys(exhibits.figures)
+        : n === "depths"
+          ? Object.keys(exhibits.profiles)
+          : n === 8
+            ? selected.map((i) => 10 + i)
+            : [n],
+    ),
   ];
 }

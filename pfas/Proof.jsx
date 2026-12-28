@@ -109,7 +109,7 @@ function Table({ box, compounds, rule, limits, scale, style }) {
   );
 }
 
-function Sheet({
+export function Sheet({
   sheet,
   photo,
   tables,
@@ -290,7 +290,16 @@ function save(content, type, name) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-export function Proof({ pages, records, rule, o, title, limits, close }) {
+export function Proof({
+  pages,
+  records,
+  rule,
+  o,
+  title,
+  limits,
+  close,
+  apply,
+}) {
   const [page, go] = useState(0),
     [photos, load] = useState({}),
     [busy, wait] = useState("");
@@ -520,8 +529,16 @@ export function Proof({ pages, records, rule, o, title, limits, close }) {
         <button disabled={busy || pending} onClick={csv}>
           QA CSV
         </button>
+        {apply && (
+          <button
+            disabled={busy || blocked || qa[page].hidden > 0}
+            onClick={() => apply({ style, tables })}
+          >
+            Apply to report
+          </button>
+        )}
         <button disabled={busy} onClick={close}>
-          Back to setup
+          {apply ? "Cancel edits" : "Back to setup"}
         </button>
       </div>
       <div className="proofBar audit9">

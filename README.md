@@ -670,7 +670,7 @@ overlaps and unplaced badges before export. A schematic label indicates
 missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
 More than 13 compounds requires additional sheets.
 
-### Report Studio · R10C
+### Report Studio · R10D
 
 Open **Reports → Report Studio** or [start in Cape Cod PFAS](https://murph-jacobs.github.io/OSG/pfas/#report).
 From nitrate/chloride this switches datasets. Choose one or more of the three
@@ -687,10 +687,25 @@ Choose Full investigation, Executive briefing or Technical review. Reorder
 sections with the arrows and optionally include a linked contents page in the
 preview. Page numbers update automatically. Area profiles generate one page
 per selected AOC, ranking up to five compounds by locations above a screening
-level, then by above-level result count. A full three-area draft has 15 pages.
+level, then by above-level result count. A full three-area draft has 21 pages with default map settings.
 
 Full investigation and Technical review include Detection frequency,
 Concentrations and EPA levels, and Screening by area. Select any of these
 individually for an Executive briefing. The area matrix shows exceedances
 among locations with conclusive results for each compound. The executive
 summary uses all sampled locations. Check denominators before comparing areas.
+
+**Figure Studio maps and subsurface profiles** are included in Full investigation
+and Technical review. Select the shallowest or deepest sample depth and
+optionally include all screened compounds. By default, maps use the standard
+eight PFAS or the single selected compound. The 13-compound set splits dense
+areas across sheets. Open a Map page, choose **Edit figure**, make changes in
+Figure Studio and select **Apply to report**. Edits stay with the same scope
+and map settings until Report Studio closes. Use Sheet PDF or SVG for a
+standalone figure. For mixed-size printing use Chromium Save as PDF and
+check that the appendix sheets are 11 × 17 landscape and text pages are Letter.
+
+Depth profiles show observed points, ordered west to east and spaced evenly.
+The numbers refer to the default numbered map callouts. The profile includes
+all eligible measured depths, dates and selected compounds. Map callouts
+select one sample per eligible coordinate, so the two views can differ.

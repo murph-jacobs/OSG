@@ -1,3 +1,10 @@
+import {
+  exhibits,
+  FigurePage,
+  DepthPage,
+  FigureEditor,
+  usePhotos,
+} from "./ReportFigures";
 import { frame } from "../reportingArea";
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -16,6 +23,8 @@ import "./report.css";
 
 import { analysisPages } from "./AnalysisPages";
 const titles = {
+  figures: "Figure Studio maps",
+  depths: "Subsurface profiles",
   ...[
     "Cover",
     "Executive summary",
@@ -59,12 +68,21 @@ export function ReportStudio({
     selected.map((i) => areas[i]),
     options,
   );
-  const pages = assemble(sections, selected, contents);
+  const [depth, chooseDepth] = useState("Shallowest"),
+    [all, chooseAll] = useState(false);
+  const [changes, update] = useState({});
+  const appendix = React.useMemo(
+    () => exhibits(d.areas, options, depth, all),
+    [groups, selected, options, depth, all],
+  );
+  const pages = assemble(sections, selected, contents, appendix);
   const template = Object.keys(templates).find(
     (k) => templates[k].join() === sections.join(),
   );
   const scope = JSON.stringify([selected, options]);
   const notes = drafts[scope] ?? {};
+  const signature = JSON.stringify([scope, depth, all]);
+  const overrides = changes[signature] ?? {};
   const profiles = Object.fromEntries(
     selected.map((i) => [10 + i, summarize([areas[i]], options)]),
   );
@@ -157,6 +175,39 @@ export function ReportStudio({
         <p>
           The cover stays first. Area profiles add one page per selected AOC.
         </p>
+        {sections.includes("figures") && (
+          <div className="rsFigureOptions">
+            <label>
+              Figure sample depth
+              <select
+                value={depth}
+                onChange={(e) => chooseDepth(e.target.value)}
+              >
+                <option>Shallowest</option>
+                <option>Deepest</option>
+              </select>
+            </label>
+            {!options.compound && (
+              <label className="rsChoice">
+                <input
+                  type="checkbox"
+                  checked={all}
+                  onChange={(e) => chooseAll(e.target.checked)}
+                />
+                Include all screened compounds
+              </label>
+            )}
+            <p>
+              {options.compound ||
+                (all
+                  ? "All screened compounds"
+                  : "Standard eight compounds")}{" "}
+              · Latest sample at the chosen depth. Use Edit figure in preview.
+              Print maps on 11 × 17 landscape paper. Depth profiles include all
+              measured depths and selected compounds.
+            </p>
+          </div>
+        )}
         <label className="rsChoice">
           <input
             type="checkbox"
@@ -222,7 +273,8 @@ export function ReportStudio({
         createPortal(
           <Reader
             {...{ title, d }}
-            {...{ pages, profiles, notes }}
+            {...{ pages, profiles, notes, appendix, overrides }}
+            change={(v) => update({ ...changes, [signature]: v })}
             edit={(next) => saveNotes({ ...drafts, [scope]: next })}
             close={() => show(false)}
           />,
@@ -729,7 +781,26 @@ function Profile({ area, total }) {
     </>
   );
 }
-function Reader({ title, d, pages, close, profiles, notes, edit }) {
+const empty = {};
+function Reader({
+  title,
+  d,
+  pages,
+  close,
+  profiles,
+  notes,
+  edit,
+  appendix,
+  overrides,
+  change,
+}) {
+  const [editing, openEditor] = useState(false);
+  const { figures, profiles: depths } = appendix;
+  const { photos, pending } = usePhotos(
+    pages.some((key) => figures[key]) ? figures : empty,
+  );
+  const label = (key) =>
+    figures[key]?.title ?? depths[key]?.title ?? titles[key];
   const [ready, mapReady] = useState(!pages.includes(5));
   const ref = useRef(null),
     stage = useRef(null);
@@ -741,6 +812,17 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
   useEffect(() => {
     const el = ref.current;
     el.showModal();
+    // Chromium ignores named page sizes for modal top-layer content.
+    function beforePrint() {
+      el.close();
+      el.show();
+    }
+    function afterPrint() {
+      el.close();
+      el.showModal();
+    }
+    window.addEventListener("beforeprint", beforePrint);
+    window.addEventListener("afterprint", afterPrint);
     const observer = new ResizeObserver(([e]) =>
       resize(
         Math.max(
@@ -755,6 +837,8 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
     );
     observer.observe(stage.current);
     return () => {
+      window.removeEventListener("beforeprint", beforePrint);
+      window.removeEventListener("afterprint", afterPrint);
       observer.disconnect();
       el.close();
     };
@@ -764,7 +848,11 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
   }, [index]);
   return (
     <dialog className="rsReader" ref={ref} onCancel={close}>
-      <style>{"@page {size:letter portrait;margin:0.35in}"}</style>
+      <style>
+        {
+          "@page {size:letter portrait;margin:0.35in} @page rsPlate {size:17in 11in;margin:0}"
+        }
+      </style>
       <header>
         {brand}
         <span>Report Studio</span>
@@ -783,8 +871,13 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
         >
           +
         </button>
-        <button disabled={!ready} onClick={() => window.print()}>
-          <Printer size={16} /> {ready ? "Print" : "Loading map…"}
+        {figures[id]?.sheet && (
+          <button className="rsEditFigure" onClick={() => openEditor(true)}>
+            Edit figure
+          </button>
+        )}
+        <button disabled={!ready || pending} onClick={() => window.print()}>
+          <Printer size={16} /> {ready && !pending ? "Print" : "Loading map…"}
         </button>
         <button onClick={close}>
           <X size={16} />
@@ -800,14 +893,17 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
             onClick={() => go(i)}
           >
             <small>{String(i + 1).padStart(2, "0")}</small>
-            {titles[n]}
+            {label(n)}
           </button>
         ))}
       </nav>
       <main ref={stage}>
         {pages.map((n, i) => (
           <article
-            className={"rsPaper " + (n === 0 ? "rsCover" : "")}
+            className={
+              "rsPaper " +
+              (n === 0 ? "rsCover" : figures[n]?.sheet ? "rsPlate" : "")
+            }
             key={n}
             data-current={index === i}
             style={{ zoom: factor }}
@@ -834,20 +930,29 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
               </>
             ) : (
               <>
-                <h2>{titles[n]}</h2>
+                <h2>{label(n)}</h2>
                 {n === 9 ? (
                   <div className="rsContents">
                     {pages.slice(2).map((key, j) => (
                       <button key={key} onClick={() => go(j + 2)}>
                         <span>
                           {profiles[key] ? "Area profile · " : ""}
-                          {titles[key]}
+                          {label(key)}
                         </span>
                         <i />
                         {String(j + 3).padStart(2, "0")}
                       </button>
                     ))}
                   </div>
+                ) : figures[n] ? (
+                  <FigurePage
+                    figure={figures[n]}
+                    rule={d.rule}
+                    photo={photos[figures[n].sheet?.map.url]}
+                    override={overrides[n]}
+                  />
+                ) : depths[n] ? (
+                  <DepthPage profile={depths[n]} />
                 ) : Object.hasOwn(analysisPages, n) ? (
                   React.createElement(analysisPages[n].component, {
                     d,
@@ -877,7 +982,7 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
       </main>
       <aside>
         <strong>Section details</strong>
-        <h3>{titles[id]}</h3>
+        <h3>{label(id)}</h3>
         <label>
           Reviewer note
           <textarea
@@ -921,6 +1026,18 @@ function Reader({ title, d, pages, close, profiles, notes, edit }) {
           <ChevronRight />
         </button>
       </footer>
+      {editing && (
+        <FigureEditor
+          figure={figures[id]}
+          rule={d.rule}
+          override={overrides[id]}
+          close={() => openEditor(false)}
+          apply={(v) => {
+            change({ ...overrides, [id]: v });
+            openEditor(false);
+          }}
+        />
+      )}
     </dialog>
   );
 }

@@ -116,3 +116,14 @@ above the level. A location with only unresolved or missing results cannot
 contribute. Cell shading changes at 25%, 50% and 75%, with separate styles
 for zero and no comparisons. The executive summary retains all sampled
 locations in its denominator.
+
+## R10D report figures and depth profiles
+
+Area maps reuse the PFAS Figure Studio selection rules, including the fallback
+for a single site ID when measured depth is absent. Map options do not change
+the report statistics. Profiles use the underground map's coordinate and
+depth grouping in feet below local land. Unknown depths are counted separately
+and excluded from plotting. Within each point, a confirmed exceedance takes
+priority over unresolved results, then at-or-below results, then no comparison.
+The profile is an ordinal west-to-east display. It does not interpolate
+concentrations, estimate elevation or imply well construction.

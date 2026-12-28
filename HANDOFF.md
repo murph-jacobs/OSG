@@ -208,3 +208,12 @@ with all three areas now prints 15 pages. Run node checkreports.mjs, also
 with SYSTEM_CA=1 node --use-system-ca --use-env-proxy for aerial imagery.
 Check pages 10, 11 and 13 of /tmp/rs.pdf. See SCIENTIFIC_METHODS.md for
 the different sample and site denominators.
+
+## R10D · Report figures
+
+pfas/ReportFigures.jsx uses the PFAS planner, Sheet, Proof and underground
+point groups. Run the R10C checks plus checkstudio.mjs and checkpfas-depth.mjs.
+The three-area report defaults to 21 pages, with profiles on 14–16 and maps
+on 19–21. Confirm mixed paper sizes with pdfinfo. ReportStudio moves the
+dialog out of the modal layer during printing so Chromium respects named pages.
+Map edits are scoped to the current Report Studio session and map configuration.

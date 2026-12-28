@@ -48,7 +48,7 @@ try {
     errors.push(e.message);
     console.error(e.message);
   });
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(30000);
   await p.route("https://**/*", async (r) => {
     if (
       process.env.SYSTEM_CA &&
@@ -59,6 +59,7 @@ try {
       return r.fulfill({
         body: Buffer.from(await res.arrayBuffer()),
         contentType: res.headers.get("content-type"),
+        headers: { "access-control-allow-origin": "*" },
       });
     }
     return r.abort();
@@ -96,6 +97,17 @@ try {
     .waitFor({ state: "attached" });
   assert.match(await page.innerText(), /94.4%/);
   assert.equal(await p.locator(".rsMap circle").count(), 72);
+  await p
+    .getByRole("button", { name: "Print", exact: true })
+    .waitFor({ timeout: 30000 });
+  assert.equal(await p.locator(".rsDepth").count(), 3);
+  assert.equal(
+    await p.locator(".rsDepth").first().locator("circle").count(),
+    90,
+  );
+  assert.equal(await p.locator(".rsSheet").count(), 3);
+  assert.equal(await p.locator(".rsSheet [data-box]").count(), 68);
+  console.log("Aerial sheets", await p.locator(".rsSheet image").count());
   await p.emulateMedia({ media: "print" });
   assert.equal(await p.locator(".rsSegments").count(), 13);
   assert.equal(await p.locator(".rsMatrix tbody td").count(), 52);
@@ -106,9 +118,9 @@ try {
     /23 \/ 23/,
   );
 
-  assert.equal(await p.locator(".rsMast").count(), 15);
+  assert.equal(await p.locator(".rsMast").count(), 21);
   assert.match(await p.locator(".rsPaper").nth(5).innerText(), /134\s*Samples/);
-  assert.equal(await p.locator(".rsPaper:visible").count(), 15);
+  assert.equal(await p.locator(".rsPaper:visible").count(), 21);
   assert.ok((await p.locator(".rsMap").boundingBox()).height > 350);
   assert.ok(
     await p
@@ -123,10 +135,24 @@ try {
   );
   await p.pdf({ path: "/tmp/rs.pdf", preferCSSPageSize: true });
   await p.emulateMedia({ media: "screen" });
+  await p
+    .locator(".rsReader nav button")
+    .filter({ hasText: "Map · AOC 1" })
+    .click();
+  await click("Edit figure");
+  await p
+    .getByLabel("Presentation template")
+    .selectOption("Engineering standard");
+  await click("Apply to report");
+  assert.equal(await page.locator("[data-leader]").count(), 24);
+  await click("Edit figure");
+  assert.equal(await p.locator(".pfProof [data-leader]").count(), 24);
+  await click("Cancel edits");
+
   await click("Back to setup");
   await p.getByLabel("Location map", { exact: true }).uncheck();
   await click("Generate report");
-  assert.equal(await p.locator(".rsPaper").count(), 14);
+  assert.equal(await p.locator(".rsPaper").count(), 20);
   await click("Back to setup");
   await p.getByLabel("Report template").selectOption("Executive briefing");
   await click("Move Location map up");
@@ -142,9 +168,21 @@ try {
   await p.getByLabel("Report template").selectOption("Technical review");
   await p.getByLabel("Table of contents").uncheck();
   await click("Generate report");
-  assert.equal(await p.locator(".rsPaper").count(), 11);
+  assert.equal(await p.locator(".rsPaper").count(), 17);
   await click("Next");
   assert.match(await page.innerText(), /Site overview/);
+  await click("Back to setup");
+  await p.getByLabel("Figure sample depth").selectOption("Deepest");
+  await p.getByLabel("Include all screened compounds").check();
+  await click("Generate report");
+  assert.equal(await p.locator(".rsSheet [data-box]").count(), 68);
+  assert.match(
+    await p.locator(".rsSheet").first().textContent(),
+    /Deepest depth/,
+  );
+  assert.match(await p.locator(".rsSheet").first().textContent(), /PFuNDA/);
+  assert.equal(await p.locator(".rsSheet [data-leader]").count(), 0);
+  console.log("All-compound sheets", await p.locator(".rsSheet").count());
   await click("Back to setup");
   await click("Figure Studio");
   await p.getByText("Generate preview").waitFor();

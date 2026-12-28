@@ -1,0 +1,65 @@
+.rsPaper .rsSheet svg.plot,
+.rsPaper svg.rsDepth {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0;
+}
+.rsSheet svg {
+  fill: black;
+}
+.rsPaper .rsCaption {
+  font-size: 14px;
+  color: #466173;
+}
+.rsDepthKey {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+.rsDepthKey b {
+  font-size: 16px;
+}
+.rsReader .rsContents button {
+  padding: 5px 0;
+  font-size: 15px;
+}
+.rsReader .rsEditFigure {
+  background: #007973;
+  color: white;
+}
+.rsSetup .rsFigureOptions {
+  padding: 12px;
+  background: #edf6f5;
+  border-radius: 8px;
+}
+@media print {
+  .rsReader .rsPaper.rsPlate {
+    page: rsPlate;
+    width: 100%;
+    height: 1055px;
+    padding: 0;
+  }
+  .rsReader .rsPlate .rsMast,
+  .rsPlate h2,
+  .rsPlate > p:not(.rsNote) {
+    display: none;
+  }
+  .rsPlate .rsSheet {
+    width: 92%;
+    margin: auto;
+  }
+  .rsPlate .rsNote {
+    margin: 0 82px;
+    padding: 3px 8px;
+    font-size: 14px;
+  }
+  .rsPlate footer {
+    bottom: 17px;
+    left: 82px;
+    right: 82px;
+    padding-top: 5px;
+  }
+}
