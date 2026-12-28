@@ -1,0 +1,177 @@
+@media screen {
+  .rsReader[open].rsExpanded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rsExpanded > nav,
+  .rsExpanded > aside {
+    display: none;
+  }
+  .rsReader[open] > main {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: contain;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .rsReader[open] > main.rsDragging {
+    cursor: grabbing;
+  }
+  .rsReader main .rsPaper {
+    margin: auto;
+    flex: none;
+  }
+  .rsReader main .rsPaper:not(.rsPlate) {
+    width: 816px;
+    height: 1056px;
+    padding: 93px 96px;
+  }
+  .rsReader .rsPaper:not(.rsPlate) footer {
+    left: 96px;
+    right: 96px;
+    bottom: 81px;
+  }
+  .rsReader .rsPaper.rsPlate {
+    width: 1632px;
+    height: 1056px;
+    padding: 0;
+  }
+  .rsReader .rsPlate .rsMast,
+  .rsReader .rsPlate h2 {
+    display: none;
+  }
+  .rsReader .rsPlate .rsSheet {
+    width: 92%;
+    margin: auto;
+  }
+  .rsReader .rsPlate .rsNote {
+    margin: 0 82px;
+    padding: 3px 8px;
+    font-size: 14px;
+  }
+  .rsReader .rsPlate footer {
+    bottom: 17px;
+    left: 82px;
+    right: 82px;
+    padding-top: 5px;
+  }
+  .rsDimensions {
+    font: 600 13px system-ui;
+    color: #426174;
+    white-space: nowrap;
+  }
+  .rsZoom {
+    display: flex;
+    align-items: center;
+    border: 1px solid #c7d8df;
+    border-radius: 7px;
+  }
+  .rsReader .rsZoom button,
+  .rsReader .rsZoom select {
+    border: none;
+    margin: 0;
+    background: transparent;
+    color: #14384b;
+    padding: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .rsReader .rsZoom button {
+    font-size: 18px;
+    padding: 6px 10px;
+  }
+  .rsReader .rsZoom select {
+    width: 141px;
+    cursor: pointer;
+  }
+  .rsReader .rsZoom button:hover {
+    background: #dff4f0;
+  }
+  .rsReader[open] > header {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rsReader[open] {
+    grid-template-rows: minmax(60px, auto) minmax(0, 1fr) 48px;
+  }
+  .rsReader > aside .rsEditFigure {
+    width: 100%;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  .rsReader .rsFigDetails {
+    padding: 12px;
+    border-radius: 7px;
+    background: #eef6f6;
+    margin: 0 0 14px;
+  }
+  .rsReader .rsFigDetails p {
+    margin: 5px 0 10px;
+  }
+  .rsReader .rsFigDetails strong {
+    display: block;
+    color: #086963;
+  }
+  @media (max-width: 1200px) {
+    .rsReader[open] > header {
+      padding: 6px 10px;
+      justify-content: center;
+    }
+    .rsReader > header span {
+      display: none;
+    }
+    .rsReader > header .rsBrand {
+      margin-right: auto;
+    }
+  }
+  @media (max-width: 1050px) {
+    .rsReader[open] > header .rsBrand {
+      display: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .rsReader[open] > header {
+      gap: 4px;
+    }
+    .rsReader[open] > header button {
+      padding: 6px;
+      font-size: 12px;
+    }
+    .rsDimensions {
+      font-size: 12px;
+    }
+  }
+}
+@media screen {
+  .rsReader[open].rsExpanded > nav,
+  .rsReader[open].rsExpanded > aside {
+    display: none;
+  }
+  .rsReader > nav small {
+    flex: none;
+    min-width: 18px;
+    white-space: nowrap;
+  }
+  .rsReader[open] > footer {
+    position: static;
+    display: flex;
+    justify-content: center;
+    font-size: 13px;
+    background: white;
+  }
+  .rsReader[open] > aside {
+    scrollbar-gutter: stable;
+  }
+  .rsReader[open] .rsFigDetails .rsEditFigure {
+    margin: 0;
+  }
+}
+@media screen and (min-width: 1051px) {
+  .rsReader[open]:not(.rsExpanded) > header .rsEditFigure {
+    display: none;
+  }
+}

@@ -1,6 +1,8 @@
+import { useReportViewport } from "./ReportViewport";
 import {
   exhibits,
   FigurePage,
+  FigureDetails,
   DepthPage,
   FigureEditor,
   usePhotos,
@@ -804,11 +806,14 @@ function Reader({
   const [ready, mapReady] = useState(!pages.includes(5));
   const ref = useRef(null),
     stage = useRef(null);
-  const [index, go] = useState(0),
-    [zoom, scale] = useState(0),
-    [fit, resize] = useState(1);
+  const [index, go] = useState(0);
   const id = pages[index],
-    factor = zoom || fit;
+    figure = figures[id];
+  const { factor, expanded, controls, handlers } = useReportViewport(
+    stage,
+    index,
+    !!figure?.sheet,
+  );
   useEffect(() => {
     const el = ref.current;
     el.showModal();
@@ -823,31 +828,20 @@ function Reader({
     }
     window.addEventListener("beforeprint", beforePrint);
     window.addEventListener("afterprint", afterPrint);
-    const observer = new ResizeObserver(([e]) =>
-      resize(
-        Math.max(
-          0.2,
-          Math.min(
-            1,
-            (e.contentRect.width - 32) / 740,
-            (e.contentRect.height - 32) / 958,
-          ),
-        ),
-      ),
-    );
-    observer.observe(stage.current);
     return () => {
       window.removeEventListener("beforeprint", beforePrint);
       window.removeEventListener("afterprint", afterPrint);
-      observer.disconnect();
+
       el.close();
     };
   }, []);
-  useEffect(() => {
-    stage.current.scrollTop = 0;
-  }, [index]);
+
   return (
-    <dialog className="rsReader" ref={ref} onCancel={close}>
+    <dialog
+      className={expanded ? "rsReader rsExpanded" : "rsReader"}
+      ref={ref}
+      onCancel={close}
+    >
       <style>
         {
           "@page {size:letter portrait;margin:0.35in} @page rsPlate {size:17in 11in;margin:0}"
@@ -856,21 +850,7 @@ function Reader({
       <header>
         {brand}
         <span>Report Studio</span>
-        <button
-          onClick={() => scale(Math.max(0.3, factor - 0.15))}
-          aria-label="Zoom out"
-        >
-          −
-        </button>
-        <button onClick={() => scale(0)}>
-          Fit · {Math.round(factor * 100)}%
-        </button>
-        <button
-          onClick={() => scale(Math.min(2, factor + 0.15))}
-          aria-label="Zoom in"
-        >
-          +
-        </button>
+        {controls}
         {figures[id]?.sheet && (
           <button className="rsEditFigure" onClick={() => openEditor(true)}>
             Edit figure
@@ -897,7 +877,7 @@ function Reader({
           </button>
         ))}
       </nav>
-      <main ref={stage}>
+      <main ref={stage} {...handlers}>
         {pages.map((n, i) => (
           <article
             className={
@@ -983,6 +963,14 @@ function Reader({
       <aside>
         <strong>Section details</strong>
         <h3>{label(id)}</h3>
+        {figure?.sheet && (
+          <FigureDetails
+            figure={figure}
+            photo={photos[figure.sheet.map.url]}
+            rule={d.rule}
+            onEdit={() => openEditor(true)}
+          />
+        )}
         <label>
           Reviewer note
           <textarea

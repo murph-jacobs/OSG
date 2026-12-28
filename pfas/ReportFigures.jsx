@@ -111,27 +111,39 @@ export function FigurePage({ figure, rule, photo, override }) {
           }}
         />
       </div>
+    </>
+  );
+}
+export function FigureDetails({ figure, photo, rule, onEdit }) {
+  const { sheet, area, o, records } = figure;
+  const excluded = records.filter((r) => !r.cols[0]).length;
+  return (
+    <div className="rsFigDetails">
+      <strong>{sheet.items.length} locations on sheet</strong>
       <p>
-        <b>
-          {tables.length} locations on this sheet · {area.groups.length} in area
-        </b>
-        <br />
-        {o.depth} measured depth per location, latest eligible sample at that
-        depth. Where depth is unavailable, a single site ID may be shown. Gray
-        cells mark detections above EPA tap water screening levels.
+        {area.groups.length} in area · {excluded} without an eligible sample
       </p>
-      <p className="rsCaption">
-        {sheet.compounds.join(" · ")}　/　ng/L
-        <br />
+      <strong>Sample selection</strong>
+      <p>
+        {o.depth} measured depth, latest sample. A single site ID may be shown
+        when depth is unavailable.
+      </p>
+      <strong>Compounds · ng/L</strong>
+      <p>{sheet.compounds.join(" · ")}</p>
+      <strong>EPA tap water · HQ {rule.hq}</strong>
+      <p>Gray cells mark detections above screening levels.</p>
+      <strong>Imagery</strong>
+      <p>
         {photo === "failed"
           ? "Coordinate schematic · Imagery unavailable"
           : photo
             ? "Esri World Imagery"
-            : "Loading imagery…"}{" "}
-        · {figure.records.filter((r) => !r.cols[0]).length} locations without an
-        eligible sample
+            : "Loading imagery…"}
       </p>
-    </>
+      <button className="rsEditFigure" onClick={onEdit}>
+        Edit figure
+      </button>
+    </div>
   );
 }
 export function FigureEditor({ figure, rule, override, apply, close }) {

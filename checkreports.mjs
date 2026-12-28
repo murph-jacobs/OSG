@@ -139,11 +139,96 @@ try {
     .locator(".rsReader nav button")
     .filter({ hasText: "Map · AOC 1" })
     .click();
+  const stage = p.locator(".rsReader main");
+  const zoom = p.getByLabel("Page zoom");
+  const box = () => page.boundingBox();
+  const settle = () =>
+    p.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    );
+  await settle();
+  const fitted = await box();
+  console.log("Landscape", fitted);
+  assert.ok(Math.abs(fitted.width / fitted.height - 17 / 11) < 0.01);
+  assert.match(
+    await p.locator(".rsFigDetails").innerText(),
+    /24 locations on sheet/,
+  );
+  await p.screenshot({ path: "/tmp/land-d1.png" });
+  await click("Expand preview");
+  await settle();
+  assert.ok((await box()).width > fitted.width);
+  assert.equal(
+    await p.locator(".rsReader>nav:visible,.rsReader>aside:visible").count(),
+    0,
+  );
+  await p.screenshot({ path: "/tmp/expanded-d1.png" });
+  await zoom.selectOption("width");
+  await settle();
+  assert.ok(
+    Math.abs((await box()).width - (await stage.boundingBox()).width) < 60,
+  );
+  for (const n of [1, 1.5, 2, 3]) {
+    await zoom.selectOption(String(n));
+    assert.ok(Math.abs((await box()).width - 1632 * n) < 2);
+  }
+  const outer = await stage.boundingBox();
+  const x = outer.x + outer.width * 0.42,
+    y = outer.y + outer.height * 0.41;
+  const anchor = async () => {
+    const b = await box();
+    return [(x - b.x) / b.width, (y - b.y) / b.height];
+  };
+  const before = await anchor();
+  await p.mouse.move(x, y);
+  await p.mouse.wheel(0, -80);
+  await p.waitForFunction(
+    () =>
+      document
+        .querySelector(".rsPlate[data-current=true]")
+        .getBoundingClientRect().width > 5000,
+  );
+  const after = await anchor();
+  assert.ok(after.every((n, i) => Math.abs(n - before[i]) < 0.002));
+  const origin = await box();
+  await p.mouse.down();
+  await p.mouse.move(x + 90, y + 75, { steps: 5 });
+  await p.mouse.up();
+  const moved = await box();
+  assert.ok(
+    Math.abs(moved.x - origin.x - 90) < 3 &&
+      Math.abs(moved.y - origin.y - 75) < 3,
+  );
+  await zoom.selectOption("page");
+  await settle();
+  const initial = await box();
+  await p.mouse.dblclick(x, y);
+  await settle();
+  assert.ok((await box()).width > initial.width * 1.9);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await zoom.selectOption("page");
+  await settle();
+  assert.ok((await box()).width <= 390);
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await click("Restore panels");
+  await click("Previous");
+  await settle();
+  const portrait = await box();
+  assert.ok(Math.abs(portrait.width / portrait.height - 8.5 / 11) < 0.01);
+  assert.equal(await zoom.inputValue(), "page");
+  await click("Next");
+  await zoom.selectOption("2");
   await click("Edit figure");
   await p
     .getByLabel("Presentation template")
     .selectOption("Engineering standard");
   await click("Apply to report");
+  assert.equal(await zoom.inputValue(), "2");
   assert.equal(await page.locator("[data-leader]").count(), 24);
   await click("Edit figure");
   assert.equal(await p.locator(".pfProof [data-leader]").count(), 24);

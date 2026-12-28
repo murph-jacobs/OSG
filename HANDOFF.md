@@ -217,3 +217,10 @@ The three-area report defaults to 21 pages, with profiles on 14–16 and maps
 on 19–21. Confirm mixed paper sizes with pdfinfo. ReportStudio moves the
 dialog out of the modal layer during printing so Chromium respects named pages.
 Map edits are scoped to the current Report Studio session and map configuration.
+
+## R10D.1 · Document preview
+
+pfas/ReportViewport.jsx handles scale, pointer navigation and panel expansion.
+Keep screen-only sizing separate from named print pages. Run checkreports.mjs
+to exercise fit modes, zoom anchoring, pan, resizing, orientation and figure
+editing. Verify Letter and landscape sheets with pdfinfo -f 18 -l 21 /tmp/rs.pdf.

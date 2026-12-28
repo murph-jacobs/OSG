@@ -670,7 +670,7 @@ overlaps and unplaced badges before export. A schematic label indicates
 missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
 More than 13 compounds requires additional sheets.
 
-### Report Studio · R10D
+### Report Studio · R10D.1
 
 Open **Reports → Report Studio** or [start in Cape Cod PFAS](https://murph-jacobs.github.io/OSG/pfas/#report).
 From nitrate/chloride this switches datasets. Choose one or more of the three
@@ -709,3 +709,11 @@ Depth profiles show observed points, ordered west to east and spaced evenly.
 The numbers refer to the default numbered map callouts. The profile includes
 all eligible measured depths, dates and selected compounds. Map callouts
 select one sample per eligible coordinate, so the two views can differ.
+
+**Document preview** fits Letter pages and 11 × 17 landscape figures
+individually. Choose Fit width or a percentage, scroll over the page to
+zoom at the pointer, double-click to magnify or drag to pan. Expand preview
+hides the side panels. Restore panels to see sheet coverage, depth rule,
+compounds, screening criteria and imagery. Edit figure is in the details
+panel, or the toolbar when the panel is hidden. Page changes return to Fit
+page. Preview zoom never changes printed dimensions.
