@@ -15,28 +15,17 @@ Read [AGENTS.md](AGENTS.md), [project goals](PROJECT_CONTEXT.md), [architecture]
 
 ## Start in a new workspace
 
-Open murph-jacobs/OSG on main. Use Node 24.22 and npm. If data/processed already contains all six exports, skip restoration. For an empty checkout, restore the public demo data from the published branch. Run from the repository root in Bash.
+For D1 use [Developer setup](DEVELOPER_SETUP.md) for the full procedure and [Developer guide](DEVELOPER_GUIDE.md) for the component map and reuse example. The following commands assume a fresh clone with published history and Node 24.22.x.
 
 ```sh
-(
-  set -eo pipefail
-  git fetch origin gh-pages
-  mkdir -p data
-  test ! -e data/processed
-  stage=$(mktemp -d)
-  git archive FETCH_HEAD cape | tar -x -C "$stage"
-  mv "$stage/cape" data/processed
-  rmdir "$stage"
-)
-```
-
-This avoids overwriting local exports. For a full rebuild or data audit, follow [INGESTION.md](INGESTION.md) including terrain generation. Original uploads are outside main. The demo snapshot supports UI development without those uploads.
-
-```sh
+node scripts/setup-demo.mjs
+node scripts/setup-demo.mjs --check
 npm ci
 node checkidw.mjs
 npm run dev
 ```
+
+The snapshot includes both datasets. Use the documented ZIP route for main-only mirrors. Older notes below describe the release at each milestone. Current setup and page counts above take precedence.
 
 With Chromium at /usr/bin/chromium and the server on port 5173, run `node checkplume.mjs` in a second terminal. Other useful checks include checksplit.mjs, checksection.mjs and checkreport.mjs. Use `npm run build:pages` for the production build. For a release, publish dist contents with .nojekyll to gh-pages separately from source on main. Verify the live assets. Previous cloud browser checks encountered external tile certificate failures.
 
@@ -46,9 +35,9 @@ Open Analysis → Plumes, select nitrate, 2016, elevation 0–5 m NGVD29, All, t
 
 ## After Phase 7
 
-Phase 6.3 is proposed. Kriging and Mann–Kendall are still pending. Begin with an ordinary kriging comparison inside Plumes. Keep existing IDW available. Decide how to fit a variogram, reject inadequate support or unstable fits, communicate uncertainty and compare identical inputs with a shared scale. Test the solver independently before UI integration. Avoid interpreting smoother contours as greater accuracy.
+Phase 6.3 is proposed. Mann–Kendall is available. Kriging remains proposed. Begin with an ordinary kriging comparison inside Plumes. Keep existing IDW available. Decide how to fit a variogram, reject inadequate support or unstable fits, communicate uncertainty and compare identical inputs with a shared scale. Test the solver independently before UI integration. Avoid interpreting smoother contours as greater accuracy.
 
-For the later trend analysis, work at the interval level and decide how to handle censoring, changing reporting limits, ties, uneven sampling and seasonality before assigning trend labels.
+When extending trend analysis, work at the interval level and decide how to handle censoring, changing reporting limits, ties, uneven sampling and seasonality before assigning trend labels.
 
 Figure Studio uses Figure.tsx for the fixed central reporting polygon. Run node checkfigure.mjs on Vite port 3000. Set SYSTEM_CA=1 for the cloud test browser when Esri requires the system trust store. FIG_DIR overrides the default /tmp export directory.
 
@@ -215,8 +204,7 @@ the different sample and site denominators.
 
 pfas/ReportFigures.jsx uses the PFAS planner, Sheet, Proof and underground
 point groups. Run the R10C checks plus checkstudio.mjs and checkpfas-depth.mjs.
-The three-area report defaults to 21 pages, with profiles on 14–16 and maps
-on 19–21. Confirm mixed paper sizes with pdfinfo. ReportStudio moves the
+The R10E.2 three-area default has 23 pages with maps on 21–23. Confirm mixed paper sizes with pdfinfo. ReportStudio moves the
 dialog out of the modal layer during printing so Chromium respects named pages.
 Map edits are scoped to the current Report Studio session and map configuration.
 
@@ -225,7 +213,7 @@ Map edits are scoped to the current Report Studio session and map configuration.
 pfas/ReportViewport.jsx handles scale, pointer navigation and panel expansion.
 Keep screen-only sizing separate from named print pages. Run checkreports.mjs
 to exercise fit modes, zoom anchoring, pan, resizing, orientation and figure
-editing. Verify Letter and landscape sheets with pdfinfo -f 18 -l 21 /tmp/rs.pdf.
+editing. Verify Letter and landscape sheets with pdfinfo -f 20 -l 23 /tmp/rs.pdf.
 
 ## R10E · Assisted report narratives
 
@@ -234,5 +222,5 @@ facts from scoped PFAS results. No runtime model or API key. The Reader in
 pfas/ReportStudio.jsx tracks revisions by audience, selection and page. The
 review dialog in pfas/Narrative.jsx shows evidence, supports restoring the
 original draft and never changes map data. Run checkreports.mjs and inspect
-pages 3, 6–8 and 17 of the default three-area report. Include tests for
+pages 3–5, 8–10 and 19 of the default three-area report. Include tests for
 missing depth and no comparable detections when changing narrative rules.

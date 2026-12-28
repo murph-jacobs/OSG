@@ -1,22 +1,33 @@
 # SiteLens | One site. Multiple perspectives.
 
-[Cape Cod PFAS investigation](PFAS_INVESTIGATION.md) covers depth profiles, sampling bias and reproducible comparisons across three demo areas.
-For the prepared AI investigation briefing, open Cape Cod PFAS → Reports → Report Studio. Select all three demo areas with default groundwater settings and generate the full report. Pages 4–5 use prewritten analysis and require no API key. Data only suppresses these pages.
+[Explore Cape Cod](https://murph-jacobs.github.io/OSG/) · [Explore PFAS](https://murph-jacobs.github.io/OSG/pfas/) · [Install locally](DEVELOPER_SETUP.md) · [Reuse a feature](DEVELOPER_GUIDE.md)
 
+SiteLens is an experimental environmental investigation workspace. Explore groundwater in linked MapLibre and Cesium views, examine chemistry by interval, compare screening results and produce annotated figures and printable reports.
 
-For current status, setup and the next development phase, start with [HANDOFF.md](HANDOFF.md).
+## First run
 
-**An experimental environmental data command center, above and below ground.**
+From a fresh clone with Node 24.22.x and Git, run the following commands from the repository root.
 
-SiteLens is a personal research and development lab for exploring what modern open-source geospatial software, environmental data science and AI can accomplish together. The long-term vision is a beautiful, cohesive application that makes complex environmental investigations intuitive to explore, analyze and communicate.
+```sh
+node scripts/setup-demo.mjs
+npm ci
+npm run dev
+```
 
-**PFAS explorer** · [Open the map](https://murph-jacobs.github.io/OSG/pfas/) or
-choose PFAS from the Cape Cod dataset selector. Explore 921 field samples,
-50 compounds and 13 EPA screening comparisons. Groundwater opens on a conservative EPA HQ 0.1
-comparison. Select Analysis to review the criteria. Use Map → Explore 15
-depths for a linked example or select a point to open its inspector. [Sources and packaging](PFAS.md).
+The setup command restores **both datasets** from a pinned Git snapshot. For a corporate mirror containing only main, Windows instructions, a portable data ZIP and troubleshooting, see [Developer setup](DEVELOPER_SETUP.md). No database service or live AI key is needed. Python and DuckDB support the optional [source rebuild](INGESTION.md).
 
-**Status:** The Cape Cod 2D and 3D prototype supports site exploration and interval chemistry histories. See [run instructions](#run-the-cape-cod-map). The broader roadmap below describes planned experiments.
+| I want to… | Start here |
+|---|---|
+| Understand the code or extract figure placement | [Developer guide and diagrams](DEVELOPER_GUIDE.md) · [Architecture](ARCHITECTURE.md) |
+| Check the calculations | [Scientific methods](SCIENTIFIC_METHODS.md) · [PFAS screening](PFAS.md) |
+| Explore the application | [Cape Cod user guide](#run-the-cape-cod-map) · [Figure Studio](#figure-studio) · [Trends](#trend-analysis) · [Quick Plume](#quick-plume) |
+| Generate a PFAS report | Open PFAS → Reports → Report Studio. Select all three demonstration areas with default groundwater settings. The [investigation](PFAS_INVESTIGATION.md) appears on pages 4–5. |
+| Continue development | [Handoff](HANDOFF.md) · [Roadmap](ROADMAP.md) · [Design](DESIGN_PRINCIPLES.md) |
+
+Review [code permissions and attribution](DEVELOPER_GUIDE.md#reuse-and-attribution) before adoption. The repository has no declared project-wide software license.
+
+<details>
+<summary>Original project vision and early experiments (historical)</summary>
 
 ## What we want to build
 
@@ -111,12 +122,11 @@ This repository is the durable home for the project. Develop in Codex Cloud or c
 
 The goal is discovery, not a production release deadline. Build something compelling, verify it with real public data, and let each successful experiment inform the next one.
 
+</details>
+
 ## Run the Cape Cod map
 
-Build the local exports including the Cesium terrain step following [INGESTION.md](INGESTION.md). With Node
-24.22 and npm installed, run `npm ci && npm run dev` in the repository root.
-Use `npm run build` for the static site. Vite copies the six required
-exports into public/cape at startup. Restart after rebuilding the data.
+Follow [First run](#first-run) above. Vite copies the six Cape Cod exports into public/cape on startup. Restart after regenerating data.
 
 Search by USGS ID or site name, or select a marker. Each marker represents
 the highest detected primary result at a coordinate across depths within
@@ -674,7 +684,7 @@ overlaps and unplaced badges before export. A schematic label indicates
 missing imagery. Export SVG or PDF for one sheet, or a full set PDF.
 More than 13 compounds requires additional sheets.
 
-### Report Studio · R10E
+### Report Studio · R10E.2
 
 Open **Reports → Report Studio** or [start in Cape Cod PFAS](https://murph-jacobs.github.io/OSG/pfas/#report).
 From nitrate/chloride this switches datasets. Choose one or more of the three
@@ -691,7 +701,7 @@ Choose Full investigation, Executive briefing or Technical review. Reorder
 sections with the arrows and optionally include a linked contents page in the
 preview. Page numbers update automatically. Area profiles generate one page
 per selected AOC, ranking up to five compounds by locations above a screening
-level, then by above-level result count. A full three-area draft has 21 pages with default map settings.
+level, then by above-level result count. The default full three-area report has 23 pages. With the AI investigation briefing disabled it has 21.
 
 Full investigation and Technical review include Detection frequency,
 Concentrations and EPA levels, and Screening by area. Select any of these

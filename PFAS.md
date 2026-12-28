@@ -5,7 +5,7 @@ The release metadata identifies CC0. Keep the raw file outside source control.
 From the Cape Cod header select PFAS. The isolated workspace at pfas/ can
 open CapeCodPFAS_2019_2024_ver_2_0.csv locally. No upload or persistence.
 Switching datasets navigates away, so save any unsaved work first.
-For a preloaded build, run from the root after restoring the existing demo
+For the published demo follow [Developer setup](DEVELOPER_SETUP.md). For an independent rebuild from the original CSV, prepare the six nitrate/chloride exports and dependencies in a checkout without public/pfas/samples.json. Then run
 
 ```sh
 node checkpfas.mjs
