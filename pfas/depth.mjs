@@ -1,3 +1,4 @@
+import { lidar, elevation } from "../Land";
 import { fadeSurface } from "../surfaceFade";
 import { shiftPivot } from "../cameraPlane";
 import { bindGlobe } from "../liveBasemap";
@@ -37,6 +38,7 @@ export async function depthScene(host, change, select) {
   const scene = widget.scene;
   scene.globe.showGroundAtmosphere = false;
   scene.globe.baseColor = C.Color.fromCssColorString("#153649");
+  const flat = scene.terrainProvider;
   const release = bindGlobe(C, scene, true);
   scene.backgroundColor = C.Color.fromCssColorString("#112f40");
   if (scene.sun) scene.sun.show = false;
@@ -58,7 +60,11 @@ export async function depthScene(host, change, select) {
   const V = C.Cartesian3;
   const canvas = scene.canvas;
   const width = () => Math.max(100, host.clientWidth, host.clientHeight);
-  const range = () => (width() * 58500) / 2 ** state.zoom;
+  const range = () =>
+    Math.max(state.terrain ? 350 : 0, (width() * 58500) / 2 ** state.zoom);
+  function surface(xy) {
+    return -28.4 + ((elevation(...xy, true) ?? -28.4) + 28.4) * state.stretch;
+  }
   function drawPose(p) {
     pose = p;
     scene.camera.lookAt(
@@ -75,7 +81,12 @@ export async function depthScene(host, change, select) {
   function camera(smooth = false) {
     if (!state) return;
     cancelAnimationFrame(frame);
-    const to = { center: xyz(state.xy, height), span: range(), angle, pitch };
+    const to = {
+      center: xyz(state.xy, state.terrain ? surface(state.xy) : height),
+      span: range(),
+      angle,
+      pitch,
+    };
     if (
       !smooth ||
       !pose ||
@@ -101,6 +112,31 @@ export async function depthScene(host, change, select) {
   // Frame land and deepest measured samples together. The introductory view
   // targets the densest half-kilometre neighborhood in the filtered network.
   function preset(kind, smooth = true) {
+    if (state?.terrain) {
+      angle = 0;
+      pitch = kind === "Overview" ? 71 : 36;
+      const xy =
+        kind === "Overview"
+          ? [-70.56, 41.635]
+          : kind === "Focus"
+            ? state.xy
+            : [-70.512, 41.639];
+      const zoom =
+        kind === "Overview"
+          ? Math.log2(
+              (width() * 58500) /
+                ((18500 * width()) /
+                  Math.max(100, Math.min(host.clientHeight, host.clientWidth))),
+            )
+          : kind === "Focus"
+            ? 15
+            : 14;
+      framing = kind;
+      state = { ...state, xy, zoom };
+      camera(smooth);
+      change({ xy, zoom });
+      return;
+    }
     if (!state?.points.length) return;
     const wells = [...new Set(state.points.map((p) => p.group))];
     let subset = wells;
@@ -215,6 +251,23 @@ export async function depthScene(host, change, select) {
     dots.removeAll();
     stems.removeAll();
     labels.removeAll();
+    if (v.terrain) {
+      for (const group of v.groups) {
+        const h = elevation(...group.xy, true);
+        if (h === undefined) continue;
+        dots.add({
+          position: xyz(group.xy, -28.4 + (h + 28.4) * v.stretch + 2),
+          id: { group, rows: group.rows },
+          pixelSize: group.key === v.key ? 14 : 8,
+          color: color(group.key === v.key ? "#ffdd53" : "#ffffff"),
+          outlineColor: color("#07394a"),
+          outlineWidth: 2,
+          disableDepthTestDistance: Infinity,
+        });
+      }
+      scene.requestRender();
+      return;
+    }
     const deepest = new Map();
     for (const point of v.points) {
       const g = point.group;
@@ -307,7 +360,7 @@ export async function depthScene(host, change, select) {
     drag.y = e.clientY;
     if (drag.orbit) {
       angle -= dx * 0.35;
-      pitch = Math.max(3, Math.min(88, pitch + dy * 0.25));
+      pitch = Math.max(state.terrain ? 20 : 3, Math.min(88, pitch + dy * 0.25));
       framing = null;
       camera();
     } else manual({ xy: shift(-dx, dy, range()) });
@@ -348,9 +401,27 @@ export async function depthScene(host, change, select) {
     preset,
     update(v) {
       const old = state;
-      if (!old || old.surface !== v.surface || old.hasPhoto !== v.hasPhoto) {
+      const switched = old ? old.terrain !== v.terrain : v.terrain;
+      if (switched) {
+        scene.terrainProvider = v.terrain ? lidar(C) : flat;
+        scene.globe.maximumScreenSpaceError = v.terrain ? 1.6 : 2;
+        scene.verticalExaggerationRelativeHeight = -28.4;
+      }
+      if (switched || old?.stretch !== v.stretch)
+        scene.verticalExaggeration = v.terrain ? v.stretch : 1;
+      if (
+        !old ||
+        switched ||
+        v.overlay !== old.overlay ||
+        old.surface !== v.surface ||
+        old.hasPhoto !== v.hasPhoto
+      ) {
         cancelFade?.();
-        cancelFade = fadeSurface(scene, v.hasPhoto ? v.surface : 0, !old);
+        cancelFade = fadeSurface(
+          scene,
+          v.terrain ? 100 : v.hasPhoto || v.overlay ? v.surface : 0,
+          !old,
+        );
         scene.backgroundColor = color(
           !v.hasPhoto || v.surface === 0 ? "#092436" : "#112f40",
         );
@@ -361,6 +432,8 @@ export async function depthScene(host, change, select) {
         v.scale !== old.scale ||
         v.key !== old.key ||
         v.mode !== old.mode ||
+        switched ||
+        old.stretch !== v.stretch ||
         v.grid !== old.grid ||
         v.units !== old.units ||
         v.contrast !== old.contrast ||
@@ -368,6 +441,14 @@ export async function depthScene(host, change, select) {
       )
         draw(v);
       state = v;
+      if (switched) {
+        preset(v.terrain ? "Reset" : v.key ? "Focus" : "Reset", !!old);
+        return;
+      }
+      if (v.terrain && old.stretch !== v.stretch) {
+        camera();
+        return;
+      }
       if (
         !old ||
         v.shot !== old.shot ||

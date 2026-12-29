@@ -1,0 +1,137 @@
+.landTools {
+  color: #11374a;
+  font-size: 13px;
+  margin: 10px 0 15px;
+}
+.landTools details {
+  border-bottom: 1px solid #dce8eb;
+  padding: 5px 0;
+}
+.landTools summary {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 7px 0;
+}
+.landTools summary:after {
+  content: "⌄";
+  font-size: 15px;
+}
+.landTools details[open] summary:after {
+  transform: rotate(180deg);
+}
+.landTools summary small {
+  margin-left: auto;
+  font-size: 11px;
+  color: #00776c;
+}
+.landTools summary::-webkit-details-marker {
+  display: none;
+}
+.landTools p {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 7px 0;
+  color: #446378;
+}
+.landTools label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 9px 0;
+}
+.landTools label i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.landTools input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: teal;
+}
+.landTools input[type="range"] {
+  width: 100%;
+  accent-color: teal;
+  height: 14px;
+}
+.landTools .landLaunch,
+.landTools .landClear {
+  margin: 5px 0;
+  background: teal;
+  color: white;
+  justify-content: center;
+  width: 100%;
+  padding: 9px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.landTools .landClear {
+  background: #eaf3f4;
+  color: #16625e;
+}
+.landTabs,
+.landRamp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0;
+  background: #edf4f5;
+  border-radius: 8px;
+  padding: 3px;
+}
+.landTabs button {
+  flex: 1;
+  font-size: 12px;
+  padding: 7px 4px;
+  justify-content: center;
+  border-radius: 6px;
+}
+.landTabs [aria-pressed="true"] {
+  background: #087974;
+  color: white;
+}
+.landRamp {
+  background: none;
+  font-size: 11px;
+}
+.landRamp i {
+  flex: 1;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(
+    to right,
+    #266e78,
+    #5f9d7b,
+    #adc180,
+    #debd7d,
+    #f1e5c4
+  );
+}
+.landTip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  white-space: pre-line;
+  font: 600 12px/1.45 system-ui;
+  background: #082634ee;
+  color: #f4fffe;
+  max-width: 230px;
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.pfPane .surfaceBack {
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  padding: 8px;
+  background: #083245ed;
+  border-radius: 7px;
+  color: white;
+  font-weight: 650;
+  font-size: 12px;
+}

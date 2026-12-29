@@ -1,3 +1,4 @@
+import { LandPanel } from "./Land";
 import { BasemapGallery } from "./BasemapGallery";
 import {
   useBasemap,
@@ -436,6 +437,9 @@ function App() {
     [levels, showWater] = useState(false),
     [view, setView] = useState("Oblique"),
     [focus, move] = useState(0);
+  const previousLand = useRef<{ markers: boolean; opacity: number } | null>(
+    null,
+  );
   const lastSurface = useRef(53);
   function camera(v: string) {
     point(undefined);
@@ -1737,6 +1741,28 @@ function App() {
               Monitoring locations {visible ? <Eye /> : <EyeOff />}
             </button>
             <hr />
+            <LandPanel
+              three={three}
+              leaveTerrain={() => {
+                const old = previousLand.current;
+                if (old) {
+                  if (opacity === 100) fade(old.opacity || 53);
+                  setMarkers(old.markers);
+                  previousLand.current = null;
+                }
+              }}
+              openTerrain={() => {
+                previousLand.current ??= { markers, opacity };
+                if (!three) {
+                  edit(false);
+                  loaded(false);
+                  mode("3D");
+                }
+                camera("Oblique");
+                setMarkers(true);
+                fade(100);
+              }}
+            />
             <BasemapGallery
               focus={() => {
                 const [w, s, e, n] = localBox;

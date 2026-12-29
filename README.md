@@ -398,6 +398,10 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+### Terrain and environmental layers · DT1 and DT2
+
+Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Switch between elevation colors, hillshade and aerial imagery. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Environmental layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Depth view** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
+
 ### Subsurface display · R10F.4
 
 In PFAS **3D** or **Split**, click **3D · 3× depth** in the upper left of the 3D pane. Adjust the land surface independently of 2D imagery, change vertical scale, or switch the ruler and 3D sample label between feet and meters. Source records in the inspector retain their original units. The ruler follows the selected well and hides crowded labels when viewed from above. Turn off **Highlight selected well** to show neighbors at full contrast.

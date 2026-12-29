@@ -1,3 +1,4 @@
+import { useLand, lidar, elevation } from "./Land";
 import { fadeSurface } from "./surfaceFade";
 import { shiftPivot } from "./cameraPlane";
 import { bindGlobe } from "./liveBasemap";
@@ -212,6 +213,8 @@ export function Globe(p: Props) {
   const [isolate, limit] = useState(false);
   const previousIsolation = useRef(isolate);
   if (!p.aim?.spotlight) previousIsolation.current = isolate;
+  const land = useLand();
+  const relief = land.ready && land.terrain && !p.story;
   const depthGrid = p.gridMode.startsWith("depth");
   const gridUnit = p.gridMode.endsWith("ft") ? "ft" : "m";
   const target = p.screens.find((s) => s.interval_id === p.selected);
@@ -408,6 +411,21 @@ export function Globe(p: Props) {
     const { C, widget } = state;
     return bindGlobe(C, widget.scene, false);
   }, [state]);
+  useEffect(() => {
+    if (!state || !relief) return;
+    const scene = state.widget.scene,
+      original = scene.terrainProvider;
+    scene.terrainProvider = lidar(state.C);
+    scene.globe.maximumScreenSpaceError = 1.6;
+    scene.requestRender();
+    return () => {
+      if (!state.widget.isDestroyed()) {
+        scene.terrainProvider = original;
+        scene.globe.maximumScreenSpaceError = 4;
+        scene.requestRender();
+      }
+    };
+  }, [state, relief]);
   useEffect(() => {
     if (!state) return;
     const { scene } = state.widget;
@@ -697,13 +715,27 @@ export function Globe(p: Props) {
             outlineColor: C.Color.WHITE,
             id: s,
           });
-        if (p.opacity > 0 && p.markers)
+        if (p.opacity > 0 && p.markers) {
+          const alt = relief
+            ? elevation(s.longitude, s.latitude, true)
+            : undefined;
           points.add({
-            position: land,
-            color: C.Color.WHITE,
-            pixelSize: id === p.site ? 9 : 4,
+            position:
+              alt === undefined
+                ? land
+                : C.Cartesian3.fromDegrees(
+                    s.longitude,
+                    s.latitude,
+                    pivot + (alt - pivot) * p.scale + 1,
+                  ),
+            color: relief && id === p.site ? C.Color.GOLD : C.Color.WHITE,
+            outlineWidth: relief ? 1.5 : 0,
+            outlineColor: C.Color.fromCssColorString("#08394a"),
+            disableDepthTestDistance: relief ? Infinity : 0,
+            pixelSize: id === p.site ? 12 : relief ? 7 : 4,
             id: s,
           });
+        }
       }
     }
     for (const { a, b, top, bottom, highlight } of guides.values()) {
@@ -880,6 +912,7 @@ export function Globe(p: Props) {
     p.missing,
     p.censored,
     p.markers,
+    relief,
     showGrid,
     depthGrid,
     gridUnit,

@@ -1,3 +1,4 @@
+import { planarLand, globeLand } from "./Land";
 import type { Source } from "./sheetImagery";
 import type { Map as GLMap } from "maplibre-gl";
 import type * as Engine from "cesium";
@@ -197,7 +198,13 @@ export function bindPlanar(m: GLMap, pfas: boolean) {
           source: "base",
           paint: { "raster-opacity": opacity / 100 },
         },
-        pfas ? undefined : m.getLayer("idw") ? "idw" : "dots",
+        m.getLayer("land")
+          ? "land"
+          : pfas
+            ? undefined
+            : m.getLayer("idw")
+              ? "idw"
+              : "dots",
       );
     } else if (m.getLayer("base"))
       m.setPaintProperty("base", "raster-opacity", opacity / 100);
@@ -215,9 +222,11 @@ export function bindPlanar(m: GLMap, pfas: boolean) {
   };
   m.on("error", error);
   apply();
+  const releaseLand = planarLand(m);
   const unsubscribe = subscribe(apply);
   return () => {
     rev = -1;
+    releaseLand();
     unsubscribe();
     m.off("error", error);
   };
@@ -229,6 +238,7 @@ export function bindGlobe(
   pfas: boolean,
 ) {
   const layers = scene.imageryLayers;
+  const land = globeLand(C, scene);
   let rev = -1,
     layer: Engine.ImageryLayer | undefined,
     release: (() => void) | undefined;
@@ -283,6 +293,7 @@ export function bindGlobe(
         layer = layers.addImageryProvider(provider);
       }
     }
+    land.apply();
     if (layer) layer.alpha = opacity / 100;
 
     scene.requestRender();
@@ -291,6 +302,7 @@ export function bindGlobe(
   const off = subscribe(apply);
   return () => {
     rev = -1;
+    land.release();
     off();
     release?.();
   };
