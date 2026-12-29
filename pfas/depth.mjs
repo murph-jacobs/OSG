@@ -477,6 +477,7 @@ export async function depthScene(host, change, select) {
         scene.verticalExaggerationRelativeHeight = -28.4;
       }
       const twinChanged = old?.twin !== v.twin || terrainChanged;
+      scene.globe.depthTestAgainstTerrain = !!v.twin;
       if (twinChanged)
         scene.globe.maximumScreenSpaceError = v.twin ? 4 : v.relief ? 1.6 : 2;
       if (twinChanged || old?.key !== v.key || old?.points !== v.points)
