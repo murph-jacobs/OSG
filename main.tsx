@@ -1,3 +1,4 @@
+import { Cutaway, useCut, drawFootprint } from "./Cutaway";
 import { combined } from "./twin";
 import { HeightCard } from "./HeightCard";
 import { intervalHeight } from "./vertical";
@@ -477,6 +478,7 @@ function App() {
       return;
     }
     if (combined(name)) {
+      if (name === "Cutaway" && !cut.active) beginCut();
       if (view === "Surface") leaveSurface();
       setLand({ terrain: true });
       setGridMode("navd88-" + gridMode.split("-")[1]);
@@ -799,6 +801,38 @@ function App() {
     ? trendResults?.find((t) => t.id === depth)
     : undefined;
   const selectedScreen = screens.find((s) => s.interval_id === depth);
+  const cut = useCut(three && view === "Cutaway", site?.xy);
+  function beginCut() {
+    const xy =
+      (three ? cut.read.current?.() : undefined) ??
+      map.current?.getCenter().toArray() ??
+      site?.xy;
+    cut.begin(xy);
+  }
+  useEffect(() => {
+    const m = map.current;
+    if (!split || !ready || !m || !cut.active) return;
+    return drawFootprint(m, cut);
+  }, [split, ready, cut.active, cut.opening, cut.placing]);
+  useEffect(() => {
+    if (!split || !ready || !cut.active) return;
+    const m = map.current;
+    if (!m) return;
+    const size = Math.max(
+      cut.opening.width,
+      cut.opening.shape === "Rectangle" ? cut.opening.height : 0,
+    );
+    const box = m.getContainer();
+    m.jumpTo(
+      {
+        center: cut.opening.xy,
+        zoom: Math.log2(
+          (58500 * Math.min(box.clientWidth, box.clientHeight)) / (size * 1.8),
+        ),
+      },
+      { fromViewer: true },
+    );
+  }, [split, ready, cut.active, cut.opening]);
   function choose(s?: Site, fly = false) {
     select(s?.id || "");
     const best = s
@@ -808,13 +842,13 @@ function App() {
       : undefined;
     setIntervalId(best?.interval_id || "");
     setSearch("");
-    if (three && fly)
+    if (three && fly && !cut.active)
       camera(
         (view === "Underground" || combined(view)) && s?.intervals.length
           ? view
           : "Oblique",
       );
-    if (s && fly)
+    if (s && fly && !cut.active)
       map.current?.flyTo(
         {
           center: s.xy,
@@ -833,14 +867,15 @@ function App() {
   pickMap.current = (s) => {
     if (editing || modeling || draw) return;
     choose(s);
-    if (split && linked) point({ xy: s.xy, spotlight: !!s.intervals.length });
+    if (split && linked && !cut.active)
+      point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
   function fromGlobe(id: string, d: string) {
     if (trendActive) inspect(true);
     select(id);
     setIntervalId(d);
     const s = sites.get(id);
-    if (split && linked && s)
+    if (split && linked && s && !cut.active)
       map.current?.easeTo(
         { center: s.xy, duration: 300 },
         { fromViewer: true },
@@ -1545,12 +1580,17 @@ function App() {
                   if (v === "3D" || !planar) loaded(false);
                   if (v === "Split") {
                     toggle(false);
-                    if (linked && site)
+                    if (linked && site && view !== "Cutaway")
                       map.current?.jumpTo(
                         { center: site.xy },
                         { fromViewer: true },
                       );
-                    if (linked && site && view !== "Underground")
+                    if (
+                      linked &&
+                      site &&
+                      view !== "Underground" &&
+                      view !== "Cutaway"
+                    )
                       point({ xy: site.xy });
                   } else {
                     point(undefined);
@@ -1673,7 +1713,12 @@ function App() {
                 onClick={() => {
                   link(!linked);
                   point(undefined);
-                  if (!linked && site && view !== "Underground")
+                  if (
+                    !linked &&
+                    site &&
+                    view !== "Underground" &&
+                    view !== "Cutaway"
+                  )
                     point({ xy: site.xy });
                 }}
               >
@@ -1843,7 +1888,9 @@ function App() {
                     );
                 }}
               />
+              {cut.active && <Cutaway cut={cut} />}
               <Globe
+                cut={cut}
                 labelMode={labelMode}
                 bookmark={globe}
                 surfaceSites={shownSurface}
@@ -1923,6 +1970,7 @@ function App() {
               setQuiet(true);
             }}
             applyScene={(s) => {
+              if (s.perspective === "Cutaway") beginCut();
               if (s.layout !== layout) {
                 if (s.layout === "3D" || !planar) loaded(false);
                 mode(s.layout);

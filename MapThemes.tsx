@@ -380,7 +380,7 @@ export function Themes(p: ThemeProps) {
     (p.disabled ||
       (!p.underground &&
         (t.scene.perspective === "Underground" ||
-          combined(t.scene.perspective))));
+          t.scene.perspective === "X-ray")));
   function apply(t: Theme, presentation = false) {
     if (blocked(t)) {
       say("This theme needs groundwater with measured depths.");

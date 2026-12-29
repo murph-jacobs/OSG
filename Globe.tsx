@@ -1,3 +1,6 @@
+import type { Cut } from "./Cutaway";
+import { contains, dimensions } from "./cutGeometry";
+import { groundAt } from "./twin";
 import { annotate, type Note } from "./wellLabels";
 import { combined, windowAt } from "./twin";
 import { calibration, pivot } from "./vertical";
@@ -32,6 +35,7 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  cut?: Cut;
   labelMode: string;
   story?: { chapter: number; playing: boolean; loaded: (v: boolean) => void };
   trends?: IntervalSymbols;
@@ -223,14 +227,23 @@ export function Globe(p: Props) {
   const depthGrid = p.gridMode.startsWith("depth");
   const gridUnit = p.gridMode.endsWith("ft") ? "ft" : "m";
   const target = p.screens.find((s) => s.interval_id === p.selected);
+  const opening = p.view === "Cutaway" ? p.cut?.opening : undefined;
   const twin = combined(p.view) && !p.story;
   const navd =
     p.gridMode.startsWith("navd88") && target
       ? calibration(target.longitude, target.latitude)?.shift
       : undefined;
   const focused = !!(p.aim?.spotlight && target && p.visible);
+  const unobstructed =
+    !opening ||
+    p.opacity < 100 ||
+    !target ||
+    contains(opening, [target.longitude, target.latitude]);
   const showGrid =
-    p.grid && !!target && (focused || twin || p.view === "Underground");
+    p.grid &&
+    unobstructed &&
+    !!target &&
+    (focused || twin || p.view === "Underground");
   const result = target && p.results.get(target.interval_id);
   const exit = () => {
     limit(previousIsolation.current);
@@ -268,14 +281,24 @@ export function Globe(p: Props) {
   }>();
   useEffect(() => {
     if (!state) return;
-    windowAt(
-      state.C,
-      state.widget.scene,
-      relief && p.view === "Cutaway" && target
-        ? [target.longitude, target.latitude]
-        : undefined,
-    );
-  }, [state, relief, p.view, target]);
+    windowAt(state.C, state.widget.scene, relief ? opening : undefined);
+  }, [state, relief, opening]);
+  const pivotXY = useRef<[number, number] | undefined>(undefined);
+  useEffect(() => {
+    const ref = p.cut?.read;
+    if (!state || !ref) return;
+    const scene = state.widget.scene;
+    ref.current = (x, y) =>
+      groundAt(
+        state.C,
+        scene,
+        x ?? scene.canvas.clientWidth / 2,
+        y ?? scene.canvas.clientHeight / 2,
+      ) ?? (x === undefined ? pivotXY.current : undefined);
+    return () => {
+      ref.current = null;
+    };
+  }, [state, p.cut?.read]);
   const [error, fail] = useState(false);
   const pick = useRef(p.onPick);
   pick.current = p.onPick;
@@ -730,7 +753,11 @@ export function Globe(p: Props) {
             : C.HorizontalOrigin.LEFT,
           id: s,
         });
-      if (!focused && (selected || p.labelMode === "Nearby wells")) {
+      if (
+        !focused &&
+        (!selected || unobstructed) &&
+        (selected || p.labelMode === "Nearby wells")
+      ) {
         const unit = gridUnit === "ft" ? 0.3048 : 1;
         const shift = navd ?? 0;
         const alt = (n: number) => ((n + shift) / unit).toFixed(2);
@@ -1004,6 +1031,7 @@ export function Globe(p: Props) {
     p.markers,
     relief,
     showGrid,
+    unobstructed,
     depthGrid,
     navd,
     gridUnit,
@@ -1037,27 +1065,53 @@ export function Globe(p: Props) {
         ? C.Cartesian3.fromDegrees(s.longitude, s.latitude, z)
         : C.Cartesian3.fromDegrees(...surface!.xy, 0);
     const underground = p.view === "Underground" && !!s;
-    const range = overview
-      ? 14500
-      : underground
-        ? Math.max(65, p.scale * 14)
-        : twin
-          ? Math.max(p.view === "Cutaway" ? 700 : 1200, 155 * p.scale)
-          : Math.max(2200, 180 * p.scale);
+    if (opening) {
+      const elevationM = elevation(...opening.xy, true) ?? pivot;
+      center = C.Cartesian3.fromDegrees(
+        ...opening.xy,
+        pivot + (elevationM - pivot) * p.scale,
+      );
+    }
+    const range = opening
+      ? Math.max(
+          230,
+          Math.max(...dimensions(opening)) *
+            2.1 *
+            Math.max(
+              1,
+              widget.canvas.clientWidth /
+                Math.max(1, widget.canvas.clientHeight),
+            ),
+          p.scale * 85,
+        )
+      : overview
+        ? 14500
+        : underground
+          ? Math.max(65, p.scale * 14)
+          : twin
+            ? Math.max(p.view === "Cutaway" ? 700 : 1200, 155 * p.scale)
+            : Math.max(2200, 180 * p.scale);
     const { camera, scene } = widget;
     const controller = scene.screenSpaceCameraController;
     const canvas = scene.canvas;
-    const defaultPitch = overview
-      ? -1.2
-      : underground
-        ? -0.07
-        : twin
-          ? -0.82
-          : -0.6;
+    const defaultPitch = opening
+      ? -0.94
+      : overview
+        ? -1.2
+        : underground
+          ? -0.07
+          : twin
+            ? -0.82
+            : -0.6;
     let heading = 0.45,
       pitch = defaultPitch,
       distance = range;
     function draw() {
+      const c = C.Cartographic.fromCartesian(center);
+      pivotXY.current = [
+        C.Math.toDegrees(c.longitude),
+        C.Math.toDegrees(c.latitude),
+      ];
       camera.cancelFlight();
       camera.lookAt(center, new C.HeadingPitchRange(heading, pitch, distance));
       camera.lookAtTransform(C.Matrix4.IDENTITY);
@@ -1315,7 +1369,9 @@ export function Globe(p: Props) {
     p.focus,
     p.view,
     p.view === "Underground" || twin ? p.scale : null,
-    twin ? p.selected : null,
+    twin && !opening ? p.selected : null,
+    opening,
+    opening ? relief : null,
   ]);
   useEffect(() => {
     if (!p.story && p.view === "Underground" && target && !p.aim?.spotlight)

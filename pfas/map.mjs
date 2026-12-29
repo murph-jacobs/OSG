@@ -1,3 +1,4 @@
+import {drawFootprint} from "../Cutaway";
 import {bindPlanar} from "../liveBasemap";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { setWorkerUrl } from "maplibre-gl";
@@ -14,6 +15,7 @@ export function planar(host,change,select,initial){
  const map=new GLMap({container:host,style:{version:8,sources:{},layers:[{id:"ground",type:"background",paint:{"background-color":"#dae7ed"}}]},center:initial.xy,zoom:initial.zoom,dragRotate:false,pitchWithRotate:false,touchPitch:false});
  map.touchZoomRotate.disableRotation();
  map.addControl(new NavigationControl({showCompass:false})).addControl(new ScaleControl({unit:"imperial"}));
+ let clearCut,previousCut;
  let marks=[],last,release;
  map.on("load",()=>{release=bindPlanar(map,true)});
  function sync(e){
@@ -28,6 +30,10 @@ export function planar(host,change,select,initial){
  return {
   update(v){
 
+   if(previousCut?.active!==v.cut.active||previousCut?.opening!==v.cut.opening||previousCut?.placing!==v.cut.placing){
+    clearCut?.();previousCut=v.cut;
+    clearCut=v.cut.active?drawFootprint(map,v.cut):undefined;
+   }
    const c=map.getCenter();
    if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
@@ -54,6 +60,6 @@ export function planar(host,change,select,initial){
     return new Marker({element:button}).setLngLat(g.xy).addTo(map);
    });
   },
-  destroy(){release?.();resize.disconnect();map.remove()}
+  destroy(){clearCut?.();release?.();resize.disconnect();map.remove()}
  };
 }

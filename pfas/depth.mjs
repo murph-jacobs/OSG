@@ -1,3 +1,5 @@
+import { groundAt } from "../twin";
+import { contains, dimensions } from "../cutGeometry";
 import { annotate } from "../wellLabels";
 import { sampleHeight } from "../vertical";
 import { windowAt } from "../twin";
@@ -149,6 +151,27 @@ export async function depthScene(host, change, select) {
       change({ xy, zoom });
       return;
     }
+    if (state?.twin === "Cutaway") {
+      const o = state.cut.opening,
+        xy = o.xy;
+      const span = Math.max(
+        230,
+        (Math.max(...dimensions(o)) * 2.1 * width()) /
+          Math.max(100, Math.min(host.clientWidth, host.clientHeight)),
+        85 * state.scale,
+      );
+      const zoom = Math.max(
+        7,
+        Math.min(20, Math.log2((width() * 58500) / span)),
+      );
+      pitch = 54;
+      height = displayHeight(elevation(...xy, true) ?? -28.4, state.scale);
+      framing = "Cutaway";
+      state = { ...state, xy, zoom };
+      camera(smooth);
+      change({ xy, zoom });
+      return;
+    }
     if (!state?.points.length) return;
     const wells = [...new Set(state.points.map((p) => p.group))];
     let subset = wells;
@@ -169,7 +192,7 @@ export async function depthScene(host, change, select) {
       const center = xyz(cutCenter(state).xy, 0);
       subset = wells.filter((g) => V.distance(center, xyz(g.xy, 0)) < 410);
     }
-    if (state.twin === "Cutaway") subset = [cutCenter(state)];
+
     const included = new Set(subset);
     const points = state.points.filter((p) => included.has(p.group));
     const upper = state.aligned
@@ -284,7 +307,14 @@ export async function depthScene(host, change, select) {
   function draw(v) {
     ticks.replaceChildren();
     ruler = null;
-    const dim = v.contrast && v.points.some((p) => p.group.key === v.key);
+    const well = v.groups.find((g) => g.key === v.key);
+    const unobstructed =
+      v.twin !== "Cutaway" ||
+      v.surface < 100 ||
+      !well ||
+      contains(v.cut.opening, well.xy);
+    const dim =
+      unobstructed && v.contrast && v.points.some((p) => p.group.key === v.key);
     const unit = v.units === "ft" ? 0.3048 : 1;
     dots.removeAll();
     stems.removeAll();
@@ -346,7 +376,8 @@ export async function depthScene(host, change, select) {
         stem.selected = point.rows.includes(v.sample);
       }
       deepest.set(g, stem);
-      const picked = g.key === v.key && point.rows.includes(v.sample);
+      const picked =
+        unobstructed && g.key === v.key && point.rows.includes(v.sample);
       const position = xyz(g.xy, h);
       dots.add({
         position,
@@ -419,7 +450,7 @@ export async function depthScene(host, change, select) {
         g.key === v.key ? "#8ff5ed" : "#507486",
         g.key === v.key ? 3 : 1,
       );
-      if (g.key === v.key && v.grid && h < origin)
+      if (unobstructed && g.key === v.key && v.grid && h < origin)
         ruler = {
           xy: g.xy,
           origin,
@@ -517,6 +548,8 @@ export async function depthScene(host, change, select) {
     },
     update(v) {
       const old = state;
+      v.cut.read.current = (x, y) =>
+        x === undefined ? state?.xy : groundAt(C, scene, x, y);
       const switched = old ? old.terrain !== v.terrain : v.terrain;
       const terrainChanged = !!old?.relief !== v.relief;
       if (terrainChanged) {
@@ -527,11 +560,11 @@ export async function depthScene(host, change, select) {
       scene.globe.depthTestAgainstTerrain = !!v.twin;
       if (twinChanged)
         scene.globe.maximumScreenSpaceError = v.twin ? 4 : v.relief ? 1.6 : 2;
-      if (twinChanged || old?.key !== v.key || old?.points !== v.points)
+      if (twinChanged || old?.cut.opening !== v.cut.opening)
         windowAt(
           C,
           scene,
-          v.relief && v.twin === "Cutaway" ? cutCenter(v)?.xy : undefined,
+          v.relief && v.twin === "Cutaway" ? v.cut.opening : undefined,
         );
       scene.verticalExaggeration = v.terrain
         ? v.stretch
@@ -573,6 +606,8 @@ export async function depthScene(host, change, select) {
       if (
         !old ||
         v.labelMode !== old.labelMode ||
+        (v.twin === "Cutaway" &&
+          (v.cut.opening !== old.cut.opening || v.surface !== old.surface)) ||
         v.visible !== old.visible ||
         v.points !== old.points ||
         v.scale !== old.scale ||
@@ -588,6 +623,20 @@ export async function depthScene(host, change, select) {
       )
         draw(v);
       state = v;
+      if (v.twin === "Cutaway") {
+        if (
+          twinChanged ||
+          old?.cut.opening !== v.cut.opening ||
+          v.scale !== old?.scale ||
+          v.shot !== old?.shot
+        )
+          preset("Cutaway", false);
+        else if (v.xy !== old?.xy || v.zoom !== old?.zoom) {
+          framing = null;
+          camera();
+        }
+        return;
+      }
       if (switched || (twinChanged && v.twin)) {
         preset(
           v.terrain
@@ -605,7 +654,6 @@ export async function depthScene(host, change, select) {
       }
       if (
         !old ||
-        (v.twin === "Cutaway" && old.key !== v.key) ||
         v.shot !== old.shot ||
         v.points !== old.points ||
         v.scale !== old.scale

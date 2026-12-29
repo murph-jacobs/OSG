@@ -428,7 +428,7 @@ Choose the bookmark icon beside **Map themes** to save, apply or delete a named 
 
 ### Terrain and environmental layers · DT1 and DT2
 
-**Explore above and below ground together.** In 3D or Split choose **X-ray** to see samples through LiDAR terrain, or **Cutaway** to open a 300 m square around a well. [Try the DT4 walkthrough](TERRAIN.md).
+**Explore above and below ground together.** In 3D or Split choose **X-ray** to see samples through LiDAR terrain, or **Cutaway** to open a movable window at the current view center. Use **Place cutaway** on the terrain or Split map, then adjust its shape and size. [Try the DT4 walkthrough](TERRAIN.md).
 
 [DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.
 

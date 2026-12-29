@@ -126,7 +126,15 @@ export function annotate(
           n.position,
           new C.Cartesian3(),
         );
-        if (Math.max(Math.abs(local.x), Math.abs(local.y)) > 150) continue;
+        let outside = false;
+        for (let i = 0; i < clip.length; i++) {
+          const plane = clip.get(i);
+          if (C.Cartesian3.dot(plane.normal, local) + plane.distance > 0) {
+            outside = true;
+            break;
+          }
+        }
+        if (outside) continue;
       }
       const el = tags[count];
       if (el.textContent !== n.name) el.textContent = n.name;

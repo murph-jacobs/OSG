@@ -1,0 +1,140 @@
+.cutOutline,
+.cutPick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
+.cutOutline {
+  pointer-events: none;
+  stroke: #42f8e4;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 5;
+  fill: #08dcc41c;
+  filter: drop-shadow(0 1px 2px #003133);
+}
+.cutPick {
+  cursor: crosshair;
+  touch-action: none;
+}
+.cutTools {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: 96%;
+  width: max-content;
+  font: 12px system-ui;
+  color: #103745;
+}
+.cutRow,
+.cutTools section,
+.cutTools [role="status"] {
+  background: #fff;
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 3px 15px #03263740;
+}
+.cutRow,
+.cutSizes {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.cutTools button,
+.cutTools input,
+.cutTools select {
+  font: inherit;
+  border: 1px solid #cee2e4;
+  background: white;
+  border-radius: 6px;
+  color: inherit;
+  padding: 6px;
+}
+.cutTools button {
+  font-weight: 600;
+  cursor: pointer;
+}
+.cutTools button:disabled {
+  opacity: 0.5;
+}
+.cutTools button:hover,
+.cutTools button[aria-pressed="true"],
+.cutRow button:first-child {
+  background: teal;
+  color: white;
+}
+.cutTools section {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 6px;
+  position: static;
+  width: 292px;
+  max-width: 100%;
+  max-height: min(375px, calc(100dvh - 320px));
+  overflow: auto;
+}
+.cutTools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cutTools select,
+.cutTools input[type="number"] {
+  margin-left: auto;
+  width: 109px;
+}
+.cutTools [role="status"] {
+  padding: 8px;
+  margin-bottom: 6px;
+}
+.cutTools small {
+  color: #426472;
+  font-size: 11px;
+}
+
+.cutTools label {
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  flex-wrap: nowrap;
+  font-size: 12px;
+}
+.cutTools input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: teal;
+}
+.cutTools button {
+  white-space: nowrap;
+}
+.cutTools .cutSizes button {
+  flex: 1;
+  padding: 6px 3px;
+}
+.maplibregl-map .cutPick {
+  z-index: 32;
+}
+.cutOutline {
+  display: block;
+}
+@container (max-width:340px) {
+  .cutRow,
+  .cutSizes {
+    flex-wrap: wrap;
+  }
+  .cutTools section {
+    max-width: 92cqw;
+  }
+}
+@container (min-width:800px) {
+  .cutTools {
+    left: 14px;
+    transform: none;
+  }
+}

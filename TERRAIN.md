@@ -1,5 +1,16 @@
 # Cape Cod terrain and environmental layers
 
+## DT4.2 · Place a cutaway
+
+1. Pan to an area of interest in either groundwater workspace. Choose **Cutaway** in the camera menu or **Map → 3D scene**. The opening starts at the current view center. In Split, the dashed teal outline marks its footprint.
+2. Select **Place cutaway**, then click the terrain or the 2D map. Press Esc to cancel. For a location you have already panned to, open the size button and choose **Center on view**.
+3. Click the shape and size button beside **Place cutaway**. Choose Square, Circle or Rectangle. Presets set width or diameter to 100, 300, 500 or 1,000 m. Rectangle presets use half that width for height. Enter custom whole metres from 25 to 3,000 and press Enter. Rectangles align to geographic north.
+4. **Lock cutaway location** starts checked. Navigation and well selection leave the footprint fixed. Choose **Center on selected well** for a one-time move. Uncheck the lock to follow well selections. You can always place a new opening explicitly.
+
+An opening can be empty when there are no visible samples. If the initial center is beyond LiDAR coverage, it moves to the coverage edge with a warning. Placement clicks outside coverage are rejected. A footprint near the edge can extend beyond the DEM. The bundled aerial photo has a smaller extent.
+
+The circle uses 32 clipping planes. Split projects their intersections to geographic coordinates using a local WGS84 approximation. The opening shows terrain geometry for exploration. It does not define a reporting boundary or change analytical filters. Dimensions and lock state last within the current workspace session. Re-entering Cutaway uses the current view center.
+
 ## DT4.1 · Identify wells in 3D
 
 Open **3D display → Well labels**. **Selected only** follows the chosen interval. **On hover** shows a temporary identifier. **Nearby wells** adds up to eight nonoverlapping labels, prioritizing locations near the center of the screen. **Off** hides the well annotations. The ruler has its own checkbox.
@@ -20,12 +31,12 @@ DT1 and DT2 are optional display layers in the existing **Map** panel. Use **Ter
 Open either groundwater workspace in **3D** or **Split**. In the camera menu above the globe, or under **Map → 3D scene**, choose a perspective.
 
 - **X-ray** starts at 35% terrain opacity. Orbit to compare the wells with the landscape. Click a sample for its source and elevation.
-- **Cutaway** opens a 300 m by 300 m window through the terrain around the well. The surrounding terrain starts opaque. Pick a different well in Split to move the window. In PFAS with no eligible selection, the window uses the nearest eligible location to the Johns Pond demo center.
+- **Cutaway** opens a movable window through opaque terrain. The initial size is 300 m square.
 - Open **3D display** to fade the ground or change vertical scale. Use 1× for natural proportions. **Surface** closes the window and returns to terrain exploration. **Underground** hides the surface.
 
 For a short PFAS demo, choose **Map → Explore 15 depths** at MA-MIW 211, switch to **X-ray**, then **Cutaway**. Try **Map → Terrain → Elevation** or **Hillshade** if aerial imagery is unavailable. The bundled local photo covers only a small area around Johns Pond.
 
-Both views use [DT3 elevation positioning](VERTICAL.md). A common exaggeration about −28.4 m ellipsoid height keeps the LiDAR terrain and well geometry in the same frame. The ruler may show different units or a local depth. Terrain detail varies with camera distance. DEM and well land altitudes can disagree. The square is a visual opening, with no inferred soil, excavation, lithology or contamination boundary. Clipping affects the terrain only. Filters, measurements, screening, reports and figures are unchanged.
+Both views use [DT3 elevation positioning](VERTICAL.md). A common exaggeration about −28.4 m ellipsoid height keeps the LiDAR terrain and well geometry in the same frame. The ruler may show different units or a local depth. Terrain detail varies with camera distance. DEM and well land altitudes can disagree. The cutaway is a visual opening, with no inferred soil, excavation, lithology or contamination boundary. Clipping affects the terrain only. Filters, measurements, screening, reports and figures are unchanged.
 
 ## Data and limitations
 

@@ -79,7 +79,8 @@ export function CameraTools(view: Props) {
               key={name}
               value={name}
               disabled={
-                (name === "Underground" || combined(name)) && !view.underground
+                (name === "Underground" || name === "X-ray") &&
+                !view.underground
               }
             >
               {name === view.perspective && view.loading ? "Loading…" : name}
@@ -140,7 +141,7 @@ export function CameraTools(view: Props) {
             {combined(view.perspective) && (
               <small>
                 {view.perspective === "Cutaway"
-                  ? "300 m square terrain opening at the well"
+                  ? "Adjust the opening with Cutaway settings"
                   : "LiDAR + samples · NAVD88"}{" "}
                 · shared vertical scale
               </small>

@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+DT4.2 moves cutaway placement out of sample selection. Cutaway.tsx owns the settings and Split overlay. cutGeometry.ts defines the shared local geometry for the Cesium clipping planes and MapLibre footprint. Run node checkcut-geometry.mjs and OSG_URL=http://localhost:4521/OSG/ node checkcut.mjs against the Pages preview. Preserve independent placement when changing camera presets.
+
 DT4.1 adds wellLabels.ts for 3D annotations. Run checklabels.mjs and checkvertical-ui.mjs with OSG_URL pointing at the Pages preview ending in /OSG/. Keep PFAS sample-specific screening separate from multi-visit point classification.
 
 [DT4](TERRAIN.md) adds X-ray and Cutaway to both groundwater workspaces. twin.ts owns the perspective list and terrain clipping. Run OSG_URL=http://localhost:4521/OSG/ node checktwin.mjs with the production preview to check both scenes, scaling and clipping cleanup.

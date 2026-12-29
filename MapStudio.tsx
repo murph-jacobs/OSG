@@ -437,7 +437,9 @@ export function MapStudio(p: Props) {
                   return (
                     <button
                       key={name}
-                      disabled={a.loading || (i >= 3 && !p.underground)}
+                      disabled={
+                        a.loading || ((i === 3 || i === 4) && !p.underground)
+                      }
                       aria-pressed={p.three && name === p.perspective}
                       onClick={() => p.choose(name)}
                     >
@@ -450,7 +452,7 @@ export function MapStudio(p: Props) {
               {p.three && combined(p.perspective) && (
                 <p>
                   {p.perspective === "Cutaway"
-                    ? "A 300 m square opening follows the selected well."
+                    ? "Use Place cutaway on the terrain or the Split map. Change shape and size beside it."
                     : "Look through LiDAR terrain to see wells and samples."}{" "}
                   Terrain and samples share one vertical scale. Adjust opacity
                   to see more or less ground.

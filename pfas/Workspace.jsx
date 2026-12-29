@@ -1,3 +1,4 @@
+import {Cutaway,useCut} from "../Cutaway";
 import {combined} from "../twin";
 import {sampleHeight} from "../vertical";
 import {useLand,setLand} from "../Land";
@@ -50,7 +51,8 @@ function View({deep,view,change,select}){
    !deep&&<span className="pfBadge">2D · {view.groups.length}{view.groups.length===1?" location":" locations"}</span>}
   {deep&&<>
     {!view.terrain&&!view.aligned&&view.key&&view.visible&&view.labelMode!=="Off"&&view.labelMode!=="On hover"&&<small className="wellDatum">Elevation · {view.units} NAVD88</small>}
-    {!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
+    {view.cut.active&&<Cutaway cut={view.cut}/>}
+    {!view.cut.active&&!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
     <CameraTools labelMode={view.labelMode} setLabelMode={view.setLabelMode} aligned={view.aligned} grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
      hasPhoto={!!view.twin||view.terrain||view.overlay||view.hasPhoto}
      surface={view.terrain?view.landOpacity:view.surface}
@@ -104,18 +106,21 @@ function Explorer({data,upload,error}){
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
- const view={labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const cut=useCut(layout!=="2D"&&twin==="Cutaway",selected?.xy);
+ const view={cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
  const perspective=twin||(view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique");
  function choose(name){
   if(layout==="2D")show("3D");
   if(combined(name)){
+    if(name==="Cutaway"&&!cut.active)cut.begin(camera.xy);
     setTwin(name);
     setLand({terrain:true});
     style3D({surface:name==="Cutaway"?100:35});
     change({shot:{kind:name}});
     return;
   }
+  if(name==="Focus"&&cut.active){if(selected)change({xy:selected.xy,zoom:17});return}
   if(name==="Focus"&&twin){change({shot:{kind:"Focus"}});return}
   setTwin("");
   if(name==="Surface"){
@@ -131,13 +136,13 @@ function Explorer({data,upload,error}){
  }
  Object.assign(view,{perspective,choose});
  const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
- useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
+ useEffect(()=>{if(cut.active)return;if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){
   move(prev=>({...prev,...input,zoom:Math.max(7,Math.min(20,input.zoom??prev.zoom))}));
  }
  function select(g,s){
   const target=s??(layout==="2D"?g.rows[0]:g.rows.find(r=>depthOf(r)!==null)??g.rows[0]);
-  pick(target);open("");
+  pick(target);open("");if(cut.active)return;
   change({xy:g.xy,zoom:Math.max(camera.zoom,17),shot:{kind:"Focus"}});
  }
  function update(patch){
@@ -214,6 +219,7 @@ function Explorer({data,upload,error}){
      {panel==="Map"&&<MapStudio dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
       present={()=>{expand(false);open("")}}
       applyScene={s=>{
+        if(s.perspective==="Cutaway")cut.begin(camera.xy);
         show(s.layout);
         setTwin(s.layout!=="2D"&&combined(s.perspective)?s.perspective:"");
         const surface=s.layout!=="2D"&&s.perspective==="Surface";
