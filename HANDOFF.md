@@ -1,12 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
+[DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.
+
 MS5 and MS6 add shared MapThemes.tsx. Run checkthemes.mjs against the Pages preview for both datasets, including style persistence, preset transitions and deletion. Preserve analytical color meanings, separate print preferences and the dataset-specific sitelens.themes.v1 storage keys.
 
 MS1–MS4 share MapStudio.tsx across main.tsx and pfas/Workspace.jsx. Run checkmapstudio.mjs, checkland.mjs, checkbasemaps.mjs, check3.mjs and checkstyle.mjs with OSG_URL pointing to the production preview (including the trailing slash). PFAS visibility only changes rendering. Report selection keeps access to monitoring locations.
 
 DT2.1 shares CameraTools.tsx and cameraTools.css between both 3D and Split views. Overview retains the nitrate saved-view key `Network`. Run `OSG_URL=http://localhost:4521/OSG/ node checkperspectives.mjs` against a Pages preview on port 4521. Keep the NGVD29 well reference separate from NAVD88 terrain and PFAS local depths.
 
-DT1 and DT2 add [LiDAR terrain and environmental layers](TERRAIN.md) to both Map panels. Run checkland.mjs against the Pages preview. The terrain is optional and the three display assets ship with main. DT3 vertical reconciliation remains open.
+DT1 and DT2 add [LiDAR terrain and environmental layers](TERRAIN.md) to both Map panels. Run checkland.mjs against the Pages preview. The terrain is optional and the three display assets ship with main.
 
 R10F.4 adds PFAS 3D display controls, an adaptive depth ruler and surface fades. Nitrate and chloride grids default to depth in feet. Run checksurface.mjs, checknavigation.mjs, checkpfas-ui.mjs, check3.mjs and checksplit.mjs with OSG_URL pointing at a Pages preview with trailing slash. Run sequentially on software WebGL.
 
@@ -150,7 +152,7 @@ Do not run GitHub Actions or open PRs without explicit approval.
 
 P2.1–P3.3 use the shared dataset header. See PFAS.md for restore and test
 commands. Choose Map → Explore 15 depths for the MA-MIW 211 example.
-The Cesium depth diagram aligns local land to zero. It is not absolute
+The default Cesium depth diagram aligns local land to zero. It is not absolute
 elevation. Preserve gh-pages:pfas/samples.json when deploying.
 
 ## R9E · Figure Studio

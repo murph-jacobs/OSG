@@ -1,0 +1,34 @@
+details.heightCard {
+  background: #eff7f6;
+  border: 1px solid #cde3df;
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font: 13px/1.45 system-ui;
+  color: #163847;
+}
+.heightCard summary {
+  cursor: pointer;
+  color: #006b65;
+  font-weight: 600;
+}
+.heightCard summary strong {
+  display: block;
+  color: #123349;
+  font-size: 15px;
+}
+.heightCard button {
+  color: teal;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.heightCard p,
+.heightNote {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.heightCard small {
+  display: block;
+  color: #466073;
+}

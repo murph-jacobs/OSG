@@ -1,3 +1,5 @@
+import { HeightCard } from "./HeightCard";
+import { intervalHeight } from "./vertical";
 import { CameraTools } from "./CameraTools";
 import { setLand, useLand } from "./Land";
 import { MapStudio, OverlayBadge } from "./MapStudio";
@@ -2081,6 +2083,8 @@ function App() {
                         value={gridMode}
                         onChange={(e) => setGridMode(e.target.value)}
                       >
+                        <option value="navd88-m">Elevation (m NAVD88)</option>
+                        <option value="navd88-ft">Elevation (ft NAVD88)</option>
                         <option value="elevation-m">
                           Elevation (m NGVD29)
                         </option>
@@ -2490,6 +2494,9 @@ function App() {
                       " m NGVD29"
                     : "Surface only · interval unavailable"}
                 </p>
+              )}
+              {selectedScreen && (
+                <HeightCard value={intervalHeight(selectedScreen)} />
               )}
               {trendActive && depth && !intervalSymbols?.has(depth) && (
                 <p className="notice">

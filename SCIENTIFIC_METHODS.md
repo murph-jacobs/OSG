@@ -1,5 +1,7 @@
 # Scientific interpretation
 
+[DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.
+
 The [R10E.1 investigation](PFAS_INVESTIGATION.md) distinguishes groundwater depth below land in feet from depth below a waterbody bottom in centimeters. Never combine these as one vertical profile without a common elevation reference.
 
 ## Observations

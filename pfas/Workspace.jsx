@@ -1,3 +1,4 @@
+import {sampleHeight} from "../vertical";
 import {useLand,setLand} from "../Land";
 import {CameraTools,Navigation} from "../CameraTools";
 import {MapStudio,OverlayBadge} from "../MapStudio";
@@ -8,7 +9,7 @@ import React,{useEffect,useState,useMemo,useRef} from "react";
 import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
 import {DatasetIdentity} from "../DatasetIdentity";
 import {validate,ingest,criteria,position} from "./core.mjs";
-import {locations,underground,category,levels,colors,depthOf} from "./model.mjs";
+import {locations,underground,classify,category,levels,colors,depthOf} from "./model.mjs";
 import {planar} from "./map.mjs";
 import {depthScene} from "./depth.mjs";
 import {Analysis,Inspector} from "./Inspector.jsx";
@@ -48,7 +49,7 @@ function View({deep,view,change,select}){
    !deep&&<span className="pfBadge">2D · {view.groups.length}{view.groups.length===1?" location":" locations"}</span>}
   {deep&&<>
     {!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
-    <CameraTools grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
+    <CameraTools aligned={view.aligned} grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
      hasPhoto={view.terrain||view.overlay||view.hasPhoto}
      surface={view.terrain?view.landOpacity:view.surface}
      scale={view.terrain?view.stretch:view.scale}
@@ -67,7 +68,7 @@ function Explorer({data,upload,error}){
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
  const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
  const [scale,exaggerate]=useState(3);
- const [visual,setVisual]=useState({landOpacity:100,surface:38,units:"ft",grid:true,contrast:true});
+ const [visual,setVisual]=useState({landOpacity:100,surface:38,units:"ft",grid:true,contrast:true,aligned:false});
  const style3D=patch=>setVisual(old=>({...old,...patch}));
  const basemap=useBasemap();
  const land=useLand(),terrain=land.terrain&&land.ready;
@@ -78,7 +79,22 @@ function Explorer({data,upload,error}){
  const supported=water&&(!compound||Object.hasOwn(rule.limits,compound));
  const all=useMemo(()=>locations(data.samples,options),[data,options]);
  const groups=useMemo(()=>all.filter(g=>!filter||category(g,mode)===filter),[all,filter,mode]);
- const points=useMemo(()=>underground(groups,compound,rule),[groups,compound,rule]);
+ const points=useMemo(()=>{
+  const local=underground(groups,compound,rule);
+  if(!visual.aligned)return local;
+  // Depth alone cannot identify an elevation when co-located screens have different land references.
+  return local.flatMap(p=>{
+    const bins=new Map();
+    for(const row of p.rows){
+      const ref=sampleHeight(row,p.group.xy);
+      if(!ref)continue;
+      const bucket=[ref.top,ref.land,ref.source].join("/");
+      if(!bins.has(bucket))bins.set(bucket,{ref,rows:[]});
+      bins.get(bucket).rows.push(row);
+    }
+    return [...bins.values()].map(({ref,rows})=>({...p,ref,rows,...classify(rows,compound,rule)}));
+  })
+ },[groups,compound,rule,visual.aligned]);
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
@@ -171,7 +187,8 @@ function Explorer({data,upload,error}){
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
     {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
     {layout!=="2D"&&terrain&&<small>LiDAR · {stretch}× relief · Surface locations only</small>}
-    {layout!=="2D"&&!terrain&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
+    {layout!=="2D"&&!terrain&&!visual.aligned&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
+    {layout!=="2D"&&!terrain&&visual.aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {groups.reduce((n,g)=>n+g.rows.length,0)-points.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
     <button key={name} aria-label={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name==="Map"&&<OverlayBadge/>}{name}</button>)}</nav>
@@ -179,13 +196,13 @@ function Explorer({data,upload,error}){
     <div className="panelHead">{panel==="Map"?"Map Studio":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className={panel==="Map"?"msWrap":"toolScroll"}>
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
-     {panel==="Map"&&<MapStudio dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast}}
+     {panel==="Map"&&<MapStudio dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
       present={()=>{expand(false);open("")}}
       applyScene={s=>{
         show(s.layout);
         const surface=s.layout!=="2D"&&s.perspective==="Surface";
         if(surface)adjust(s.scale);else exaggerate(s.scale);
-        style3D({[surface?"landOpacity":"surface"]:s.opacity,grid:s.grid,units:s.units,contrast:s.contrast});
+        style3D({[surface?"landOpacity":"surface"]:s.opacity,grid:s.grid,units:s.units,contrast:s.contrast,aligned:!!s.aligned});
         change({shot:{kind:surface?"Reset":s.layout==="2D"?"Oblique":s.perspective}});
       }}
       title={"PFAS · "+(water?"Groundwater":medium==="LK"?"Lake":"River")} description={(mode==="Status"?"Screening status":mode==="Magnitude"?"Highest ratio":"Concentration")+" · "+groups.length+" locations"}
@@ -193,13 +210,14 @@ function Explorer({data,upload,error}){
       shortcut={<button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211</button>}
       focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}
       scene={<div className="msScene">
-      <label>Surface opacity · {terrain?visual.landOpacity:visual.surface}%<input aria-label="Scene opacity" type="range" value={terrain?visual.landOpacity:visual.surface} onChange={e=>style3D({[terrain?"landOpacity":"surface"]:+e.target.value})}/></label>
+      {!terrain&&<label>Vertical reference<select aria-label="Scene reference" value={visual.aligned?"navd88":"depth"} onChange={e=>style3D({aligned:e.target.value==="navd88"})}><option value="depth">Depth below local land</option><option value="navd88">Elevation · NAVD88</option></select></label>}
+      {(!visual.aligned||terrain)&&<label>Surface opacity · {terrain?visual.landOpacity:visual.surface}%<input aria-label="Scene opacity" type="range" value={terrain?visual.landOpacity:visual.surface} onChange={e=>style3D({[terrain?"landOpacity":"surface"]:+e.target.value})}/></label>}
       <label>{terrain?"Terrain scale":"Depth exaggeration"} · {terrain?stretch:scale}×<input type="range" min="1" max={terrain?15:20} aria-label={terrain?"Terrain scale":"Depth exaggeration"} value={terrain?stretch:scale} onChange={e=>(terrain?adjust:exaggerate)(+e.target.value)}/></label>
       {terrain?<p>LiDAR · metres NAVD88. Surface locations only. Choose Underground to inspect samples.</p>:<>
-      <label>Depth units<select aria-label="Scene depth units" value={visual.units} onChange={e=>style3D({units:e.target.value})}><option value="ft">Feet</option><option value="m">Meters</option></select></label>
+      <label>{visual.aligned?"Elevation units":"Depth units"}<select aria-label="Scene depth units" value={visual.units} onChange={e=>style3D({units:e.target.value})}><option value="ft">Feet</option><option value="m">Meters</option></select></label>
       <label><input type="checkbox" checked={visual.grid} onChange={()=>style3D({grid:!visual.grid})}/> Show well ruler</label>
       <label><input type="checkbox" checked={visual.contrast} onChange={()=>style3D({contrast:!visual.contrast})}/> Highlight selected well</label>
-      <p>Depths start at local land zero. Each dot combines matching samples at the same point and depth.</p></>}
+      {visual.aligned?<p>Reported sample altitudes take priority. DEM estimates are labeled. Flat imagery is hidden in this view.</p>:<p>Depths start at local land zero. Each dot combines matching samples at the same point and depth.</p>}</>}
       </div>}>
       <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}

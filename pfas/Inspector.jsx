@@ -1,3 +1,5 @@
+import {HeightCard} from "../HeightCard";
+import {sampleHeight} from "../vertical";
 import React,{useState} from "react";
 import {X} from "lucide-react";
 import {criteria,cas,screen} from "./core.mjs";
@@ -55,7 +57,8 @@ export function Inspector({group,sample,onPick,compound,rule,compounds,close,foc
      {group.rows.map((s,i)=><option key={i} value={i}>{fmt(s.date)} · {depthOf(s)===null?s.name:s.depth+" ft"} · {s.time}</option>)}
     </select>
    </label>
-   {water&&depthOf(sample)===null&&<p>Collection depth unavailable. This sample appears in 2D only.</p>}
+   {water&&<HeightCard value={sampleHeight(sample,group.xy)} bottom={sample.bottomCm}/>}
+   {water&&depthOf(sample)===null&&<p>No land depth. This sample appears in 2D only.</p>}
    <button className="pfAction" onClick={focus}>Center on location</button>
    {water&&<Profile {...{group,sample,onPick,compound,rule}}/>}
    <h3>Selected sample · ng/L</h3>

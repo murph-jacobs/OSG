@@ -1,3 +1,4 @@
+import { displayHeight } from "../vertical";
 import { lidar, elevation } from "../Land";
 import { fadeSurface } from "../surfaceFade";
 import { shiftPivot } from "../cameraPlane";
@@ -155,7 +156,15 @@ export async function depthScene(host, change, select) {
     }
     const included = new Set(subset);
     const points = state.points.filter((p) => included.has(p.group));
-    const deepest = Math.max(...points.map((p) => p.z)) * 0.3048 * state.scale;
+    const upper = state.aligned
+      ? Math.max(...points.map((p) => displayHeight(p.ref.ground, state.scale)))
+      : 0;
+    const lower = state.aligned
+      ? Math.min(
+          ...points.map((p) => displayHeight(p.ref.ellipsoid, state.scale)),
+        )
+      : -Math.max(...points.map((p) => p.z)) * 0.3048 * state.scale;
+    const deepest = upper - lower;
     const xs = subset.map((g) => g.xy[0]),
       ys = subset.map((g) => g.xy[1]);
     const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2;
@@ -170,7 +179,7 @@ export async function depthScene(host, change, select) {
         : kind === "Focus" || kind === "Underground"
           ? 7
           : 36;
-    height = -deepest / 2;
+    height = (upper + lower) / 2;
     const aspect = width() / Math.max(100, host.clientHeight);
     const side = width() / Math.max(100, host.clientWidth);
     const tilt = C.Math.toRadians(pitch);
@@ -206,7 +215,9 @@ export async function depthScene(host, change, select) {
     if (!ruler) return;
     const { xy, max, unit, scale } = ruler;
     const project = (d) =>
-      scene.cartesianToCanvasCoordinates(xyz(xy, -d * unit * scale));
+      scene.cartesianToCanvasCoordinates(
+        xyz(xy, ruler.origin - d * unit * scale),
+      );
     const top = project(0),
       bottom = project(max);
     let count = 0;
@@ -232,8 +243,13 @@ export async function depthScene(host, change, select) {
         const tick =
           ticks.children[count++] ??
           ticks.appendChild(document.createElement("span"));
-        const title =
-          i === 0
+        const title = state.aligned
+          ? (i === 0 ? "Land · " : "") +
+            +(ruler.land / unit - d).toFixed(2) +
+            " " +
+            state.units +
+            " NAVD88"
+          : i === 0
             ? "Land · 0 " + state.units
             : +d.toFixed(3) + " " + state.units;
         if (tick.textContent !== title) tick.textContent = title;
@@ -251,7 +267,7 @@ export async function depthScene(host, change, select) {
     dots.removeAll();
     stems.removeAll();
     labels.removeAll();
-    if(!v.visible)return;
+    if (!v.visible) return;
     if (v.terrain) {
       for (const group of v.groups) {
         const h = elevation(...group.xy, true);
@@ -272,8 +288,21 @@ export async function depthScene(host, change, select) {
     const deepest = new Map();
     for (const point of v.points) {
       const g = point.group;
-      const h = -point.z * 0.3048 * v.scale;
-      deepest.set(g, Math.min(h, deepest.get(g) ?? 0));
+      const h = v.aligned
+        ? displayHeight(point.ref.ellipsoid, v.scale)
+        : -point.z * 0.3048 * v.scale;
+      const origin = v.aligned ? displayHeight(point.ref.ground, v.scale) : 0;
+      const stem = deepest.get(g) ?? { h, origin, land: point.ref?.land ?? 0 };
+      stem.h = Math.min(h, stem.h);
+      if (
+        !stem.selected &&
+        (origin > stem.origin || point.rows.includes(v.sample))
+      ) {
+        stem.origin = origin;
+        stem.land = point.ref?.land ?? 0;
+        stem.selected = point.rows.includes(v.sample);
+      }
+      deepest.set(g, stem);
       const picked = g.key === v.key && point.rows.includes(v.sample);
       const position = xyz(g.xy, h);
       dots.add({
@@ -296,11 +325,20 @@ export async function depthScene(host, change, select) {
       if (picked)
         labels.add({
           position,
-          text:
-            +((point.z * 0.3048) / unit).toFixed(2) +
-            " " +
-            v.units +
-            " below land",
+          text: v.aligned
+            ? (point.ref.estimated
+                ? "Est. "
+                : point.ref.source.endsWith("depth")
+                  ? "Calc. "
+                  : "") +
+              +(point.ref.top / unit).toFixed(2) +
+              " " +
+              v.units +
+              " NAVD88"
+            : +((point.z * 0.3048) / unit).toFixed(2) +
+              " " +
+              v.units +
+              " below land",
           font: "14px sans-serif",
           horizontalOrigin: C.HorizontalOrigin.LEFT,
           pixelOffset: new C.Cartesian2(16, 0),
@@ -310,15 +348,22 @@ export async function depthScene(host, change, select) {
           disableDepthTestDistance: Infinity,
         });
     }
-    for (const [g, h] of deepest) {
-      const top = xyz(g.xy, 0);
+    for (const [g, { h, origin, land }] of deepest) {
+      const top = xyz(g.xy, origin);
       line(
         [top, xyz(g.xy, h)],
         g.key === v.key ? "#8ff5ed" : "#507486",
         g.key === v.key ? 3 : 1,
       );
-      if (g.key === v.key && v.grid && h < 0)
-        ruler = { xy: g.xy, max: -h / (unit * v.scale), unit, scale: v.scale };
+      if (g.key === v.key && v.grid && h < origin)
+        ruler = {
+          xy: g.xy,
+          origin,
+          land,
+          max: (origin - h) / (unit * v.scale),
+          unit,
+          scale: v.scale,
+        };
     }
     scene.requestRender();
   }
@@ -419,6 +464,7 @@ export async function depthScene(host, change, select) {
       if (
         !old ||
         switched ||
+        v.aligned !== old.aligned ||
         v.overlay !== old.overlay ||
         old.landOpacity !== v.landOpacity ||
         old.surface !== v.surface ||
@@ -427,11 +473,19 @@ export async function depthScene(host, change, select) {
         cancelFade?.();
         cancelFade = fadeSurface(
           scene,
-          v.terrain ? v.landOpacity : v.hasPhoto || v.overlay ? v.surface : 0,
+          v.terrain
+            ? v.landOpacity
+            : v.aligned
+              ? 0
+              : v.hasPhoto || v.overlay
+                ? v.surface
+                : 0,
           !old,
         );
         scene.backgroundColor = color(
-          !v.hasPhoto || v.surface === 0 ? "#092436" : "#112f40",
+          (v.aligned && !v.terrain) || !v.hasPhoto || v.surface === 0
+            ? "#092436"
+            : "#112f40",
         );
       }
       if (

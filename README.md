@@ -428,6 +428,8 @@ Choose the bookmark icon beside **Map themes** to save, apply or delete a named 
 
 ### Terrain and environmental layers · DT1 and DT2
 
+[DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.
+
 Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Surface defaults to **Natural**, which drapes the selected basemap over LiDAR terrain. If you choose Hillshade or Elevation, that style stays active until you change it or clear the overlays. For imagery alone, select Natural and turn off monitoring locations, contours and environmental layers in **Layers**. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
 
 ### Subsurface display · R10F.4
@@ -442,11 +444,11 @@ For nitrate and chloride, **Map → 3D scene → Well display → Grid reference
 
 In **3D** or **Split**, drag to pan, right-drag or Shift + drag to rotate and tilt, and scroll to zoom toward the pointer. The opening camera and **Reset** frame the densest neighborhood of measured locations within 500 m of a well (at least four locations). This changes the camera only. **Perspective → Overview** fits all filtered locations with measured depths. **Oblique** and **Underground** show the selected profile or the main cluster. Click a sample to inspect it and use **Focus well** to return to the full profile after exploring.
 
-Depths remain relative to each well's local land surface. Zoom and center are linked in Split. Vertical panning at shallow viewing angles moves the camera up and down without changing any measurements.
+By default, depths remain relative to each well's local land surface. Zoom and center are linked in Split. Vertical panning at shallow viewing angles moves the camera up and down without changing any measurements.
 
 ### Interactive basemaps · R10F.2
 
-Open **Map → Basemap** in either Cape Cod workspace. The gallery controls 2D, 3D and both panes in Split. Source, opacity and print preference are saved in this browser. PFAS groundwater 3D uses a translucent surface at local land zero. The nitrate terrain control remains independent.
+Open **Map → Basemap** in either Cape Cod workspace. The gallery controls 2D, 3D and both panes in Split. Source, opacity and print preference are saved in this browser. PFAS groundwater 3D in local depth mode uses a translucent surface at local land zero. The nitrate terrain control remains independent.
 
 - **Automatic** starts with Esri imagery. Repeated tile failures advance to MassGIS 2023, online USDA NAIP and CARTO light. PFAS then tries the bundled aerial. If sources run out, the data remain visible without imagery. Choose **Retry** to restart.
 - Pick a source directly to keep it fixed. **Local NAIP → Zoom to coverage** shows the bundled photo around the three PFAS areas. Beyond that footprint the background is blank. Online mosaics can contain mixed acquisition dates.

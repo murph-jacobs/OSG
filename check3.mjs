@@ -61,6 +61,8 @@ for (const [mode, label] of [
   ["depth-m", "Depth below ground at well (m)"],
   ["elevation-ft", "Elevation (ft NGVD29)"],
   ["elevation-m", "Elevation (m NGVD29)"],
+  ["navd88-m", "Elevation (m NAVD88)"],
+  ["navd88-ft", "Elevation (ft NAVD88)"],
 ]) {
   await p.getByLabel("Grid reference").selectOption(mode);
   assert.equal(await p.locator(".gridReference").innerText(), label);

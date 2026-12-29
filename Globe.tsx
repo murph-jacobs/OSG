@@ -1,3 +1,4 @@
+import { calibration, pivot } from "./vertical";
 import { Navigation } from "./CameraTools";
 import { useLand, lidar, elevation } from "./Land";
 import { fadeSurface } from "./surfaceFade";
@@ -161,7 +162,7 @@ function screenGlyph(css: string, selected: boolean, symbol?: string) {
   }
   return canvas;
 }
-const pivot = -28.4;
+
 function midpoint(C: Cesium, g: Grid, s: Screen, scale: number) {
   const elevation = (s.top_m_ngvd29 + s.bottom_m_ngvd29) / 2;
   return C.Cartesian3.fromDegrees(
@@ -219,6 +220,10 @@ export function Globe(p: Props) {
   const depthGrid = p.gridMode.startsWith("depth");
   const gridUnit = p.gridMode.endsWith("ft") ? "ft" : "m";
   const target = p.screens.find((s) => s.interval_id === p.selected);
+  const navd =
+    p.gridMode.startsWith("navd88") && target
+      ? calibration(target.longitude, target.latitude)?.shift
+      : undefined;
   const focused = !!(p.aim?.spotlight && target && p.visible);
   const showGrid = p.grid && !!target && (focused || p.view === "Underground");
   const result = target && p.results.get(target.interval_id);
@@ -819,7 +824,7 @@ export function Globe(p: Props) {
       // Depth is positive down from the selected site's surveyed land surface.
       const origin = depthGrid
         ? target.top_m_ngvd29 + target.top_ft * 0.3048
-        : 0;
+        : -(navd ?? 0);
       const metersPerUnit = gridUnit === "ft" ? 0.3048 : 1;
       const radius = Math.max(65, p.scale * 14);
       const spacing = Math.max(
@@ -937,6 +942,7 @@ export function Globe(p: Props) {
     relief,
     showGrid,
     depthGrid,
+    navd,
     gridUnit,
     p.view,
     p.opacity > 0,
@@ -1302,7 +1308,7 @@ export function Globe(p: Props) {
           <div className="gridReference">
             {depthGrid
               ? `Depth below ground at well (${gridUnit})`
-              : `Elevation (${gridUnit} NGVD29)`}
+              : `Elevation (${gridUnit} ${navd === undefined ? "NGVD29" : "NAVD88"})`}
           </div>
         )}
       </div>

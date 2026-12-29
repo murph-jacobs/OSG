@@ -194,6 +194,7 @@ export type SceneStyle = {
   grid: boolean;
   units: string;
   contrast?: boolean;
+  aligned?: boolean;
 };
 export type ThemeProps = {
   dataset: string;
@@ -239,9 +240,16 @@ function valid(t: Theme) {
     range(s.scale, 1, 20) &&
     range(s.opacity, 0, 100) &&
     typeof s.grid === "boolean" &&
-    ["ft", "m", "depth-ft", "depth-m", "elevation-ft", "elevation-m"].includes(
-      s.units,
-    ) &&
+    [
+      "ft",
+      "m",
+      "navd88-ft",
+      "navd88-m",
+      "depth-ft",
+      "depth-m",
+      "elevation-ft",
+      "elevation-m",
+    ].includes(s.units) &&
     range(t.tone.brightness, -50, 50) &&
     range(t.tone.contrast, -80, 80) &&
     range(t.tone.saturation, -100, 80) &&

@@ -1,5 +1,7 @@
 # Cape Cod PFAS · P1 through P3.3
 
+[DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.
+
 Use [USGS Cape Cod PFAS v2.0](https://doi.org/10.5066/P145WXTD).
 The release metadata identifies CC0. Keep the raw file outside source control.
 From the Cape Cod header select PFAS. The isolated workspace at pfas/ can

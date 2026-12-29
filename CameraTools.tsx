@@ -17,6 +17,7 @@ type Options = {
   units: string;
   contrast?: boolean;
   reference?: string;
+  aligned?: boolean;
 };
 type Props = Options & {
   display: (patch: Partial<Options>) => void;
@@ -113,34 +114,45 @@ export function CameraTools(view: Props) {
                 <X size={16} />
               </button>
             </header>
-            <label>
-              Surface opacity <b>{surface}%</b>
-              <input
-                type="range"
-                aria-label="Surface opacity"
-                value={surface}
-                min="0"
-                max="100"
-                onChange={(e) => display({ surface: +e.target.value })}
-              />
-            </label>
-            <div className="depthStops">
-              {[
-                [0, "Hide"],
-                [38, "Fade"],
-                [100, "Solid"],
-              ].map(([n, title]) => (
-                <button
-                  key={String(n)}
-                  aria-pressed={n === surface}
-                  onClick={() => display({ surface: Number(n) })}
-                >
-                  {title}
-                </button>
-              ))}
-            </div>
-            {!hasPhoto && (
-              <small>Choose a visible basemap in Map to see the surface.</small>
+            {view.aligned && !view.terrain ? (
+              <small>
+                Elevation view · flat surface hidden. Choose Surface for LiDAR.
+              </small>
+            ) : (
+              <>
+                {" "}
+                <label>
+                  Surface opacity <b>{surface}%</b>
+                  <input
+                    type="range"
+                    aria-label="Surface opacity"
+                    value={surface}
+                    min="0"
+                    max="100"
+                    onChange={(e) => display({ surface: +e.target.value })}
+                  />
+                </label>
+                <div className="depthStops">
+                  {[
+                    [0, "Hide"],
+                    [38, "Fade"],
+                    [100, "Solid"],
+                  ].map(([n, title]) => (
+                    <button
+                      key={String(n)}
+                      aria-pressed={n === surface}
+                      onClick={() => display({ surface: Number(n) })}
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+                {!hasPhoto && (
+                  <small>
+                    Choose a visible basemap in Map to see the surface.
+                  </small>
+                )}
+              </>
             )}
             <label>
               Vertical scale{" "}
@@ -179,11 +191,29 @@ export function CameraTools(view: Props) {
                     >
                       <option value="depth">Depth</option>
                       <option value="elevation">NGVD29</option>
+                      <option value="navd88">NAVD88</option>
+                    </select>
+                  </label>
+                )}
+                {view.aligned !== undefined && (
+                  <label>
+                    Reference
+                    <select
+                      aria-label="Vertical reference"
+                      value={view.aligned ? "navd88" : "depth"}
+                      onChange={(e) =>
+                        display({ aligned: e.target.value === "navd88" })
+                      }
+                    >
+                      <option value="depth">Local depth</option>
+                      <option value="navd88">NAVD88</option>
                     </select>
                   </label>
                 )}
                 <label>
-                  {view.reference === "elevation"
+                  {view.aligned ||
+                  view.reference === "navd88" ||
+                  view.reference === "elevation"
                     ? "Elevation units"
                     : "Depth units"}{" "}
                   <select
@@ -216,12 +246,16 @@ export function CameraTools(view: Props) {
                   {view.reference !== undefined
                     ? (view.reference === "depth"
                         ? "Depth increases below land at the selected well."
-                        : "Elevation is relative to NGVD29.") +
+                        : view.reference === "navd88"
+                          ? "Converted elevation relative to NAVD88."
+                          : "Elevation is relative to NGVD29.") +
                       " Use Focus well or Underground for the grid."
-                    : (view.selected
-                        ? ""
-                        : "Select a sample for depth guides. ") +
-                      "Zero is local land at each well."}{" "}
+                    : view.aligned
+                      ? "NAVD88 elevations. Review source and terrain in the inspector."
+                      : (view.selected
+                          ? ""
+                          : "Select a sample for depth guides. ") +
+                        "Zero is local land at each well."}{" "}
                   Vertical scale changes spacing only.
                 </small>
               </>
