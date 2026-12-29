@@ -21,7 +21,7 @@ try {
   await p.addInitScript(() =>
     localStorage.setItem(
       "sitelens.basemap.v1",
-      JSON.stringify({ choice: "none", opacity: 100 }),
+      JSON.stringify({ choice: "local", opacity: 100 }),
     ),
   );
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
@@ -38,6 +38,34 @@ try {
         const m = document.querySelector(".cameraMenu select");
         return m.value === name && !m.disabled;
       }, name);
+      if (name === "Surface") {
+        if (route) await click("Map");
+        await click("Terrain");
+        const natural = p.getByRole("button", { name: "Natural", exact: true });
+        assert.equal(await natural.getAttribute("aria-pressed"), "true");
+        await click("Elevation");
+        await natural.click();
+        assert.equal(await menu.inputValue(), "Surface");
+        assert.equal(await natural.getAttribute("aria-pressed"), "true");
+        const canvas = p.locator(".cesium-widget canvas").first();
+        await p.waitForTimeout(3500);
+        await canvas.hover();
+        await p
+          .locator(".landTip")
+          .filter({ hasText: "NAVD88" })
+          .first()
+          .waitFor();
+        await p.screenshot({
+          path: route ? "/tmp/naturalPF.jpg" : "/tmp/naturalNC.jpg",
+        });
+        if (route) {
+          assert.doesNotMatch(
+            await p.locator(".pfGroundCredit").innerText(),
+            /Unavailable/,
+          );
+          await click("Close panel");
+        }
+      }
       console.log(route, name);
     }
     await click("3D display");

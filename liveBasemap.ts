@@ -239,6 +239,7 @@ export function bindGlobe(
 ) {
   const layers = scene.imageryLayers;
   const land = globeLand(C, scene);
+  let retriedLocal = -1;
   let rev = -1,
     layer: Engine.ImageryLayer | undefined,
     release: (() => void) | undefined;
@@ -282,7 +283,20 @@ export function bindGlobe(
               });
         let errors = 0,
           lastError = 0;
+        let retryPending = false;
         release = provider.errorEvent.addEventListener(() => {
+          if (retryPending) return;
+          // A terrain switch can interrupt the initial single-tile request.
+          if (id === "local" && retriedLocal !== revision) {
+            retryPending = true;
+            retriedLocal = revision;
+            window.setTimeout(() => {
+              if (rev !== revision || settings.revision !== revision) return;
+              rev = -1;
+              apply();
+            }, 350);
+            return;
+          }
           if (Date.now() - lastError > 4000) errors = 0;
           lastError = Date.now();
           if (++errors >= 2 || id === "local")

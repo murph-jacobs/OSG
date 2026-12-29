@@ -83,13 +83,13 @@ function Explorer({data,upload,error}){
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
- const view={deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,landStyle:land.style,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const view={deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
  const perspective=view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique";
  function choose(name){
   if(layout==="2D")show("3D");
   if(name==="Surface"){
-    setLand({terrain:true,style:view.landStyle==="Off"?"Elevation":view.landStyle});
+    setLand({terrain:true});
     view.display({landOpacity:100});
     if(view.terrain)deepScene.current?.preset("Reset");
     return;

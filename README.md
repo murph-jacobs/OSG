@@ -409,7 +409,7 @@ Open **Map** in either workspace. Drag the right edge to resize on desktop or fo
 
 ### Terrain and environmental layers · DT1 and DT2
 
-Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Switch between elevation colors, hillshade and aerial imagery. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
+Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Surface defaults to **Natural**, which drapes the selected basemap over LiDAR terrain. If you choose Hillshade or Elevation, that style stays active until you change it or clear the overlays. For imagery alone, select Natural and turn off monitoring locations, contours and environmental layers in **Layers**. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
 
 ### Subsurface display · R10F.4
 

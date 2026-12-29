@@ -467,10 +467,7 @@ function App() {
   }
   function perspective(name: string) {
     if (name === "Surface") {
-      setLand({
-        terrain: true,
-        style: landSettings.style === "Off" ? "Elevation" : landSettings.style,
-      });
+      setLand({ terrain: true });
       openSurface();
       return;
     }
@@ -1185,10 +1182,7 @@ function App() {
     refresh((n) => n + 1);
     mode(v.layout);
     if (v.view === "Surface") {
-      setLand({
-        terrain: true,
-        style: landSettings.style === "Off" ? "Elevation" : landSettings.style,
-      });
+      setLand({ terrain: true });
       setMarkers(true);
     } else if (view === "Surface") {
       leaveSurface();

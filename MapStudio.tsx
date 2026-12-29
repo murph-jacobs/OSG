@@ -334,10 +334,17 @@ export function MapStudio(p: Props) {
                   ) : (
                     <ReliefPreview style={style} />
                   )}
-                  {style === "Off" ? "Basemap only" : style}
+                  {style === "Off" ? "Natural" : style}
                 </button>
               ))}
             </div>
+            {a.style === "Off" && (
+              <p>
+                {base.active === "none" || base.opacity === 0
+                  ? "Choose a visible basemap to see imagery on the terrain."
+                  : "Natural shows your basemap over LiDAR terrain in Surface view."}
+              </p>
+            )}
             {a.style === "Elevation" && (
               <div className="landRamp">
                 0 <i />
