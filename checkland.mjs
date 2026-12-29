@@ -33,8 +33,7 @@ try {
       await p.locator(".pfMark").first().waitFor();
       await click("Map");
     }
-    await p.locator(".landTools summary").first().click();
-    await p.locator(".landTools summary").last().click();
+    await click("Layers");
     for (const name of [
       "Wetlands & bogs",
       "Streams & ditches",
@@ -44,10 +43,14 @@ try {
       "Zone II protection",
     ])
       await p.getByLabel(name, { exact: true }).check();
+    await click("Terrain");
     await p.getByLabel("5 m contours").check();
     await click("Hillshade");
     await p.locator('canvas[data-land="visible"]').waitFor();
+    await click("Layers");
+    await click("Water bodies settings");
     await p.getByLabel("Water bodies opacity").fill("73");
+    await click("Terrain");
     await click("Elevation");
     await p.waitForFunction(() =>
       performance
@@ -75,10 +78,11 @@ try {
     console.log(key, "Split");
     if (route) {
       await p.getByLabel("Camera perspective").selectOption("Underground");
-      await p.locator(".syncbar").filter({hasText:"local land"}).waitFor();
+      await p.locator(".syncbar").filter({ hasText: "local land" }).waitFor();
       await p.getByLabel("3D display").waitFor();
     }
     if (route) {
+      await click("Layers");
       await click("Clear terrain & layers");
       await p.locator('canvas[data-land="off"]').waitFor();
     }

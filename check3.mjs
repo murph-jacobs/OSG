@@ -16,10 +16,11 @@ import assert from "node:assert/strict";
 await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
 await p.getByText("3D", { exact: true }).click();
 await p.locator("#earth canvas").waitFor();
+await p.getByRole("button", { name: "3D settings" }).click();
 await p.locator(".controls input").nth(1).fill("10");
 await p.locator(".controls input").nth(2).check();
 for (const view of ["Overview", "Oblique"]) {
-  await p.locator(".controls .tabs").getByText(view, { exact: true }).click();
+  await p.locator(".msCards.shots").getByText(view, { exact: true }).click();
   await p.getByTitle("Zoom in").click();
   const compass = p.locator(".orientation span");
   const heading = await compass.evaluate((el) => el.style.transform);
@@ -43,10 +44,16 @@ for (const view of ["Overview", "Oblique"]) {
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       ),
   );
-  assert.equal(await p.locator(".controls .tabs .active").innerText(), view);
+  assert.equal(
+    await p.locator(".msCards.shots [aria-pressed=true]").innerText(),
+    view,
+  );
   assert.equal(await compass.evaluate((el) => el.style.transform), rotated);
 }
-await p.locator(".controls .tabs").getByText("Underground", { exact: true }).click();
+await p
+  .locator(".msCards.shots")
+  .getByText("Underground", { exact: true })
+  .click();
 assert.equal(await p.locator(".controls input").first().inputValue(), "0");
 await p.getByText("Well display", { exact: true }).click();
 for (const [mode, label] of [

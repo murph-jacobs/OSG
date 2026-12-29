@@ -1,5 +1,7 @@
 # Current implementation
 
+MapStudio.tsx hosts shared layer controls and camera presets. The workspace supplies its own monitoring details, scene controls and camera callbacks. Land.tsx owns relief and overlay state, and liveBasemap.ts owns imagery preferences. Layer search and visibility do not modify analytical inputs.
+
 [Terrain and environmental layers](TERRAIN.md) use Land.tsx for lazy grid decoding, terrain provider, environmental geometry, hover identification and shared 2D/3D overlays. scripts/land.py refreshes the optional display assets.
 
 `liveBasemap.ts` supplies a shared browser store and subscriptions for MapLibre and Cesium. Provider changes replace imagery in place. Each view removes its own listeners on teardown. Only preferences persist. The active fallback is transient. `BasemapGallery.tsx` exposes these controls, and `sheetImagery.ts` handles separate print requests.

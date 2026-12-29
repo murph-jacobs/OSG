@@ -30,6 +30,7 @@ await press("Full screen inspector");
 await p.screenshot({ path: "/tmp/full.png" });
 await p.keyboard.press("Escape");
 await press("Compact inspector");
+await click("Layer details & display");
 await click("Symbology");
 await p.getByRole("combobox", { name: "Symbols" }).selectOption("Color + size");
 for (const v of [

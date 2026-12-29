@@ -203,7 +203,7 @@ Dashed guides group multilevel, multichannel or direct-push observations
 at a shared coordinate by type. They imply no physical casing or continuity
 of chemistry. The Measured lengths option draws cylinders between the actual endpoints
 with exaggerated widths. Both modes use midpoint markers beyond 2.8 km.
-In **Map → Well display → Grid reference**, choose elevation relative to
+In **Map → 3D scene → Well display → Grid reference**, choose elevation relative to
 NGVD29 or depth below the selected well’s surveyed land surface, in feet
 or meters. The grid defaults to depth in feet. Depth increases downward and
 its zero changes with the selected well. The focus card shows both
@@ -321,7 +321,7 @@ Chromium installed to exercise both downloads.
 
 ### Map symbology and site exploration
 
-Open **Map → Symbology** to vary color, size, or both. Choose a
+Open **Map → Layers → Layer details & display → Symbology** to vary color, size, or both. Choose a
 palette or edit individual swatches. Size, opacity, and outline sliders
 style the 2D map. Relative class sizes and colors also apply to individual
 intervals in Cesium and the section plot and its reports.
@@ -397,9 +397,19 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+### Map Studio · MS1–MS4
+
+Open **Map** in either workspace. Drag the right edge to resize on desktop or focus the handle and press the left or right arrow key.
+
+- **Layers** opens first. Search by name or select **Active only**. These controls narrow the list without changing map visibility or filters. Check a layer to show it, then click its percentage to adjust opacity. The active count includes the monitoring network. The badge on Map counts additional overlays only.
+- **Layer details & display** under monitoring data contains nitrate and chloride symbology or PFAS source information and CSV import. The PFAS depth demonstration is just above it.
+- **Basemap** offers imagery choices, automatic fallback, opacity and an optional print preference.
+- **Terrain** controls relief color, opacity and contours. Choose **Explore 3D terrain** to view the surface.
+- **3D scene** opens Surface, Overview, Oblique or Underground directly from 2D. Use the controls below the perspectives to adjust vertical scale, surface opacity and dataset-specific well settings. Quick controls remain in the 3D viewport. Reopen **Map** if switching to Split closes the panel.
+
 ### Terrain and environmental layers · DT1 and DT2
 
-Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Switch between elevation colors, hillshade and aerial imagery. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Environmental layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
+Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Switch between elevation colors, hillshade and aerial imagery. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
 
 ### Subsurface display · R10F.4
 
@@ -407,7 +417,7 @@ In PFAS **3D** or **Split**, click **3D · 3× depth** in the upper left of the 
 
 **Overview** fades the surface to 85%, **Oblique** and **Reset** to 38%, and **Underground** hides it. A visible basemap is needed for the PFAS surface. The flat reference represents local land at each well. It cannot be used to infer topography or compare absolute elevations.
 
-For nitrate and chloride, **Map → Well display → Grid reference** switches between depth below ground and NGVD29 elevation. Underground fades out terrain and leaving it restores the previous nonzero terrain opacity.
+For nitrate and chloride, **Map → 3D scene → Well display → Grid reference** switches between depth below ground and NGVD29 elevation. Underground fades out terrain and leaving it restores the previous nonzero terrain opacity.
 
 ### PFAS 3D navigation · R10F.3
 

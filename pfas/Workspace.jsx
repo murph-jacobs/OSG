@@ -1,6 +1,6 @@
-import {LandPanel,useLand,setLand} from "../Land";
+import {useLand,setLand} from "../Land";
 import {CameraTools,Navigation} from "../CameraTools";
-import {BasemapGallery} from "../BasemapGallery";
+import {MapStudio,OverlayBadge} from "../MapStudio";
 import {useBasemap,attribution} from "../liveBasemap";
 import {verifyBriefing} from "./briefing.mjs";
 import {PFStudio} from "./Studio.jsx";
@@ -34,27 +34,14 @@ function View({deep,view,change,select}){
   async function start(){
    const api=deep?await depthScene(host.current,update,pick):planar(host.current,update,pick,latest.current.view);
    if(stopped){api?.destroy();return}
-   instance.current=api;
+   instance.current=api;if(deep)latest.current.view.deepScene.current=api;
    api.update(latest.current.view);
   }
   start().catch(()=>{if(!stopped)setError(true)});
-  return ()=>{stopped=true;instance.current?.destroy();instance.current=null};
+  return ()=>{stopped=true;if(deep)latest.current.view.deepScene.current=null;instance.current?.destroy();instance.current=null};
  },[deep]);
  useEffect(()=>{instance.current?.update(view)},[view]);
- const kind=view.shot?.kind;
- const perspective=view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique";
- function choose(name){
-  if(name==="Surface"){
-    setLand({terrain:true,style:view.landStyle==="Off"?"Elevation":view.landStyle});
-    view.display({landOpacity:100});
-    if(view.terrain)instance.current?.preset("Reset");
-    return;
-  }
-  if(name==="Focus"&&view.terrain){instance.current?.preset("Focus");return}
-  setLand({terrain:false});
-  view.display({surface:name==="Underground"?0:name==="Overview"?85:38});
-  change({shot:{kind:name}});
- }
+ const {perspective,choose}=view;
  return <div className="pfPane">
   <div ref={host} className="pfHost" aria-label={deep?"Underground sample depths":"PFAS map"}/>
   {error?<span className="pfBadge">View unavailable · check WebGL</span>:
@@ -95,7 +82,24 @@ function Explorer({data,upload,error}){
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
- const view={pending:land.terrain&&land.loading,terrain,stretch,adjust,landStyle:land.style,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const deepScene=useRef(null),[visible,setVisible]=useState(true);
+ const view={deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,landStyle:land.style,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const kind=view.shot?.kind;
+ const perspective=view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique";
+ function choose(name){
+  if(layout==="2D")show("3D");
+  if(name==="Surface"){
+    setLand({terrain:true,style:view.landStyle==="Off"?"Elevation":view.landStyle});
+    view.display({landOpacity:100});
+    if(view.terrain)deepScene.current?.preset("Reset");
+    return;
+  }
+  if(name==="Focus"&&view.terrain){deepScene.current?.preset("Focus");return}
+  setLand({terrain:false});
+  view.display({surface:name==="Underground"?0:name==="Overview"?85:38});
+  change({shot:{kind:name}});
+ }
+ Object.assign(view,{perspective,choose});
  const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
  useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){
@@ -125,6 +129,7 @@ function Explorer({data,upload,error}){
   if(v!=="2D"&&selected&&depthOf(sample)===null)pick(selected.rows.find(s=>depthOf(s)!==null)??sample);
  }
  function demo(){
+  setVisible(true);
   setLand({terrain:false});
   const scenario={...defaults,search:"MA-MIW 211-M01",year:"2022"};
   const target=locations(data.samples,scenario)[0];
@@ -160,6 +165,7 @@ function Explorer({data,upload,error}){
      {supported&&<><option value="Status">Screening status</option><option value="Magnitude">Exceedance magnitude</option></>}
      <option>Concentration</option>
     </select>
+    {!view.visible&&<button className="chip" onClick={()=>setVisible(true)}>Show network</button>}
     <button className="chip" onClick={()=>{pick(null);open("Analysis")}}>{supported?"EPA · HQ "+rule.hq+(compound?" · "+rule.limits[compound]+" ng/L":""):"No applicable RSL"}</button>
     {(min||max)&&<button className="chip" onClick={()=>update({min:"",max:""})}>{min||0}–{max||"∞"} ft ×</button>}
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
@@ -168,20 +174,27 @@ function Explorer({data,upload,error}){
     {layout!=="2D"&&!terrain&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
-    <button key={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name}</button>)}</nav>
+    <button key={name} aria-label={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name==="Map"&&<OverlayBadge/>}{name}</button>)}</nav>
    {panel&&<aside className="toolPanel">
-    <div className="panelHead">{panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
-    {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className="toolScroll">
+    <div className="panelHead">{panel==="Map"?"Map Studio":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
+    {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className={panel==="Map"?"msWrap":"toolScroll"}>
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
-     {panel==="Map"&&<>
-      <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><LandPanel pfas three={layout!=="2D"} disabled={!water} openTerrain={()=>{if(layout==="2D")show("3D");expand(false)}}/>
-      {terrain&&water&&<label>Terrain scale · {stretch}×<input type="range" min="1" max="15" aria-label="Terrain scale" value={stretch} onChange={e=>adjust(+e.target.value)}/></label>}
-      <BasemapGallery expanded focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}/>
-      {water&&!terrain&&<><h3>Depth exaggeration</h3><select aria-label="Depth exaggeration" value={scale} onChange={e=>exaggerate(+e.target.value)}>{[1,3,5,10,20].map(n=><option key={n} value={n}>{n}×</option>)}</select>
-       <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Use the 3D depth button for surface opacity and depth guides. Drag to pan. Right-drag or Shift + drag to orbit. Scroll to zoom.</p></>}
+     {panel==="Map"&&<MapStudio title={"PFAS · "+(water?"Groundwater":medium==="LK"?"Lake":"River")} description={(mode==="Status"?"Screening status":mode==="Magnitude"?"Highest ratio":"Concentration")+" · "+groups.length+" locations"}
+      visible={visible} toggle={()=>setVisible(!visible)} three={layout!=="2D"} underground={!!points.length} disabled={!water} perspective={perspective} choose={choose} leave={()=>{if(layout!=="2D")choose("Oblique")}}
+      shortcut={<button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211</button>}
+      focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}
+      scene={<div className="msScene">
+      <label>Surface opacity · {terrain?visual.landOpacity:visual.surface}%<input aria-label="Scene opacity" type="range" value={terrain?visual.landOpacity:visual.surface} onChange={e=>style3D({[terrain?"landOpacity":"surface"]:+e.target.value})}/></label>
+      <label>{terrain?"Terrain scale":"Depth exaggeration"} · {terrain?stretch:scale}×<input type="range" min="1" max={terrain?15:20} aria-label={terrain?"Terrain scale":"Depth exaggeration"} value={terrain?stretch:scale} onChange={e=>(terrain?adjust:exaggerate)(+e.target.value)}/></label>
+      {terrain?<p>LiDAR · metres NAVD88. Surface locations only. Choose Underground to inspect samples.</p>:<>
+      <label>Depth units<select aria-label="Scene depth units" value={visual.units} onChange={e=>style3D({units:e.target.value})}><option value="ft">Feet</option><option value="m">Meters</option></select></label>
+      <label><input type="checkbox" checked={visual.grid} onChange={()=>style3D({grid:!visual.grid})}/> Show well ruler</label>
+      <label><input type="checkbox" checked={visual.contrast} onChange={()=>style3D({contrast:!visual.contrast})}/> Highlight selected well</label>
+      <p>Depths start at local land zero. Each dot combines matching samples at the same point and depth.</p></>}
+      </div>}>
       <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}
-     </>}
+     </MapStudio>}
      {panel==="Filters"&&<>
       <h3>Filter locations</h3>
       <select aria-label="Location category" value={filter} onChange={e=>update({filter:e.target.value})}><option value="">All locations</option>{levels(mode).map(x=><option key={x}>{x}</option>)}</select>

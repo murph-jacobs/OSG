@@ -24,6 +24,7 @@ try {
   const info = p.locator(".bgInfo");
   await p.goto(base + "pfas/");
   await click("Map");
+  await click("Basemap");
   await p.locator(".pfMark").first().waitFor();
   await info
     .filter({ hasText: "Automatic fallback · Local USDA NAIP" })
@@ -53,7 +54,7 @@ try {
   );
   await p.goto(base);
   await p.locator("#map canvas").first().waitFor();
-  await p.locator(".bgGallery summary").click();
+  await click("Basemap");
   assert.equal(await p.getByLabel("Basemap opacity").inputValue(), "65");
   await click("Zoom to coverage");
   await p.waitForTimeout(1700);

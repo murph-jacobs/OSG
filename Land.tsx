@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type * as Engine from "cesium";
 import type { Map as Plan } from "maplibre-gl";
-import { Mountain, Layers } from "lucide-react";
+
 import "./land.css";
 const W = 2560,
   H = 3200,
@@ -9,7 +9,7 @@ const W = 2560,
   e = -70.49,
   n = 41.7,
   s = 41.57;
-const catalog = {
+export const catalog = {
   zone: ["Zone II protection", "#ffc355"],
   iwpa: ["Interim protection", "#ed92ff"],
   marsh: ["Wetlands & bogs", "#29bf83"],
@@ -18,11 +18,11 @@ const catalog = {
   wetlands: ["Wetland linework", "#3de8a4"],
 };
 type Key = keyof typeof catalog;
-const keys = Object.keys(catalog) as Key[];
+export const keys = Object.keys(catalog) as Key[];
 type Shape = { name: string; path: Path2D; box: number[] };
 const shapes = {} as Record<Key, Shape[]>;
 type Style = "Off" | "Hillshade" | "Elevation";
-const empty = {
+export const empty = {
   style: "Off" as Style,
   alpha: 85,
   contours: false,
@@ -140,6 +140,50 @@ const ramp = [
   [222, 189, 125],
   [241, 229, 196],
 ];
+function reliefColor(
+  p: Uint8ClampedArray,
+  j: number,
+  h: number,
+  shade: number,
+  style: Style,
+  alpha: number,
+) {
+  if (style === "Hillshade") {
+    p[j] = p[j + 1] = p[j + 2] = shade * 255;
+    p[j + 3] = alpha * 2.55;
+  } else if (style === "Elevation") {
+    const f = Math.min(3.999, Math.max(0, h / 20)),
+      b = Math.floor(f);
+    for (let k = 0; k < 3; k++)
+      p[j + k] =
+        (ramp[b][k] + (ramp[b + 1][k] - ramp[b][k]) * (f - b)) *
+        (0.55 + 0.58 * shade);
+    p[j + 3] = alpha * 2.55;
+  }
+}
+// Decode the packed height channels before resizing, so interpolation cannot corrupt elevations.
+export async function previewRelief(canvas: HTMLCanvasElement, style: Style) {
+  const img = new Image();
+  img.src = root + "relief.png";
+  await img.decode();
+  if (!canvas.isConnected) return;
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 850, 1150, 1380, 820, 0, 0, canvas.width, canvas.height);
+  const tile = ctx.getImageData(0, 0, canvas.width, canvas.height),
+    p = tile.data;
+  for (let j = 0; j < p.length; j += 4) {
+    reliefColor(
+      p,
+      j,
+      (p[j] * 256 + p[j + 1]) / 10 - 10,
+      p[j + 2] / 255,
+      style,
+      100,
+    );
+  }
+  ctx.putImageData(tile, 0, 0);
+}
 const linear = (k: Key) => k === "streams" || k === "wetlands";
 let surfaceCanvas: HTMLCanvasElement | undefined;
 let generation = 0,
@@ -156,18 +200,7 @@ function paint(id: number) {
       const h = at(i),
         j = i * 4,
         shade = pixels[j + 2] / 255;
-      if (state.style === "Hillshade") {
-        p[j] = p[j + 1] = p[j + 2] = shade * 255;
-        p[j + 3] = state.alpha * 2.55;
-      } else if (state.style === "Elevation") {
-        const f = Math.min(3.999, Math.max(0, h / 20)),
-          b = Math.floor(f);
-        for (let k = 0; k < 3; k++)
-          p[j + k] =
-            (ramp[b][k] + (ramp[b + 1][k] - ramp[b][k]) * (f - b)) *
-            (0.55 + 0.58 * shade);
-        p[j + 3] = state.alpha * 2.55;
-      }
+      reliefColor(p, j, h, shade, state.style, state.alpha);
       if (
         state.contours &&
         i > W &&
@@ -234,153 +267,6 @@ export function setLand(p: Partial<typeof empty>) {
         .catch(() => emit({ loading: false, error: true }));
     }
   } else if (draw) timer = window.setTimeout(() => paint(id), 95);
-}
-export function LandPanel({
-  openTerrain,
-  leaveTerrain,
-  three,
-  disabled = false,
-  pfas = false,
-}: {
-  openTerrain: () => void;
-  leaveTerrain?: () => void;
-  three: boolean;
-  disabled?: boolean;
-  pfas?: boolean;
-}) {
-  const a = useLand();
-  const active = keys.filter((k) => a.enabled[k]).length;
-  return (
-    <div className="landTools">
-      <details>
-        <summary>
-          <Mountain size={17} />
-          Terrain <small>{a.terrain && three ? "3D LiDAR" : a.style}</small>
-        </summary>
-        <button
-          disabled={disabled || a.loading}
-          className="landLaunch"
-          onClick={() => {
-            if (three && a.terrain) {
-              leaveTerrain?.();
-              setLand({ terrain: false });
-            } else {
-              setLand({
-                terrain: true,
-                style: a.style === "Off" ? "Elevation" : a.style,
-              });
-              openTerrain();
-            }
-          }}
-        >
-          {a.loading
-            ? "Loading terrain…"
-            : three && a.terrain
-              ? pfas
-                ? "Return to depths"
-                : "Use standard terrain"
-              : "Explore 3D terrain"}
-        </button>
-        <p>
-          {disabled
-            ? "Choose groundwater for 3D."
-            : pfas
-              ? "3D terrain shows surface locations. Return to depths to inspect samples."
-              : "Use Map’s vertical scale for terrain and wells."}
-        </p>
-        <div className="landTabs">
-          {(["Off", "Hillshade", "Elevation"] as Style[]).map((style) => (
-            <button
-              key={style}
-              aria-pressed={a.style === style}
-              onClick={() => setLand({ style })}
-            >
-              {style}
-            </button>
-          ))}
-        </div>
-        {a.style === "Elevation" && (
-          <div className="landRamp">
-            0 <i /> 80 m
-          </div>
-        )}
-        {a.style !== "Off" && (
-          <label>
-            Relief opacity · {a.alpha}%
-            <input
-              type="range"
-              aria-label="Relief opacity"
-              value={a.alpha}
-              onChange={(ev) => setLand({ alpha: +ev.target.value })}
-            />
-          </label>
-        )}
-        <label>
-          <input
-            type="checkbox"
-            checked={a.contours}
-            onChange={() => setLand({ contours: !a.contours })}
-          />
-          5 m contours
-        </label>
-        <p>USGS 3DEP · 2021 · ~4.5 m grid · NAVD88. Hover for ground height.</p>
-      </details>
-      <details>
-        <summary>
-          <Layers size={17} />
-          Environmental layers <small>{active || "Off"}</small>
-        </summary>
-        {keys.map((k) => (
-          <div key={k}>
-            <label>
-              <input
-                type="checkbox"
-                aria-label={catalog[k][0]}
-                checked={!!a.enabled[k]}
-                onChange={() =>
-                  setLand({
-                    enabled: { ...a.enabled, [k]: a.enabled[k] ? 0 : 85 },
-                  })
-                }
-              />
-              <i style={{ background: catalog[k][1] }} />
-              {catalog[k][0]}
-              {a.enabled[k] ? (
-                <small style={{ marginLeft: "auto" }}>{a.enabled[k]}%</small>
-              ) : null}
-            </label>
-            {!!a.enabled[k] && (
-              <input
-                type="range"
-                min="1"
-                aria-label={catalog[k][0] + " opacity"}
-                value={a.enabled[k]}
-                onChange={(ev) =>
-                  setLand({ enabled: { ...a.enabled, [k]: +ev.target.value } })
-                }
-              />
-            )}
-          </div>
-        ))}
-        <p>MassGIS · MassDEP · generalized features. Hover for details.</p>
-      </details>
-      {a.loading && <p role="status">Loading Cape Cod terrain…</p>}
-      {a.error && (
-        <button onClick={() => setLand({})}>Layers unavailable · Retry</button>
-      )}
-      {(a.terrain || active > 0 || a.contours || a.style !== "Off") && (
-        <button
-          className="landClear"
-          onClick={() => {
-            if (a.terrain) leaveTerrain?.();
-            setLand(empty);
-          }}
-        >
-          Clear terrain & layers
-        </button>
-      )}
-    </div>
-  );
 }
 function inspect(
   canvas: HTMLCanvasElement,

@@ -1,6 +1,6 @@
 import { CameraTools } from "./CameraTools";
-import { LandPanel, setLand, useLand } from "./Land";
-import { BasemapGallery } from "./BasemapGallery";
+import { setLand, useLand } from "./Land";
+import { MapStudio, OverlayBadge } from "./MapStudio";
 import {
   useBasemap,
   choose as pickBasemap,
@@ -1645,6 +1645,7 @@ function App() {
                 onClick={() => activate(name)}
               >
                 <Icon />
+                {name === "Map" && <OverlayBadge />}
                 {name === "Filters" && (count > 0 || paused) && (
                   <b aria-hidden className="filterBadge">
                     {count || "Ⅱ"}
@@ -1803,7 +1804,7 @@ function App() {
             <strong>
               {
                 {
-                  Map: "Map display",
+                  Map: "Map Studio",
                   Filters: "Data filters",
                   Sections: "Cross sections",
                   Analysis: "Analysis",
@@ -1817,49 +1818,37 @@ function App() {
               <X />
             </button>
           </div>
-          <div className="toolScroll" hidden={tool !== "Map"}>
-            <button
-              className="networkSwitch"
-              aria-label="Toggle network"
-              aria-pressed={visible}
-              onClick={() => show(!visible)}
-            >
-              <MapPin />
-              Monitoring locations {visible ? <Eye /> : <EyeOff />}
-            </button>
-            <hr />
-            <LandPanel
-              three={three}
-              leaveTerrain={leaveSurface}
-              openTerrain={openSurface}
-            />
-            <BasemapGallery
-              focus={() => {
-                const [w, s, e, n] = localBox;
-                map.current?.fitBounds(
-                  [
-                    [w, s],
-                    [e, n],
-                  ],
-                  { padding: 24 },
-                );
-                if (three) point({ xy: [(w + e) / 2, (s + n) / 2] });
-              }}
-            />
-            {three && (
+          <MapStudio
+            hidden={tool !== "Map"}
+            title="Monitoring locations"
+            description={analyte + " · " + coordinates.length + " coordinates"}
+            visible={visible}
+            toggle={() => show(!visible)}
+            three={three}
+            underground={!!depth}
+            perspective={view === "Network" ? "Overview" : view}
+            leave={leaveSurface}
+            choose={(name) => {
+              if (!three && name !== "Surface") {
+                edit(false);
+                loaded(false);
+                mode("3D");
+              }
+              perspective(name);
+            }}
+            focus={() => {
+              const [w, s, e, n] = localBox;
+              map.current?.fitBounds(
+                [
+                  [w, s],
+                  [e, n],
+                ],
+                { padding: 24 },
+              );
+              if (three) point({ xy: [(w + e) / 2, (s + n) / 2] });
+            }}
+            scene={
               <div className="controls">
-                <div className="tabs">
-                  {["Network", "Oblique", "Underground"].map((v) => (
-                    <button
-                      key={v}
-                      disabled={!depth && v === "Underground"}
-                      className={view === v ? "active" : ""}
-                      onClick={() => camera(v)}
-                    >
-                      {v === "Network" ? "Overview" : v}
-                    </button>
-                  ))}
-                </div>
                 <label>
                   Terrain opacity · {terrain}%
                   <input
@@ -2009,8 +1998,8 @@ function App() {
                 </p>
                 <hr />
               </div>
-            )}
-
+            }
+          >
             <strong>
               Peak {analyte} <small>µmol/L</small>
             </strong>
@@ -2053,7 +2042,7 @@ function App() {
               {active === null ? coordinates.length : legend.counts[active]}{" "}
               coordinates
             </div>
-          </div>
+          </MapStudio>
           <div className="toolScroll" hidden={tool !== "Filters"}>
             <div className="filterStats" aria-live="polite">
               <strong>{totals}</strong>

@@ -251,6 +251,7 @@ export async function depthScene(host, change, select) {
     dots.removeAll();
     stems.removeAll();
     labels.removeAll();
+    if(!v.visible)return;
     if (v.terrain) {
       for (const group of v.groups) {
         const h = elevation(...group.xy, true);
@@ -435,6 +436,7 @@ export async function depthScene(host, change, select) {
       }
       if (
         !old ||
+        v.visible !== old.visible ||
         v.points !== old.points ||
         v.scale !== old.scale ||
         v.key !== old.key ||

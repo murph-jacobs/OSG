@@ -32,10 +32,10 @@ export function planar(host,change,select,initial){
    if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
    if(v.report)v.report.current.map=map;
-   if(last&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
+   if(last&&v.visible===last.visible&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
    last=v;
    marks.forEach(m=>m.remove());
-   marks=v.groups.map(g=>{
+   marks=(v.visible?v.groups:[]).map(g=>{
     const label=category(g,v.mode);
     const button=document.createElement("button");
     button.className="pfMark"+(v.key===g.key?" picked":"");
