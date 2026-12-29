@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+[DT5A](GEOLOGY.md) assesses geology coverage. DT5B should pilot reviewed boring logs and surficial geology as independent layers. Preserve unknown depths and require verified identifiers for chemistry links.
+
 DT4.2 moves cutaway placement out of sample selection. Cutaway.tsx owns the settings and Split overlay. cutGeometry.ts defines the shared local geometry for the Cesium clipping planes and MapLibre footprint. Run node checkcut-geometry.mjs and OSG_URL=http://localhost:4521/OSG/ node checkcut.mjs against the Pages preview. Preserve independent placement when changing camera presets.
 
 DT4.1 adds wellLabels.ts for 3D annotations. Run checklabels.mjs and checkvertical-ui.mjs with OSG_URL pointing at the Pages preview ending in /OSG/. Keep PFAS sample-specific screening separate from multi-visit point classification.

@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+[DT5A](GEOLOGY.md) assesses geology coverage. DT5B should pilot reviewed boring logs and surficial geology as independent layers. Preserve unknown depths and require verified identifiers for chemistry links.
+
 [DT4.2](TERRAIN.md) adds interactive cutaways in both groundwater workspaces. Place an opening from either pane, change its dimensions or shape, and lock its location while inspecting samples.
 
 [DT4.1](TERRAIN.md) adds well identification, sample details, adjustable label visibility and rounded elevation guides to 3D exploration.

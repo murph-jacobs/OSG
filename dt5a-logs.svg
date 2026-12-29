@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="594" viewBox="0 0 960 594" font-family="Arial,sans-serif" fill="#13364b">
+<title>Two Cape Cod boring logs from 200 to 290 feet below local land</title>
+<defs><pattern id="gap" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#8899ab"/></pattern></defs>
+<rect width="960" height="594" fill="#f3f8f8"/>
+<text x="34" y="36" font-size="14" font-weight="700" fill="#007970">SITELENS   /   CAPE COD     •     OBSERVED GEOLOGY</text>
+<text x="34" y="76" font-size="30" font-weight="700" fill="#13364b">Silty sand appears at similar depths in two borings</text>
+<text x="34" y="105" font-size="16" font-weight="400" fill="#13364b">Selected interval in feet below local land at each boring. The two sites are about 534 m apart.</text>
+<text x="36" y="173" font-size="14" font-weight="400" fill="#13364b">200</text>
+<path d="M74 168H925" stroke="#d1e1e3"/>
+<text x="36" y="213" font-size="14" font-weight="400" fill="#13364b">210</text>
+<path d="M74 208H925" stroke="#d1e1e3"/>
+<text x="36" y="253" font-size="14" font-weight="400" fill="#13364b">220</text>
+<path d="M74 248H925" stroke="#d1e1e3"/>
+<text x="36" y="293" font-size="14" font-weight="400" fill="#13364b">230</text>
+<path d="M74 288H925" stroke="#d1e1e3"/>
+<text x="36" y="333" font-size="14" font-weight="400" fill="#13364b">240</text>
+<path d="M74 328H925" stroke="#d1e1e3"/>
+<text x="36" y="373" font-size="14" font-weight="400" fill="#13364b">250</text>
+<path d="M74 368H925" stroke="#d1e1e3"/>
+<text x="36" y="413" font-size="14" font-weight="400" fill="#13364b">260</text>
+<path d="M74 408H925" stroke="#d1e1e3"/>
+<text x="36" y="453" font-size="14" font-weight="400" fill="#13364b">270</text>
+<path d="M74 448H925" stroke="#d1e1e3"/>
+<text x="36" y="493" font-size="14" font-weight="400" fill="#13364b">280</text>
+<path d="M74 488H925" stroke="#d1e1e3"/>
+<text x="36" y="533" font-size="14" font-weight="400" fill="#13364b">290</text>
+<path d="M74 528H925" stroke="#d1e1e3"/>
+<text x="106" y="148" font-size="18" font-weight="700" fill="#13364b">03MW1072   /   644243</text>
+<rect x="106" y="168" width="84" height="28" fill="#dfa765" stroke="white"/>
+<text x="205" y="187.0" font-size="16" font-weight="400" fill="#13364b">200–207   Silty sand and gravel</text>
+<rect x="106" y="196" width="84" height="48" fill="#07867e" stroke="white"/>
+<text x="205" y="225.0" font-size="16" font-weight="700" fill="#00645d">207–219   Silty sand</text>
+<rect x="106" y="244" width="84" height="264" fill="#edce85" stroke="white"/>
+<text x="205" y="381.0" font-size="16" font-weight="400" fill="#13364b">219–285   Fine to coarse sand</text>
+<rect x="106" y="508" width="84" height="20" fill="#8496ad" stroke="white"/>
+<text x="205" y="523.0" font-size="16" font-weight="400" fill="#13364b">285–290   Granite</text>
+<text x="532" y="148" font-size="18" font-weight="700" fill="#13364b">03MW1073   /   644306</text>
+<rect x="532" y="168" width="84" height="32" fill="#e9be79" stroke="white"/>
+<text x="631" y="189.0" font-size="16" font-weight="400" fill="#13364b">200–208   Medium sand</text>
+<rect x="532" y="200" width="84" height="40" fill="#07867e" stroke="white"/>
+<text x="631" y="225.0" font-size="16" font-weight="700" fill="#00645d">208–218   Silty sand</text>
+<rect x="532" y="240" width="84" height="120" fill="#e9be79" stroke="white"/>
+<text x="631" y="305.0" font-size="16" font-weight="400" fill="#13364b">218–248   Medium sand</text>
+<rect x="532" y="360" width="84" height="120" fill="#07867e" stroke="white"/>
+<text x="631" y="425.0" font-size="16" font-weight="700" fill="#00645d">248–278   Silty sand</text>
+<rect x="532" y="480" width="84" height="24" fill="url(#gap)" stroke="white"/>
+<text x="631" y="497.0" font-size="16" font-weight="400" fill="#13364b">278–284   Unlogged interval</text>
+<text x="34" y="571" font-size="15" font-weight="400" fill="#13364b">MassDEP well completion reports  •  Depths are clipped to this view. Continuity between borings is unknown.</text>
+</svg>
