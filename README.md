@@ -149,9 +149,9 @@ The blue dashed line shows the selected site's latest measured water depth
 in the filter period. Its date may differ from the chemistry sample date.
 
 In 3D, choose Network for context, Oblique to focus on the selected interval
-or Underground to hide terrain and orbit the interval with a simple drag.
+or Underground to hide terrain and explore the interval.
 Use Isolate site to show only co-located intervals. Reset restores the
-current preset. In Network and Oblique views use Ctrl + drag to orbit,
+current preset. In both datasets use right-drag or Shift + drag to orbit,
 wheel to zoom, and drag to pan. Start at 6× vertical exaggeration and
 53% terrain opacity. Use 100% for surface inspection. Pick a screen to
 update the profile. Selecting a row keeps the free camera in place. Site, interval,
@@ -397,6 +397,12 @@ server to compare counts with source intervals and verify camera restoration.
 See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
+
+### PFAS 3D navigation · R10F.3
+
+In **3D** or **Split**, drag to pan, right-drag or Shift + drag to rotate and tilt, and scroll to zoom toward the pointer. The opening camera and **Reset** frame the densest neighborhood of measured locations within 500 m of a well (at least four locations). This changes the camera only. **Perspective → Overview** fits all filtered locations with measured depths. **Oblique** and **Underground** show the selected profile or the main cluster. Click a sample to inspect it and use **Focus well** to return to the full profile after exploring.
+
+Depths remain relative to each well's local land surface. Zoom and center are linked in Split. Vertical panning at shallow viewing angles moves the camera up and down without changing any measurements.
 
 ### Interactive basemaps · R10F.2
 

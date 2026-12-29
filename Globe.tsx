@@ -1,3 +1,4 @@
+import { shiftPivot } from "./cameraPlane";
 import { bindGlobe } from "./liveBasemap";
 import type { IntervalSymbols } from "./trendDisplay";
 import { RotateCcw, RotateCw, Plus, Minus, Crosshair } from "lucide-react";
@@ -282,7 +283,27 @@ export function Globe(p: Props) {
         scene.globe.depthTestAgainstTerrain = true;
         scene.globe.baseColor = C.Color.fromCssColorString("#466969");
         scene.backgroundColor = C.Color.fromCssColorString("#142f40");
-        scene.screenSpaceCameraController.enableCollisionDetection = false;
+        const controls = scene.screenSpaceCameraController;
+        controls.zoomEventTypes = [
+          C.CameraEventType.WHEEL,
+          C.CameraEventType.PINCH,
+        ];
+        controls.lookEventTypes = [];
+        controls.tiltEventTypes = [
+          {
+            eventType: C.CameraEventType.LEFT_DRAG,
+            modifier: C.KeyboardEventModifier.CTRL,
+          },
+          C.CameraEventType.RIGHT_DRAG,
+          C.CameraEventType.MIDDLE_DRAG,
+          C.CameraEventType.PINCH,
+          {
+            eventType: C.CameraEventType.LEFT_DRAG,
+            modifier: C.KeyboardEventModifier.SHIFT,
+          },
+        ];
+        scene.canvas.oncontextmenu = (e) => e.preventDefault();
+        controls.enableCollisionDetection = false;
         scene.screenSpaceCameraController.maximumZoomDistance = 23000;
         scene.renderError.addEventListener((_: unknown, e: unknown) => {
           console.error(e);
@@ -1089,11 +1110,27 @@ export function Globe(p: Props) {
     }
     function drag(e: PointerEvent) {
       if (!previous || previous.pointerId !== e.pointerId || !e.buttons) return;
-      heading -= (e.clientX - previous.clientX) * 0.006;
-      pitch = Math.max(
-        -1.5,
-        Math.min(1.5, pitch + (e.clientY - previous.clientY) * 0.006),
-      );
+      if (
+        (e.buttons & 1) !== 0 &&
+        !previous.shiftKey &&
+        !(e.buttons & 6) &&
+        !e.shiftKey
+      ) {
+        center = shiftPivot(
+          C,
+          scene,
+          center,
+          distance,
+          previous.clientX - e.clientX,
+          e.clientY - previous.clientY,
+        );
+      } else {
+        heading -= (e.clientX - previous.clientX) * 0.006;
+        pitch = Math.max(
+          -1.5,
+          Math.min(1.5, pitch + (e.clientY - previous.clientY) * 0.006),
+        );
+      }
       previous = e;
       draw();
     }
@@ -1102,10 +1139,23 @@ export function Globe(p: Props) {
     }
     function wheel(e: WheelEvent) {
       e.preventDefault();
-      navigate.current(
-        0,
-        Math.exp(Math.max(-0.4, Math.min(0.4, e.deltaY * 0.002))),
+      const next = Math.max(
+        5,
+        Math.min(
+          23000,
+          distance * Math.exp(Math.max(-0.4, Math.min(0.4, e.deltaY * 0.002))),
+        ),
       );
+      center = shiftPivot(
+        C,
+        scene,
+        center,
+        distance - next,
+        e.offsetX - canvas.clientWidth / 2,
+        canvas.clientHeight / 2 - e.offsetY,
+      );
+      distance = next;
+      draw();
     }
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", drag);
@@ -1174,6 +1224,11 @@ export function Globe(p: Props) {
       <div className="identify" ref={tip} hidden />
       <div className="orientation">
         {p.split && "3D · " + p.view}
+        {!p.story && (
+          <small className="cameraHint">
+            Drag to pan · Right-drag to orbit
+          </small>
+        )}
         <span ref={heading}>↑ N</span>
         {p.trends && (
           <div className="gridReference">

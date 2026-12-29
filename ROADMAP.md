@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+R10F.3 adds 3D pan, orbit, cursor zoom and PFAS perspective presets. Next are subsurface presentation improvements (R10F.4) and public terrain data discovery (DT0).
+
 R10F.2 adds an interactive basemap gallery, synchronized fallback and opacity in Split, and optional print defaults in both workspaces.
 
 R10F.1 adds figure basemap selection, bounded retries, local PFAS aerial coverage, alternate providers and per-map report diagnostics.

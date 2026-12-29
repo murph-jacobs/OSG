@@ -42,9 +42,18 @@ function View({deep,view,change,select}){
  return <div className="pfPane">
   <div ref={host} className="pfHost" aria-label={deep?"Underground sample depths":"PFAS map"}/>
   {error?<span className="pfBadge">View unavailable · check WebGL</span>:
-   <span className="pfBadge">{deep?"3D · "+view.scale+"× depth · drag to orbit":"2D · "+view.groups.length+(view.groups.length===1?" location":" locations")}</span>}
+   <span className="pfBadge">{deep?"3D · "+view.scale+"× depth":"2D · "+view.groups.length+(view.groups.length===1?" location":" locations")}</span>}
   {deep&&<>
     {!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
+    <nav className="pfCamera" aria-label="3D camera">
+     <select aria-label="Camera perspective" value="" onChange={e=>instance.current?.preset(e.target.value)}>
+      <option value="" disabled>Perspective</option>
+      {["Overview","Oblique","Underground"].map(v=><option key={v}>{v}</option>)}
+     </select>
+     {view.key&&<button onClick={()=>instance.current?.preset("Focus")}>Focus well</button>}
+     <button title="Return to the main monitoring cluster" onClick={()=>instance.current?.preset("Reset")}>Reset</button>
+    </nav>
+    <div className="pfHint">Drag to pan · Right-drag or Shift + drag to orbit</div>
     <div className="pfZoom">
      <button aria-label="Zoom out" onClick={()=>change({zoom:view.zoom-.5})}>−</button>
      <button aria-label="Zoom in" onClick={()=>change({zoom:view.zoom+.5})}>+</button>
@@ -70,15 +79,15 @@ function Explorer({data,upload,error}){
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
  const view={report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
- const fit=()=>move(extent(groups));
- useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17});else fit()},[groups]);
+ const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
+ useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){
   move(prev=>({...prev,...input,zoom:Math.max(7,Math.min(20,input.zoom??prev.zoom))}));
  }
  function select(g,s){
   const target=s??(layout==="2D"?g.rows[0]:g.rows.find(r=>depthOf(r)!==null)??g.rows[0]);
   pick(target);open("");
-  change({xy:g.xy,zoom:Math.max(camera.zoom,17)});
+  change({xy:g.xy,zoom:Math.max(camera.zoom,17),shot:{kind:"Focus"}});
  }
  function update(patch){
   const next={...options,filter:"",...patch};
@@ -146,9 +155,9 @@ function Explorer({data,upload,error}){
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className="toolScroll">
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
      {panel==="Map"&&<>
-      <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><BasemapGallery expanded focus={()=>move({xy:[-70.51145,41.638],zoom:14})}/>
+      <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><BasemapGallery expanded focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}/>
       {water&&<><h3>Depth exaggeration</h3><select aria-label="Depth exaggeration" value={scale} onChange={e=>exaggerate(+e.target.value)}>{[1,3,5,10,20].map(n=><option key={n} value={n}>{n}×</option>)}</select>
-       <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Drag to orbit.</p></>}
+       <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Drag to pan. Right-drag or Shift + drag to orbit. Scroll to zoom.</p></>}
       <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}
      </>}

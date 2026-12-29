@@ -54,7 +54,7 @@ try {
   await p.waitForTimeout(2200); await p.screenshot({path:"/tmp/p3split.jpg"});
   const canvas=p.locator(".pfHost .cesium-widget canvas").first();
   const bounds=await canvas.boundingBox();
-  await canvas.click({position:{x:bounds.width/2,y:bounds.height*0.44}});
+  await canvas.click({position:{x:bounds.width/2,y:bounds.height*0.354}});
   await p.waitForTimeout(400);
   assert.equal(await p.getByLabel("Sample at location").inputValue(),"2");
   await p.locator(".pfPlot button").first().click();

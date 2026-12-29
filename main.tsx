@@ -1905,9 +1905,7 @@ function App() {
                   )}
                 </details>
                 <p>
-                  {view === "Underground" && depth
-                    ? "Drag to orbit the interval · scroll to zoom"
-                    : "Drag to pan · scroll to zoom · Ctrl + drag to orbit"}
+                  Drag to pan · right-drag or Shift + drag to orbit · scroll to zoom
                 </p>
                 <hr />
               </div>
