@@ -278,7 +278,7 @@ export function Intelligence({
         onWheel={() => play(false)}
       >
         {data && (
-          <Globe
+          <Globe labelMode="On hover"
             story={{ chapter, playing, loaded }}
             bookmark={bookmark}
             screens={screens}

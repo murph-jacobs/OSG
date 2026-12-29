@@ -1,3 +1,4 @@
+import { annotate, type Note } from "./wellLabels";
 import { combined, windowAt } from "./twin";
 import { calibration, pivot } from "./vertical";
 import { Navigation } from "./CameraTools";
@@ -31,6 +32,7 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  labelMode: string;
   story?: { chapter: number; playing: boolean; loaded: (v: boolean) => void };
   trends?: IntervalSymbols;
   rate: boolean;
@@ -374,7 +376,7 @@ export function Globe(p: Props) {
     function hover(e: PointerEvent) {
       clearTimeout(timer);
       hide();
-      if (e.buttons) return;
+      if (e.buttons || p.labelMode !== "On hover") return;
       timer = window.setTimeout(() => {
         if (!tip.current || widget.isDestroyed()) return;
         const s = scene.pick(new C.Cartesian2(e.offsetX, e.offsetY))?.id as
@@ -417,6 +419,7 @@ export function Globe(p: Props) {
     };
   }, [
     state,
+    p.labelMode,
     p.trends,
     p.results,
     p.selected,
@@ -467,6 +470,7 @@ export function Globe(p: Props) {
       new C.PrimitiveCollection(),
     ) as Engine.PrimitiveCollection;
     const points = group.add(new C.PointPrimitiveCollection());
+    const notes: Note[] = [];
     const labels = group.add(new C.LabelCollection({ scene }));
     const solid: Engine.GeometryInstance[] = [],
       glass: Engine.GeometryInstance[] = [];
@@ -714,7 +718,7 @@ export function Globe(p: Props) {
         id: s,
       });
       symbol.setImage(key, glyphs.get(key)!);
-      if (selected && !focused)
+      if (p.story && selected && !focused)
         labels.add({
           position: center,
           text: result.name + (trend ? "\n" + trend.label : ""),
@@ -726,6 +730,42 @@ export function Globe(p: Props) {
             : C.HorizontalOrigin.LEFT,
           id: s,
         });
+      if (!focused && (selected || p.labelMode === "Nearby wells")) {
+        const unit = gridUnit === "ft" ? 0.3048 : 1;
+        const shift = navd ?? 0;
+        const alt = (n: number) => ((n + shift) / unit).toFixed(2);
+        const depth = (n: number) => +((n * 0.3048) / unit).toFixed(2);
+        const value =
+          result.value === -2
+            ? "No result"
+            : result.value === -1
+              ? "Below limit"
+              : result.value + " µmol/L";
+        notes.push({
+          name: result.name,
+          key: id,
+          position: center,
+          lines: selected
+            ? [
+                "Elevation · " +
+                  alt(s.top_m_ngvd29) +
+                  " to " +
+                  alt(s.bottom_m_ngvd29) +
+                  " " +
+                  gridUnit,
+                "Depth · " +
+                  depth(s.top_ft) +
+                  "–" +
+                  depth(s.bottom_ft) +
+                  " " +
+                  gridUnit +
+                  " below land",
+                "Peak " + p.analyte + " · " + value,
+                ...(trend ? [trend.label] : []),
+              ]
+            : undefined,
+        });
+      }
       if (!visited.has(id)) {
         visited.add(id);
         const level = p.water.get(id);
@@ -924,8 +964,12 @@ export function Globe(p: Props) {
           id: { site_id: id, interval_id: "" },
         });
       }
+    const clearNotes =
+      !p.story && p.labelMode !== "On hover" && host.current
+        ? annotate(C, scene, host.current, p.labelMode, notes, () => undefined)
+        : undefined;
     const unpin =
-      focused && target
+      focused && target && locator.current
         ? pinInterval(
             C,
             scene,
@@ -936,6 +980,7 @@ export function Globe(p: Props) {
     scene.requestRender();
     return () => {
       releaseTicks?.();
+      clearNotes?.();
       unpin?.();
       if (widget.isDestroyed()) return;
       scene.primitives.remove(group);
@@ -943,6 +988,7 @@ export function Globe(p: Props) {
   }, [
     state,
     p.scale,
+    p.labelMode,
     p.trends,
     p.results,
     p.screens,
@@ -1284,33 +1330,35 @@ export function Globe(p: Props) {
       <div id={p.story ? "storyEarth" : "earth"} ref={host} />
       {focused && target && result && (
         <>
-          <div className="focusPin" ref={locator} hidden>
-            <div className="focusCard">
-              <strong>{result.name}</strong>
-              <span>
-                Depth · {target.top_ft}–{target.bottom_ft} ft below land
-              </span>
-              <span>
-                Elevation · {target.top_m_ngvd29.toFixed(2)} to{" "}
-                {target.bottom_m_ngvd29.toFixed(2)} m NGVD29
-              </span>
-              <b>
-                {p.trends ? (
-                  (p.trends.get(target.interval_id)?.label ??
-                  "Outside trend display")
-                ) : (
-                  <>
-                    Peak {p.analyte} ·{" "}
-                    {result.value === -2
-                      ? "No result"
-                      : result.value === -1
-                        ? "Below limit"
-                        : result.value + " µmol/L"}
-                  </>
-                )}
-              </b>
+          {p.labelMode !== "Off" && p.labelMode !== "On hover" && (
+            <div className="focusPin" ref={locator} hidden>
+              <div className="focusCard">
+                <strong>{result.name}</strong>
+                <span>
+                  Depth · {target.top_ft}–{target.bottom_ft} ft below land
+                </span>
+                <span>
+                  Elevation · {target.top_m_ngvd29.toFixed(2)} to{" "}
+                  {target.bottom_m_ngvd29.toFixed(2)} m NGVD29
+                </span>
+                <b>
+                  {p.trends ? (
+                    (p.trends.get(target.interval_id)?.label ??
+                    "Outside trend display")
+                  ) : (
+                    <>
+                      Peak {p.analyte} ·{" "}
+                      {result.value === -2
+                        ? "No result"
+                        : result.value === -1
+                          ? "Below limit"
+                          : result.value + " µmol/L"}
+                    </>
+                  )}
+                </b>
+              </div>
             </div>
-          </div>
+          )}
           <button
             className="exitFocus"
             onClick={exit}
@@ -1335,6 +1383,17 @@ export function Globe(p: Props) {
             {p.trends.size} intervals
           </div>
         )}
+        {!focused &&
+          target &&
+          p.visible &&
+          !p.story &&
+          p.labelMode !== "Off" &&
+          p.labelMode !== "On hover" &&
+          (!showGrid || depthGrid) && (
+            <div className="noteDatum">
+              Elevation · {navd === undefined ? "NGVD29" : "NAVD88"}
+            </div>
+          )}
         {showGrid && (
           <div className="gridReference">
             {depthGrid

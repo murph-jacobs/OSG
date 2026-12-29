@@ -1,5 +1,13 @@
 # Cape Cod terrain and environmental layers
 
+## DT4.1 · Identify wells in 3D
+
+Open **3D display → Well labels**. **Selected only** follows the chosen interval. **On hover** shows a temporary identifier. **Nearby wells** adds up to eight nonoverlapping labels, prioritizing locations near the center of the screen. **Off** hides the well annotations. The ruler has its own checkbox.
+
+In PFAS groundwater, the callout uses the selected sample date and the active screening criteria. A point can combine repeat visits. Its color can reflect another visit, while the card describes one sample. Elevations marked Calc. or Est. follow the [vertical reference rules](VERTICAL.md). Elevation ticks use round multiples of the spacing, with a separate land mark. The vertical reference is shown once in the scene. A negative elevation means below the datum. Depth measures distance below local land.
+
+Nitrate and chloride callouts show the screen range, peak result and the trend when displayed. The selected vertical reference determines the units and datum. The local depth ruler uses the site's land reference.
+
 DT1 and DT2 are optional display layers in the existing **Map** panel. Use **Terrain → Explore 3D terrain** with groundwater in PFAS for a Johns Pond view. Try **Layers → Water bodies** and **Wetlands & bogs**. Hover over a visible feature to see the local DEM height and available names. In Split, turn on **Zone II protection** and compare the same outline on the map and the terrain. Use **Surface** to inspect the 3D terrain and zoom out for a wider view. The rectangle covers 70.63° to 70.49° W and 41.57° to 41.70° N.
 
 - Change relief to **Hillshade** or **Elevation**, or select **Natural** (the default) to drape your chosen basemap without relief colors. A 5 m contour overlay is available independently. The sliders adjust visual opacity. Layer settings last for the current page.

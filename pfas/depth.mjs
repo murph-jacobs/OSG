@@ -1,10 +1,12 @@
+import { annotate } from "../wellLabels";
+import { sampleHeight } from "../vertical";
 import { windowAt } from "../twin";
 import { displayHeight } from "../vertical";
 import { lidar, elevation } from "../Land";
 import { fadeSurface } from "../surfaceFade";
 import { shiftPivot } from "../cameraPlane";
 import { bindGlobe } from "../liveBasemap";
-import { category, colors } from "./model.mjs";
+import { classify, category, colors } from "./model.mjs";
 let engine;
 function cesium() {
   if (!engine)
@@ -49,7 +51,7 @@ export async function depthScene(host, change, select) {
   const add = (p) => scene.primitives.add(p);
   const dots = add(new C.PointPrimitiveCollection());
   const stems = add(new C.PolylineCollection());
-  const labels = add(new C.LabelCollection());
+  let clearNotes;
   const color = (x) => C.Color.fromCssColorString(x);
   const xyz = (xy, z) => C.Cartesian3.fromDegrees(xy[0], xy[1], z);
   let state,
@@ -243,8 +245,12 @@ export async function depthScene(host, change, select) {
       const power = 10 ** Math.floor(Math.log10(minStep));
       const step = power * [1, 2, 2.5, 5, 10].find((n) => n * power >= minStep);
       let last = -Infinity;
-      for (let i = 0; i <= Math.min(12, Math.ceil(max / step)); i++) {
-        const d = i * step;
+      for (let i = 0; i <= Math.min(12, 1 + Math.ceil(max / step)); i++) {
+        const land = ruler.land / unit;
+        const d =
+          state.aligned && i > 0
+            ? land - (Math.ceil(land / step) - i) * step
+            : i * step;
         if (d > max + 0.001) break;
         const pos = project(d);
         if (
@@ -262,10 +268,9 @@ export async function depthScene(host, change, select) {
           ticks.appendChild(document.createElement("span"));
         const title = state.aligned
           ? (i === 0 ? "Land · " : "") +
-            +(ruler.land / unit - d).toFixed(2) +
+            +(land - d).toFixed(i === 0 ? 1 : 3) +
             " " +
-            state.units +
-            " NAVD88"
+            state.units
           : i === 0
             ? "Land · 0 " + state.units
             : +d.toFixed(3) + " " + state.units;
@@ -283,14 +288,34 @@ export async function depthScene(host, change, select) {
     const unit = v.units === "ft" ? 0.3048 : 1;
     dots.removeAll();
     stems.removeAll();
-    labels.removeAll();
+    clearNotes?.();
+    const notes = [];
+    const attach = () => {
+      clearNotes = annotate(
+        C,
+        scene,
+        host,
+        v.labelMode,
+        notes,
+        (hit) => hit?.rows?.[0]?.name || hit?.rows?.[0]?.id,
+      );
+    };
+
     if (!v.visible) return;
     if (v.terrain) {
       for (const group of v.groups) {
         const h = elevation(...group.xy, true);
         if (h === undefined) continue;
+        const position = xyz(group.xy, -28.4 + (h + 28.4) * v.stretch + 2);
+        const row = group.key === v.key ? v.sample : group.rows[0];
+        notes.push({
+          position,
+          key: group.key,
+          name: row.name || row.id,
+          lines: group.key === v.key ? ["Surface location"] : undefined,
+        });
         dots.add({
-          position: xyz(group.xy, -28.4 + (h + 28.4) * v.stretch + 2),
+          position,
           id: { group, rows: group.rows },
           pixelSize: group.key === v.key ? 14 : 8,
           color: color(group.key === v.key ? "#ffdd53" : "#ffffff"),
@@ -299,6 +324,7 @@ export async function depthScene(host, change, select) {
           disableDepthTestDistance: Infinity,
         });
       }
+      attach();
       scene.requestRender();
       return;
     }
@@ -339,32 +365,53 @@ export async function depthScene(host, change, select) {
         outlineWidth: picked ? 4 : 1,
         disableDepthTestDistance: v.twin ? 0 : Infinity,
       });
-      if (picked)
-        labels.add({
-          position,
-          text: v.aligned
-            ? (point.ref.estimated
-                ? "Est. "
-                : point.ref.source.endsWith("depth")
-                  ? "Calc. "
-                  : "") +
-              +(point.ref.top / unit).toFixed(2) +
-              " " +
-              v.units +
-              " NAVD88"
-            : +((point.z * 0.3048) / unit).toFixed(2) +
+      if (picked || v.labelMode === "Nearby wells") {
+        const sample = picked ? v.sample : point.rows[0];
+        let lines;
+        if (picked) {
+          const ref = point.ref ?? sampleHeight(sample, g.xy);
+          const info = classify([sample], v.compound, v.rule);
+          const n = info.above.length;
+          const status = n
+            ? n + " compound" + (n === 1 ? "" : "s") + " above screening level"
+            : info.status === "At or below"
+              ? "At or below screening level"
+              : info.status;
+          lines = [
+            sample.date.replace(/^(....)(..)(..)$/, "$1-$2-$3"),
+            ...(ref
+              ? [
+                  (ref.estimated
+                    ? "Est. "
+                    : ref.source.endsWith("depth")
+                      ? "Calc. "
+                      : "") +
+                    "Elevation · " +
+                    (ref.top / unit).toFixed(2) +
+                    " " +
+                    v.units,
+                ]
+              : []),
+            "Depth · " +
+              ((+sample.depth * 0.3048) / unit).toFixed(2) +
               " " +
               v.units +
               " below land",
-          font: "14px sans-serif",
-          horizontalOrigin: C.HorizontalOrigin.LEFT,
-          pixelOffset: new C.Cartesian2(16, 0),
-          showBackground: true,
-          backgroundColor: color("#072738").withAlpha(0.95),
-          fillColor: color("#b3fff6"),
-          disableDepthTestDistance: Infinity,
+            status,
+            ...(n && info.unknown.length
+              ? [info.unknown.length + " unresolved"]
+              : []),
+          ];
+        }
+        notes.push({
+          name: sample.name || sample.id,
+          key: g.key,
+          position,
+          lines,
         });
+      }
     }
+    attach();
     for (const [g, { h, origin, land }] of deepest) {
       const top = xyz(g.xy, origin);
       line(
@@ -525,6 +572,7 @@ export async function depthScene(host, change, select) {
       }
       if (
         !old ||
+        v.labelMode !== old.labelMode ||
         v.visible !== old.visible ||
         v.points !== old.points ||
         v.scale !== old.scale ||
@@ -588,6 +636,7 @@ export async function depthScene(host, change, select) {
     destroy() {
       cancelAnimationFrame(frame);
       cancelFade?.();
+      clearNotes?.();
       removeRulerListener();
       ticks.remove();
       release();

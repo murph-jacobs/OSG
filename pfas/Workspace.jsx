@@ -49,8 +49,9 @@ function View({deep,view,change,select}){
   {error?<span className="pfBadge">View unavailable · check WebGL</span>:
    !deep&&<span className="pfBadge">2D · {view.groups.length}{view.groups.length===1?" location":" locations"}</span>}
   {deep&&<>
+    {!view.terrain&&!view.aligned&&view.key&&view.visible&&view.labelMode!=="Off"&&view.labelMode!=="On hover"&&<small className="wellDatum">Elevation · {view.units} NAVD88</small>}
     {!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
-    <CameraTools aligned={view.aligned} grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
+    <CameraTools labelMode={view.labelMode} setLabelMode={view.setLabelMode} aligned={view.aligned} grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
      hasPhoto={!!view.twin||view.terrain||view.overlay||view.hasPhoto}
      surface={view.terrain?view.landOpacity:view.surface}
      scale={view.terrain?view.stretch:view.scale}
@@ -68,6 +69,7 @@ function Explorer({data,upload,error}){
  const [options,set]=useState(defaults);
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
  const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
+ const [labelMode,setLabelMode]=useState("Selected only");
  const [scale,exaggerate]=useState(3);
  const [visual,setVisual]=useState({landOpacity:100,surface:38,units:"ft",grid:true,contrast:true,aligned:false});
  const style3D=patch=>setVisual(old=>({...old,...patch}));
@@ -102,7 +104,7 @@ function Explorer({data,upload,error}){
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
- const view={symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const view={labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
  const perspective=twin||(view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique");
  function choose(name){

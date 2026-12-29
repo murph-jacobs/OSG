@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+DT4.1 adds wellLabels.ts for 3D annotations. Run checklabels.mjs and checkvertical-ui.mjs with OSG_URL pointing at the Pages preview ending in /OSG/. Keep PFAS sample-specific screening separate from multi-visit point classification.
+
 [DT4](TERRAIN.md) adds X-ray and Cutaway to both groundwater workspaces. twin.ts owns the perspective list and terrain clipping. Run OSG_URL=http://localhost:4521/OSG/ node checktwin.mjs with the production preview to check both scenes, scaling and clipping cleanup.
 
 [DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.

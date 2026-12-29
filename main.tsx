@@ -400,6 +400,7 @@ function App() {
     [censored, setCensored] = useState(true),
     [markers, setMarkers] = useState(false),
     [grid, setGrid] = useState(true);
+  const [labelMode, setLabelMode] = useState("Selected only");
   const [gridMode, setGridMode] = useState("depth-ft");
 
   const [layout, mode] = useState("2D");
@@ -1804,6 +1805,8 @@ function App() {
           {three && (
             <div className="scene">
               <CameraTools
+                labelMode={labelMode}
+                setLabelMode={setLabelMode}
                 perspective={view === "Network" ? "Overview" : view}
                 loading={landSettings.terrain && landSettings.loading}
                 choose={perspective}
@@ -1841,6 +1844,7 @@ function App() {
                 }}
               />
               <Globe
+                labelMode={labelMode}
                 bookmark={globe}
                 surfaceSites={shownSurface}
                 screens={trendActive ? network : shownScreens}

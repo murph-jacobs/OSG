@@ -270,3 +270,12 @@
     top: 9px;
   }
 }
+.wellNotes { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.wellDetail,.wellTag { position:absolute; color:white; background:#08283bed; border:1px solid #68ded2; border-radius:9px; padding:9px 12px; font:500 12px/1.45 system-ui; box-shadow:0 2px 9px #001c2c40; max-width:min(222px,90%); }
+.wellDetail strong {font-size:13px}
+.wellDetail span {display:block}
+.wellDetail span:last-child {color:#92f4e7;font-weight:650;margin-top:3px}
+.wellDetail:before {content:"";position:absolute;top:var(--pin);right:100%;width:15px;border-top:1px solid #85fff4}
+.wellDetail.toLeft:before {right:auto;left:100%}
+.wellTag {padding:4px 7px;font-size:11px;border-color:#ffffff52;border-radius:5px}
+.wellDatum{position:absolute;left:12px;bottom:35px;background:#092537dd;color:white;padding:4px 7px;border-radius:5px;pointer-events:none;font:11px system-ui}

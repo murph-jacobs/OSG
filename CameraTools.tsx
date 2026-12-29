@@ -1,3 +1,4 @@
+import { modes } from "./wellLabels";
 import { combined, perspectives } from "./twin";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -21,6 +22,8 @@ type Options = {
   aligned?: boolean;
 };
 type Props = Options & {
+  labelMode: string;
+  setLabelMode: (s: string) => void;
   display: (patch: Partial<Options>) => void;
   scale: number;
   exaggerate: (value: number) => void;
@@ -122,6 +125,18 @@ export function CameraTools(view: Props) {
                 <X size={16} />
               </button>
             </header>
+            <label>
+              Well labels
+              <select
+                style={{ width: 128 }}
+                value={view.labelMode}
+                onChange={(e) => view.setLabelMode(e.target.value)}
+              >
+                {modes.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
             {combined(view.perspective) && (
               <small>
                 {view.perspective === "Cutaway"
