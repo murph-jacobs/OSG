@@ -1,3 +1,4 @@
+import {DepthDisplay} from "./DepthDisplay.jsx";
 import {BasemapGallery} from "../BasemapGallery";
 import {useBasemap,attribution} from "../liveBasemap";
 import {verifyBriefing} from "./briefing.mjs";
@@ -42,16 +43,20 @@ function View({deep,view,change,select}){
  return <div className="pfPane">
   <div ref={host} className="pfHost" aria-label={deep?"Underground sample depths":"PFAS map"}/>
   {error?<span className="pfBadge">View unavailable · check WebGL</span>:
-   <span className="pfBadge">{deep?"3D · "+view.scale+"× depth":"2D · "+view.groups.length+(view.groups.length===1?" location":" locations")}</span>}
+   deep?<DepthDisplay view={view}/>:<span className="pfBadge">{"2D · "+view.groups.length+(view.groups.length===1?" location":" locations")}</span>}
   {deep&&<>
     {!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
     <nav className="pfCamera" aria-label="3D camera">
-     <select aria-label="Camera perspective" value="" onChange={e=>instance.current?.preset(e.target.value)}>
+     <select aria-label="Camera perspective" value="" onChange={e=>{
+       const kind=e.target.value;
+       view.display({surface:kind==="Underground"?0:kind==="Overview"?85:38});
+       instance.current?.preset(kind);
+     }}>
       <option value="" disabled>Perspective</option>
       {["Overview","Oblique","Underground"].map(v=><option key={v}>{v}</option>)}
      </select>
      {view.key&&<button onClick={()=>instance.current?.preset("Focus")}>Focus well</button>}
-     <button title="Return to the main monitoring cluster" onClick={()=>instance.current?.preset("Reset")}>Reset</button>
+     <button title="Return to the main monitoring cluster" onClick={()=>{view.display({surface:38});instance.current?.preset("Reset")}}>Reset</button>
     </nav>
     <div className="pfHint">Drag to pan · Right-drag or Shift + drag to orbit</div>
     <div className="pfZoom">
@@ -67,6 +72,8 @@ function Explorer({data,upload,error}){
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
  const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
  const [scale,exaggerate]=useState(3);
+ const [visual,setVisual]=useState({surface:38,units:"ft",grid:true,contrast:true});
+ const style3D=patch=>setVisual(old=>({...old,...patch}));
  const basemap=useBasemap();
  const [legend,expand]=useState(innerWidth>760);
  const {rule,compound,mode,medium,filter,min,max,search,year}=options;
@@ -78,7 +85,7 @@ function Explorer({data,upload,error}){
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
- const view={report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const view={...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
  useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){
@@ -146,7 +153,7 @@ function Explorer({data,upload,error}){
     {(min||max)&&<button className="chip" onClick={()=>update({min:"",max:""})}>{min||0}–{max||"∞"} ft ×</button>}
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
     {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
-    {layout!=="2D"&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 ft</small>}
+    {layout!=="2D"&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
     <button key={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name}</button>)}</nav>
@@ -157,7 +164,7 @@ function Explorer({data,upload,error}){
      {panel==="Map"&&<>
       <button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211 ↗</button><BasemapGallery expanded focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}/>
       {water&&<><h3>Depth exaggeration</h3><select aria-label="Depth exaggeration" value={scale} onChange={e=>exaggerate(+e.target.value)}>{[1,3,5,10,20].map(n=><option key={n} value={n}>{n}×</option>)}</select>
-       <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Drag to pan. Right-drag or Shift + drag to orbit. Scroll to zoom.</p></>}
+       <p>3D compares depths below local land, aligned at zero. It does not represent terrain elevations. Each dot combines matching samples at the same point and depth. Use the 3D depth button for surface opacity and depth guides. Drag to pan. Right-drag or Shift + drag to orbit. Scroll to zoom.</p></>}
       <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}
      </>}

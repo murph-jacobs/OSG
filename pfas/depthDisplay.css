@@ -1,0 +1,145 @@
+.depthTools {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+}
+.depthTools .depthToggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #102b3cf2;
+  border: 1px solid #8ec5cf66;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: white;
+  font-size: 12px;
+  font-weight: 650;
+}
+.depthTools .depthToggle[aria-expanded="true"],
+.depthTools .depthToggle:hover {
+  background: #007d77;
+}
+.depthTools section {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  width: min(255px, calc(100cqw - 24px));
+  max-height: calc(100cqh - 68px);
+  overflow: auto;
+  padding: 14px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 26px #071b3066;
+  color: #123347;
+  font-size: 13px;
+}
+.depthTools section header,
+.depthTools section label {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  height: auto;
+  padding: 0;
+  margin: 0 0 12px;
+  box-shadow: none;
+  border: 0;
+  background: white;
+}
+.depthTools section header {
+  font-size: 15px;
+  justify-content: space-between;
+}
+.depthTools section header button {
+  padding: 4px;
+}
+.depthTools section :is(b, select) {
+  margin-left: auto;
+  color: #006a66;
+}
+.depthTools section select {
+  padding: 5px 8px;
+  width: 94px;
+}
+.depthTools input {
+  accent-color: #00847d;
+  margin: 0;
+}
+.depthTools input[type="range"] {
+  width: 100%;
+}
+.depthStops {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #eaf2f3;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.depthStops button {
+  flex: 1;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.depthStops button[aria-pressed="true"] {
+  color: white;
+  background: #007b76;
+}
+.depthTools small {
+  display: block;
+  line-height: 1.45;
+  color: #486679;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.pfDepthTicks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pfDepthTicks span {
+  position: absolute;
+  transform: translate(-100%, -50%);
+  color: #efffff;
+  background: #092537ed;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font: 600 11px system-ui;
+  white-space: nowrap;
+}
+.pfDepthTicks span:after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 32px;
+  border-top: 1px solid #aeebe4aa;
+}
+@container (max-width:650px) {
+  .pfCamera {
+    top: 52px;
+  }
+  .pfHint {
+    display: none;
+  }
+}
+.depthTools section input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+.depthTools section label:has(input[type="checkbox"]) {
+  flex-wrap: nowrap;
+}
+@container (max-width: 550px) {
+  .depthTools section {
+    width: min(215px, calc(100cqw - 24px));
+    padding: 11px;
+    font-size: 12px;
+  }
+}

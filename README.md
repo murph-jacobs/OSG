@@ -206,7 +206,7 @@ of chemistry. The Measured lengths option draws cylinders between the actual end
 with exaggerated widths. Both modes use midpoint markers beyond 2.8 km.
 In **Map → Well display → Grid reference**, choose elevation relative to
 NGVD29 or depth below the selected well’s surveyed land surface, in feet
-or meters. Elevation defaults to meters. Depth increases downward and
+or meters. The grid defaults to depth in feet. Depth increases downward and
 its zero changes with the selected well. The focus card shows both
 depth in feet and elevation in meters.
 
@@ -397,6 +397,14 @@ server to compare counts with source intervals and verify camera restoration.
 See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
+
+### Subsurface display · R10F.4
+
+In PFAS **3D** or **Split**, click **3D · 3× depth** in the upper left of the 3D pane. Adjust the land surface independently of 2D imagery, change vertical scale, or switch the ruler and 3D sample label between feet and meters. Source records in the inspector retain their original units. The ruler follows the selected well and hides crowded labels when viewed from above. Turn off **Highlight selected well** to show neighbors at full contrast.
+
+**Overview** fades the surface to 85%, **Oblique** and **Reset** to 38%, and **Underground** hides it. A visible basemap is needed for the PFAS surface. The flat reference represents local land at each well. It cannot be used to infer topography or compare absolute elevations.
+
+For nitrate and chloride, **Map → Well display → Grid reference** switches between depth below ground and NGVD29 elevation. Underground fades out terrain and leaving it restores the previous nonzero terrain opacity.
 
 ### PFAS 3D navigation · R10F.3
 

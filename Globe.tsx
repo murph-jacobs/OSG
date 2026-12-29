@@ -1,3 +1,4 @@
+import { fadeSurface } from "./surfaceFade";
 import { shiftPivot } from "./cameraPlane";
 import { bindGlobe } from "./liveBasemap";
 import type { IntervalSymbols } from "./trendDisplay";
@@ -410,11 +411,10 @@ export function Globe(p: Props) {
   useEffect(() => {
     if (!state) return;
     const { scene } = state.widget;
-    scene.globe.show = p.opacity > 0;
-    const t = scene.globe.translucency;
-    t.enabled = p.opacity < 100;
-    t.frontFaceAlpha = t.backFaceAlpha = p.opacity / 100;
-    scene.requestRender();
+    scene.backgroundColor = state.C.Color.fromCssColorString(
+      p.opacity === 0 ? "#092436" : "#142f40",
+    );
+    return fadeSurface(scene, p.opacity);
   }, [state, p.opacity]);
   useEffect(() => {
     if (!state) return;
@@ -776,7 +776,7 @@ export function Globe(p: Props) {
         );
       const lines = group.add(new C.PolylineCollection());
       const material = C.Material.fromType("Color", {
-        color: C.Color.fromCssColorString("#80bddc").withAlpha(0.36),
+        color: C.Color.fromCssColorString("#98dcf0").withAlpha(0.53),
       });
       const segment = (a: Engine.Cartesian3, b: Engine.Cartesian3) =>
         lines.add({ positions: [a, b], width: 1, material });
@@ -794,15 +794,22 @@ export function Globe(p: Props) {
       const step = spacing * metersPerUnit;
       const center = Math.round((mid - origin) / step) * spacing;
       const base = origin + center * metersPerUnit;
+      const ceiling = depthGrid
+        ? Math.min(base + 3 * step, origin)
+        : base + 3 * step;
       const side = radius * 0.19;
       for (let i = -3; i <= 3; i++) {
         const h = base + i * step;
         const tick = (center + i * spacing) * (depthGrid ? -1 : 1);
+        if (depthGrid && tick < 0) continue;
         segment(at(-side, side, h), at(side, side, h));
         segment(at(-side, -side, h), at(-side, side, h));
         labels.add({
           position: at(-side, side, h),
-          text: tick + " " + gridUnit,
+          text:
+            (depthGrid && tick === 0 ? "Land · " : "") + tick + " " + gridUnit,
+          backgroundColor:
+            C.Color.fromCssColorString("#082736").withAlpha(0.93),
           font: "12px sans-serif",
           showBackground: true,
           fillColor: C.Color.ALICEBLUE,
@@ -821,7 +828,7 @@ export function Globe(p: Props) {
         [-side, side],
         [side, side],
       ])
-        segment(at(x, y, base - 3 * step), at(x, y, base + 3 * step));
+        segment(at(x, y, base - 3 * step), at(x, y, ceiling));
     }
     if (p.visible && !isolated && p.markers && p.opacity > 0 && p.missing)
       for (const {

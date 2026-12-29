@@ -394,7 +394,7 @@ function App() {
     [censored, setCensored] = useState(true),
     [markers, setMarkers] = useState(false),
     [grid, setGrid] = useState(true);
-  const [gridMode, setGridMode] = useState("elevation-m");
+  const [gridMode, setGridMode] = useState("depth-ft");
 
   const [layout, mode] = useState("2D");
   const split = layout === "Split",
@@ -436,12 +436,15 @@ function App() {
     [levels, showWater] = useState(false),
     [view, setView] = useState("Oblique"),
     [focus, move] = useState(0);
+  const lastSurface = useRef(53);
   function camera(v: string) {
     point(undefined);
     setView(v);
     move((x) => x + 1);
-    if (v === "Underground") fade(0);
-    else if (opacity === 0) fade(53);
+    if (v === "Underground") {
+      if (view !== "Underground" && opacity > 0) lastSurface.current = opacity;
+      fade(0);
+    } else if (opacity === 0) fade(lastSurface.current);
   }
 
   const [id, select] = useState("413818070323706"),
@@ -1905,7 +1908,8 @@ function App() {
                   )}
                 </details>
                 <p>
-                  Drag to pan · right-drag or Shift + drag to orbit · scroll to zoom
+                  Drag to pan · right-drag or Shift + drag to orbit · scroll to
+                  zoom
                 </p>
                 <hr />
               </div>

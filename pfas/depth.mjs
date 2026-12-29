@@ -1,3 +1,4 @@
+import { fadeSurface } from "../surfaceFade";
 import { shiftPivot } from "../cameraPlane";
 import { bindGlobe } from "../liveBasemap";
 import { category, colors } from "./model.mjs";
@@ -36,9 +37,6 @@ export async function depthScene(host, change, select) {
   const scene = widget.scene;
   scene.globe.showGroundAtmosphere = false;
   scene.globe.baseColor = C.Color.fromCssColorString("#153649");
-  scene.globe.translucency.enabled = true;
-  scene.globe.translucency.frontFaceAlpha =
-    scene.globe.translucency.backFaceAlpha = 0.38;
   const release = bindGlobe(C, scene, true);
   scene.backgroundColor = C.Color.fromCssColorString("#112f40");
   if (scene.sun) scene.sun.show = false;
@@ -161,7 +159,59 @@ export async function depthScene(host, change, select) {
       material: C.Material.fromType("Color", { color: color(css) }),
     });
   }
+  let ruler, cancelFade;
+  const ticks = document.createElement("div");
+  ticks.className = "pfDepthTicks";
+  ticks.setAttribute("aria-hidden", "true");
+  host.append(ticks);
+  // Project each physical depth independently so perspective and exaggeration
+  // never change the numbers. Thin the guides as screen space gets tight.
+  const removeRulerListener = scene.postRender.addEventListener(() => {
+    if (!ruler) return;
+    const { xy, max, unit, scale } = ruler;
+    const project = (d) =>
+      scene.cartesianToCanvasCoordinates(xyz(xy, -d * unit * scale));
+    const top = project(0),
+      bottom = project(max);
+    let count = 0;
+    if (top && bottom && bottom.y - top.y > 36) {
+      const minStep = max * Math.max(1 / 10, 34 / (bottom.y - top.y));
+      const power = 10 ** Math.floor(Math.log10(minStep));
+      const step = power * [1, 2, 2.5, 5, 10].find((n) => n * power >= minStep);
+      let last = -Infinity;
+      for (let i = 0; i <= Math.min(12, Math.ceil(max / step)); i++) {
+        const d = i * step;
+        if (d > max + 0.001) break;
+        const pos = project(d);
+        if (
+          !pos ||
+          pos.y - last < 26 ||
+          pos.y < 12 ||
+          pos.y > canvas.clientHeight - 14 ||
+          pos.x < 85 ||
+          pos.x > canvas.clientWidth
+        )
+          continue;
+        last = pos.y;
+        const tick =
+          ticks.children[count++] ??
+          ticks.appendChild(document.createElement("span"));
+        const title =
+          i === 0
+            ? "Land · 0 " + state.units
+            : +d.toFixed(3) + " " + state.units;
+        if (tick.textContent !== title) tick.textContent = title;
+        tick.style.left = pos.x - 41 + "px";
+        tick.style.top = pos.y + "px";
+      }
+    }
+    while (ticks.children.length > count) ticks.lastChild.remove();
+  });
   function draw(v) {
+    ticks.replaceChildren();
+    ruler = null;
+    const dim = v.contrast && v.points.some((p) => p.group.key === v.key);
+    const unit = v.units === "ft" ? 0.3048 : 1;
     dots.removeAll();
     stems.removeAll();
     labels.removeAll();
@@ -175,24 +225,34 @@ export async function depthScene(host, change, select) {
       dots.add({
         position,
         id: point,
-        color: color(colors[category(point, v.mode)]),
+        color: color(colors[category(point, v.mode)]).withAlpha(
+          dim && g.key !== v.key ? 0.38 : 1,
+        ),
         scaleByDistance:
           picked || g.key === v.key
             ? undefined
             : new C.NearFarScalar(450, 1, 4800, 0.5),
         pixelSize: picked ? 16 : g.key === v.key ? 10 : 7,
-        outlineColor: color(picked ? "#74ffff" : "#ffffff"),
+        outlineColor: color(picked ? "#74ffff" : "#ffffff").withAlpha(
+          dim && g.key !== v.key ? 0.34 : 1,
+        ),
         outlineWidth: picked ? 4 : 1,
         disableDepthTestDistance: Infinity,
       });
       if (picked)
         labels.add({
           position,
-          text: point.z + " ft below land",
+          text:
+            +((point.z * 0.3048) / unit).toFixed(2) +
+            " " +
+            v.units +
+            " below land",
           font: "14px sans-serif",
           horizontalOrigin: C.HorizontalOrigin.LEFT,
           pixelOffset: new C.Cartesian2(16, 0),
           showBackground: true,
+          backgroundColor: color("#072738").withAlpha(0.95),
+          fillColor: color("#b3fff6"),
           disableDepthTestDistance: Infinity,
         });
     }
@@ -203,25 +263,10 @@ export async function depthScene(host, change, select) {
         g.key === v.key ? "#8ff5ed" : "#507486",
         g.key === v.key ? 3 : 1,
       );
-      if (g.key !== v.key) continue;
-      const west = [g.xy[0] - 0.00018, g.xy[1]];
-      for (
-        let ft = 0;
-        ft <= Math.ceil(-h / (0.3048 * v.scale * 25)) * 25;
-        ft += 25
-      ) {
-        const z = -ft * 0.3048 * v.scale;
-        line([xyz(west, z), xyz(g.xy, z)], "#497481", 1);
-        labels.add({
-          position: xyz(west, z),
-          text: ft ? ft + " ft" : "Land",
-          font: "12px sans-serif",
-          horizontalOrigin: C.HorizontalOrigin.RIGHT,
-          pixelOffset: new C.Cartesian2(-4, 0),
-          disableDepthTestDistance: Infinity,
-        });
-      }
+      if (g.key === v.key && v.grid && h < 0)
+        ruler = { xy: g.xy, max: -h / (unit * v.scale), unit, scale: v.scale };
     }
+    scene.requestRender();
   }
   let drag;
   canvas.style.touchAction = "none";
@@ -303,12 +348,22 @@ export async function depthScene(host, change, select) {
     preset,
     update(v) {
       const old = state;
+      if (!old || old.surface !== v.surface || old.hasPhoto !== v.hasPhoto) {
+        cancelFade?.();
+        cancelFade = fadeSurface(scene, v.hasPhoto ? v.surface : 0, !old);
+        scene.backgroundColor = color(
+          !v.hasPhoto || v.surface === 0 ? "#092436" : "#112f40",
+        );
+      }
       if (
         !old ||
         v.points !== old.points ||
         v.scale !== old.scale ||
         v.key !== old.key ||
         v.mode !== old.mode ||
+        v.grid !== old.grid ||
+        v.units !== old.units ||
+        v.contrast !== old.contrast ||
         v.sample !== old.sample
       )
         draw(v);
@@ -344,6 +399,9 @@ export async function depthScene(host, change, select) {
     },
     destroy() {
       cancelAnimationFrame(frame);
+      cancelFade?.();
+      removeRulerListener();
+      ticks.remove();
       release();
       resize.disconnect();
       widget.destroy();

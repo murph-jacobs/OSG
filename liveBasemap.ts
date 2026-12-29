@@ -284,7 +284,7 @@ export function bindGlobe(
       }
     }
     if (layer) layer.alpha = opacity / 100;
-    if (pfas) scene.globe.show = id !== "none" && opacity > 0;
+
     scene.requestRender();
   }
   apply();

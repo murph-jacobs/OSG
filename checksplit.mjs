@@ -41,7 +41,7 @@ await p.locator(".ports button[aria-pressed=true]").waitFor();
 console.log("2D pick", await p.locator(".info h2").innerText());
 const card = p.locator(".focusCard");
 await card.waitFor();
-assert.equal(await p.locator(".gridReference").innerText(), "Elevation (m NGVD29)");
+assert.equal(await p.locator(".gridReference").innerText(), "Depth below ground at well (ft)");
 assert.equal(
   await card.locator("strong").textContent(),
   await p.locator(".info h2").textContent(),

@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+R10F.4 adds PFAS 3D display controls, an adaptive depth ruler and surface fades. Nitrate and chloride grids default to depth in feet. Run checksurface.mjs, checknavigation.mjs, checkpfas-ui.mjs, check3.mjs and checksplit.mjs with OSG_URL pointing at a Pages preview with trailing slash. Run sequentially on software WebGL.
+
 R10F.3 adds PFAS camera framing and linked panning, and updates nitrate underground gestures. Run checknavigation.mjs, checkpfas-ui.mjs, check3.mjs and checksplit.mjs with OSG_URL pointing to the Pages preview (include the trailing slash). R10F.4 surface controls and DT0 remain separate.
 
 R10F.2 shares Map → Basemap across both datasets. After restoring the snapshot and building for Pages, run `OSG_URL=http://localhost:4510/OSG/ node checkbasemaps.mjs` against the production preview on port 4510. It blocks external sources to exercise recovery. Run checkimagery.mjs for print coverage.
