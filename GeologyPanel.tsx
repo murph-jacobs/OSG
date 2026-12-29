@@ -20,6 +20,10 @@ export function Geology({
   function visit(log?: Boring) {
     setLand({ borings: true });
     choose("Cutaway");
+    cut.guide.update({
+      depth: log?.id === "272556" ? 79 : 212,
+      collapsed: false,
+    });
     cut.lock(true);
     cut.place(false);
     cut.move(log?.xy ?? pair.xy);

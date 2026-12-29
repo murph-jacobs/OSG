@@ -39,6 +39,37 @@ try {
     await p.locator('canvas[data-boring-intervals="8"]').waitFor();
     await p.waitForTimeout(12000);
     await p.screenshot({ path: route ? "/tmp/p5.png" : "/tmp/c5.png" });
+    const probe = p.locator(".logProbe");
+    const depth = p.getByLabel("3D log guide");
+    assert.equal(await depth.inputValue(), "212");
+    assert.equal(
+      await probe
+        .locator(".probeLog")
+        .filter({ hasText: "Silty sand ·" })
+        .count(),
+      2,
+    );
+    // West column, inside its thick upper interval at the fixed test viewport.
+    await p.mouse.click(route ? 719 : 711, route ? 430 : 496);
+    await p.waitForFunction(
+      () => document.querySelector(".probeLog[data-picked=true]"),
+      null,
+      { timeout: 6000 },
+    );
+    assert.equal(await depth.inputValue(), "103.5");
+    await depth.fill("250");
+    assert.match(await probe.innerText(), /Fine to coarse sand/);
+    await depth.fill("280");
+    assert.match(await probe.innerText(), /Unlogged/);
+    await probe.getByRole("button", { name: "Elevation", exact: true }).click();
+    assert.match(await probe.innerText(), /m NAVD88/);
+    await click("03MW1072 Granite 285–290 ft");
+    assert.equal(await depth.inputValue(), "287.5");
+    await click("Cutaway settings");
+    await click("100 m");
+    await click("Cutaway settings");
+    await click("Go to paired borings");
+    await p.locator('canvas[data-boring-intervals="8"]').waitFor();
     await click("Focus WCR 272556");
     await p.locator('canvas[data-boring-intervals="1"]').waitFor();
     await p.getByLabel("Boring logs · 3").uncheck();

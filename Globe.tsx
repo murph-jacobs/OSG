@@ -282,9 +282,16 @@ export function Globe(p: Props) {
   }>();
 
   useEffect(() => {
-    if (state && relief && opening && land.borings)
-      return columns(state.C, state.widget.scene, opening, p.scale, elevation);
-  }, [state, relief, opening, land.borings, p.scale]);
+    if (state && relief && opening && land.borings && p.cut)
+      return columns(
+        state.C,
+        state.widget.scene,
+        opening,
+        p.scale,
+        elevation,
+        p.cut.guide,
+      );
+  }, [state, relief, opening, land.borings, p.scale, p.cut?.guide]);
   useEffect(() => {
     if (!state) return;
     windowAt(state.C, state.widget.scene, relief ? opening : undefined);
@@ -366,7 +373,8 @@ export function Globe(p: Props) {
         widget.screenSpaceEventHandler.setInputAction(
           (e: { position: Engine.Cartesian2 }) => {
             const id = scene.pick(e.position)?.id;
-            if (id?.site_id) pick.current(id.site_id, id.interval_id);
+            if (id?.inspectBoring) id.inspectBoring();
+            else if (id?.site_id) pick.current(id.site_id, id.interval_id);
           },
           C.ScreenSpaceEventType.LEFT_CLICK,
         );

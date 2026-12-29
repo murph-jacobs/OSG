@@ -9,7 +9,11 @@ import {
   type Opening,
 } from "./cutGeometry";
 import "./cutaway.css";
+import { makeProbe } from "./logProbe";
+import { LogInspector } from "./LogInspector";
+import { setLand, useLand } from "./Land";
 export function useCut(active: boolean, well?: XY) {
+  const [guide] = useState(makeProbe);
   const [opening, set] = useState(initial),
     [placing, place] = useState(false),
     [locked, lock] = useState(true),
@@ -61,6 +65,7 @@ export function useCut(active: boolean, well?: XY) {
     return () => window.removeEventListener("keydown", esc);
   }, [placing]);
   return {
+    guide,
     active,
     opening,
     read,
@@ -107,12 +112,14 @@ function Size({
   );
 }
 export function Cutaway({ cut }: { cut: Cut }) {
+  const land = useLand();
   const [open, toggle] = useState(false);
   const { opening: o, placing, place, change, well } = cut;
   const [w, h] = dimensions(o);
   const edge = footprint(o).some((p) => !inArea(p));
   return (
     <>
+      {!placing && !open && <LogInspector cut={cut} />}
       {placing && (
         <div
           className="cutPick"
@@ -126,6 +133,14 @@ export function Cutaway({ cut }: { cut: Cut }) {
         {open && !placing && (
           <section aria-label="Cutaway settings">
             <strong>Cutaway footprint</strong>
+            <label>
+              <input
+                type="checkbox"
+                checked={land.borings}
+                onChange={() => setLand({ borings: !land.borings })}
+              />
+              Show boring logs
+            </label>
             <label>
               Shape
               <select

@@ -515,7 +515,8 @@ export async function depthScene(host, change, select) {
     canvas.style.cursor = "grab";
     if (start.moved || start.orbit) return;
     const hit = scene.pick(new C.Cartesian2(e.offsetX, e.offsetY))?.id;
-    if (hit?.group) select(hit.group, hit.rows[0]);
+    if (hit?.inspectBoring) hit.inspectBoring();
+    else if (hit?.group) select(hit.group, hit.rows[0]);
   };
   canvas.onlostpointercapture = () => {
     drag = null;
@@ -577,7 +578,7 @@ export async function depthScene(host, change, select) {
         releaseColumns?.();
         releaseColumns =
           v.borings && v.relief && v.twin === "Cutaway"
-            ? columns(C, scene, v.cut.opening, v.scale, elevation)
+            ? columns(C, scene, v.cut.opening, v.scale, elevation, v.cut.guide)
             : undefined;
       }
       scene.verticalExaggeration = v.terrain

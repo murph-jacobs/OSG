@@ -138,3 +138,100 @@
     transform: none;
   }
 }
+.logProbe {
+  position: absolute;
+  left: 12px;
+  top: 88px;
+  z-index: 4;
+  max-height: calc(100% - 230px);
+  overflow: auto;
+  background: #fff;
+  color: #15354a;
+  box-shadow: 0 3px 18px #04253b38;
+  border-radius: 10px;
+  font: 12px/1.4 system-ui;
+  width: min(clamp(174px, 22%, 248px), calc(100% - 24px));
+  scrollbar-width: thin;
+}
+.logProbe button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  background: #e8f4f3;
+  color: #006965;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.logProbe .probeHead {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  background: #12384b;
+  color: white;
+}
+.probeBody {
+  padding: 9px;
+}
+.probeModes {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.probeModes button {
+  flex: 1;
+}
+.probeModes button[aria-pressed="true"] {
+  background: teal;
+  color: white;
+}
+.logProbe input[type="range"] {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: teal;
+}
+.probeLog {
+  border-top: 1px solid #dbe5eb;
+  padding: 6px 0;
+}
+.probeLog[data-picked="true"] strong {
+  color: #00776e;
+  text-decoration: underline;
+}
+.probeLog i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  border: 1px solid #12384b33;
+}
+.probeStrip {
+  height: 14px;
+  margin: 6px 0;
+  position: relative;
+  background: repeating-linear-gradient(135deg, #e2eaef 0 2px, white 2px 5px);
+}
+.probeStrip button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  min-width: 0;
+  box-shadow: inset -1px 0 #fff;
+}
+.probeStrip em {
+  position: absolute;
+  width: 2px;
+  height: 20px;
+  top: -3px;
+  background: #072a42;
+  box-shadow: 0 0 0 1px white;
+  pointer-events: none;
+}
+.logProbe small {
+  color: #465e72;
+  font-size: 11px;
+}

@@ -1,6 +1,8 @@
 # SiteLens roadmap
 
-[DT5C](GEOLOGY.md) adds a geological cross-section viewer to both groundwater workspaces and the nitrate/chloride transect tools. Keep independent logs and chemistry separate. DT5D can build on observed columns in cutaways.
+[DT5D](GEOLOGY.md) adds a shared depth and elevation guide to movable cutaways. See LogInspector.tsx, logProbe.ts and geology.ts. Keep volumes deferred until independent evidence supports interpolation.
+
+[DT5C](GEOLOGY.md) adds a geological cross-section viewer to both groundwater workspaces and the nitrate/chloride transect tools. Keep independent logs and chemistry separate.
 
 [DT5B](GEOLOGY.md) adds optional mapped surface units and three independent MassDEP logs. Map → Layers → Geology → Compare borings in 3D opens the paired cutaway. Test both routes with node checkgeology.mjs on the Pages preview and node checkcut-geometry.mjs.
 

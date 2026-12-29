@@ -1,3 +1,4 @@
+import { type Guide, probeDepth, extent, sampleLog } from "./logProbe";
 import { pivot } from "./vertical";
 import type * as Engine from "cesium";
 import { contains, type XY, type Opening } from "./cutGeometry";
@@ -74,12 +75,16 @@ export function columns(
   opening: Opening,
   scale: number,
   ground: (x: number, y: number, ellipsoid: boolean) => number | undefined,
+  guide: Guide,
 ) {
   const group = new C.PrimitiveCollection();
   const labels = group.add(new C.LabelCollection({ scene }));
   const meshes: Engine.GeometryInstance[] = [];
-  for (const log of logs) {
-    if (!contains(opening, log.xy)) continue;
+  const markers = group.add(new C.PointPrimitiveCollection());
+  const updates: (() => void)[] = [];
+  const visible = logs.filter((l) => contains(opening, l.xy));
+  const limit = Math.max(0, ...visible.map(extent));
+  for (const log of visible) {
     const top = ground(...log.xy, true);
     if (top === undefined) continue;
 
@@ -88,6 +93,22 @@ export function columns(
         ...log.xy,
         pivot + (top - pivot - d * 0.3048) * scale,
       );
+    const land = ground(...log.xy, false);
+    if (land === undefined) continue;
+    const marker = markers.add({
+      position: at(0),
+      color: C.Color.fromCssColorString("#00d6c6"),
+      outlineColor: C.Color.WHITE,
+      outlineWidth: 2,
+      pixelSize: 11,
+      disableDepthTestDistance: Infinity,
+    });
+    updates.push(() => {
+      const p = guide.read(),
+        d = probeDepth(p, land, limit);
+      marker.show = !p.collapsed && !!sampleLog(log, d);
+      if (marker.show) marker.position = at(d);
+    });
     labels.add({
       position: at(0),
       text: log.name,
@@ -103,6 +124,14 @@ export function columns(
       const radius = log.id === "272556" ? 3 : 16;
       meshes.push(
         new C.GeometryInstance({
+          id: {
+            inspectBoring: () =>
+              guide.update({
+                depth: (a + b) / 2,
+                selected: log.id,
+                collapsed: false,
+              }),
+          },
           modelMatrix: C.Transforms.eastNorthUpToFixedFrame(at((a + b) / 2)),
           geometry: new C.CylinderGeometry({
             length: (b - a) * 0.3048 * scale,
@@ -128,14 +157,20 @@ export function columns(
           closed: true,
           translucent: false,
         }),
-        allowPicking: false,
+        allowPicking: true,
         asynchronous: false,
       }),
     );
   scene.primitives.add(group);
   scene.canvas.dataset.boringIntervals = String(meshes.length);
-  scene.requestRender();
+  const refresh = () => {
+    updates.forEach((fn) => fn());
+    scene.requestRender();
+  };
+  const off = guide.listen(refresh);
+  refresh();
   return () => {
+    off();
     delete scene.canvas.dataset.boringIntervals;
     if (!scene.isDestroyed()) {
       scene.primitives.remove(group);

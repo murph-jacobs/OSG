@@ -1,5 +1,15 @@
 # Cape Cod geology
 
+## DT5D • Inspect a movable cutaway
+
+Choose **Map → Layers → Geology → Compare borings in 3D** in either groundwater workspace. In an existing Cutaway, open the shape and size settings, enable **Show boring logs**, then close settings. The inspector lists only reviewed logs inside the footprint. Collapse it to hide the guide markers. When no reviewed logs fall inside, **Go to paired borings** moves and locks the opening at the two deep logs. An empty footprint says nothing about the materials present.
+
+- Move **Depth** from 212 to 250 ft to compare the two materials. Click a colored cylinder segment or its corresponding strip to choose that interval's midpoint. The strip provides access even to thin or obscured intervals. The selected boring ID is underlined.
+- **Elevation** compares the logs at one estimated NAVD88 elevation in metres. Switching references uses the first listed boring as the anchor. Each boring uses its own estimated 3DEP ground elevation. A turquoise guide marks the chosen position only within logged material. It is drawn above the scene for legibility.
+- At 280 ft the eastern log has no description. The guide skips that column. Logged intervals, remaining report depth and space beyond the log are distinct. Borehole widths are symbolic. No contact is projected onto the cutaway walls and no chemistry record is assigned to a boring.
+
+Run `node checkprobe.mjs`, `node checkcut-geometry.mjs` and, against the Pages preview, `node checkgeology.mjs` and `node checkcut.mjs`. The shared guide updates Cesium markers without replacing terrain, moving the camera or rebuilding the columns.
+
 ## DT5C • Geological cross-sections
 
 In either groundwater workspace choose **Map → Layers → Geology → Geological cross-section**. Start with **Deep borings**. At 212 ft below local land both logs report silty sand. Move **Compare materials** to 250 ft to see the difference. The dashed line is a reading guide. No geological contact is drawn between the logs.
