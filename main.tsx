@@ -4,6 +4,7 @@ import { MapStudio, OverlayBadge } from "./MapStudio";
 import {
   useBasemap,
   choose as pickBasemap,
+  tint,
   attribution,
   bindPlanar,
   localBox,
@@ -941,15 +942,66 @@ function App() {
           ],
         },
       });
-      m.on("click", "dots", (e) =>
+      // Signed-distance icon keeps class colors and halos data-driven at every zoom.
+      const square = new Uint8Array(48 * 48 * 4);
+      for (let y = 0; y < 48; y++)
+        for (let x = 0; x < 48; x++) {
+          const distance =
+            16 - Math.max(Math.abs(x - 23.5), Math.abs(y - 23.5));
+          square[(y * 48 + x) * 4 + 3] = Math.min(
+            255,
+            Math.max(0, 192 + distance * 16),
+          );
+        }
+      m.addImage(
+        "well-square",
+        { width: 48, height: 48, data: square },
+        { sdf: true },
+      );
+      m.addLayer({
+        id: "squares",
+        source: "network",
+        type: "symbol",
+        layout: {
+          visibility: "none",
+          "icon-image": "well-square",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+          "icon-size": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            11,
+            ["*", 3 / 16, ["get", "factor"]],
+            15,
+            ["*", 7 / 16, ["get", "factor"]],
+          ],
+        },
+        paint: {
+          "icon-color": ["get", "color"],
+          "icon-opacity": ["get", "opacity"],
+          "icon-halo-color": [
+            "case",
+            ["get", "inside"],
+            "#ffe385",
+            ["get", "outline"],
+          ],
+          "icon-halo-width": ["case", ["get", "inside"], 3, ["get", "stroke"]],
+        },
+      });
+      m.on("click", ["dots", "squares"], (e) =>
         pickMap.current(sites.get(e.features![0].properties.id)!),
       );
       m.on(
         "mouseenter",
-        "dots",
+        ["dots", "squares"],
         () => (m.getCanvas().style.cursor = "pointer"),
       );
-      m.on("mouseleave", "dots", () => (m.getCanvas().style.cursor = ""));
+      m.on(
+        "mouseleave",
+        ["dots", "squares"],
+        () => (m.getCanvas().style.cursor = ""),
+      );
       releaseBase = bindPlanar(m, false);
       loaded(true);
     });
@@ -962,19 +1014,8 @@ function App() {
   useEffect(() => {
     const m = map.current;
     if (!ready || !m?.getLayer("base")) return;
-    const gray = modeling && grayBase;
-    m.setPaintProperty(
-      "base",
-      "raster-saturation",
-      gray ? -1 : sat ? -0.28 : 0,
-    );
-    m.setPaintProperty("base", "raster-brightness-min", gray ? 0.42 : 0);
-    m.setPaintProperty(
-      "base",
-      "raster-brightness-max",
-      gray ? 1 : sat ? 0.84 : 1,
-    );
-  }, [ready, sat, modeling, grayBase, baseState.revision]);
+    tint(m, modeling && grayBase, sat);
+  }, [ready, sat, modeling, grayBase, baseState.revision, baseState.tone]);
   useEffect(() => {
     if (!ready) return;
     const source = map.current!.getSource("network") as maplibre.GeoJSONSource;
@@ -992,7 +1033,9 @@ function App() {
             color: color(best.n),
             inside,
             index,
-            factor: (legend.factor(index) * style.size) / 100,
+            factor:
+              (legend.factor(index) * style.size * baseState.points.size) /
+              10000,
             stroke: style.stroke,
             outline: style.outline,
             opacity:
@@ -1005,12 +1048,25 @@ function App() {
       type: "FeatureCollection",
       features: visible ? features : [],
     });
-  }, [ready, coordinates, legend, allowed, visible, corridor, editing]);
+  }, [
+    ready,
+    coordinates,
+    legend,
+    allowed,
+    visible,
+    corridor,
+    editing,
+    baseState.points.size,
+  ]);
   useEffect(() => {
     if (!ready) return;
-    for (const prop of ["circle-opacity", "circle-stroke-opacity"] as const)
+    for (const prop of [
+      "circle-opacity",
+      "circle-stroke-opacity",
+      "icon-opacity",
+    ] as const)
       map.current!.setPaintProperty(
-        "dots",
+        prop === "icon-opacity" ? "squares" : "dots",
         prop,
         hover === null || active !== null
           ? ["get", "opacity"]
@@ -1021,11 +1077,17 @@ function App() {
   const reporting = panel && tool === "Reports";
   useEffect(() => {
     if (!ready) return;
-    map.current!.setLayoutProperty(
-      "dots",
-      "visibility",
-      reporting || modeling || trendMap ? "none" : "visible",
-    );
+    for (const id of ["dots", "squares"])
+      map.current!.setLayoutProperty(
+        id,
+        "visibility",
+        reporting ||
+          modeling ||
+          trendMap ||
+          (id === "dots") !== (baseState.points.shape === "circle")
+          ? "none"
+          : "visible",
+      );
     if (reporting || modeling || trendMap || !site || !visible || filtered)
       return;
     const el = document.createElement("div");
@@ -1036,7 +1098,16 @@ function App() {
     return () => {
       pin.remove();
     };
-  }, [ready, site, visible, filtered, reporting, modeling, trendMap]);
+  }, [
+    ready,
+    site,
+    visible,
+    filtered,
+    reporting,
+    modeling,
+    trendMap,
+    baseState.points.shape,
+  ]);
   const matches = search
     ? [...sites.values()]
         .filter((s) =>
@@ -1813,6 +1884,44 @@ function App() {
             </button>
           </div>
           <MapStudio
+            dataset="cape"
+            sceneStyle={{
+              layout,
+              perspective: view === "Network" ? "Overview" : view,
+              scale,
+              opacity,
+              grid,
+              units: gridMode,
+            }}
+            present={() => {
+              inspect(false);
+              toggle(false);
+              setQuiet(true);
+            }}
+            applyScene={(s) => {
+              if (s.layout !== layout) {
+                if (s.layout === "3D" || !planar) loaded(false);
+                mode(s.layout);
+              }
+              if (s.layout === "2D") {
+                if (view === "Surface") leaveSurface();
+                point(undefined);
+                setView("Oblique");
+              } else if (s.perspective === "Surface") {
+                previousLand.current ??= { markers, opacity };
+                point(undefined);
+                setMarkers(true);
+                setView("Surface");
+                move((x) => x + 1);
+              } else
+                camera(
+                  s.perspective === "Overview" ? "Network" : s.perspective,
+                );
+              stretch(s.scale);
+              fade(s.opacity);
+              setGrid(s.grid);
+              setGridMode(s.units);
+            }}
             hidden={tool !== "Map"}
             title="Monitoring locations"
             description={analyte + " · " + coordinates.length + " coordinates"}

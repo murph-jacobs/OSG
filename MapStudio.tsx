@@ -1,3 +1,10 @@
+import {
+  Themes,
+  PointStyle,
+  ImageryStyle,
+  LayerStyle,
+  type ThemeProps,
+} from "./MapThemes";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   Layers,
@@ -14,14 +21,22 @@ import {
   Boxes,
   Layers3,
 } from "lucide-react";
-import { previewRelief, catalog, keys, empty, setLand, useLand } from "./Land";
+import {
+  previewRelief,
+  layerDefaults,
+  catalog,
+  keys,
+  empty,
+  setLand,
+  useLand,
+} from "./Land";
 import { useBasemap, labels, localPhoto } from "./liveBasemap";
 import { BasemapGallery } from "./BasemapGallery";
 import "./mapStudio.css";
 
 const tabs = ["Layers", "Basemap", "Terrain", "3D"] as const;
 const shots = ["Surface", "Overview", "Oblique", "Underground"];
-type Props = {
+type Props = ThemeProps & {
   title: string;
   description: string;
   visible: boolean;
@@ -92,9 +107,9 @@ export function MapStudio(p: Props) {
     p.title + " " + p.description + " monitoring locations",
     p.visible,
   );
-  const env = keys.filter((k) =>
-    match(catalog[k][0] + " environmental", !!a.enabled[k]),
-  );
+  const env = [...a.order]
+    .reverse()
+    .filter((k) => match(catalog[k][0] + " environmental", !!a.enabled[k]));
   const relief = match("Terrain elevation hillshade relief", a.style !== "Off"),
     lines = match("Terrain 5 m contours", a.contours);
   const contour = (
@@ -135,6 +150,7 @@ export function MapStudio(p: Props) {
       >
         <GripVertical size={15} />
       </div>
+      <Themes {...p} />
       <nav className="msNav" aria-label="Map Studio">
         {tabs.map((t, i) => {
           const Icon = [Layers, MapIcon, Mountain, Box][i];
@@ -200,6 +216,7 @@ export function MapStudio(p: Props) {
                   </div>
                 </div>
                 {p.shortcut}
+                <PointStyle />
                 <details className="msProps">
                   <summary>Layer details &amp; display</summary>
                   {p.children}
@@ -213,7 +230,16 @@ export function MapStudio(p: Props) {
                   const [name, color] = catalog[k],
                     value = a.enabled[k] || 0;
                   const set = (v: number) =>
-                    setLand({ enabled: { ...a.enabled, [k]: v } });
+                    setLand({
+                      enabled: { ...a.enabled, [k]: v },
+                      paints: {
+                        ...a.paints,
+                        [k]: {
+                          ...(a.paints[k] ?? layerDefaults(k)),
+                          opacity: v || value,
+                        },
+                      },
+                    });
                   return (
                     <div key={k}>
                       <div className="msRow">
@@ -222,9 +248,13 @@ export function MapStudio(p: Props) {
                             aria-label={name}
                             type="checkbox"
                             checked={!!value}
-                            onChange={() => set(value ? 0 : 85)}
+                            onChange={() =>
+                              set(value ? 0 : (a.paints[k]?.opacity ?? 85))
+                            }
                           />
-                          <i style={{ background: color }} />
+                          <i
+                            style={{ background: a.paints[k]?.stroke ?? color }}
+                          />
                           {name}
                         </label>
                         {value > 0 && (
@@ -249,6 +279,7 @@ export function MapStudio(p: Props) {
                               onChange={(e) => set(+e.target.value)}
                             />
                           </label>
+                          <LayerStyle id={k} />
                           <small>
                             MassGIS · MassDEP · Generalized features
                           </small>
@@ -309,6 +340,7 @@ export function MapStudio(p: Props) {
             <strong>
               {labels[base.active]} · {base.opacity}%
             </strong>
+            <ImageryStyle />
             <BasemapGallery expanded focus={p.focus} />
           </>
         )}

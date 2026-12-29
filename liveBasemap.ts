@@ -57,7 +57,12 @@ function read() {
   return defaults;
 }
 const initial = read();
+export const naturalTone = { brightness: 0, contrast: 0, saturation: 0 };
+export const mutedTone = { brightness: 15, contrast: -18, saturation: -78 };
+export const normalPoints = { size: 100, shape: "circle" };
 let settings = {
+  tone: naturalTone,
+  points: normalPoints,
   ...initial,
   active: initial.choice === "auto" ? ("esri" as Layer) : initial.choice,
   revision: 0,
@@ -99,6 +104,28 @@ export function choose(choice: Choice, opacity = settings.opacity) {
       revision: settings.revision + 1,
     },
     true,
+  );
+}
+export const setTone = (tone: typeof naturalTone) => update({ tone });
+export const setPoints = (points: typeof normalPoints) => update({ points });
+export function tint(m: GLMap, gray = false, tinted = false) {
+  if (!m.getLayer("base")) return;
+  const { brightness, contrast, saturation } = settings.tone;
+  m.setPaintProperty("base", "raster-contrast", gray ? 0 : contrast / 100);
+  m.setPaintProperty(
+    "base",
+    "raster-saturation",
+    gray ? -1 : Math.max(-1, (tinted ? -0.28 : 0) + saturation / 100),
+  );
+  m.setPaintProperty(
+    "base",
+    "raster-brightness-min",
+    gray ? 0.42 : Math.max(0, brightness / 100),
+  );
+  m.setPaintProperty(
+    "base",
+    "raster-brightness-max",
+    gray ? 1 : Math.min(1, (tinted ? 0.84 : 1) + brightness / 100),
   );
 }
 export const fadeBase = (opacity: number) => update({ opacity }, true);
@@ -208,6 +235,7 @@ export function bindPlanar(m: GLMap, pfas: boolean) {
       );
     } else if (m.getLayer("base"))
       m.setPaintProperty("base", "raster-opacity", opacity / 100);
+    if (pfas) tint(m);
   };
   const error = (event: unknown) => {
     const e = event as { sourceId?: string; error?: Error };
@@ -308,7 +336,12 @@ export function bindGlobe(
       }
     }
     land.apply();
-    if (layer) layer.alpha = opacity / 100;
+    if (layer) {
+      layer.alpha = opacity / 100;
+      layer.brightness = 1 + settings.tone.brightness / 100;
+      layer.contrast = 1 + settings.tone.contrast / 100;
+      layer.saturation = 1 + settings.tone.saturation / 100;
+    }
 
     scene.requestRender();
   }

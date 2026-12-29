@@ -32,7 +32,7 @@ export function planar(host,change,select,initial){
    if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
    if(v.report)v.report.current.map=map;
-   if(last&&v.visible===last.visible&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
+   if(last&&v.symbols===last.symbols&&v.visible===last.visible&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
    last=v;
    marks.forEach(m=>m.remove());
    marks=(v.visible?v.groups:[]).map(g=>{
@@ -42,6 +42,11 @@ export function planar(host,change,select,initial){
     button.style.background=colors[label];
     button.style.zIndex=v.key===g.key?"20":String(g.above.length);
     button.textContent=v.mode==="Status"&&g.above.length?String(g.above.length):"";
+    const scale=v.symbols.size/100;
+    const diameter=(button.textContent?23:16)*scale+"px";
+    button.style.width=button.style.height=diameter;
+    button.style.fontSize=(12*scale)+"px";
+    if(v.symbols.shape==="square")button.style.borderRadius="2px";
     button.title=g.rows[0].name+" · "+label+" · "+g.rows.length+" samples";
     button.setAttribute("aria-label",button.title);
     button.onclick=()=>v.report?v.report.current.toggle?.(g):select(g);

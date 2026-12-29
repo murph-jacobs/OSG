@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+MS5 and MS6 add shared MapThemes.tsx. Run checkthemes.mjs against the Pages preview for both datasets, including style persistence, preset transitions and deletion. Preserve analytical color meanings, separate print preferences and the dataset-specific sitelens.themes.v1 storage keys.
+
 MS1–MS4 share MapStudio.tsx across main.tsx and pfas/Workspace.jsx. Run checkmapstudio.mjs, checkland.mjs, checkbasemaps.mjs, check3.mjs and checkstyle.mjs with OSG_URL pointing to the production preview (including the trailing slash). PFAS visibility only changes rendering. Report selection keeps access to monitoring locations.
 
 DT2.1 shares CameraTools.tsx and cameraTools.css between both 3D and Split views. Overview retains the nitrate saved-view key `Network`. Run `OSG_URL=http://localhost:4521/OSG/ node checkperspectives.mjs` against a Pages preview on port 4521. Keep the NGVD29 well reference separate from NAVD88 terrain and PFAS local depths.

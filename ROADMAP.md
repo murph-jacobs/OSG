@@ -1,6 +1,6 @@
 # SiteLens roadmap
 
-MS1–MS4 introduce shared, resizable Map Studio with Layers, Basemap, Terrain and 3D scene. Advanced cartographic styling (MS5) and reusable themes (MS6) remain proposed.
+MS1–MS4 introduce shared, resizable Map Studio with Layers, Basemap, Terrain and 3D scene. MS5 and MS6 add environmental styling and ordering, 2D markers, imagery adjustments, six presets and browser-local themes in both workspaces.
 
 DT2.1 brings Surface, Overview, Oblique and Underground presets, display settings, focus, reset, zoom and orbit to both Cape Cod workspaces.
 

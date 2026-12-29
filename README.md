@@ -407,6 +407,25 @@ Open **Map** in either workspace. Drag the right edge to resize on desktop or fo
 - **Terrain** controls relief color, opacity and contours. Choose **Explore 3D terrain** to view the surface.
 - **3D scene** opens Surface, Overview, Oblique or Underground directly from 2D. Use the controls below the perspectives to adjust vertical scale, surface opacity and dataset-specific well settings. Quick controls remain in the 3D viewport. Reopen **Map** if switching to Split closes the panel.
 
+### Styling and themes · MS5 and MS6
+
+Open **Map → Map themes** in either dataset to apply a preset. The first four presets and Presentation open in 2D. They retain a selected aerial source, including Local NAIP with its limited coverage. If you are using streets, CARTO or no basemap they choose Automatic.
+
+| Preset | What changes |
+|---|---|
+| Site exploration | Aerial imagery and standard monitoring symbols |
+| Environmental context | Muted imagery, wetlands, streams, water bodies and protection zones |
+| Topographic analysis | Elevation, 5 m contours and smaller points |
+| Groundwater investigation | Muted imagery and enlarged points |
+| Subsurface exploration | 3D Underground with hidden surface and well ruler enabled. Requires measured depths |
+| Presentation | Larger points and a simplified interface. Open Map to continue editing |
+
+Use **Layers → 2D monitoring symbols** for circle or square markers and size. Nitrate class sizes are scaled proportionally. PFAS numbers still count distinct compounds above the selected screening level. Analytical classifications and 3D well geometry have separate controls.
+
+Enable an environmental layer and click its percentage to adjust opacity, line color, width and pattern. Polygons also support fill color and fill opacity. Fill opacity multiplies the layer opacity. Move layers up or down within the environmental group. The uppermost draws last. **Basemap → Imagery adjustments** provides brightness, contrast, saturation and a muted aerial shortcut. MapLibre and Cesium render the adjustments differently. These styling controls apply to exploration. The existing print preference governs imagery source selection for new figures.
+
+Choose the bookmark icon beside **Map themes** to save, apply or delete a named theme or restore the default map. Themes are local to the current browser and dataset. They store basemap choice, tone, opacity, overlay order and styling, monitoring visibility, 2D marker settings, layout and core scene settings (perspective, scale, opacity, ruler and units). They leave data filters and scientific symbology alone. Use Saved Views for a specific investigation and camera position where available. Clearing site storage removes saved themes.
+
 ### Terrain and environmental layers · DT1 and DT2
 
 Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Surface defaults to **Natural**, which drapes the selected basemap over LiDAR terrain. If you choose Hillshade or Elevation, that style stays active until you change it or clear the overlays. For imagery alone, select Natural and turn off monitoring locations, contours and environmental layers in **Layers**. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).

@@ -1,5 +1,7 @@
 # Current implementation
 
+MapThemes.tsx composes display snapshots and validates stored themes per dataset. Land.tsx draws ordered layer styles into a shared overlay. liveBasemap.ts applies imagery adjustments to MapLibre and Cesium. Nitrate 2D symbols use circle and signed-distance square layers, and PFAS uses HTML markers. No theme service or API key is required.
+
 MapStudio.tsx hosts shared layer controls and camera presets. The workspace supplies its own monitoring details, scene controls and camera callbacks. Land.tsx owns relief and overlay state, and liveBasemap.ts owns imagery preferences. Layer search and visibility do not modify analytical inputs.
 
 [Terrain and environmental layers](TERRAIN.md) use Land.tsx for lazy grid decoding, terrain provider, environmental geometry, hover identification and shared 2D/3D overlays. scripts/land.py refreshes the optional display assets.

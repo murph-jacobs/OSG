@@ -343,3 +343,112 @@
   color: #31516a;
   border-color: #cedde2;
 }
+.msThemes {
+  padding: 9px 16px 6px;
+  background: #f5f9fa;
+  border-bottom: 1px solid #e3edef;
+  max-height: 40%;
+  overflow: auto;
+  flex: none;
+}
+.msPicker,
+.msButtons,
+.msThemes form,
+.msStyle .msButtons label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.msPicker {
+  color: #00746e;
+}
+.msPicker select,
+.msThemes form input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid #cbdfe0;
+  border-radius: 7px;
+  background: white;
+  color: #163647;
+  font: 600 13px system-ui;
+}
+.msPicker button,
+.msButtons button,
+.msThemes form button {
+  font: 600 12px system-ui;
+  padding: 7px;
+  border-radius: 7px;
+  background: white;
+  color: #006d67;
+  border: 1px solid #cbdfe0;
+  justify-content: center;
+}
+.msThemes form button,
+.msButtons button[aria-pressed="true"],
+.msPicker button[aria-expanded="true"] {
+  background: #007671;
+  color: white;
+}
+.msPicker button:hover,
+.msButtons button:hover {
+  border-color: teal;
+}
+.msThemes small {
+  display: block;
+  padding: 4px 0;
+  color: #006960;
+}
+.msThemes .msEdit {
+  padding: 10px 0 0;
+  background: transparent;
+}
+.msStyle {
+  border: none;
+  margin: 4px 0;
+  padding: 0;
+}
+.msStyle summary {
+  cursor: pointer;
+  color: #006e69;
+  font-weight: 600;
+  padding: 5px 0;
+}
+.msButtons {
+  margin: 9px 0;
+}
+.msButtons button,
+.msStyle .msButtons label {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.msThemes .msButtons button:last-child {
+  flex: none;
+}
+.workspace .ms .msStyle input[type="color"] {
+  margin: 0;
+  width: 38px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid #b3cbcf;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.ms .msStyle label {
+  margin: 9px 0 4px;
+}
+.ms .msStyle .msLink {
+  margin: 0;
+  padding-left: 0;
+}
+@media (max-height: 650px) {
+  .msNav button {
+    padding: 5px 0;
+  }
+  .msThemes {
+    padding-block: 4px;
+  }
+}

@@ -17,16 +17,27 @@ export const catalog = {
   streams: ["Streams & ditches", "#6edcff"],
   wetlands: ["Wetland linework", "#3de8a4"],
 };
-type Key = keyof typeof catalog;
+export type Key = keyof typeof catalog;
 export const keys = Object.keys(catalog) as Key[];
 type Shape = { name: string; path: Path2D; box: number[] };
 const shapes = {} as Record<Key, Shape[]>;
 type Style = "Off" | "Hillshade" | "Elevation";
+export const layerDefaults = (k: Key) => ({
+  opacity: 85,
+  fill: catalog[k][1],
+  stroke: catalog[k][1],
+  width: k === "streams" || k === "wetlands" ? 1.8 : 2.4,
+  pattern: "solid",
+  fillOpacity: k === "water" ? 80 : 35,
+});
+export type Paint = ReturnType<typeof layerDefaults>;
 export const empty = {
   style: "Off" as Style,
   alpha: 85,
   contours: false,
   enabled: {} as Partial<Record<Key, number>>,
+  order: keys,
+  paints: {} as Partial<Record<Key, Paint>>,
   terrain: false,
 };
 let state = { ...empty, loading: false, error: false, ready: false, url: "" };
@@ -184,7 +195,7 @@ export async function previewRelief(canvas: HTMLCanvasElement, style: Style) {
   }
   ctx.putImageData(tile, 0, 0);
 }
-const linear = (k: Key) => k === "streams" || k === "wetlands";
+export const linear = (k: Key) => k === "streams" || k === "wetlands";
 let surfaceCanvas: HTMLCanvasElement | undefined;
 let generation = 0,
   timer = 0;
@@ -217,14 +228,24 @@ function paint(id: number) {
     }
     ctx.putImageData(image, 0, 0);
   }
-  for (const k of keys) {
+  for (const k of state.order) {
     const alpha = state.enabled[k];
     if (!alpha) continue;
-    ctx.fillStyle = ctx.strokeStyle = catalog[k][1];
-    ctx.lineWidth = linear(k) ? 1.8 : 2.4;
+    const paint = state.paints[k] ?? layerDefaults(k);
+    ctx.fillStyle = paint.fill;
+    ctx.strokeStyle = paint.stroke;
+    ctx.lineWidth = paint.width;
+    ctx.lineCap = paint.pattern === "dot" ? "round" : "butt";
+    ctx.setLineDash(
+      paint.pattern === "dash"
+        ? [5 * paint.width, 3 * paint.width]
+        : paint.pattern === "dot"
+          ? [0.1, 3 * paint.width]
+          : [],
+    );
     for (const f of shapes[k]) {
       if (!linear(k)) {
-        ctx.globalAlpha = (alpha / 100) * (k === "water" ? 0.8 : 0.35);
+        ctx.globalAlpha = (alpha / 100) * (paint.fillOpacity / 100);
         ctx.fill(f.path, "evenodd");
       }
       ctx.globalAlpha = alpha / 100;
