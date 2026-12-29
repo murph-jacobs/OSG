@@ -1,3 +1,4 @@
+import { combined, windowAt } from "./twin";
 import { calibration, pivot } from "./vertical";
 import { Navigation } from "./CameraTools";
 import { useLand, lidar, elevation } from "./Land";
@@ -220,12 +221,14 @@ export function Globe(p: Props) {
   const depthGrid = p.gridMode.startsWith("depth");
   const gridUnit = p.gridMode.endsWith("ft") ? "ft" : "m";
   const target = p.screens.find((s) => s.interval_id === p.selected);
+  const twin = combined(p.view) && !p.story;
   const navd =
     p.gridMode.startsWith("navd88") && target
       ? calibration(target.longitude, target.latitude)?.shift
       : undefined;
   const focused = !!(p.aim?.spotlight && target && p.visible);
-  const showGrid = p.grid && !!target && (focused || p.view === "Underground");
+  const showGrid =
+    p.grid && !!target && (focused || twin || p.view === "Underground");
   const result = target && p.results.get(target.interval_id);
   const exit = () => {
     limit(previousIsolation.current);
@@ -261,6 +264,16 @@ export function Globe(p: Props) {
     data: Float32Array;
     widget: Engine.CesiumWidget;
   }>();
+  useEffect(() => {
+    if (!state) return;
+    windowAt(
+      state.C,
+      state.widget.scene,
+      relief && p.view === "Cutaway" && target
+        ? [target.longitude, target.latitude]
+        : undefined,
+    );
+  }, [state, relief, p.view, target]);
   const [error, fail] = useState(false);
   const pick = useRef(p.onPick);
   pick.current = p.onPick;
@@ -432,6 +445,10 @@ export function Globe(p: Props) {
       }
     };
   }, [state, relief]);
+  useEffect(() => {
+    if (state && relief)
+      state.widget.scene.globe.maximumScreenSpaceError = twin ? 4 : 1.6;
+  }, [state, relief, twin]);
   useEffect(() => {
     if (!state) return;
     const { scene } = state.widget;
@@ -978,11 +995,19 @@ export function Globe(p: Props) {
       ? 14500
       : underground
         ? Math.max(65, p.scale * 14)
-        : Math.max(2200, 180 * p.scale);
+        : twin
+          ? Math.max(p.view === "Cutaway" ? 700 : 1200, 155 * p.scale)
+          : Math.max(2200, 180 * p.scale);
     const { camera, scene } = widget;
     const controller = scene.screenSpaceCameraController;
     const canvas = scene.canvas;
-    const defaultPitch = overview ? -1.2 : underground ? -0.07 : -0.6;
+    const defaultPitch = overview
+      ? -1.2
+      : underground
+        ? -0.07
+        : twin
+          ? -0.82
+          : -0.6;
     let heading = 0.45,
       pitch = defaultPitch,
       distance = range;
@@ -1239,7 +1264,13 @@ export function Globe(p: Props) {
     };
     // Only Underground tracks the selected depth. Keep the free camera and
     // its navigation pivot until an explicit preset, search or reset.
-  }, [state, p.focus, p.view, p.view === "Underground" ? p.scale : null]);
+  }, [
+    state,
+    p.focus,
+    p.view,
+    p.view === "Underground" || twin ? p.scale : null,
+    twin ? p.selected : null,
+  ]);
   useEffect(() => {
     if (!p.story && p.view === "Underground" && target && !p.aim?.spotlight)
       trackDepth.current(target, p.scale);

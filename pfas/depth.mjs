@@ -1,3 +1,4 @@
+import { windowAt } from "../twin";
 import { displayHeight } from "../vertical";
 import { lidar, elevation } from "../Land";
 import { fadeSurface } from "../surfaceFade";
@@ -112,6 +113,14 @@ export async function depthScene(host, change, select) {
   }
   // Frame land and deepest measured samples together. The introductory view
   // targets the densest half-kilometre neighborhood in the filtered network.
+  function cutCenter(v) {
+    const groups = v.points.map((p) => p.group);
+    const dist = (g) => Math.hypot(g.xy[0] + 70.512, g.xy[1] - 41.639);
+    return (
+      groups.find((g) => g.key === v.key) ??
+      groups.sort((a, b) => dist(a) - dist(b))[0]
+    );
+  }
   function preset(kind, smooth = true) {
     if (state?.terrain) {
       angle = 0;
@@ -154,6 +163,11 @@ export async function depthScene(host, change, select) {
         if (cluster.length >= 4) subset = cluster;
       }
     }
+    if (state.twin === "X-ray" && !wells.some((g) => g.key === state.key)) {
+      const center = xyz(cutCenter(state).xy, 0);
+      subset = wells.filter((g) => V.distance(center, xyz(g.xy, 0)) < 410);
+    }
+    if (state.twin === "Cutaway") subset = [cutCenter(state)];
     const included = new Set(subset);
     const points = state.points.filter((p) => included.has(p.group));
     const upper = state.aligned
@@ -173,8 +187,11 @@ export async function depthScene(host, change, select) {
       ...subset.map((g) => V.distance(xyz(xy, 0), xyz(g.xy, 0))),
     );
     angle = 0;
-    pitch =
-      kind === "Overview"
+    pitch = state.twin
+      ? state.twin === "Cutaway"
+        ? 53
+        : 33
+      : kind === "Overview"
         ? 73
         : kind === "Focus" || kind === "Underground"
           ? 7
@@ -185,7 +202,7 @@ export async function depthScene(host, change, select) {
     const tilt = C.Math.toRadians(pitch);
     const span =
       Math.max(
-        110,
+        state.twin ? (state.twin === "Cutaway" ? 650 : 520) * side : 110,
         2.3 * radius * side,
         (2.45 * radius * Math.sin(tilt) + 1.35 * deepest * Math.cos(tilt)) *
           aspect,
@@ -320,7 +337,7 @@ export async function depthScene(host, change, select) {
           dim && g.key !== v.key ? 0.34 : 1,
         ),
         outlineWidth: picked ? 4 : 1,
-        disableDepthTestDistance: Infinity,
+        disableDepthTestDistance: v.twin ? 0 : Infinity,
       });
       if (picked)
         labels.add({
@@ -454,16 +471,29 @@ export async function depthScene(host, change, select) {
     update(v) {
       const old = state;
       const switched = old ? old.terrain !== v.terrain : v.terrain;
-      if (switched) {
-        scene.terrainProvider = v.terrain ? lidar(C) : flat;
-        scene.globe.maximumScreenSpaceError = v.terrain ? 1.6 : 2;
+      const terrainChanged = !!old?.relief !== v.relief;
+      if (terrainChanged) {
+        scene.terrainProvider = v.relief ? lidar(C) : flat;
         scene.verticalExaggerationRelativeHeight = -28.4;
       }
-      if (switched || old?.stretch !== v.stretch)
-        scene.verticalExaggeration = v.terrain ? v.stretch : 1;
+      const twinChanged = old?.twin !== v.twin || terrainChanged;
+      if (twinChanged)
+        scene.globe.maximumScreenSpaceError = v.twin ? 4 : v.relief ? 1.6 : 2;
+      if (twinChanged || old?.key !== v.key || old?.points !== v.points)
+        windowAt(
+          C,
+          scene,
+          v.relief && v.twin === "Cutaway" ? cutCenter(v)?.xy : undefined,
+        );
+      scene.verticalExaggeration = v.terrain
+        ? v.stretch
+        : v.relief && v.twin
+          ? v.scale
+          : 1;
       if (
         !old ||
         switched ||
+        twinChanged ||
         v.aligned !== old.aligned ||
         v.overlay !== old.overlay ||
         old.landOpacity !== v.landOpacity ||
@@ -475,11 +505,15 @@ export async function depthScene(host, change, select) {
           scene,
           v.terrain
             ? v.landOpacity
-            : v.aligned
-              ? 0
-              : v.hasPhoto || v.overlay
+            : v.twin
+              ? v.relief
                 ? v.surface
-                : 0,
+                : 0
+              : v.aligned
+                ? 0
+                : v.hasPhoto || v.overlay
+                  ? v.surface
+                  : 0,
           !old,
         );
         scene.backgroundColor = color(
@@ -496,6 +530,7 @@ export async function depthScene(host, change, select) {
         v.key !== old.key ||
         v.mode !== old.mode ||
         switched ||
+        twinChanged ||
         old.stretch !== v.stretch ||
         v.grid !== old.grid ||
         v.units !== old.units ||
@@ -504,7 +539,7 @@ export async function depthScene(host, change, select) {
       )
         draw(v);
       state = v;
-      if (switched) {
+      if (switched || (twinChanged && v.twin)) {
         preset(
           v.terrain
             ? "Reset"
@@ -521,6 +556,7 @@ export async function depthScene(host, change, select) {
       }
       if (
         !old ||
+        (v.twin === "Cutaway" && old.key !== v.key) ||
         v.shot !== old.shot ||
         v.points !== old.points ||
         v.scale !== old.scale

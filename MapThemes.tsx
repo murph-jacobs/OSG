@@ -1,3 +1,4 @@
+import { combined, perspectives } from "./twin";
 import { useState } from "react";
 import { Palette, BookmarkPlus, Trash2 } from "lucide-react";
 import {
@@ -236,7 +237,7 @@ function valid(t: Theme) {
     range(t.opacity, 0, 100) &&
     typeof t.visible === "boolean" &&
     ["2D", "3D", "Split"].includes(s.layout) &&
-    ["Surface", "Overview", "Oblique", "Underground"].includes(s.perspective) &&
+    perspectives.includes(s.perspective) &&
     range(s.scale, 1, 20) &&
     range(s.opacity, 0, 100) &&
     typeof s.grid === "boolean" &&
@@ -376,7 +377,10 @@ export function Themes(p: ThemeProps) {
   }
   const blocked = (t: Theme) =>
     t.scene.layout !== "2D" &&
-    (p.disabled || (!p.underground && t.scene.perspective === "Underground"));
+    (p.disabled ||
+      (!p.underground &&
+        (t.scene.perspective === "Underground" ||
+          combined(t.scene.perspective))));
   function apply(t: Theme, presentation = false) {
     if (blocked(t)) {
       say("This theme needs groundwater with measured depths.");
@@ -390,7 +394,9 @@ export function Themes(p: ThemeProps) {
     p.applyScene(t.scene);
     setLand({
       ...t.land,
-      terrain: t.scene.layout !== "2D" && t.scene.perspective === "Surface",
+      terrain:
+        t.scene.layout !== "2D" &&
+        (t.scene.perspective === "Surface" || combined(t.scene.perspective)),
     });
     say("Last applied · " + t.name);
     open(false);

@@ -6,7 +6,7 @@ Depth answers how far a sample lies below local land. NAVD88 elevation lets you 
 
 In PFAS groundwater, open **Map → Explore 15 depths** at MA-MIW 211. Open **3D display → Vertical reference** and choose **NAVD88**. Expand the elevation details in the sample inspector to check the source, terrain comparison and any review flags. Switch back to local depth to put each well's land at zero. The flat reference plane is hidden in the aligned view.
 
-In Nitrate / Chloride, select a well in 3D and choose NAVD88 in the display controls. The ruler changes while the existing elevation-based geometry stays in place. Changing units or vertical exaggeration leaves measurements unchanged. The separate terrain view still shows surface locations. Report depth profiles and screening rules are unchanged.
+In Nitrate / Chloride, select a well in 3D and choose NAVD88 in the display controls. The ruler changes while the existing elevation-based geometry stays in place. Changing units or vertical exaggeration leaves measurements unchanged. The Surface view still shows surface locations. [DT4](TERRAIN.md) combines LiDAR and aligned samples in X-ray and Cutaway. Report depth profiles and screening rules are unchanged.
 
 ## DT3A · Source audit
 

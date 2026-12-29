@@ -1,3 +1,4 @@
+import { combined, perspectives } from "./twin";
 import {
   Themes,
   PointStyle,
@@ -18,6 +19,8 @@ import {
   MapPin,
   Globe,
   Scan,
+  ScanLine,
+  SquareDashed,
   Boxes,
   Layers3,
 } from "lucide-react";
@@ -35,7 +38,7 @@ import { BasemapGallery } from "./BasemapGallery";
 import "./mapStudio.css";
 
 const tabs = ["Layers", "Basemap", "Terrain", "3D"] as const;
-const shots = ["Surface", "Overview", "Oblique", "Underground"];
+const shots = perspectives;
 type Props = ThemeProps & {
   title: string;
   description: string;
@@ -403,11 +406,14 @@ export function MapStudio(p: Props) {
               className="landLaunch"
               disabled={p.disabled || a.loading}
               onClick={() => {
-                if (!a.terrain || !p.three) p.choose("Surface");
+                if (p.perspective !== "Surface" || !p.three)
+                  p.choose("Surface");
                 go("3D");
               }}
             >
-              {a.terrain && p.three ? "Surface settings" : "Explore 3D terrain"}
+              {p.perspective === "Surface" && p.three
+                ? "Surface settings"
+                : "Explore 3D terrain"}
             </button>
             {p.disabled && <p>Choose groundwater for 3D.</p>}
           </div>
@@ -420,11 +426,18 @@ export function MapStudio(p: Props) {
               <h4>Camera perspective</h4>
               <div className="msCards shots">
                 {shots.map((name, i) => {
-                  const Icon = [Globe, Scan, Boxes, Layers3][i];
+                  const Icon = [
+                    Globe,
+                    Scan,
+                    Boxes,
+                    Layers3,
+                    ScanLine,
+                    SquareDashed,
+                  ][i];
                   return (
                     <button
                       key={name}
-                      disabled={a.loading || (i === 3 && !p.underground)}
+                      disabled={a.loading || (i >= 3 && !p.underground)}
                       aria-pressed={p.three && name === p.perspective}
                       onClick={() => p.choose(name)}
                     >
@@ -434,6 +447,15 @@ export function MapStudio(p: Props) {
                   );
                 })}
               </div>
+              {p.three && combined(p.perspective) && (
+                <p>
+                  {p.perspective === "Cutaway"
+                    ? "A 300 m square opening follows the selected well."
+                    : "Look through LiDAR terrain to see wells and samples."}{" "}
+                  Terrain and samples share one vertical scale. Adjust opacity
+                  to see more or less ground.
+                </p>
+              )}
               {!p.three ? (
                 <p>Choose a perspective to enter 3D.</p>
               ) : (

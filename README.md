@@ -428,6 +428,8 @@ Choose the bookmark icon beside **Map themes** to save, apply or delete a named 
 
 ### Terrain and environmental layers · DT1 and DT2
 
+**Explore above and below ground together.** In 3D or Split choose **X-ray** to see samples through LiDAR terrain, or **Cutaway** to open a 300 m square around a well. [Try the DT4 walkthrough](TERRAIN.md).
+
 [DT3A and DT3B · Vertical references](VERTICAL.md) cover the audit, positioning rules and regression checks. In underground views use **3D display → Vertical reference → NAVD88** to compare elevations across wells. PFAS defaults to local depth.
 
 Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Surface defaults to **Natural**, which drapes the selected basemap over LiDAR terrain. If you choose Hillshade or Elevation, that style stays active until you change it or clear the overlays. For imagery alone, select Natural and turn off monitoring locations, contours and environmental layers in **Layers**. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).

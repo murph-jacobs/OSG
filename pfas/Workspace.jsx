@@ -1,3 +1,4 @@
+import {combined} from "../twin";
 import {sampleHeight} from "../vertical";
 import {useLand,setLand} from "../Land";
 import {CameraTools,Navigation} from "../CameraTools";
@@ -50,7 +51,7 @@ function View({deep,view,change,select}){
   {deep&&<>
     {!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
     <CameraTools aligned={view.aligned} grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
-     hasPhoto={view.terrain||view.overlay||view.hasPhoto}
+     hasPhoto={!!view.twin||view.terrain||view.overlay||view.hasPhoto}
      surface={view.terrain?view.landOpacity:view.surface}
      scale={view.terrain?view.stretch:view.scale}
      exaggerate={view.terrain?view.adjust:view.exaggerate}
@@ -71,7 +72,9 @@ function Explorer({data,upload,error}){
  const [visual,setVisual]=useState({landOpacity:100,surface:38,units:"ft",grid:true,contrast:true,aligned:false});
  const style3D=patch=>setVisual(old=>({...old,...patch}));
  const basemap=useBasemap();
- const land=useLand(),terrain=land.terrain&&land.ready;
+ const [twinMode,setTwin]=useState("");
+ const land=useLand(),twin=land.terrain?twinMode:"",terrain=land.terrain&&land.ready&&!twin;
+ const aligned=!!twin||visual.aligned;
  const [stretch,adjust]=useState(6);
  const [legend,expand]=useState(innerWidth>760);
  const {rule,compound,mode,medium,filter,min,max,search,year}=options;
@@ -81,7 +84,7 @@ function Explorer({data,upload,error}){
  const groups=useMemo(()=>all.filter(g=>!filter||category(g,mode)===filter),[all,filter,mode]);
  const points=useMemo(()=>{
   const local=underground(groups,compound,rule);
-  if(!visual.aligned)return local;
+  if(!aligned)return local;
   // Depth alone cannot identify an elevation when co-located screens have different land references.
   return local.flatMap(p=>{
     const bins=new Map();
@@ -94,16 +97,25 @@ function Explorer({data,upload,error}){
     }
     return [...bins.values()].map(({ref,rows})=>({...p,ref,rows,...classify(rows,compound,rule)}));
   })
- },[groups,compound,rule,visual.aligned]);
+ },[groups,compound,rule,aligned]);
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
- const view={symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const view={symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
- const perspective=view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique";
+ const perspective=twin||(view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique");
  function choose(name){
   if(layout==="2D")show("3D");
+  if(combined(name)){
+    setTwin(name);
+    setLand({terrain:true});
+    style3D({surface:name==="Cutaway"?100:35});
+    change({shot:{kind:name}});
+    return;
+  }
+  if(name==="Focus"&&twin){change({shot:{kind:"Focus"}});return}
+  setTwin("");
   if(name==="Surface"){
     setLand({terrain:true});
     view.display({landOpacity:100});
@@ -146,6 +158,7 @@ function Explorer({data,upload,error}){
  }
  function demo(){
   setVisible(true);
+  setTwin("");
   setLand({terrain:false});
   const scenario={...defaults,search:"MA-MIW 211-M01",year:"2022"};
   const target=locations(data.samples,scenario)[0];
@@ -187,8 +200,8 @@ function Explorer({data,upload,error}){
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
     {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
     {layout!=="2D"&&terrain&&<small>LiDAR · {stretch}× relief · Surface locations only</small>}
-    {layout!=="2D"&&!terrain&&!visual.aligned&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
-    {layout!=="2D"&&!terrain&&visual.aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {groups.reduce((n,g)=>n+g.rows.length,0)-points.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
+    {layout!=="2D"&&!terrain&&!aligned&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
+    {layout!=="2D"&&!terrain&&aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {groups.reduce((n,g)=>n+g.rows.length,0)-points.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
     <button key={name} aria-label={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name==="Map"&&<OverlayBadge/>}{name}</button>)}</nav>
@@ -200,6 +213,7 @@ function Explorer({data,upload,error}){
       present={()=>{expand(false);open("")}}
       applyScene={s=>{
         show(s.layout);
+        setTwin(s.layout!=="2D"&&combined(s.perspective)?s.perspective:"");
         const surface=s.layout!=="2D"&&s.perspective==="Surface";
         if(surface)adjust(s.scale);else exaggerate(s.scale);
         style3D({[surface?"landOpacity":"surface"]:s.opacity,grid:s.grid,units:s.units,contrast:s.contrast,aligned:!!s.aligned});
@@ -210,14 +224,14 @@ function Explorer({data,upload,error}){
       shortcut={<button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211</button>}
       focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}
       scene={<div className="msScene">
-      {!terrain&&<label>Vertical reference<select aria-label="Scene reference" value={visual.aligned?"navd88":"depth"} onChange={e=>style3D({aligned:e.target.value==="navd88"})}><option value="depth">Depth below local land</option><option value="navd88">Elevation · NAVD88</option></select></label>}
-      {(!visual.aligned||terrain)&&<label>Surface opacity · {terrain?visual.landOpacity:visual.surface}%<input aria-label="Scene opacity" type="range" value={terrain?visual.landOpacity:visual.surface} onChange={e=>style3D({[terrain?"landOpacity":"surface"]:+e.target.value})}/></label>}
+      {!terrain&&!twin&&<label>Vertical reference<select aria-label="Scene reference" value={visual.aligned?"navd88":"depth"} onChange={e=>style3D({aligned:e.target.value==="navd88"})}><option value="depth">Depth below local land</option><option value="navd88">Elevation · NAVD88</option></select></label>}
+      {(!visual.aligned||terrain||twin)&&<label>Surface opacity · {terrain?visual.landOpacity:visual.surface}%<input aria-label="Scene opacity" type="range" value={terrain?visual.landOpacity:visual.surface} onChange={e=>style3D({[terrain?"landOpacity":"surface"]:+e.target.value})}/></label>}
       <label>{terrain?"Terrain scale":"Depth exaggeration"} · {terrain?stretch:scale}×<input type="range" min="1" max={terrain?15:20} aria-label={terrain?"Terrain scale":"Depth exaggeration"} value={terrain?stretch:scale} onChange={e=>(terrain?adjust:exaggerate)(+e.target.value)}/></label>
       {terrain?<p>LiDAR · metres NAVD88. Surface locations only. Choose Underground to inspect samples.</p>:<>
-      <label>{visual.aligned?"Elevation units":"Depth units"}<select aria-label="Scene depth units" value={visual.units} onChange={e=>style3D({units:e.target.value})}><option value="ft">Feet</option><option value="m">Meters</option></select></label>
+      <label>{aligned?"Elevation units":"Depth units"}<select aria-label="Scene depth units" value={visual.units} onChange={e=>style3D({units:e.target.value})}><option value="ft">Feet</option><option value="m">Meters</option></select></label>
       <label><input type="checkbox" checked={visual.grid} onChange={()=>style3D({grid:!visual.grid})}/> Show well ruler</label>
       <label><input type="checkbox" checked={visual.contrast} onChange={()=>style3D({contrast:!visual.contrast})}/> Highlight selected well</label>
-      {visual.aligned?<p>Reported sample altitudes take priority. DEM estimates are labeled. Flat imagery is hidden in this view.</p>:<p>Depths start at local land zero. Each dot combines matching samples at the same point and depth.</p>}</>}
+      {twin?<p>LiDAR and samples · NAVD88. Reported land and terrain can differ.</p>:visual.aligned?<p>Reported sample altitudes take priority. DEM estimates are labeled. Flat imagery is hidden in this view.</p>:<p>Depths start at local land zero. Each dot combines matching samples at the same point and depth.</p>}</>}
       </div>}>
       <h3>USGS Cape Cod v2.0</h3><p>921 samples · 50 compounds · 2019–2024</p>
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}

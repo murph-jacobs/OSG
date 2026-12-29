@@ -7,6 +7,18 @@ DT1 and DT2 are optional display layers in the existing **Map** panel. Use **Ter
 - Nitrate/chloride uses the existing vertical scale for wells and terrain together. Entering the terrain view enables surface markers and opaque terrain. Reduce terrain opacity or choose Underground to see the profiles. Surface symbols use the DEM for display. Reported well elevations and analytical data remain unchanged.
 - **Clear terrain & layers** removes the new visualization. It does not change data filters. These layers are for exploration and are independent of report and figure backgrounds.
 
+## DT4 · Explore terrain and groundwater together
+
+Open either groundwater workspace in **3D** or **Split**. In the camera menu above the globe, or under **Map → 3D scene**, choose a perspective.
+
+- **X-ray** starts at 35% terrain opacity. Orbit to compare the wells with the landscape. Click a sample for its source and elevation.
+- **Cutaway** opens a 300 m by 300 m window through the terrain around the well. The surrounding terrain starts opaque. Pick a different well in Split to move the window. In PFAS with no eligible selection, the window uses the nearest eligible location to the Johns Pond demo center.
+- Open **3D display** to fade the ground or change vertical scale. Use 1× for natural proportions. **Surface** closes the window and returns to terrain exploration. **Underground** hides the surface.
+
+For a short PFAS demo, choose **Map → Explore 15 depths** at MA-MIW 211, switch to **X-ray**, then **Cutaway**. Try **Map → Terrain → Elevation** or **Hillshade** if aerial imagery is unavailable. The bundled local photo covers only a small area around Johns Pond.
+
+Both views use [DT3 elevation positioning](VERTICAL.md). A common exaggeration about −28.4 m ellipsoid height keeps the LiDAR terrain and well geometry in the same frame. The ruler may show different units or a local depth. Terrain detail varies with camera distance. DEM and well land altitudes can disagree. The square is a visual opening, with no inferred soil, excavation, lithology or contamination boundary. Clipping affects the terrain only. Filters, measurements, screening, reports and figures are unchanged.
+
 ## Data and limitations
 
 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) project MA CentralEastern 2021 B21, UTM zone 19, tiles x36y461, x36y462, x37y461 and x37y462. The source is a 1 m bare-earth DEM. The packaged grid uses the 4 m overviews resampled to 2,560 × 3,200 cells, about 4.5 m on the ground. This is a modern topographic reference for all sample years. Water surfaces do not provide bathymetry. Terrain tapers at the outer ~220 m of the clip to avoid cliffs. The hover value is the source grid estimate in metres NAVD88 before exaggeration and taper. Grid precision of 0.1 m is an encoding choice, not a survey accuracy claim. The 5 m lines are visual elevation bands derived from adjacent grid cells. The color ramp spans 0–80 m. [MassGIS acquisition information](https://www.mass.gov/info-details/massgis-data-lidar-terrain-data).

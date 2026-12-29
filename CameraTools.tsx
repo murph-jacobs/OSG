@@ -1,3 +1,4 @@
+import { combined, perspectives } from "./twin";
 import React, { useState, useEffect, useRef } from "react";
 import {
   SlidersHorizontal,
@@ -70,11 +71,13 @@ export function CameraTools(view: Props) {
           value={view.perspective}
           onChange={(e) => view.choose(e.target.value)}
         >
-          {["Surface", "Overview", "Oblique", "Underground"].map((name) => (
+          {perspectives.map((name) => (
             <option
               key={name}
               value={name}
-              disabled={name === "Underground" && !view.underground}
+              disabled={
+                (name === "Underground" || combined(name)) && !view.underground
+              }
             >
               {name === view.perspective && view.loading ? "Loading…" : name}
             </option>
@@ -104,7 +107,12 @@ export function CameraTools(view: Props) {
           onClick={() => setOpen(!open)}
         >
           <SlidersHorizontal size={15} />
-          3D · {scale}× {view.terrain ? "terrain" : "depth"}
+          3D · {scale}×{" "}
+          {combined(view.perspective)
+            ? "LiDAR + wells"
+            : view.terrain
+              ? "terrain"
+              : "depth"}
         </button>
         {open && (
           <section aria-label="Subsurface display">
@@ -114,7 +122,15 @@ export function CameraTools(view: Props) {
                 <X size={16} />
               </button>
             </header>
-            {view.aligned && !view.terrain ? (
+            {combined(view.perspective) && (
+              <small>
+                {view.perspective === "Cutaway"
+                  ? "300 m square terrain opening at the well"
+                  : "LiDAR + samples · NAVD88"}{" "}
+                · shared vertical scale
+              </small>
+            )}
+            {view.aligned && !view.terrain && !combined(view.perspective) ? (
               <small>
                 Elevation view · flat surface hidden. Choose Surface for LiDAR.
               </small>
@@ -195,7 +211,7 @@ export function CameraTools(view: Props) {
                     </select>
                   </label>
                 )}
-                {view.aligned !== undefined && (
+                {view.aligned !== undefined && !combined(view.perspective) && (
                   <label>
                     Reference
                     <select

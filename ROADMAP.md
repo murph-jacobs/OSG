@@ -4,7 +4,7 @@ MS1–MS4 introduce shared, resizable Map Studio with Layers, Basemap, Terrain a
 
 DT2.1 brings Surface, Overview, Oblique and Underground presets, display settings, focus, reset, zoom and orbit to both Cape Cod workspaces.
 
-DT1 and DT2 deliver [terrain and environmental overlays](TERRAIN.md). [DT3A and DT3B](VERTICAL.md) add the vertical audit and NAVD88 positioning. DT4 would combine terrain and subsurface geometry.
+DT1 and DT2 deliver [terrain and environmental overlays](TERRAIN.md). [DT3A and DT3B](VERTICAL.md) add the vertical audit and NAVD88 positioning. [DT4](TERRAIN.md) combines LiDAR and groundwater in X-ray and Cutaway perspectives.
 
 R10F.4 adds independent surface controls, selected-well contrast and adaptive local-depth guides. DT0 public terrain data discovery remains pending.
 

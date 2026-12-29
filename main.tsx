@@ -1,3 +1,4 @@
+import { combined } from "./twin";
 import { HeightCard } from "./HeightCard";
 import { intervalHeight } from "./vertical";
 import { CameraTools } from "./CameraTools";
@@ -453,7 +454,7 @@ function App() {
       setMarkers(old.markers);
       previousLand.current = null;
     }
-    if (view === "Surface") setView("Oblique");
+    if (view === "Surface" || combined(view)) setView("Oblique");
   }
   function openSurface() {
     previousLand.current ??= { markers, opacity };
@@ -474,9 +475,20 @@ function App() {
       openSurface();
       return;
     }
+    if (combined(name)) {
+      if (view === "Surface") leaveSurface();
+      setLand({ terrain: true });
+      setGridMode("navd88-" + gridMode.split("-")[1]);
+      point(undefined);
+      setView(name);
+      move((x) => x + 1);
+      fade(name === "Cutaway" ? 100 : 35);
+      return;
+    }
     camera(name === "Overview" ? "Network" : name);
   }
   function camera(v: string) {
+    if (combined(view) && !combined(v)) setLand({ terrain: false });
     if (view === "Surface") {
       leaveSurface();
       setLand({ terrain: false });
@@ -796,7 +808,11 @@ function App() {
     setIntervalId(best?.interval_id || "");
     setSearch("");
     if (three && fly)
-      camera(view === "Underground" && s?.intervals.length ? view : "Oblique");
+      camera(
+        (view === "Underground" || combined(view)) && s?.intervals.length
+          ? view
+          : "Oblique",
+      );
     if (s && fly)
       map.current?.flyTo(
         {
@@ -1254,10 +1270,12 @@ function App() {
     globe.current.pending = v.pose;
     refresh((n) => n + 1);
     mode(v.layout);
-    if (v.view === "Surface") {
+    if (combined(v.view)) {
+      setLand({ terrain: true });
+    } else if (v.view === "Surface") {
       setLand({ terrain: true });
       setMarkers(true);
-    } else if (view === "Surface") {
+    } else if (view === "Surface" || combined(view)) {
       leaveSurface();
       setLand({ terrain: false });
     }
@@ -1906,7 +1924,7 @@ function App() {
                 mode(s.layout);
               }
               if (s.layout === "2D") {
-                if (view === "Surface") leaveSurface();
+                if (view === "Surface" || combined(view)) leaveSurface();
                 point(undefined);
                 setView("Oblique");
               } else if (s.perspective === "Surface") {
