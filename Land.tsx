@@ -329,6 +329,10 @@ export function setLand(p: Partial<typeof empty>) {
     emit({ url: "" });
   }
   if (!draw && !state.terrain) return;
+  if (!state.ready) ensureLand();
+  else if (draw) timer = window.setTimeout(() => paint(id), 95);
+}
+export function ensureLand() {
   if (!state.ready) {
     if (!state.loading) {
       emit({ loading: true, error: false });
@@ -339,7 +343,7 @@ export function setLand(p: Partial<typeof empty>) {
         })
         .catch(() => emit({ loading: false, error: true }));
     }
-  } else if (draw) timer = window.setTimeout(() => paint(id), 95);
+  }
 }
 function inspect(
   canvas: HTMLCanvasElement,

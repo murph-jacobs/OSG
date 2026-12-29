@@ -26,6 +26,7 @@ import type { Station } from "./sectionData";
 import "./section.css";
 
 type Props = {
+  profileButton: ReactNode;
   indicator: React.ReactNode;
   filteredSource: import("./Callouts").Source;
   network: import("./Globe").Screen[];
@@ -524,6 +525,7 @@ export function Section(p: Props) {
       )}
       {layers && (
         <div className="sectLayers">
+          <div>{p.profileButton}</div>
           <label>
             <input
               type="checkbox"

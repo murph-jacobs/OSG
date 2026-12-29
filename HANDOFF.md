@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-[DT5B](GEOLOGY.md) adds optional mapped surface units and three independent MassDEP logs. Map → Layers → Geology → Compare borings in 3D opens the paired cutaway. Test both routes with node checkgeology.mjs on the Pages preview and node checkcut-geometry.mjs. DT5C would project reviewed logs onto a section.
+[DT5C](GEOLOGY.md) adds a geological cross-section viewer to both groundwater workspaces and the nitrate/chloride transect tools. Keep independent logs and chemistry separate. DT5D can build on observed columns in cutaways.
+
+[DT5B](GEOLOGY.md) adds optional mapped surface units and three independent MassDEP logs. Map → Layers → Geology → Compare borings in 3D opens the paired cutaway. Test both routes with node checkgeology.mjs on the Pages preview and node checkcut-geometry.mjs.
 
 DT4.2 moves cutaway placement out of sample selection. Cutaway.tsx owns the settings and Split overlay. cutGeometry.ts defines the shared local geometry for the Cesium clipping planes and MapLibre footprint. Run node checkcut-geometry.mjs and OSG_URL=http://localhost:4521/OSG/ node checkcut.mjs against the Pages preview. Preserve independent placement when changing camera presets.
 

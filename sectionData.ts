@@ -6,7 +6,9 @@ export interface Station extends Screen {
   offset: number;
   land: number;
 }
-export function projectSection(path: XY[], screens: Screen[]) {
+export function projectPoints<
+  T extends { longitude: number; latitude: number },
+>(path: XY[], screens: T[]) {
   let length = 0;
   const segments = path
     .slice(1)
@@ -21,7 +23,7 @@ export function projectSection(path: XY[], screens: Screen[]) {
       return { a, b, dx, dy, cos, start, span };
     })
     .filter((seg) => seg.span > 0);
-  const rows: Station[] = [];
+  const rows: (T & { station: number; offset: number })[] = [];
   if (segments.length)
     for (const s of screens) {
       const location = new LngLat(s.longitude, s.latitude);
@@ -49,9 +51,17 @@ export function projectSection(path: XY[], screens: Screen[]) {
         ...s,
         station,
         offset,
-        land: s.top_m_ngvd29 + s.top_ft * 0.3048,
       });
     }
+  return { length, rows };
+}
+export function projectSection(path: XY[], screens: Screen[]) {
+  const projected = projectPoints(path, screens);
+  const length = projected.length;
+  const rows = projected.rows.map((s) => ({
+    ...s,
+    land: s.top_m_ngvd29 + s.top_ft * 0.3048,
+  }));
   rows.sort((a, b) => a.station - b.station || b.top_m_ngvd29 - a.top_m_ngvd29);
   return { length, rows };
 }

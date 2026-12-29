@@ -1,5 +1,17 @@
 # Cape Cod geology
 
+## DT5C • Geological cross-sections
+
+In either groundwater workspace choose **Map → Layers → Geology → Geological cross-section**. Start with **Deep borings**. At 212 ft below local land both logs report silty sand. Move **Compare materials** to 250 ft to see the difference. The dashed line is a reading guide. No geological contact is drawn between the logs.
+
+Select **Groundwater · WCR 272556** to inspect chemistry close to an independent boring. The default corridor extends 50 m on each side. Hover over an observation or use the reading selector to resolve overlaps. The depth view starts at each location's local ground. The elevation view uses metres NAVD88, estimated terrain at the boring coordinates and the [vertical reference rules](VERTICAL.md) for chemistry. Review flags and estimates appear on selected readings. Unsupported elevations are omitted.
+
+In nitrate/chloride, draw or reopen a line in **Sections**, then choose **Layers → Geological cross-section**. The current transect uses its existing corridor as a starting value. Changes in this viewer leave the saved section, report and filters unchanged. PFAS supports the two presets. Chemistry uses filtered peak values per interval for nitrate/chloride and individual groundwater samples with measured depths for PFAS. The three reviewed logs remain independent of chemistry filters.
+
+Both views use sectionData.ts. Each coordinate projects to the nearest finite segment in a local east/north approximation. Distances along the line accumulate in metres from A. The offset is unsigned and includes endpoint distance beyond the line. Several readings can project to the same station. Contact depths use the deeper interval at shared boundaries. No interpolation fills gaps.
+
+Run `node check-projection.mjs` and `node checkvertical.mjs`. With the Pages preview at localhost:4521/OSG/ run `node checkgeo-section.mjs` and `OSG_URL=http://localhost:4521/OSG/ node checksection.mjs`.
+
 ## DT5B • Explore geology
 
 In either groundwater workspace open **Map → Layers → Geology**. Toggle **Surficial geology** for the ten mapped units, expand the legend and hover over land for a unit name. Choose **Compare borings in 3D** to open a locked rectangular cutaway around 03MW1072 and 03MW1073. Focus an individual log to move the opening. Turn off **Boring logs** to hide columns and gold map rings. The regular camera menu and cutaway controls remain available.

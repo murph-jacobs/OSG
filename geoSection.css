@@ -1,0 +1,172 @@
+.gsLaunch,
+.gsView button {
+  background: #006f69;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gsLaunch {
+  width: 100%;
+  margin: 6px 0;
+}
+dialog.gsView {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1280px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  color: #12364b;
+  background: #f3f7f8;
+  font:
+    14px/1.5 Inter,
+    Arial,
+    sans-serif;
+  overflow: auto;
+}
+.gsView::backdrop {
+  background: #082438ab;
+}
+.gsBar,
+.gsTools {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 15px 24px;
+  background: white;
+  border-bottom: 1px solid #d7e2e5;
+}
+.gsBar {
+  justify-content: space-between;
+}
+.gsBar h2 {
+  margin: 0;
+  font-size: 23px;
+}
+.gsBar small,
+.gsView b {
+  color: #00736e;
+  font-weight: 700;
+}
+.gsTools label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.gsView select,
+.gsView input {
+  padding: 7px;
+  border-radius: 6px;
+  border: 1px solid #c9d9df;
+  color: #133749;
+  background: white;
+  max-width: 100%;
+  accent-color: #007771;
+}
+.gsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  gap: 14px;
+  padding: 16px;
+}
+.gsGrid > div {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+.gsGrid p,
+.gsLog small {
+  display: block;
+  font-size: 13px;
+  color: #486375;
+  margin: 4px 0 10px;
+}
+body dialog.gsView[open] .gsGrid svg.gsChart[viewBox] {
+  height: auto;
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  fill: #153748;
+}
+.gsLog {
+  border-top: 1px solid #d7e2e5;
+  margin: 12px 0;
+  padding-top: 10px;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.gsLog i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 8px;
+}
+@media (max-width: 850px) {
+  .gsGrid {
+    grid-template-columns: 100%;
+  }
+  .gsGrid > div {
+    overflow: auto;
+  }
+  .gsChart {
+    min-width: 620px;
+  }
+}
+.gsCompare {
+  padding: 10px 14px;
+  background: #ebf7f5;
+  border-radius: 8px;
+  color: #005c59;
+  margin: 6px 0 10px;
+}
+.gsCompare label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 600;
+}
+.gsCompare input {
+  flex: 1;
+  min-width: 60px;
+}
+.gsCompare span {
+  display: inline-block;
+  font-size: 13px;
+  margin-right: 16px;
+}
+.gsRail .gsCompare label {
+  display: grid;
+  gap: 3px;
+}
+.gsRail .gsCompare input {
+  width: 100%;
+  padding: 0;
+}
+.gsRail .gsCompare span {
+  display: block;
+  margin-right: 0;
+}
+.gsKey {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.gsKey i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}

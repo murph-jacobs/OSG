@@ -4,6 +4,8 @@ import { HeightCard } from "./HeightCard";
 import { intervalHeight } from "./vertical";
 import { CameraTools } from "./CameraTools";
 import { setLand, useLand } from "./Land";
+import { GeoSection } from "./GeoSection";
+import { intervalHeight as sectionRef } from "./vertical";
 import { MapStudio, OverlayBadge } from "./MapStudio";
 import {
   useBasemap,
@@ -1564,6 +1566,35 @@ function App() {
     );
     showSection(true);
   }
+  const profileButton = (custom = false) => (
+    <GeoSection
+      custom={custom}
+      path={line}
+      radius={radius}
+      caption={analyte + " · Peak µmol/L · " + (year || "All years")}
+      read={() =>
+        shownScreens.map((s) => {
+          const r = results.get(s.interval_id)!;
+          return {
+            longitude: s.longitude,
+            latitude: s.latitude,
+            top: s.top_ft,
+            bottom: s.bottom_ft,
+            name: r.name,
+            color: r.color,
+            keyLabel: labels[legend.index(r.value)] ?? "No result",
+            detail:
+              r.value === -2
+                ? "No result"
+                : r.value === -1
+                  ? "Below limit"
+                  : r.value + " µmol/L",
+            ref: sectionRef(s),
+          };
+        })
+      }
+    />
+  );
   const title = analyte === "nitrate" ? "Nitrate" : "Chloride";
   return (
     <>
@@ -1954,7 +1985,10 @@ function App() {
               <X />
             </button>
           </div>
-          <MapStudio clearSelection={()=>choose()} cut={cut}
+          <MapStudio
+            profile={profileButton()}
+            clearSelection={() => choose()}
+            cut={cut}
             dataset="cape"
             sceneStyle={{
               layout,
@@ -2250,6 +2284,7 @@ function App() {
             </button>
           </div>
           <div className="toolScroll sections" hidden={tool !== "Sections"}>
+            {profileButton(line.length > 1)}
             {line.length > 0 && (
               <>
                 <strong>{sectionName || "Current transect"}</strong>
@@ -2705,6 +2740,7 @@ function App() {
           )}
         {section && (
           <Section
+            profileButton={profileButton(true)}
             snapshot={snapshot}
             source={sites}
             changePins={setPins}

@@ -42,6 +42,7 @@ import type { Cut } from "./Cutaway";
 const tabs = ["Layers", "Basemap", "Terrain", "3D"] as const;
 const shots = perspectives;
 type Props = ThemeProps & {
+  profile: ReactNode;
   cut: Cut;
   clearSelection: () => void;
   title: string;
@@ -246,6 +247,7 @@ export function MapStudio(p: Props) {
                 }}
               />
             )}
+            {logs && !p.disabled && p.profile}
             {!!env.length && (
               <>
                 <h4>Environmental</h4>

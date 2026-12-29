@@ -11,7 +11,8 @@ p.on("pageerror", (e) => {
   errors.push(e.message);
 });
 await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
-const click = (label) => p.getByText(label, { exact: true }).first().click();
+const click = (label) =>
+  p.getByText(label, { exact: true }).filter({ visible: true }).first().click();
 await openTool("Sections");
 await click("Draw transect");
 await p.mouse.click(760, 230);
@@ -61,8 +62,10 @@ await dialog.getByLabel("Distance each side in meters").fill("350");
 assert.ok((await count()) > original);
 await dialog.getByRole("button", { name: "chloride" }).click();
 await dialog.getByLabel("Sampling year").selectOption("1995");
+const filteredCount = await count();
+assert.ok(filteredCount > 0);
 await click("Table");
-assert.ok((await dialog.locator("tbody tr").count()) > original);
+assert.equal(await dialog.locator("tbody tr").count(), filteredCount);
 await dialog.locator("tbody tr button").first().click();
 const site = await dialog.locator("tbody tr button").first().innerText();
 await click("Plot");

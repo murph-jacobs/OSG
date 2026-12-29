@@ -1,3 +1,4 @@
+import {GeoSection} from "../GeoSection";
 import {Cutaway,useCut} from "../Cutaway";
 import {combined} from "../twin";
 import {sampleHeight} from "../vertical";
@@ -216,7 +217,11 @@ function Explorer({data,upload,error}){
     <div className="panelHead">{panel==="Map"?"Map Studio":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className={panel==="Map"?"msWrap":"toolScroll"}>
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
-     {panel==="Map"&&<MapStudio clearSelection={()=>pick(null)} cut={cut} dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
+     {panel==="Map"&&<MapStudio profile={<GeoSection caption={`PFAS · ${compound||"All screened"} · ${year||"All years"} · ${supported?"EPA HQ "+rule.hq:"No screening level"}`} read={()=>groups.flatMap(g=>g.rows.flatMap(s=>{
+ const d=depthOf(s);if(d===null||d<0)return [];
+ const result=classify([s],compound,rule),label=category(result,mode);
+ return [{name:s.name+" · "+s.date.replace(/^(....)(..)(..)$/,"$1-$2-$3"),longitude:g.xy[0],latitude:g.xy[1],top:d,bottom:d,ref:sampleHeight(s,g.xy),keyLabel:label==="Above"?"Above screening level":label,color:colors[label],detail:(label==="Above"?"Above screening level":label)+(result.above.length?" · "+result.above.join(", "):"")}]
+ }))}/>} clearSelection={()=>pick(null)} cut={cut} dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
       present={()=>{expand(false);open("")}}
       applyScene={s=>{
         if(s.perspective==="Cutaway")cut.begin(camera.xy);
