@@ -258,6 +258,8 @@ function valid(t: Theme) {
     ["square", "circle"].includes(t.points.shape) &&
     ["Off", "Elevation", "Hillshade"].includes(l.style) &&
     range(l.alpha, 0, 100) &&
+    (l.geology === undefined || range(l.geology, 0, 100)) &&
+    (l.borings === undefined || typeof l.borings === "boolean") &&
     typeof l.contours === "boolean" &&
     Array.isArray(l.order) &&
     l.order.length === keys.length &&
@@ -311,6 +313,8 @@ export function Themes(p: ThemeProps) {
       style: a.style,
       alpha: a.alpha,
       contours: a.contours,
+      geology: a.geology,
+      borings: a.borings,
       enabled: a.enabled,
       paints: a.paints,
       order: a.order,
@@ -393,6 +397,7 @@ export function Themes(p: ThemeProps) {
     if (t.visible !== p.visible) p.toggle();
     p.applyScene(t.scene);
     setLand({
+      ...empty,
       ...t.land,
       terrain:
         t.scene.layout !== "2D" &&

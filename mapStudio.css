@@ -452,3 +452,63 @@
     padding-block: 4px;
   }
 }
+.geoPanel label,
+.geoPanel div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 26px;
+}
+.geoPanel label {
+  cursor: pointer;
+  min-height: 34px;
+}
+.geoPanel i {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid #102d4326;
+  flex: none;
+}
+.geoPanel span {
+  min-width: 76px;
+  font-variant-numeric: tabular-nums;
+}
+.geoPanel input[type="range"] {
+  min-width: 0;
+  flex: 1;
+}
+.geoPanel small {
+  display: block;
+  color: #496479;
+  margin: 6px 0 10px;
+}
+.geoPanel article {
+  padding: 10px;
+  background: #eff6f6;
+  border-radius: 9px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.geoPanel article button {
+  margin-left: auto;
+  color: #006862;
+  background: white;
+  border: 1px solid #c4d8db;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.geoPanel summary {
+  cursor: pointer;
+  color: #006862;
+  padding: 6px 0;
+}
+.ms .geoPanel .compareLogs {
+  width: 100%;
+  background: #007b76;
+  color: white;
+  border-radius: 7px;
+  padding: 9px;
+  font-weight: 600;
+  margin: 4px 0;
+}

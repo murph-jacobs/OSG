@@ -1,6 +1,6 @@
 # SiteLens roadmap
 
-[DT5A](GEOLOGY.md) assesses geology coverage. DT5B should pilot reviewed boring logs and surficial geology as independent layers. Preserve unknown depths and require verified identifiers for chemistry links.
+[DT5B](GEOLOGY.md) adds optional mapped surface units and three independent MassDEP logs. Map → Layers → Geology → Compare borings in 3D opens the paired cutaway. Test both routes with node checkgeology.mjs on the Pages preview and node checkcut-geometry.mjs. DT5C would project reviewed logs onto a section.
 
 [DT4.2](TERRAIN.md) adds interactive cutaways in both groundwater workspaces. Place an opening from either pane, change its dimensions or shape, and lock its location while inspecting samples.
 

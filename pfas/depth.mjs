@@ -1,3 +1,4 @@
+import { columns, logRange } from "../geology";
 import { groundAt } from "../twin";
 import { contains, dimensions } from "../cutGeometry";
 import { annotate } from "../wellLabels";
@@ -56,6 +57,7 @@ export async function depthScene(host, change, select) {
   let clearNotes;
   const color = (x) => C.Color.fromCssColorString(x);
   const xyz = (xy, z) => C.Cartesian3.fromDegrees(xy[0], xy[1], z);
+  let releaseColumns;
   let state,
     angle = 0,
     pitch = 38,
@@ -156,7 +158,7 @@ export async function depthScene(host, change, select) {
         xy = o.xy;
       const span = Math.max(
         230,
-        (Math.max(...dimensions(o)) * 2.1 * width()) /
+        (Math.max(...dimensions(o)) * logRange(o, state.borings) * width()) /
           Math.max(100, Math.min(host.clientWidth, host.clientHeight)),
         85 * state.scale,
       );
@@ -566,6 +568,18 @@ export async function depthScene(host, change, select) {
           scene,
           v.relief && v.twin === "Cutaway" ? v.cut.opening : undefined,
         );
+      if (
+        twinChanged ||
+        old?.borings !== v.borings ||
+        old?.scale !== v.scale ||
+        old?.cut.opening !== v.cut.opening
+      ) {
+        releaseColumns?.();
+        releaseColumns =
+          v.borings && v.relief && v.twin === "Cutaway"
+            ? columns(C, scene, v.cut.opening, v.scale, elevation)
+            : undefined;
+      }
       scene.verticalExaggeration = v.terrain
         ? v.stretch
         : v.relief && v.twin

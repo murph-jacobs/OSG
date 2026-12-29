@@ -107,7 +107,7 @@ function Explorer({data,upload,error}){
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
  const cut=useCut(layout!=="2D"&&twin==="Cutaway",selected?.xy);
- const view={cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const view={borings:land.borings,cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
  const perspective=twin||(view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique");
  function choose(name){
@@ -216,7 +216,7 @@ function Explorer({data,upload,error}){
     <div className="panelHead">{panel==="Map"?"Map Studio":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className={panel==="Map"?"msWrap":"toolScroll"}>
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
-     {panel==="Map"&&<MapStudio dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
+     {panel==="Map"&&<MapStudio clearSelection={()=>pick(null)} cut={cut} dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
       present={()=>{expand(false);open("")}}
       applyScene={s=>{
         if(s.perspective==="Cutaway")cut.begin(camera.xy);

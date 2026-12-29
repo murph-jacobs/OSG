@@ -1954,7 +1954,7 @@ function App() {
               <X />
             </button>
           </div>
-          <MapStudio
+          <MapStudio clearSelection={()=>choose()} cut={cut}
             dataset="cape"
             sceneStyle={{
               layout,

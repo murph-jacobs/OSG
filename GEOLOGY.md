@@ -1,6 +1,16 @@
-# DT5A • Cape Cod geology investigation
+# Cape Cod geology
 
-**Recommendation for DT5B** — Add a switchable surficial geology layer and a small collection of reviewed boring logs. Give the logs their own symbols, IDs and a “Compare borings” preset. Keep chemistry attached to its original sampling locations. The current evidence supports inspecting individual logs and leaves large gaps between them.
+## DT5B • Explore geology
+
+In either groundwater workspace open **Map → Layers → Geology**. Toggle **Surficial geology** for the ten mapped units, expand the legend and hover over land for a unit name. Choose **Compare borings in 3D** to open a locked rectangular cutaway around 03MW1072 and 03MW1073. Focus an individual log to move the opening. Turn off **Boring logs** to hide columns and gold map rings. The regular camera menu and cutaway controls remain available.
+
+The three records below are independent of chemistry selections. Colors use reported material names. Column width is symbolic. Heights use estimated local 3DEP ground with the scene geoid correction, logged feet converted at 0.3048 m/ft and the current vertical exaggeration. The last six feet of 644306 remain blank. Adjacent identical rows for 272556 are merged. No lithology is inferred between logs.
+
+The committed display grid public/land/units.png needs no live service. To regenerate, export layer 1 linked below as WGS84 GeoJSON intersecting the terrain box, including MAPUNIT. Run `python3 scripts/surface-units.py export.geojson` with GDAL Python bindings at the repository root. The grid samples pixel centers at roughly 4.5 m spacing, so narrow units and polygon edges can differ from the source. Zero means unmapped. The remaining codes follow the palette order in geology.ts. Use original polygons for analysis.
+
+## DT5A • Investigation
+
+**Original DT5A recommendation** — Add a switchable surficial geology layer and a small collection of reviewed boring logs. Give the logs their own symbols, IDs and a “Compare borings” preset. Keep chemistry attached to its original sampling locations. The current evidence supports inspecting individual logs and leaves large gaps between them.
 
 ## A demo worth building
 

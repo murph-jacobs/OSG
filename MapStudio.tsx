@@ -37,9 +37,13 @@ import { useBasemap, labels, localPhoto } from "./liveBasemap";
 import { BasemapGallery } from "./BasemapGallery";
 import "./mapStudio.css";
 
+import { Geology } from "./GeologyPanel";
+import type { Cut } from "./Cutaway";
 const tabs = ["Layers", "Basemap", "Terrain", "3D"] as const;
 const shots = perspectives;
 type Props = ThemeProps & {
+  cut: Cut;
+  clearSelection: () => void;
   title: string;
   description: string;
   visible: boolean;
@@ -59,6 +63,8 @@ type Props = ThemeProps & {
 function overlays(a: ReturnType<typeof useLand>) {
   return (
     keys.filter((k) => a.enabled[k]).length +
+    Number(!!a.geology) +
+    Number(a.borings) +
     Number(a.contours) +
     Number(a.style !== "Off")
   );
@@ -110,6 +116,8 @@ export function MapStudio(p: Props) {
     p.title + " " + p.description + " monitoring locations",
     p.visible,
   );
+  const surface = match("Geology surficial geology surface units", !!a.geology),
+    logs = match("Geology boreholes borings lithology logs", a.borings);
   const env = [...a.order]
     .reverse()
     .filter((k) => match(catalog[k][0] + " environmental", !!a.enabled[k]));
@@ -226,6 +234,18 @@ export function MapStudio(p: Props) {
                 </details>
               </>
             )}
+            {(surface || logs) && (
+              <Geology
+                disabled={p.disabled}
+                surface={surface}
+                logs={logs}
+                cut={p.cut}
+                choose={(name) => {
+                  p.clearSelection();
+                  p.choose(name);
+                }}
+              />
+            )}
             {!!env.length && (
               <>
                 <h4>Environmental</h4>
@@ -317,7 +337,7 @@ export function MapStudio(p: Props) {
               </div>
             )}
             {lines && contour}
-            {!data && !env.length && !relief && !lines && (
+            {!surface && !logs && !data && !env.length && !relief && !lines && (
               <p>
                 No matching layers.{" "}
                 <button

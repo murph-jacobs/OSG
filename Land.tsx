@@ -3,6 +3,7 @@ import type * as Engine from "cesium";
 import type { Map as Plan } from "maplibre-gl";
 
 import "./land.css";
+import { units, logs } from "./geology";
 const W = 2560,
   H = 3200,
   w = -70.63,
@@ -39,6 +40,8 @@ export const empty = {
   order: keys,
   paints: {} as Partial<Record<Key, Paint>>,
   terrain: false,
+  geology: 0,
+  borings: false,
 };
 let state = { ...empty, loading: false, error: false, ready: false, url: "" };
 const watchers = new Set<() => void>();
@@ -199,7 +202,33 @@ export const linear = (k: Key) => k === "streams" || k === "wetlands";
 let surfaceCanvas: HTMLCanvasElement | undefined;
 let generation = 0,
   timer = 0;
+let indices: Uint8Array | undefined;
+async function loadUnits() {
+  const img = new Image();
+  img.src = root + "units.png";
+  await img.decode();
+  if (img.width !== W || img.height !== H) throw Error("Geology grid");
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, W, H).data;
+  indices = Uint8Array.from({ length: W * H }, (_, i) =>
+    Math.round(data[i * 4] / 20),
+  );
+}
 function paint(id: number) {
+  if (state.geology && !indices) {
+    loadUnits()
+      .then(() => {
+        if (id === generation) paint(id);
+      })
+      .catch(() => {
+        if (id === generation) emit({ error: true });
+      });
+    return;
+  }
   const a = document.createElement("canvas");
   a.width = W;
   a.height = H;
@@ -227,6 +256,28 @@ function paint(id: number) {
       }
     }
     ctx.putImageData(image, 0, 0);
+  }
+  if (state.geology && indices) {
+    const tile = ctx.createImageData(W, H),
+      p = tile.data;
+    const palette = units.map(([, color]) => parseInt(color.slice(1), 16));
+    for (let i = 0; i < indices.length; i++) {
+      const code = indices[i];
+      if (!code) continue;
+      const rgb = palette[code - 1],
+        j = i * 4;
+      p[j] = rgb >> 16;
+      p[j + 1] = (rgb >> 8) & 255;
+      p[j + 2] = rgb & 255;
+      p[j + 3] = 255;
+    }
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    c.getContext("2d")!.putImageData(tile, 0, 0);
+    ctx.globalAlpha = state.geology / 100;
+    ctx.drawImage(c, 0, 0);
+    ctx.globalAlpha = 1;
   }
   for (const k of state.order) {
     const alpha = state.enabled[k];
@@ -270,6 +321,7 @@ export function setLand(p: Partial<typeof empty>) {
   const draw =
     state.style !== "Off" ||
     state.contours ||
+    !!state.geology ||
     keys.some((k) => state.enabled[k]);
   if (!draw && state.url) {
     URL.revokeObjectURL(state.url);
@@ -311,6 +363,8 @@ function inspect(
     const x = ((lon - w) * W) / (e - w),
       y = ((n - lat) * H) / (n - s);
     const names = new Set<string>();
+    const code = indices?.[Math.floor(y) * W + Math.floor(x)];
+    if (state.geology && code) names.add("Surface · " + units[code - 1][0]);
     for (const k of keys)
       if (state.enabled[k])
         for (const {
@@ -350,6 +404,33 @@ export function planarLand(m: Plan) {
     m.unproject([x, y]).toArray(),
   );
   function apply() {
+    if (state.borings && !m.getSource("borings")) {
+      m.addSource("borings", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: logs.map((l) => ({
+            type: "Feature",
+            properties: {},
+            geometry: { type: "Point", coordinates: l.xy },
+          })),
+        },
+      });
+      m.addLayer({
+        id: "borings",
+        source: "borings",
+        type: "circle",
+        paint: {
+          "circle-radius": 10,
+          "circle-color": "transparent",
+          "circle-stroke-color": "#ffd35b",
+          "circle-stroke-width": 3,
+        },
+      });
+    } else if (!state.borings && m.getSource("borings")) {
+      m.removeLayer("borings");
+      m.removeSource("borings");
+    }
     if (url === state.url) return;
     url = state.url;
     m.getCanvas().dataset.land = url ? "visible" : "off";
@@ -374,7 +455,13 @@ export function planarLand(m: Plan) {
         source: "land",
         paint: { "raster-fade-duration": 0 },
       },
-      m.getLayer("idw") ? "idw" : m.getLayer("dots") ? "dots" : undefined,
+      m.getLayer("idw")
+        ? "idw"
+        : m.getLayer("dots")
+          ? "dots"
+          : m.getLayer("borings")
+            ? "borings"
+            : undefined,
     );
   }
   apply();

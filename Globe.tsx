@@ -5,6 +5,7 @@ import { annotate, type Note } from "./wellLabels";
 import { combined, windowAt } from "./twin";
 import { calibration, pivot } from "./vertical";
 import { Navigation } from "./CameraTools";
+import { columns, logRange } from "./geology";
 import { useLand, lidar, elevation } from "./Land";
 import { fadeSurface } from "./surfaceFade";
 import { shiftPivot } from "./cameraPlane";
@@ -279,6 +280,11 @@ export function Globe(p: Props) {
     data: Float32Array;
     widget: Engine.CesiumWidget;
   }>();
+
+  useEffect(() => {
+    if (state && relief && opening && land.borings)
+      return columns(state.C, state.widget.scene, opening, p.scale, elevation);
+  }, [state, relief, opening, land.borings, p.scale]);
   useEffect(() => {
     if (!state) return;
     windowAt(state.C, state.widget.scene, relief ? opening : undefined);
@@ -1076,7 +1082,7 @@ export function Globe(p: Props) {
       ? Math.max(
           230,
           Math.max(...dimensions(opening)) *
-            2.1 *
+            logRange(opening, land.borings) *
             Math.max(
               1,
               widget.canvas.clientWidth /
