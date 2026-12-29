@@ -74,7 +74,8 @@ try {
     await p.screenshot({ path: "/tmp/dt" + key + "S.jpg" });
     console.log(key, "Split");
     if (route) {
-      await click("Depth view ↗");
+      await p.getByLabel("Camera perspective").selectOption("Underground");
+      await p.locator(".syncbar").filter({hasText:"local land"}).waitFor();
       await p.getByLabel("3D display").waitFor();
     }
     if (route) {

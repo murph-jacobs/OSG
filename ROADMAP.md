@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+DT2.1 brings Surface, Overview, Oblique and Underground presets, display settings, focus, reset, zoom and orbit to both Cape Cod workspaces.
+
 DT1 and DT2 deliver [terrain and environmental overlays](TERRAIN.md). DT3 would reconcile PFAS sample heights and vertical references before a combined above-ground and underground scene.
 
 R10F.4 adds independent surface controls, selected-well contrast and adaptive local-depth guides. DT0 public terrain data discovery remains pending.

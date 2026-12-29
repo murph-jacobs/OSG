@@ -1,4 +1,5 @@
-import { LandPanel } from "./Land";
+import { CameraTools } from "./CameraTools";
+import { LandPanel, setLand, useLand } from "./Land";
 import { BasemapGallery } from "./BasemapGallery";
 import {
   useBasemap,
@@ -441,12 +442,51 @@ function App() {
     null,
   );
   const lastSurface = useRef(53);
+  const landSettings = useLand();
+  function leaveSurface() {
+    const old = previousLand.current;
+    if (old) {
+      if (opacity === 100) fade(old.opacity || 53);
+      setMarkers(old.markers);
+      previousLand.current = null;
+    }
+    if (view === "Surface") setView("Oblique");
+  }
+  function openSurface() {
+    previousLand.current ??= { markers, opacity };
+    if (!three) {
+      edit(false);
+      loaded(false);
+      mode("3D");
+    }
+    point(undefined);
+    setView("Surface");
+    move((x) => x + 1);
+    setMarkers(true);
+    fade(100);
+  }
+  function perspective(name: string) {
+    if (name === "Surface") {
+      setLand({
+        terrain: true,
+        style: landSettings.style === "Off" ? "Elevation" : landSettings.style,
+      });
+      openSurface();
+      return;
+    }
+    camera(name === "Overview" ? "Network" : name);
+  }
   function camera(v: string) {
+    if (view === "Surface") {
+      leaveSurface();
+      setLand({ terrain: false });
+    }
     point(undefined);
     setView(v);
     move((x) => x + 1);
     if (v === "Underground") {
-      if (view !== "Underground" && opacity > 0) lastSurface.current = opacity;
+      if (view !== "Underground" && view !== "Surface" && opacity > 0)
+        lastSurface.current = opacity;
       fade(0);
     } else if (opacity === 0) fade(lastSurface.current);
   }
@@ -1144,6 +1184,16 @@ function App() {
     globe.current.pending = v.pose;
     refresh((n) => n + 1);
     mode(v.layout);
+    if (v.view === "Surface") {
+      setLand({
+        terrain: true,
+        style: landSettings.style === "Off" ? "Elevation" : landSettings.style,
+      });
+      setMarkers(true);
+    } else if (view === "Surface") {
+      leaveSurface();
+      setLand({ terrain: false });
+    }
     setView(v.view);
     stretch(v.scale);
     fade(v.opacity);
@@ -1667,6 +1717,43 @@ function App() {
           )}
           {three && (
             <div className="scene">
+              <CameraTools
+                perspective={view === "Network" ? "Overview" : view}
+                loading={landSettings.terrain && landSettings.loading}
+                choose={perspective}
+                terrain={view === "Surface"}
+                focus={
+                  depth && site
+                    ? () => {
+                        if (view === "Surface") camera("Oblique");
+                        point({ xy: site.xy, spotlight: true });
+                      }
+                    : undefined
+                }
+                reset={() => perspective(view)}
+                underground={!!depth}
+                selected={!!depth}
+                surface={terrain}
+                scale={scale}
+                exaggerate={stretch}
+                units={gridMode.split("-")[1]}
+                reference={gridMode.split("-")[0]}
+                grid={grid}
+                hasPhoto
+                display={(patch) => {
+                  if (patch.surface !== undefined) {
+                    if (aim?.spotlight) point(undefined);
+                    fade(patch.surface);
+                  }
+                  if (patch.grid !== undefined) setGrid(patch.grid);
+                  if (patch.units || patch.reference)
+                    setGridMode(
+                      (patch.reference ?? gridMode.split("-")[0]) +
+                        "-" +
+                        (patch.units ?? gridMode.split("-")[1]),
+                    );
+                }}
+              />
               <Globe
                 bookmark={globe}
                 surfaceSites={shownSurface}
@@ -1704,7 +1791,7 @@ function App() {
                 water={waters}
                 view={view}
                 focus={focus}
-                aim={split ? aim : undefined}
+                aim={split || aim?.spotlight ? aim : undefined}
                 split={split}
                 onPick={fromGlobe}
               />
@@ -1743,25 +1830,8 @@ function App() {
             <hr />
             <LandPanel
               three={three}
-              leaveTerrain={() => {
-                const old = previousLand.current;
-                if (old) {
-                  if (opacity === 100) fade(old.opacity || 53);
-                  setMarkers(old.markers);
-                  previousLand.current = null;
-                }
-              }}
-              openTerrain={() => {
-                previousLand.current ??= { markers, opacity };
-                if (!three) {
-                  edit(false);
-                  loaded(false);
-                  mode("3D");
-                }
-                camera("Oblique");
-                setMarkers(true);
-                fade(100);
-              }}
+              leaveTerrain={leaveSurface}
+              openTerrain={openSurface}
             />
             <BasemapGallery
               focus={() => {
@@ -1786,7 +1856,7 @@ function App() {
                       className={view === v ? "active" : ""}
                       onClick={() => camera(v)}
                     >
-                      {v}
+                      {v === "Network" ? "Overview" : v}
                     </button>
                   ))}
                 </div>
@@ -1972,7 +2042,7 @@ function App() {
             <p>
               {three
                 ? split
-                  ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Network and Oblique."
+                  ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Overview and Oblique."
                   : "Counts use coordinate peaks. Symbols show individual intervals. Water levels are blue."
                 : "Highest detection across included depths at each coordinate."}
             </p>
@@ -2097,8 +2167,12 @@ function App() {
                     onChange={(e) => camera(e.target.value)}
                   >
                     {["Network", "Oblique", "Underground"].map((v) => (
-                      <option key={v} disabled={!depth && v === "Underground"}>
-                        {v}
+                      <option
+                        key={v}
+                        value={v}
+                        disabled={!depth && v === "Underground"}
+                      >
+                        {v === "Network" ? "Overview" : v}
                       </option>
                     ))}
                   </select>

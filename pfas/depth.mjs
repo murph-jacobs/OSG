@@ -119,7 +119,7 @@ export async function depthScene(host, change, select) {
         kind === "Overview"
           ? [-70.56, 41.635]
           : kind === "Focus"
-            ? state.xy
+            ? (state.groups.find((g) => g.key === state.key)?.xy ?? state.xy)
             : [-70.512, 41.639];
       const zoom =
         kind === "Overview"
@@ -399,6 +399,12 @@ export async function depthScene(host, change, select) {
   resize.observe(host);
   return {
     preset,
+    navigate(turn, factor) {
+      angle += C.Math.toDegrees(turn);
+      manual({
+        zoom: Math.max(7, Math.min(20, state.zoom - Math.log2(factor))),
+      });
+    },
     update(v) {
       const old = state;
       const switched = old ? old.terrain !== v.terrain : v.terrain;
@@ -413,13 +419,14 @@ export async function depthScene(host, change, select) {
         !old ||
         switched ||
         v.overlay !== old.overlay ||
+        old.landOpacity !== v.landOpacity ||
         old.surface !== v.surface ||
         old.hasPhoto !== v.hasPhoto
       ) {
         cancelFade?.();
         cancelFade = fadeSurface(
           scene,
-          v.terrain ? 100 : v.hasPhoto || v.overlay ? v.surface : 0,
+          v.terrain ? v.landOpacity : v.hasPhoto || v.overlay ? v.surface : 0,
           !old,
         );
         scene.backgroundColor = color(
@@ -442,7 +449,14 @@ export async function depthScene(host, change, select) {
         draw(v);
       state = v;
       if (switched) {
-        preset(v.terrain ? "Reset" : v.key ? "Focus" : "Reset", !!old);
+        preset(
+          v.terrain
+            ? "Reset"
+            : v.shot?.kind === "Keep"
+              ? "Reset"
+              : (v.shot?.kind ?? (v.key ? "Focus" : "Reset")),
+          !!old,
+        );
         return;
       }
       if (v.terrain && old.stretch !== v.stretch) {

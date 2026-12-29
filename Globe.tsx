@@ -1,3 +1,4 @@
+import { Navigation } from "./CameraTools";
 import { useLand, lidar, elevation } from "./Land";
 import { fadeSurface } from "./surfaceFade";
 import { shiftPivot } from "./cameraPlane";
@@ -792,7 +793,9 @@ export function Globe(p: Props) {
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       });
     }
+    let releaseTicks: (() => void) | undefined;
     if (showGrid && target) {
+      const ticks: Engine.Label[] = [];
       const frame = C.Transforms.eastNorthUpToFixedFrame(
         C.Cartesian3.fromDegrees(
           target.longitude,
@@ -836,16 +839,21 @@ export function Globe(p: Props) {
         if (depthGrid && tick < 0) continue;
         segment(at(-side, side, h), at(side, side, h));
         segment(at(-side, -side, h), at(-side, side, h));
-        labels.add({
-          position: at(-side, side, h),
-          text:
-            (depthGrid && tick === 0 ? "Land · " : "") + tick + " " + gridUnit,
-          backgroundColor:
-            C.Color.fromCssColorString("#082736").withAlpha(0.93),
-          font: "12px sans-serif",
-          showBackground: true,
-          fillColor: C.Color.ALICEBLUE,
-        });
+        ticks.push(
+          labels.add({
+            position: at(-side, side, h),
+            text:
+              (depthGrid && tick === 0 ? "Land · " : "") +
+              tick +
+              " " +
+              gridUnit,
+            backgroundColor:
+              C.Color.fromCssColorString("#082736").withAlpha(0.93),
+            font: "12px sans-serif",
+            showBackground: true,
+            fillColor: C.Color.ALICEBLUE,
+          }),
+        );
         segment(
           at((i * side) / 3, -side, base - 3 * step),
           at((i * side) / 3, side, base - 3 * step),
@@ -855,6 +863,19 @@ export function Globe(p: Props) {
           at(side, (i * side) / 3, base - 3 * step),
         );
       }
+      releaseTicks = scene.preRender.addEventListener(() => {
+        let last: Engine.Cartesian2 | undefined;
+        for (const tick of ticks) {
+          const pos = scene.cartesianToCanvasCoordinates(tick.position);
+          const visible =
+            !!pos &&
+            pos.y >= 0 &&
+            pos.y <= scene.canvas.clientHeight &&
+            (!last || Math.abs(pos.y - last.y) >= 23);
+          if (tick.show !== visible) tick.show = visible;
+          if (visible) last = pos;
+        }
+      });
       for (const [x, y] of [
         [-side, -side],
         [-side, side],
@@ -892,6 +913,7 @@ export function Globe(p: Props) {
         : undefined;
     scene.requestRender();
     return () => {
+      releaseTicks?.();
       unpin?.();
       if (widget.isDestroyed()) return;
       scene.primitives.remove(group);
@@ -1263,7 +1285,7 @@ export function Globe(p: Props) {
       )}
       <div className="identify" ref={tip} hidden />
       <div className="orientation">
-        {p.split && "3D · " + p.view}
+        {p.story && p.split && "3D · " + p.view}
         {!p.story && (
           <small className="cameraHint">
             Drag to pan · Right-drag to orbit
@@ -1284,36 +1306,46 @@ export function Globe(p: Props) {
           </div>
         )}
       </div>
+      {state && !p.story && (
+        <Navigation move={(turn, factor) => navigate.current(turn, factor)} />
+      )}
       {state && (
         <nav aria-label="3D camera" className="orbit">
-          <button
-            title="Orbit left"
-            onClick={() => navigate.current(-Math.PI / 8, 1)}
-          >
-            <RotateCcw />
-          </button>
-          <button
-            title="Orbit right"
-            onClick={() => navigate.current(Math.PI / 8, 1)}
-          >
-            <RotateCw />
-          </button>
-          <button title="Zoom out" onClick={() => navigate.current(0, 1.4)}>
-            <Minus />
-          </button>
-          <button title="Zoom in" onClick={() => navigate.current(0, 1 / 1.4)}>
-            <Plus />
-          </button>
-          <button
-            title="Reset camera"
-            onClick={() => {
-              p.clearFocus();
-              navigate.current(0, 1, true);
-            }}
-          >
-            <Crosshair />
-            Reset
-          </button>
+          {p.story && (
+            <>
+              <button
+                title="Orbit left"
+                onClick={() => navigate.current(-Math.PI / 8, 1)}
+              >
+                <RotateCcw />
+              </button>
+              <button
+                title="Orbit right"
+                onClick={() => navigate.current(Math.PI / 8, 1)}
+              >
+                <RotateCw />
+              </button>
+              <button title="Zoom out" onClick={() => navigate.current(0, 1.4)}>
+                <Minus />
+              </button>
+              <button
+                title="Zoom in"
+                onClick={() => navigate.current(0, 1 / 1.4)}
+              >
+                <Plus />
+              </button>
+              <button
+                title="Reset camera"
+                onClick={() => {
+                  p.clearFocus();
+                  navigate.current(0, 1, true);
+                }}
+              >
+                <Crosshair />
+                Reset
+              </button>
+            </>
+          )}
           {target && p.view !== "Network" && (
             <button aria-pressed={!!isolated} onClick={() => limit(!isolate)}>
               {isolated ? "Show all" : "Isolate site"}

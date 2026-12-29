@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+DT2.1 shares CameraTools.tsx and cameraTools.css between both 3D and Split views. Overview retains the nitrate saved-view key `Network`. Run `OSG_URL=http://localhost:4521/OSG/ node checkperspectives.mjs` against a Pages preview on port 4521. Keep the NGVD29 well reference separate from NAVD88 terrain and PFAS local depths.
+
 DT1 and DT2 add [LiDAR terrain and environmental layers](TERRAIN.md) to both Map panels. Run checkland.mjs against the Pages preview. The terrain is optional and the three display assets ship with main. DT3 vertical reconciliation remains open.
 
 R10F.4 adds PFAS 3D display controls, an adaptive depth ruler and surface fades. Nitrate and chloride grids default to depth in feet. Run checksurface.mjs, checknavigation.mjs, checkpfas-ui.mjs, check3.mjs and checksplit.mjs with OSG_URL pointing at a Pages preview with trailing slash. Run sequentially on software WebGL.

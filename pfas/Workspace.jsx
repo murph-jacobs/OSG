@@ -1,5 +1,5 @@
 import {LandPanel,useLand,setLand} from "../Land";
-import {DepthDisplay} from "./DepthDisplay.jsx";
+import {CameraTools,Navigation} from "../CameraTools";
 import {BasemapGallery} from "../BasemapGallery";
 import {useBasemap,attribution} from "../liveBasemap";
 import {verifyBriefing} from "./briefing.mjs";
@@ -41,30 +41,36 @@ function View({deep,view,change,select}){
   return ()=>{stopped=true;instance.current?.destroy();instance.current=null};
  },[deep]);
  useEffect(()=>{instance.current?.update(view)},[view]);
+ const kind=view.shot?.kind;
+ const perspective=view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique";
+ function choose(name){
+  if(name==="Surface"){
+    setLand({terrain:true,style:view.landStyle==="Off"?"Elevation":view.landStyle});
+    view.display({landOpacity:100});
+    if(view.terrain)instance.current?.preset("Reset");
+    return;
+  }
+  if(name==="Focus"&&view.terrain){instance.current?.preset("Focus");return}
+  setLand({terrain:false});
+  view.display({surface:name==="Underground"?0:name==="Overview"?85:38});
+  change({shot:{kind:name}});
+ }
  return <div className="pfPane">
   <div ref={host} className="pfHost" aria-label={deep?"Underground sample depths":"PFAS map"}/>
   {error?<span className="pfBadge">View unavailable · check WebGL</span>:
-   deep?view.terrain?<button className="surfaceBack" onClick={()=>setLand({terrain:false})}>Depth view ↗</button>:<DepthDisplay view={view}/>:<span className="pfBadge">{"2D · "+view.groups.length+(view.groups.length===1?" location":" locations")}</span>}
+   !deep&&<span className="pfBadge">2D · {view.groups.length}{view.groups.length===1?" location":" locations"}</span>}
   {deep&&<>
     {!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
-    <nav className="pfCamera" aria-label="3D camera">
-     <select aria-label="Camera perspective" value="" onChange={e=>{
-       const kind=e.target.value;
-       if(kind==="Underground"&&view.terrain){setLand({terrain:false});return}
-       view.display({surface:kind==="Underground"?0:kind==="Overview"?85:38});
-       instance.current?.preset(kind);
-     }}>
-      <option value="" disabled>Perspective</option>
-      {["Overview","Oblique","Underground"].map(v=><option key={v}>{v}</option>)}
-     </select>
-     {!view.terrain&&view.key&&<button onClick={()=>instance.current?.preset("Focus")}>Focus well</button>}
-     <button title="Return to the main monitoring cluster" onClick={()=>{view.display({surface:38});instance.current?.preset("Reset")}}>Reset</button>
-    </nav>
+    <CameraTools grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
+     hasPhoto={view.terrain||view.overlay||view.hasPhoto}
+     surface={view.terrain?view.landOpacity:view.surface}
+     scale={view.terrain?view.stretch:view.scale}
+     exaggerate={view.terrain?view.adjust:view.exaggerate}
+     display={patch=>view.terrain?view.display({landOpacity:patch.surface}):view.display(patch)}
+     perspective={perspective} choose={choose} reset={()=>choose(perspective)}
+     focus={view.key&&(view.terrain||view.points.some(p=>p.group.key===view.key))?()=>choose("Focus"):undefined}/>
     <div className="pfHint">Drag to pan · Right-drag or Shift + drag to orbit</div>
-    <div className="pfZoom">
-     <button aria-label="Zoom out" onClick={()=>change({zoom:view.zoom-.5})}>−</button>
-     <button aria-label="Zoom in" onClick={()=>change({zoom:view.zoom+.5})}>+</button>
-    </div>
+    <Navigation move={(turn,factor)=>instance.current?.navigate(turn,factor)}/>
   </>}
  </div>;
 }
@@ -74,7 +80,7 @@ function Explorer({data,upload,error}){
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
  const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
  const [scale,exaggerate]=useState(3);
- const [visual,setVisual]=useState({surface:38,units:"ft",grid:true,contrast:true});
+ const [visual,setVisual]=useState({landOpacity:100,surface:38,units:"ft",grid:true,contrast:true});
  const style3D=patch=>setVisual(old=>({...old,...patch}));
  const basemap=useBasemap();
  const land=useLand(),terrain=land.terrain&&land.ready;
@@ -89,7 +95,7 @@ function Explorer({data,upload,error}){
  const selected=groups.find(g=>g.rows.includes(sample));
  const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
- const view={terrain,stretch,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const view={pending:land.terrain&&land.loading,terrain,stretch,adjust,landStyle:land.style,overlay:!!land.url,...visual,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
  useEffect(()=>{if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){

@@ -148,15 +148,14 @@ minimum display thickness. The list distinguishes overlapping marks.
 The blue dashed line shows the selected site's latest measured water depth
 in the filter period. Its date may differ from the chemistry sample date.
 
-In 3D, choose Network for context, Oblique to focus on the selected interval
+In 3D or Split, use the upper-right camera menu in either dataset. Choose Surface for LiDAR terrain, Overview for context, Oblique to focus on the selected interval
 or Underground to hide terrain and explore the interval.
 Use Isolate site to show only co-located intervals. Reset restores the
 current preset. In both datasets use right-drag or Shift + drag to orbit,
 wheel to zoom, and drag to pan. Start at 6× vertical exaggeration and
 53% terrain opacity. Use 100% for surface inspection. Pick a screen to
 update the profile. Selecting a row keeps the free camera in place. Site, interval,
-analyte and year carry between views. The 3D scale and opacity controls
-are in **Map**.
+analyte and year carry between views. Open the upper-left **3D display** control for opacity, scale, units and the selected well ruler. Use **Focus well** to return to the selection after panning.
 The five sites without measured intervals have surface markers only.
 Run `node check3.mjs` against the development server for a 3D round trip.
 
@@ -177,7 +176,7 @@ in the profile to move the ring without moving the camera. Press Escape
 or use **Exit focus** to restore the prior 3D view and terrain opacity.
 Picking another location first keeps the original return view.
 
-A linked map pan or zoom moves Network or
+A linked map pan or zoom moves Overview or
 Oblique as you navigate. A 3D pick centers the map. Orbiting
 changes the direction arrow on the map and keeps the map stationary.
 Underground stays focused on the selected depth. Turn linking off for
@@ -400,7 +399,7 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ### Terrain and environmental layers · DT1 and DT2
 
-Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Switch between elevation colors, hillshade and aerial imagery. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Environmental layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Depth view** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
+Open **Map → Terrain → Explore 3D terrain** in either Cape Cod workspace. Switch between elevation colors, hillshade and aerial imagery. Toggle 5 m contours, water bodies, streams, wetlands and wellhead protection in **Environmental layers** and **Terrain**. Hover for ground height in metres NAVD88 and feature names. In PFAS choose **Underground** to return to samples below local land. See [coverage, source data and developer notes](TERRAIN.md).
 
 ### Subsurface display · R10F.4
 

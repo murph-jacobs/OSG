@@ -143,3 +143,130 @@
     font-size: 12px;
   }
 }
+
+.scene:has(.cameraMenu),
+.pfPane:has(.cameraMenu) {
+  container-type: size;
+}
+.cameraMenu,
+.cameraMove {
+  position: absolute;
+  display: flex;
+  background: white;
+  padding: 3px;
+  border: 1px solid #13395a1c;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px #0a223d26;
+  gap: 2px;
+  z-index: 2;
+}
+.cameraMenu {
+  top: 12px;
+  right: 12px;
+  align-items: center;
+}
+.cameraMove {
+  right: 12px;
+  top: 65px;
+  flex-direction: column;
+}
+.cameraMenu :is(select, button),
+.cameraMove button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 620;
+  color: #123449;
+  border: 0;
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: white;
+  white-space: nowrap;
+  gap: 5px;
+  width: auto;
+  height: 32px;
+}
+.cameraMenu button svg,
+.cameraMove button svg {
+  width: 16px;
+  height: 16px;
+}
+.cameraMenu select,
+.cameraMenu button:hover,
+.cameraMove button:hover {
+  background: #e0f3f1;
+  color: #006b67;
+}
+.cameraMenu button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.cameraMove button:nth-child(3) {
+  border-top: 1px solid #dee7ed;
+}
+.scene:has(.cameraMenu) .orientation,
+.pfPane:has(.cameraMenu) .pfHint {
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 108px);
+  white-space: normal;
+  justify-content: center;
+  text-align: center;
+}
+.scene:has(.cameraMenu) .exitFocus {
+  top: 62px;
+  right: auto;
+  left: 12px;
+}
+.scene:has(.cameraMenu) .orbit:empty {
+  display: none;
+}
+.scene:has(.exitFocus) .cameraHint {
+  display: none;
+}
+.scene:has(.cameraMenu) .orientation:has(.gridReference) {
+  top: 104px;
+}
+@container (max-width:525px) {
+  .cameraMenu button span,
+  .cameraHint,
+  .pfHint {
+    display: none;
+  }
+  .cameraMenu button {
+    padding: 6px;
+  }
+  .cameraMenu select {
+    padding: 6px;
+    width: 112px;
+  }
+  .depthTools .depthToggle {
+    padding: 8px;
+    font-size: 11px;
+  }
+}
+@container (max-width:350px) {
+  .cameraMenu {
+    top: 53px;
+    left: 9px;
+    right: auto;
+  }
+  .cameraMove {
+    top: 53px;
+    right: 5px;
+  }
+  .scene:has(.cameraMenu) .orientation {
+    top: 100px;
+  }
+  .scene:has(.cameraMenu) .exitFocus {
+    top: 8px;
+    left: auto;
+    right: 6px;
+  }
+  .depthTools {
+    left: 9px;
+    top: 9px;
+  }
+}
