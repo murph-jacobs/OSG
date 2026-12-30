@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10A.2
+## Current handoff · UX10B
 
-[UX10A.2 well qualification](WELL_QUALIFICATION.md) supersedes the preliminary [public search](PUBLIC_DATA_AUDIT.md). Test the September 1995 primary and review sets separately. Quashnet files were reviewed. Keep its heads as measurements pending stronger support. No contour layer has shipped. UX9 remains live.
+[UX10B surface comparison](GROUNDWATER_MODEL.md) builds on [well qualification](WELL_QUALIFICATION.md). Keep nine reference wells and sixteen for sensitivity testing. Verify surveys, screens and gap coverage before publishing contours. Quashnet remains measurement-only. UX9 remains live.
 
 Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
 
