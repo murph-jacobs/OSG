@@ -218,6 +218,47 @@ async function loadUnits() {
     Math.round(data[i * 4] / 20),
   );
 }
+// Shared by MapLibre and Cesium. Keep the existing 5 m crossings and
+// widen only their display footprint in the native relief raster.
+let contours: Uint8Array | undefined;
+let lightBase = false;
+export function setContourBackground(light: boolean) {
+  if (lightBase === light) return;
+  lightBase = light;
+  if (state.contours) setLand({});
+}
+
+function contourMask() {
+  if (contours) return contours;
+  const mask = new Uint8Array(W * H);
+  for (let y = 1; y < H; y++) {
+    for (let x = 1; x < W; x++) {
+      const i = y * W + x;
+      const h = at(i);
+      if (h <= 0) continue;
+      const band = Math.floor(h / 5);
+      if (
+        band === Math.floor(at(i - 1) / 5) &&
+        band === Math.floor(at(i - W) / 5)
+      )
+        continue;
+      // A rounded core with a contrasting outer edge. Never overwrite
+      // another crossing's core with the casing.
+      for (let dy = -2; dy <= 2; dy++) {
+        if (y + dy < 0 || y + dy >= H) continue;
+        for (let dx = -2; dx <= 2; dx++) {
+          const d = dx * dx + dy * dy;
+          if (d > 5 || x + dx < 0 || x + dx >= W) continue;
+          const k = i + dy * W + dx;
+          mask[k] = Math.max(mask[k], d <= 1 ? 2 : 1);
+        }
+      }
+    }
+  }
+  contours = mask;
+  return mask;
+}
+
 function paint(id: number) {
   if (state.geology && !indices) {
     loadUnits()
@@ -234,6 +275,9 @@ function paint(id: number) {
   a.height = H;
   const ctx = a.getContext("2d")!;
   if (state.style !== "Off" || state.contours) {
+    const mask = state.contours ? contourMask() : undefined;
+    const ink = lightBase ? [120, 24, 54] : [255, 255, 255];
+    const casing = lightBase ? [255, 255, 255] : [15, 24, 34];
     const image = ctx.createImageData(W, H),
       p = image.data;
     for (let i = 0; i < W * H; i++) {
@@ -241,18 +285,12 @@ function paint(id: number) {
         j = i * 4,
         shade = pixels[j + 2] / 255;
       reliefColor(p, j, h, shade, state.style, state.alpha);
-      if (
-        state.contours &&
-        i > W &&
-        i % W &&
-        h > 0 &&
-        (Math.floor(h / 5) !== Math.floor(at(i - 1) / 5) ||
-          Math.floor(h / 5) !== Math.floor(at(i - W) / 5))
-      ) {
-        p[j] = 62;
-        p[j + 1] = 43;
-        p[j + 2] = 22;
-        p[j + 3] = 208;
+      if (mask?.[i]) {
+        const color = mask[i] === 2 ? ink : casing;
+        p[j] = color[0];
+        p[j + 1] = color[1];
+        p[j + 2] = color[2];
+        p[j + 3] = mask[i] === 2 ? 255 : 205;
       }
     }
     ctx.putImageData(image, 0, 0);
@@ -404,6 +442,7 @@ function inspect(
 }
 export function planarLand(m: Plan) {
   let url = "";
+  let reduction = 1;
   const release = inspect(m.getCanvas(), (x, y) =>
     m.unproject([x, y]).toArray(),
   );
@@ -435,15 +474,33 @@ export function planarLand(m: Plan) {
       m.removeLayer("borings");
       m.removeSource("borings");
     }
-    if (url === state.url) return;
+    // MapLibre samples canvas sources without mipmaps. At overview scales
+    // prefilter to a power-of-two level so narrow contours don't alias.
+    const width =
+      ((512 * 2 ** m.getZoom() * (e - w)) / 360) * m.getPixelRatio();
+    const next =
+      state.contours && state.url
+        ? 2 ** Math.min(4, Math.max(0, Math.floor(Math.log2(W / width))))
+        : 1;
+    if (url === state.url && next === reduction) return;
+    reduction = next;
     url = state.url;
     m.getCanvas().dataset.land = url ? "visible" : "off";
     if (m.getLayer("land")) m.removeLayer("land");
     if (m.getSource("land")) m.removeSource("land");
     if (!url) return;
+    let canvas = surfaceCanvas!;
+    if (reduction > 1) {
+      canvas = document.createElement("canvas");
+      canvas.width = W / reduction;
+      canvas.height = H / reduction;
+      const ctx = canvas.getContext("2d")!;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(surfaceCanvas!, 0, 0, canvas.width, canvas.height);
+    }
     m.addSource("land", {
       type: "canvas",
-      canvas: surfaceCanvas!,
+      canvas,
       animate: false,
       coordinates: [
         [w, n],
@@ -469,8 +526,10 @@ export function planarLand(m: Plan) {
     );
   }
   apply();
+  m.on("zoomend", apply);
   const off = subscribe(apply);
   return () => {
+    m.off("zoomend", apply);
     off();
     release();
   };

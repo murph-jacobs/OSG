@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · D2
+## Current handoff · UX1
+
+UX1 improves 5 m topographic contour visibility in both workspaces. In Map → Terrain, enable 5 m contours. Switch between Esri imagery and Esri streets to check white lines with dark edges and maroon lines with white edges. Run checkcontours.mjs and checkland.mjs with OSG_URL pointing to the Pages preview. The shared grid and elevation calculations are unchanged. UG4 is on hold during user feedback review. UX2 (map recovery) is proposed, awaiting approval.
+
+## D2 baseline
 
 Start with [Codex orientation](CODEX_START_HERE.md). D2 documents continuity and publishing only. The last website milestone was UG3D (source 1201df6, Pages fb7656b). Fetch current tips before relying on these historical references.
 

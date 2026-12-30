@@ -1,4 +1,4 @@
-import { planarLand, globeLand } from "./Land";
+import { planarLand, globeLand, setContourBackground } from "./Land";
 import type { Source } from "./sheetImagery";
 import type { Map as GLMap } from "maplibre-gl";
 import type * as Engine from "cesium";
@@ -69,6 +69,13 @@ let settings = {
   failed: false,
   saved: true,
 };
+function syncContourStyle() {
+  const { active } = settings;
+  setContourBackground(
+    active === "carto" || active === "street" || active === "none",
+  );
+}
+syncContourStyle();
 type Settings = typeof settings;
 const listeners = new Set<() => void>();
 function subscribe(fn: () => void) {
@@ -88,6 +95,7 @@ function update(patch: Partial<Settings>, persist = false) {
       settings.saved = false;
     }
   }
+  if (patch.active) syncContourStyle();
   listeners.forEach((fn) => fn());
 }
 export const useBasemap = () => useSyncExternalStore(subscribe, () => settings);

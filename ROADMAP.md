@@ -2,6 +2,10 @@
 
 ## Current priorities
 
+UX1 improves 5 m topographic contour visibility in both workspaces. In Map → Terrain, enable 5 m contours. Switch between Esri imagery and Esri streets to check white lines with dark edges and maroon lines with white edges. Run checkcontours.mjs and checkland.mjs with OSG_URL pointing to the Pages preview. The shared grid and elevation calculations are unchanged. UG4 is on hold during user feedback review. UX2 (map recovery) is proposed, awaiting approval.
+
+## D2 baseline
+
 D2 completes the [repository continuity package](CODEX_START_HERE.md). UG3A–D are live. UG4, a complete printable user manual derived from the online lessons, is proposed only. Confirm the next assignment with the owner.
 
 ## Release history
