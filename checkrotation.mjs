@@ -38,8 +38,9 @@ try {
   await p.waitForTimeout(500);
   assert.equal(await angle(), k);
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await c.waitFor({ state: "detached" });
-  await p.locator(".block").waitFor();
+  await p.locator('#motion[data-paused="true"]').waitFor();
+  await c.press("ArrowRight");
+  assert.notEqual(await angle(), k);
   console.log("Auto, hover, drag, pause, keyboard and reduced motion passed");
   await p.close();
   const touch = await b.newPage({
@@ -54,7 +55,10 @@ try {
   await touch.screenshot({ path: "/tmp/lptouch.jpg" });
   const session = await touch.context().newCDPSession(touch);
   const box = await tc.boundingBox();
-  assert((await touch.locator("#rotation").boundingBox()).y >= box.y + box.height - 1);
+  assert(
+    (await touch.locator("#rotation").boundingBox()).y >=
+      box.y + box.height - 1,
+  );
   const before = Number(await tc.getAttribute("aria-valuenow"));
   for (const [type, x] of [
     ["touchStart", 110],
@@ -76,8 +80,40 @@ try {
   await tc.evaluate((c) =>
     c.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(),
   );
-  await tc.waitFor({ state: "detached" });
-  await touch.locator(".block").waitFor();
+  await touch.locator("canvas[data-software]").waitFor();
+  await touch.close();
+  const basic = await b.newPage({
+    ignoreHTTPSErrors: true,
+    viewport: { width: 1557, height: 890 },
+    reducedMotion: "reduce",
+  });
+  await basic.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.startsWith("webgl")
+        ? null
+        : original.call(this, type, ...args);
+    };
+  });
+  await basic.goto(url);
+  const model = basic.locator("canvas[data-software]");
+  await model.waitFor();
+  const start = await model.getAttribute("aria-valuenow");
+  await basic.waitForTimeout(550);
+  assert.equal(await model.getAttribute("aria-valuenow"), start);
+  await basic.screenshot({ path: "/tmp/canvas-test.jpg" });
+  await model.hover();
+  await basic.mouse.down();
+  await basic.mouse.move(1250, 470, { steps: 5 });
+  await basic.mouse.up();
+  assert.notEqual(await model.getAttribute("aria-valuenow"), start);
+  await basic.locator("#motion").click();
+  const next = await model.getAttribute("aria-valuenow");
+  await basic.waitForTimeout(800);
+  assert.notEqual(await model.getAttribute("aria-valuenow"), next);
+  console.log(
+    "No WebGL with reduced motion: manual rotation and opt-in playback passed",
+  );
   console.log("Touch drag, idle resume and context loss passed");
 } finally {
   await b.close();

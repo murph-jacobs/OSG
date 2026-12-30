@@ -108,7 +108,7 @@ Track data and imagery separately. Retain USGS citations for [groundwater](https
 
 ## LP2 landing cutaway
 
-The landing page loads landingScene.js separately from both GIS workspaces. It draws a stylized 3D illustration with Three.js. The static Cape Cod image remains the fallback. The aerial texture is a north-up crop of Esri World Imagery centered on MA-SDW 475. The 25 selected locations match the original hero. Spatial selection favors visual separation in the opening view.
+The landing page loads landingScene.js separately from both GIS workspaces. It draws a stylized 3D illustration with Three.js. If WebGL fails, landingCanvas.js projects the same volume using Canvas 2D. Both renderers use landingRotation.js and the same controls. Reduced motion starts paused. Data saver offers an explicit load button. The static image remains while loading. The aerial texture is a north-up crop of Esri World Imagery centered on MA-SDW 475. The 25 selected locations match the original hero. Spatial selection favors visual separation in the opening view.
 
 Each heroWells.json entry holds normalized east and south coordinates and a list of [top feet, bottom feet, maximum detected nitrate in µmol/L]. A negative value indicates no detected result. The 64 intervals come from the Cape Cod screen and result exports. The approximate normalized offsets from (-70.54443438, 41.63878319) use 83,280 and 111,080 meters per degree, scaled by 0.53/735 and −0.532/735 respectively. The illustration separates the surface from the interval layer and enlarges short screens. Use the app to read actual depths.
 

@@ -484,3 +484,13 @@ video {
   border-right: 0;
   margin-left: 3px;
 }
+#activate {
+  margin: 10px auto;
+  color: var(--mint);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+#activate:not([hidden]) {
+  display: block;
+}

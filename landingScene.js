@@ -158,11 +158,7 @@ function build(texture) {
   return scene;
 }
 
-export async function mount(dialog, reduced) {
-  const stage = document.querySelector(".stage"),
-    controls = document.querySelector("#rotation"),
-    button = document.querySelector("#motion");
-  const canvas = document.createElement("canvas");
+export async function webgl(canvas) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) return;
   const renderer = new T.WebGLRenderer({
@@ -180,137 +176,13 @@ export async function mount(dialog, reduced) {
   const camera = new T.OrthographicCamera(-1.49, 1.49, 1.2, -1.2, 0.1, 20);
   camera.position.set(0, 3.42, 10);
   camera.lookAt(0, 0, 0);
-  let angle = 0.64,
-    paused = false,
-    hover = false,
-    drag = null,
-    resume = 0,
-    raf = 0,
-    last = 0,
-    visible = true;
-  const life = new AbortController(),
-    opts = { signal: life.signal };
-  canvas.setAttribute("role", "slider");
-  canvas.setAttribute(
-    "aria-label",
-    "Cape Cod cutaway rotation. Use left and right arrow keys.",
-  );
-  canvas.setAttribute("aria-valuemin", "0");
-  canvas.setAttribute("aria-valuemax", "360");
-  canvas.tabIndex = 0;
-  function render() {
-    scene.rotation.y = angle;
-    renderer.render(scene, camera);
-    canvas.setAttribute(
-      "aria-valuenow",
-      Math.round(((((angle * 180) / Math.PI) % 360) + 360) % 360),
-    );
-  }
-  function resize() {
-    const w = Math.min(
-      1500,
-      Math.round(stage.clientWidth * Math.min(devicePixelRatio, 2)),
-    );
-    renderer.setSize(w, Math.round((w * 1088) / 1350), false);
-    render();
-  }
-  function schedule() {
-    cancelAnimationFrame(raf);
-    last = 0;
-    if (
-      !paused &&
-      !hover &&
-      !drag &&
-      visible &&
-      !dialog.open &&
-      !document.hidden &&
-      !reduced.matches
-    )
-      raf = requestAnimationFrame(frame);
-  }
-  function frame(now) {
-    if (now >= resume && now - last >= 32) {
-      angle += Math.min(60, now - last) * 0.000075;
-      last = now;
-      render();
-    }
-    raf = requestAnimationFrame(frame);
-  }
-  function hold() {
-    resume = performance.now() + 3200;
-    schedule();
-  }
-  canvas.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse") {
-      hover = true;
-      schedule();
-    }
-  });
-  canvas.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") {
-      hover = false;
-      schedule();
-    }
-  });
-  canvas.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, angle };
-    schedule();
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== drag?.id) return;
-    angle =
-      drag.angle + ((e.clientX - drag.x) * Math.PI * 1.6) / canvas.clientWidth;
-    render();
-  });
-  canvas.addEventListener("lostpointercapture", (e) => {
-    if (e.pointerId !== drag?.id) return;
-    drag = null;
-    hold();
-  });
-  canvas.addEventListener("keydown", (e) => {
-    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    if (e.key === "Home" || e.key === "End") angle = 0;
-    else angle += ((e.key === "ArrowRight" ? 1 : -1) * Math.PI) / 18;
-    render();
-    hold();
-  });
-  button.onclick = () => {
-    paused = !paused;
-    button.dataset.paused = String(paused);
-    button.title = paused ? "Resume rotation" : "Pause rotation";
-    button.setAttribute("aria-label", button.title);
-    resume = 0;
-    schedule();
+  if (gl.isContextLost()) return;
+  return {
+    resize: (w, h) => renderer.setSize(w, h, false),
+    draw(angle) {
+      scene.rotation.y = angle;
+      renderer.render(scene, camera);
+    },
+    dispose: () => renderer.dispose(),
   };
-  const viewport = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    schedule();
-  });
-  const sizes = new ResizeObserver(resize);
-  const modal = new MutationObserver(schedule);
-  function fallback() {
-    life.abort();
-    cancelAnimationFrame(raf);
-    viewport.disconnect();
-    sizes.disconnect();
-    modal.disconnect();
-    controls.hidden = true;
-    canvas.remove();
-    button.onclick = null;
-    renderer.dispose();
-  }
-  canvas.addEventListener("webglcontextlost", fallback, { once: true });
-  reduced.addEventListener("change", fallback, opts);
-  document.addEventListener("visibilitychange", schedule, opts);
-  if (reduced.matches || gl.isContextLost()) return fallback();
-  resize();
-  stage.prepend(canvas);
-  controls.hidden = false;
-  viewport.observe(stage);
-  sizes.observe(stage);
-  modal.observe(dialog, { attributes: true, attributeFilter: ["open"] });
-  schedule();
 }

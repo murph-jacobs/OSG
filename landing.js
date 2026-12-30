@@ -32,16 +32,19 @@ dialog.onclose = () => {
   video.load();
 };
 
-// Keep the original illustration until a complete first frame is ready.
+import { mount } from "./landingRotation.js";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-if (
-  !reduced.matches &&
-  window.WebGL2RenderingContext &&
-  !navigator.connection?.saveData
-) {
-  import("./landingScene.js")
-    .then(({ mount }) => mount(dialog, reduced))
-    .catch(() =>
-      console.info("SiteLens is using the static Cape Cod illustration."),
-    );
+const activate = document.querySelector("#activate");
+async function start() {
+  activate.hidden = true;
+  try {
+    await mount(dialog, reduced);
+  } catch {}
+  if (!document.querySelector(".stage canvas")) {
+    activate.hidden = false;
+    activate.textContent = "Retry interactive view";
+  }
 }
+activate.onclick = start;
+if (navigator.connection?.saveData) activate.hidden = false;
+else start();
