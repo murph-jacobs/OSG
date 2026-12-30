@@ -1390,7 +1390,9 @@ export function Globe(p: Props) {
       }
       draw();
     };
-    const pose = bookmark.pending;
+    // A cutaway gets a second camera setup when the terrain finishes loading.
+    // Keep the saved pose pending until that setup so it wins over the preset.
+    const pose = opening && land.loading ? undefined : bookmark.pending;
     if (pose) {
       bookmark.pending = undefined;
       const vec = (a: number[]) => new C.Cartesian3(a[0], a[1], a[2]);
@@ -1525,6 +1527,7 @@ export function Globe(p: Props) {
     twin && !opening ? p.selected : null,
     opening,
     opening ? relief : null,
+    opening ? land.loading : null,
   ]);
   useEffect(() => {
     if (!p.story && p.view === "Underground" && target && !p.aim?.spotlight)

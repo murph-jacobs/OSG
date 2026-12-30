@@ -396,9 +396,7 @@ class isolation. Reset filters restores all years, depths and locations,
 leaving the analyte, camera and symbology in place. Transects and exported
 reports include the current band.
 
-Use **Views** to name and restore a camera, selection, layout,
-basemap, analyte, period, band and symbology. Views are local to this browser
-and site. Save transect geometry and annotations separately in Sections.
+In either dataset open **Views**, enter a name and choose **Save view**. Select a saved name to restore the camera, layout, selection, filters, analyte, basemap, layers and display settings. PFAS also restores the medium and screening criteria. Each dataset has its own list in this browser on this site. Clearing site storage removes views. Earlier nitrate and chloride views restore the fields they recorded. Save transect geometry and annotations separately in Sections.
 Run `node checkdepth.mjs` and `node checkviews.mjs` against the local dev
 server to compare counts with source intervals and verify camera restoration.
 

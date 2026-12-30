@@ -1,3 +1,4 @@
+import "./annotations.css";
 import { useEffect, useState, type RefObject } from "react";
 import type { Screen } from "./Globe";
 import type { Style } from "./Symbology";
@@ -121,6 +122,22 @@ export type Pose = {
 };
 export type CameraLink = RefObject<{ capture?: () => Pose; pending?: Pose }>;
 export type BookmarkView = {
+  display?: {
+    context: ReturnType<typeof import("./viewLayers").viewLayers>;
+    visible: boolean;
+    grayBase: boolean;
+    levels: boolean;
+    markers: boolean;
+    grid: boolean;
+    gridMode: string;
+    labelMode: string;
+    pathMode: import("./Globe").PathMode;
+    measured: boolean;
+    width: number;
+    alpha: number;
+    missing: boolean;
+    censored: boolean;
+  };
   criteria?: import("./criteria").Criteria;
   paused?: import("./criteria").Scenario;
   layout: string;
@@ -147,15 +164,26 @@ export type BookmarkView = {
   };
   pose?: Pose;
 };
-const storage = "osg.cape.views.1";
-type Entry = { name: string; data: BookmarkView };
-export function Views({
+export function Views<
+  T extends {
+    layout: string;
+    pose?: unknown;
+    analyte: string;
+    year: string;
+    band?: Band;
+  },
+>({
   capture,
   restore,
+  pfas = false,
 }: {
-  capture: () => BookmarkView;
-  restore: (v: BookmarkView) => void;
+  capture: () => T;
+  restore: (v: T) => void;
+  pfas?: boolean;
 }) {
+  const storage = pfas ? "osg.pfas.views.1" : "osg.cape.views.1";
+  type Entry = { name: string; data: T };
+  const [readable, setReadable] = useState(false);
   const [items, list] = useState<Entry[]>([]),
     [name, rename] = useState(""),
     [error, warn] = useState("");
@@ -175,24 +203,30 @@ export function Views({
     warn("");
     try {
       const data = JSON.parse(localStorage.getItem(storage) ?? "[]");
-      if (!Array.isArray(data)) throw Error();
+      if (
+        !Array.isArray(data) ||
+        data.some((i) => typeof i?.name !== "string" || !i.data?.layout)
+      )
+        throw Error();
       list(data);
+      setReadable(true);
     } catch {
       warn("Cannot read saved views in this browser.");
     }
-  }, []);
+  }, [storage]);
   return (
     <div className="library inlineLibrary views">
       {" "}
       <p>
-        Save cameras, filters and symbology in this browser. Save lines and
-        callouts separately in Sections.
+        Save the camera, filters, layers and {pfas ? "compound" : "analyte"} for
+        this dataset in this browser.
+        {!pfas && " Save lines and callouts separately in Sections."}
       </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           const title = name.trim();
-          if (!title) return;
+          if (!readable || !title) return;
           if (
             items.some((i) => i.name === title) &&
             !confirm("Replace this saved view?")
@@ -220,7 +254,7 @@ export function Views({
             onChange={(e) => rename(e.target.value)}
           />
         </label>
-        <button disabled={!name.trim()}>Save view</button>
+        <button disabled={!readable || !name.trim()}>Save view</button>
       </form>
       {error && <p role="alert">{error}</p>}
       {items.map((i) => (
@@ -232,8 +266,8 @@ export function Views({
           >
             {i.name}
             <small>
-              {i.data.layout} · {i.data.analyte} · {i.data.year} ·{" "}
-              {bandLabel(i.data.band)}
+              {i.data.layout} · {i.data.analyte} · {i.data.year || "All years"}
+              {!pfas && " · " + bandLabel(i.data.band)}
             </small>
           </button>
           <button

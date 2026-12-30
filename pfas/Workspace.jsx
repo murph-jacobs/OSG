@@ -1,3 +1,5 @@
+import {Views} from "../Explore";
+import {viewLayers,applyLayers} from "../viewLayers";
 import {GeoSection} from "../GeoSection";
 import {Cutaway,useCut} from "../Cutaway";
 import {combined} from "../twin";
@@ -10,7 +12,7 @@ import {useBasemap,attribution} from "../liveBasemap";
 import {verifyBriefing} from "./briefing.mjs";
 import {PFStudio} from "./Studio.jsx";
 import React,{useEffect,useState,useMemo,useRef} from "react";
-import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
+import {Bookmark,Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
 import {DatasetIdentity,MapHome} from "../DatasetIdentity";
 import {validate,ingest,criteria,position} from "./core.mjs";
 import {locations,underground,matchingDepths,classify,category,levels,colors,depthOf} from "./model.mjs";
@@ -69,6 +71,8 @@ function View({deep,view,change,select}){
  </div>;
 }
 
+// Identify a sample without persisting laboratory results or relying on CSV order.
+const sampleKey=s=>JSON.stringify([s.id,s.date,s.time,s.depth,s.type,s.lab]);
 function Explorer({data,upload,error}){
  const [options,set]=useState(defaults);
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
@@ -115,7 +119,36 @@ function Explorer({data,upload,error}){
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
  const cut=useCut(layout!=="2D"&&twin==="Cutaway",selected?.xy);
- const view={borings:land.borings,cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const restoring=useRef(false), pendingPose=useRef(null);
+ function captureView(){
+  return {
+   layout, camera, pose:layout==="2D"?undefined:deepScene.current?.capture(),
+   analyte:compound||"All screened",year,options:{...options,rule:rule.id},
+   context:viewLayers(land,basemap,cut),visual,twinMode,scale,stretch,labelMode,visible,legend,
+   sampleKey:selected?sampleKey(sample):null,
+  };
+ }
+ function restoreView(v){
+  const rule=criteria.find(r=>r.id===v.options.rule&&r.units==="ng/L");
+  if(!rule){alert("This view's screening criteria are unavailable.");return}
+  // The usual auto-fit on changed groups would overwrite the saved camera.
+  restoring.current=true;
+  pendingPose.current=v.pose;
+  applyLayers(v.context,cut);
+  set({...v.options,rule});
+  display(v.layout);
+  move(v.camera);
+  pick(v.sampleKey?data.samples.find(s=>sampleKey(s)===v.sampleKey)??null:null);
+  setTwin(v.twinMode);
+  setVisual(v.visual);
+  setLabelMode(v.labelMode);
+  setVisible(v.visible);
+  expand(v.legend);
+  exaggerate(v.scale);
+  adjust(v.stretch);
+  open("");
+ }
+ const view={pendingPose,borings:land.borings,cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
  const perspective=twin||(view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique");
  function choose(name){
@@ -157,7 +190,7 @@ function Explorer({data,upload,error}){
   move({...bounds,zoom:Math.min(14,bounds.zoom),shot:{kind:"Overview",home:true}});
  }
  const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
- useEffect(()=>{if(cut.active)return;if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
+ useEffect(()=>{if(restoring.current){restoring.current=false;return}if(cut.active)return;if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){
   move(prev=>({...prev,...input,zoom:Math.max(7,Math.min(20,input.zoom??prev.zoom))}));
  }
@@ -196,7 +229,7 @@ function Explorer({data,upload,error}){
   expand(false);
   select(target,target.rows.find(r=>r.depth==="76.32")??target.rows[0]);
  }
- const controls=[["Map",Layers],["Filters",SlidersHorizontal],["Analysis",Waves],["Reports",FileText],["Sites",MapPin]];
+ const controls=[["Map",Layers],["Filters",SlidersHorizontal],["Analysis",Waves],["Reports",FileText],["Sites",MapPin],["Views",Bookmark]];
  const years=[...new Set(data.samples.map(s=>s.date.slice(0,4)))].sort();
  const changed=search||min||max||year||filter||!water||compound||rule!==criteria[0]||mode!=="Status";
  return <>
@@ -235,10 +268,11 @@ function Explorer({data,upload,error}){
     {layout!=="2D"&&!terrain&&aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {all.reduce((n,g)=>n+g.rows.length,0)-intervals.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
-    <button key={name} aria-label={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name==="Map"&&<OverlayBadge/>}{name}</button>)}</nav>
+    <button key={name} aria-label={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);if(name!=="Views")pick(null)}}><Icon/>{name==="Map"&&<OverlayBadge/>}{name}</button>)}</nav>
    {panel&&<aside className="toolPanel">
-    <div className="panelHead">{panel==="Map"?"Map Studio":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
+    <div className="panelHead">{panel==="Map"?"Map Studio":panel==="Views"?"Saved views":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className={panel==="Map"?"msWrap":"toolScroll"}>
+     {panel==="Views"&&<Views pfas capture={captureView} restore={restoreView}/>}
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
      {panel==="Map"&&<MapStudio profile={<GeoSection caption={`PFAS · ${compound||"All screened"} · ${year||"All years"} · ${supported?"EPA HQ "+rule.hq:"No screening level"}`} read={()=>groups.flatMap(g=>g.rows.flatMap(s=>{
  const d=depthOf(s);if(d===null||d<0)return [];
@@ -301,7 +335,7 @@ function Explorer({data,upload,error}){
      </>}
     </div>
    </div>
-   {selected&&<Inspector key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
+   {selected&&panel!=="Views"&&<Inspector key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
     compounds={data.compounds} close={()=>pick(null)} focus={()=>select(selected,sample)} onPick={pick}/>}
   </main>
  </>;

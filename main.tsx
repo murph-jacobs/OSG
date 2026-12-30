@@ -1,3 +1,4 @@
+import {viewLayers, applyLayers} from "./viewLayers";
 import { QualifierGuide } from "./QualifierGuide";
 import { SampleKey } from "./SampleKey";
 import { sampleShape, sprite } from "./sampleTypes";
@@ -1388,6 +1389,11 @@ function App() {
             bearing: m.getBearing(),
           }
         : undefined,
+      display: {
+        context: viewLayers(landSettings, baseState, cut),
+        visible, grayBase, levels, markers, grid, gridMode, labelMode,
+        pathMode, measured, width, alpha, missing, censored,
+      },
       pose: three ? globe.current.capture?.() : undefined,
     };
   }
@@ -1397,7 +1403,24 @@ function App() {
     globe.current.pending = v.pose;
     refresh((n) => n + 1);
     mode(v.layout);
-    if (combined(v.view)) {
+    if (v.display) {
+      const d = v.display;
+      previousLand.current = null;
+      applyLayers(d.context, cut);
+      show(d.visible);
+      setGrayBase(d.grayBase);
+      showWater(d.levels);
+      setMarkers(d.markers);
+      setGrid(d.grid);
+      setGridMode(d.gridMode);
+      setLabelMode(d.labelMode);
+      setPathMode(d.pathMode);
+      setMeasured(d.measured);
+      setWidth(d.width);
+      setAlpha(d.alpha);
+      setMissing(d.missing);
+      setCensored(d.censored);
+    } else if (combined(v.view)) {
       setLand({ terrain: true });
     } else if (v.view === "Surface") {
       setLand({ terrain: true });
@@ -1420,8 +1443,10 @@ function App() {
     changeStyle(v.style);
     isolate(v.active);
     setBand(v.band);
-    pickBasemap(v.basemap ?? (v.sat ? "esri" : "carto"), v.baseOpacity ?? 100);
-    show(true);
+    if (!v.display) {
+      pickBasemap(v.basemap ?? (v.sat ? "esri" : "carto"), v.baseOpacity ?? 100);
+      show(true);
+    }
     point(undefined);
     move((n) => n + 1);
     toggle(false);

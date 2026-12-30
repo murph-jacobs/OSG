@@ -226,7 +226,7 @@ export const chapters = [
       step(
         "views",
         "Save and reopen a view",
-        "Reapply the 109 ft minimum. Choose <b>Views</b> on the left, enter <b>Deep nitrate</b> and select <b>Save view</b>. Change the map, then choose Deep nitrate from the saved list. Confirm the band and camera return.",
+        "Reapply the 109 ft minimum. Choose <b>Views</b> on the left, enter <b>Deep nitrate</b> and select <b>Save view</b>. Change the map, then choose Deep nitrate from the saved list. Confirm the band and camera return. New views also restore layer visibility, styling and the basemap.|For PFAS, select a compound and year, choose Split, then orbit the 3D view. Open <b>Views</b>, name the view and choose <b>Save view</b>. Reload the page and select its name under Views. Check the compound, year, screening choice and camera. Each dataset has a separate list. Reusing a name asks before replacing a view.",
         "views",
         "Views stay in this browser. Save transect lines and pinned results separately in Sections. A shared app link does not transfer your browser storage.",
       ),

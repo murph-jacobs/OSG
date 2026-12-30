@@ -2,6 +2,10 @@
 
 ## Current priorities
 
+UX9 adds PFAS Views and extends nitrate/chloride views with layer and display settings. Browser storage is separate per dataset. Earlier Cape views retain their original fields. Test reload and camera restoration with node checksavedviews.mjs and OSG_URL set to the Pages root.
+
+## UX8
+
 UX8 shows analytical flags and lab limits in both sample inspectors. Run node checkqualifiers.mjs with OSG_URL set to the Pages root. See SCIENTIFIC_METHODS.md for the distinction between bounds and laboratory limits.
 
 ## UX7

@@ -552,6 +552,9 @@ export async function depthScene(host, change, select) {
   resize.observe(host);
   return {
     preset,
+    capture() {
+      return state && { angle, pitch, height };
+    },
     navigate(turn, factor, tilt = 0, north = false) {
       if (!state) return;
       angle = north ? 0 : angle + C.Math.toDegrees(turn);
@@ -658,6 +661,16 @@ export async function depthScene(host, change, select) {
       )
         draw(v);
       state = v;
+      // Restore after drawing. Presets otherwise re-fit to the filtered points.
+      const saved = v.pendingPose?.current;
+      if (saved) {
+        if (v.pending) return;
+        v.pendingPose.current = null;
+        framing = null;
+        ({ angle, pitch, height } = saved);
+        camera();
+        return;
+      }
       if (
         !v.terrain &&
         !v.twin &&
