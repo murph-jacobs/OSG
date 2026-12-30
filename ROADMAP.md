@@ -2,7 +2,11 @@
 
 ## Current priorities
 
-UX1.1 replaces the UX1 raster bands with [5 m vector contours](TERRAIN.md) in both workspaces. Preserve public/land/contours-v1.bin when publishing. Inspect checkcontours.mjs screenshots at well scale and maximum zoom as well as the overview. In Map → Terrain, enable 5 m contours. Switch between Esri imagery and Esri streets to check white lines with dark edges and maroon lines with white edges. Run checkcontours.mjs and checkland.mjs with OSG_URL pointing to the Pages preview. The shared grid and elevation calculations are unchanged. UG4 is on hold during user feedback review. UX2 (map recovery) is proposed, awaiting approval.
+UX2 adds Home beside Split in both workspaces. Home recovers navigation, exits cutaway and focus, shows the network and keeps analytical filters. Reset in the camera menu still restarts only the current perspective. Set OSG_URL to the Pages preview root and run `node checkhome.mjs` for 2D, 3D, Split, narrow headers and active filters. UX3 (perspective refinements) is proposed only. UG4 remains on hold.
+
+## UX1.1
+
+UX1.1 replaces the UX1 raster bands with [5 m vector contours](TERRAIN.md) in both workspaces. Preserve public/land/contours-v1.bin when publishing. Inspect checkcontours.mjs screenshots at well scale and maximum zoom as well as the overview. In Map → Terrain, enable 5 m contours. Switch between Esri imagery and Esri streets to check white lines with dark edges and maroon lines with white edges. Run checkcontours.mjs and checkland.mjs with OSG_URL pointing to the Pages preview. The shared grid and elevation calculations are unchanged. UG4 is on hold during user feedback review.
 
 ## D2 baseline
 

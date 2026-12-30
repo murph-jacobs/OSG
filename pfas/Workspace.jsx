@@ -10,7 +10,7 @@ import {verifyBriefing} from "./briefing.mjs";
 import {PFStudio} from "./Studio.jsx";
 import React,{useEffect,useState,useMemo,useRef} from "react";
 import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
-import {DatasetIdentity} from "../DatasetIdentity";
+import {DatasetIdentity,MapHome} from "../DatasetIdentity";
 import {validate,ingest,criteria,position} from "./core.mjs";
 import {locations,underground,classify,category,levels,colors,depthOf} from "./model.mjs";
 import {planar} from "./map.mjs";
@@ -136,6 +136,19 @@ function Explorer({data,upload,error}){
   change({shot:{kind:name}});
  }
  Object.assign(view,{perspective,choose});
+ function recoverMap(){
+  // Search, year, category, screening and depth all belong to options.
+  // Leave them and the selected sample untouched.
+  cut.reset();
+  setTwin("");
+  setLand({terrain:false});
+  setVisible(true);
+  exaggerate(3);
+  adjust(6);
+  style3D({surface:85,landOpacity:100,aligned:false,contrast:true});
+  const bounds=extent(groups);
+  move({...bounds,zoom:Math.min(14,bounds.zoom),shot:{kind:"Overview",home:true}});
+ }
  const fit=()=>move({...extent(groups),shot:{kind:"Overview"}});
  useEffect(()=>{if(cut.active)return;if(selected)move({xy:selected.xy,zoom:17,shot:{kind:"Focus"}});else move(extent(groups))},[groups]);
  function change(input){
@@ -185,6 +198,7 @@ function Explorer({data,upload,error}){
    <div className="tabs modes">{["2D","3D","Split"].map(v=><button key={v} className={layout===v?"active":""}
     disabled={!water&&v!=="2D"} title={!water?"Depth views require groundwater":v}
     onClick={()=>show(v)}>{v}</button>)}</div>
+   <MapHome recover={recoverMap}/>
    <div className="search"><Search/><input type="search" aria-label="Find site" placeholder="Search site name or ID" value={search} onChange={e=>update({search:e.target.value})}
     onKeyDown={e=>{if(e.key==="Enter"&&groups.length)select(groups[0])}}/></div>
   </header>

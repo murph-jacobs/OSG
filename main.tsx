@@ -15,7 +15,7 @@ import {
   bindPlanar,
   localBox,
 } from "./liveBasemap";
-import { DatasetIdentity } from "./DatasetIdentity";
+import { DatasetIdentity, MapHome } from "./DatasetIdentity";
 import { Reports, useSelection } from "./Reports";
 import { FileText } from "lucide-react";
 import { Intelligence, Launcher, type Investigation } from "./Intelligence";
@@ -1270,6 +1270,38 @@ function App() {
       pending.current = undefined;
     }
   }, [ready, restores]);
+  const [homeFocus, setHomeFocus] = useState(-1);
+  function recoverMap() {
+    // Navigation only. In particular, leave class isolation, criteria,
+    // sampling period and any paused filter scenario intact.
+    pending.current = undefined;
+    globe.current.pending = undefined;
+    previousLand.current = null;
+    lastSurface.current = 53;
+    cut.reset();
+    setLand({ terrain: false });
+    point(undefined);
+    setView("Network");
+    setHomeFocus(focus + 1);
+    move(focus + 1);
+    stretch(6);
+    fade(53);
+    show(true);
+    setMarkers(true);
+    setCensored(true);
+    link(true);
+    divide(50);
+    fullscreen(false);
+    setQuiet(false);
+    const m = map.current;
+    if (m) {
+      m.stop();
+      m.fitBounds(
+        [[-70.574, 41.577], [-70.533, 41.647]],
+        { padding: 25, bearing: 0, pitch: 0, duration: 0, linear: true },
+        { fromViewer: true });
+    }
+  }
   function capture(): BookmarkView {
     const m = map.current;
     return {
@@ -1636,6 +1668,7 @@ function App() {
             </button>
           ))}
         </div>
+        <MapHome recover={recoverMap} />
         <div className="search">
           <Search />
           <input
@@ -1692,7 +1725,8 @@ function App() {
         <h2>One site. Multiple perspectives.</h2>
         <p>
           Choose a location to inspect its depths and chemistry. Use Split to
-          see the selected interval in 3D.
+          see the selected interval in 3D. <b>Home</b> restores the map and
+          camera without clearing filters.
         </p>
         <p>
           <b>Map</b> controls symbols and visibility. <b>Filters</b> selects
@@ -1959,6 +1993,7 @@ function App() {
                 water={waters}
                 view={view}
                 focus={focus}
+                home={homeFocus === focus}
                 aim={split || aim?.spotlight ? aim : undefined}
                 split={split}
                 onPick={fromGlobe}

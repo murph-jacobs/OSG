@@ -388,3 +388,37 @@ header {
     bottom: 35px;
   }
 }
+
+header .mapHome {
+  flex: none;
+  gap: 6px;
+  padding: 8px 11px;
+  color: #006c68;
+  border: 1px solid #bddbd7;
+  background: #f2faf9;
+  border-radius: 8px;
+  font-weight: 650;
+}
+header .mapHome:hover { background: #dcf2ed; }
+header .mapHome:focus-visible { outline: 2px solid #007f79; outline-offset: 2px; }
+@media (max-width: 1050px) {
+  header .mapHome span { display: none; }
+  header .mapHome { padding: 7px; }
+}
+@media (max-width: 560px) {
+  #root > header:has(.mapHome) { gap: 4px; padding-inline: 5px; }
+  #root > header:has(.mapHome) .brand span { display: none; }
+  #root > header:has(.mapHome) .modes button { min-width: 0; padding-inline: 5px; }
+  #root > header:has(.mapHome) .search:not(:focus-within) {
+    position: relative;
+    padding: 6px;
+    gap: 0;
+  }
+  #root > header:has(.mapHome) .search svg { flex: none; }
+  #root > header:has(.mapHome) .search:not(:focus-within) input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  #root > header:has(.mapHome) .helpBtn { padding-inline: 2px; }
+}

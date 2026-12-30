@@ -1,4 +1,4 @@
-import { Layers } from "lucide-react";
+import { House, Layers } from "lucide-react";
 
 export function DatasetIdentity({pfas=false}:{pfas?:boolean}){
   return <>
@@ -10,4 +10,13 @@ export function DatasetIdentity({pfas=false}:{pfas?:boolean}){
       <option value="pfas">Cape Cod · PFAS</option>
     </select>
   </>;
+}
+
+export function MapHome({ recover }: { recover: () => void }) {
+  return (
+    <button className="mapHome" aria-label="Home"
+      title="Home · Restore map and camera, keep filters" onClick={recover}>
+      <House size={17} /><span>Home</span>
+    </button>
+  );
 }

@@ -66,6 +66,13 @@ export function useCut(active: boolean, well?: XY) {
   }, [placing]);
   return {
     guide,
+    reset() {
+      place(false);
+      lock(true);
+      warn("");
+      set(initial);
+      guide.update(makeProbe().read());
+    },
     active,
     opening,
     read,

@@ -152,6 +152,8 @@ minimum display thickness. The list distinguishes overlapping marks.
 The blue dashed line shows the selected site's latest measured water depth
 in the filter period. Its date may differ from the chemistry sample date.
 
+Choose **Home** (house icon beside Split) to recover the map in either dataset. It keeps your layout, selection, analytical filters and screening criteria. It restores monitoring visibility, closes cutaways, exits camera focus and returns to a north-up overview. Split cameras are linked again. Nitrate / Chloride frames the monitoring network and PFAS frames the filtered locations. If a filter excludes every observation, the map will still be empty.
+
 In 3D or Split, use the upper-right camera menu in either dataset. Choose Surface for LiDAR terrain, Overview for context, Oblique to focus on the selected interval
 or Underground to hide terrain and explore the interval.
 Use Isolate site to show only co-located intervals. Reset restores the

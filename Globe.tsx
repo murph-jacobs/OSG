@@ -72,6 +72,7 @@ type Props = {
   water: Map<string, number>;
   onPick: (id: string, d: string) => void;
   focus: number;
+  home?: boolean;
   view: string;
 };
 const base = import.meta.env.BASE_URL;
@@ -1065,6 +1066,7 @@ export function Globe(p: Props) {
     const { C, widget, g } = state;
     const s = p.screens.find((s) => s.interval_id === p.selected);
     const surface = p.surfaceSites.find((a) => a.id === p.site);
+    if (p.home) limit(false);
     const overview = p.view === "Network" || (!s && !surface);
     const z = s
       ? pivot +
@@ -1073,7 +1075,9 @@ export function Globe(p: Props) {
           pivot) *
           p.scale
       : 0;
-    let center = overview
+    let center = p.home
+      ? C.Cartesian3.fromDegrees(-70.5535, 41.612, 0)
+      : overview
       ? C.Cartesian3.fromDegrees(-70.544, 41.637, 0)
       : s
         ? C.Cartesian3.fromDegrees(s.longitude, s.latitude, z)
@@ -1117,7 +1121,7 @@ export function Globe(p: Props) {
           : twin
             ? -0.82
             : -0.6;
-    let heading = 0.45,
+    let heading = p.home ? 0 : 0.45,
       pitch = defaultPitch,
       distance = range;
     function draw() {

@@ -15,11 +15,11 @@ export function planar(host,change,select,initial){
  const map=new GLMap({container:host,style:{version:8,sources:{},layers:[{id:"ground",type:"background",paint:{"background-color":"#dae7ed"}}]},center:initial.xy,zoom:initial.zoom,dragRotate:false,pitchWithRotate:false,touchPitch:false});
  map.touchZoomRotate.disableRotation();
  map.addControl(new NavigationControl({showCompass:false})).addControl(new ScaleControl({unit:"imperial"}));
- let clearCut,previousCut;
+ let clearCut,previousCut,recovering=false;
  let marks=[],last,release;
  map.on("load",()=>{release=bindPlanar(map,true)});
  function sync(e){
-  if(e.shared)return;
+  if(e.shared||recovering)return;
   const {lng,lat}=map.getCenter();
   change({xy:[lng,lat],zoom:map.getZoom()});
  }
@@ -35,7 +35,12 @@ export function planar(host,change,select,initial){
     clearCut=v.cut.active?drawFootprint(map,v.cut):undefined;
    }
    const c=map.getCenter();
-   if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
+   if(v.shot?.home&&v.shot!==last?.shot){
+     recovering=true;
+     map.stop();
+     map.jumpTo({center:v.xy,zoom:v.zoom,bearing:0,pitch:0},{shared:true});
+     recovering=false;
+   }else if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
    if(v.report)v.report.current.map=map;
    if(last&&v.symbols===last.symbols&&v.visible===last.visible&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;

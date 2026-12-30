@@ -206,12 +206,16 @@ export async function depthScene(host, change, select) {
         )
       : -Math.max(...points.map((p) => p.z)) * 0.3048 * state.scale;
     const deepest = upper - lower;
-    const xs = subset.map((g) => g.xy[0]),
-      ys = subset.map((g) => g.xy[1]);
+    // Home includes mapped sites without depths in the frame, never in
+    // the depth calculation. Keep neighborhood context for a single well.
+    const recovery = kind === "Overview" && state.shot?.home;
+    const frameGroups = recovery ? state.groups : subset;
+    const xs = frameGroups.map((g) => g.xy[0]),
+      ys = frameGroups.map((g) => g.xy[1]);
     const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2;
     const xy = [mid(xs), mid(ys)];
     const radius = Math.max(
-      ...subset.map((g) => V.distance(xyz(xy, 0), xyz(g.xy, 0))),
+      ...frameGroups.map((g) => V.distance(xyz(xy, 0), xyz(g.xy, 0))),
     );
     angle = 0;
     pitch = state.twin
@@ -230,6 +234,7 @@ export async function depthScene(host, change, select) {
     const span =
       Math.max(
         state.twin ? (state.twin === "Cutaway" ? 650 : 520) * side : 110,
+        recovery ? 1200 : 0,
         2.3 * radius * side,
         (2.45 * radius * Math.sin(tilt) + 1.35 * deepest * Math.cos(tilt)) *
           aspect,
@@ -638,6 +643,18 @@ export async function depthScene(host, change, select) {
       )
         draw(v);
       state = v;
+      if (v.shot?.home && v.shot !== old?.shot) {
+        scene.camera.cancelFlight();
+        if (v.points.length) preset("Overview", false);
+        else {
+          // A filter may legitimately leave no measured depths.
+          framing = null;
+          angle = height = 0;
+          pitch = 73;
+          camera();
+        }
+        return;
+      }
       if (v.twin === "Cutaway") {
         if (
           twinChanged ||

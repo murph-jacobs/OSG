@@ -139,10 +139,10 @@ export const chapters = [
       step(
         "cameras",
         "Pan and orbit underground",
-        "Choose <b>Split</b>. The map stays on the left and the 3D scene opens beside it. Choose <b>Underground</b> from the perspective menu. Drag to pan, scroll to zoom and right-drag to orbit. In PFAS you can also Shift-drag to orbit. The on-screen arrows rotate the scene without a mouse.|Click a colored interval. Check its identifier against the right panel. Use <b>Focus well</b> for a closer view or <b>Reset</b> if you lose your bearings.",
+        "Choose <b>Split</b>. The map stays on the left and the 3D scene opens beside it. Choose <b>Underground</b> from the perspective menu. Drag to pan, scroll to zoom and right-drag to orbit. In PFAS you can also Shift-drag to orbit. The on-screen arrows rotate the scene without a mouse.|Click a colored interval. Check its identifier against the right panel. Use <b>Focus well</b> for a closer view or <b>Reset</b> to restart the current perspective. For a full overview, choose <b>Home</b> beside Split. It closes cutaways, restores monitoring symbols and links the cameras again. Your filters stay active. If the map is empty, check the filters.",
         "focus",
         null,
-        "camera rotate tilt moving",
+        "camera rotate tilt moving home recover reset",
       ),
       step(
         "scale",
