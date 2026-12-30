@@ -17,3 +17,11 @@ SiteLens is an independent public demonstration for GIS practitioners, hydrogeol
 Give a candid recommendation when asked for an opinion. Wait for agreement before implementing a proposal. Once the owner approves a named milestone, carry it through testing and applicable publication. Explain trade-offs plainly to an experienced GIS audience. Keep advanced controls discoverable, show active filters and preserve generous working space, crisp labels and the teal and navy identity.
 
 Favor small, reversible releases. Preserve existing saved views, scientific behavior and public URLs. Discuss new infrastructure, API dependencies, costs or large redesigns before adopting them. Close with the production link, a short walkthrough and any verification gaps.
+
+## Interactive 3D conceptual site models
+
+The long-term goal is to let investigators build, question, revise and publish a conceptual site model (CSM) from site evidence. A reviewer should be able to rotate a site, cut through nested plume envelopes, compare multiple transects and trace a boundary back to the wells, dates and assumptions behind it. Preserve that traceability in saved views, figures and reports.
+
+Keep measured observations, interpolated estimates and professional interpretations independently visible and clearly identified. Show where information ends. Retain conflicting evidence and alternative interpretations, including uncertain geological correlations. A source, migration pathway or receptor connection remains a hypothesis until supported. Sparse lithology should still allow individual logs and honest gaps.
+
+See the [development sequence](ROADMAP.md#conceptual-site-model-program) and [model design](ARCHITECTURE.md#planned-csm-architecture).

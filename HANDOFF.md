@@ -1,6 +1,12 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX9
+## Current handoff · UX10A
+
+Read the [groundwater audit](GROUNDWATER_AUDIT.md) before UX10B. Groundwater contours remain unimplemented pending scientific review. UX9 remains live.
+
+Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
+
+## UX9
 
 UX9 adds PFAS Views and extends nitrate/chloride views with layer and display settings. Browser storage is separate per dataset. Earlier Cape views retain their original fields. Test reload and camera restoration with node checksavedviews.mjs and OSG_URL set to the Pages root.
 

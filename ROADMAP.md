@@ -2,6 +2,20 @@
 
 ## Current priorities
 
+[UX10A groundwater audit](GROUNDWATER_AUDIT.md) complete. Review the September 1995 pilot before interpolation. PFAS needs independent water levels.
+
+## Conceptual site model program
+
+The [CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) guides design. These phases are proposals subject to data and review.
+
+1. Audit groundwater events, validate surfaces and compare contours across views. Evaluate gradients and time changes separately.
+2. Support construction details, imported boring logs and observed lithology columns. Investigate additional public geological evidence.
+3. Validate interval-based concentration estimates with qualifiers, sampling dates and uncertainty before showing nested 3D plume surfaces.
+4. Combine parallel transects, interpreted geological solids, infrastructure, sources, pathways and receptors in an interactive cutaway.
+5. Carry evidence, legends and caveats into annotated figures, presentations and Report Studio.
+
+## UX9
+
 UX9 adds PFAS Views and extends nitrate/chloride views with layer and display settings. Browser storage is separate per dataset. Earlier Cape views retain their original fields. Test reload and camera restoration with node checksavedviews.mjs and OSG_URL set to the Pages root.
 
 ## UX8

@@ -41,3 +41,11 @@ The local background is a public-domain USDA NAIP mosaic served by [USGS The Nat
 [MassGIS spring 2023 orthophotography](https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery#use-and-restrictions) uses the [state tile service](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer). The client combines adjacent Web Mercator tiles and crops to the same rectangle. An incomplete tile set fails the whole sheet. No Esri or MassGIS tiles are bundled.
 
 Online exports disclose the requested extent to the selected services. Automatic recovery may use server.arcgisonline.com, tiles.arcgis.com and imagery.nationalmap.gov. Verify provider terms, any additional attribution required for the area and corporate network policies. Local NAIP and No basemap avoid external requests for that figure, but the underlying interactive map can still request tiles.
+
+## Planned CSM architecture
+
+Build reusable scientific models upstream of rendering. Preserve source IDs, dates, units, horizontal and vertical references, quality flags and measurement support (point or interval). Record conversions separately. Each derived surface or volume should identify its input subset, method, parameters, version, validation results, uncertainty and spatial coverage. Keep expert edits and their rationale separate from observations.
+
+Begin with a groundwater surface for one compatible event and hydraulic unit. Share the same supported geometry and gaps across 2D contours, 3D, sections and exports. Chemistry filters must leave hydraulic inputs unchanged. Apply vertical exaggeration only at display time. A gradient alone cannot establish flow paths. Require a hydrogeological basis for flow interpretations.
+
+Persist model references and display choices independently. Flag missing or changed inputs on reopen. Keep processing local where feasible and benchmark larger grids before choosing additional infrastructure. See [product vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models).
