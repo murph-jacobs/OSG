@@ -63,8 +63,16 @@ try {
   await button("Toggle navigation").click();
   await p.getByText("Maps and 3D", { exact: true }).first().click();
   await p.waitForURL("**/#navigation");
-  const pdf = await p.request.get(base + "SiteLens-Quick-Start.pdf");
-  assert.equal((await pdf.body()).toString("ascii", 0, 4), "%PDF");
+  const [pdf] = await Promise.all([
+    p.waitForEvent("download"),
+    p.locator("main a[download]").click(),
+  ]);
+  assert.equal(await pdf.failure(), null);
+  const stream = await pdf.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  assert.equal(Buffer.concat(chunks).toString("ascii", 0, 4), "%PDF");
+  if (process.env.GUIDE_COPY) await pdf.saveAs(process.env.GUIDE_COPY);
   console.log("Guide checks passed");
 } finally {
   await b.close();
