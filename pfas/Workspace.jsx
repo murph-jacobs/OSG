@@ -3,6 +3,7 @@ import {Cutaway,useCut} from "../Cutaway";
 import {combined} from "../twin";
 import {sampleHeight} from "../vertical";
 import {useLand,setLand} from "../Land";
+import {SampleKey} from "../SampleKey";
 import {CameraTools,Navigation} from "../CameraTools";
 import {MapStudio,OverlayBadge} from "../MapStudio";
 import {useBasemap,attribution} from "../liveBasemap";
@@ -221,6 +222,7 @@ function Explorer({data,upload,error}){
     {(min||max)&&<button className="chip" onClick={()=>update({min:"",max:""})}>{min||0}–{max||"∞"} ft ×</button>}
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
     {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
+    <SampleKey codes={view.visible&&groups.length&&(layout!=="2D"||basemap.points.shape==="type")?[medium]:[]} borings={land.borings&&(layout!=="3D"||cut.active)}/>
     {layout!=="2D"&&terrain&&<small>LiDAR · {stretch}× relief · Surface locations only</small>}
     {layout!=="2D"&&!terrain&&!aligned&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
     {layout!=="2D"&&!terrain&&aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {groups.reduce((n,g)=>n+g.rows.length,0)-points.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}

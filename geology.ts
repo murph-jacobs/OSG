@@ -1,3 +1,4 @@
+import { boringIcon } from "./sampleTypes";
 import { type Guide, probeDepth, extent, sampleLog } from "./logProbe";
 import { pivot } from "./vertical";
 import type * as Engine from "cesium";
@@ -81,6 +82,7 @@ export function columns(
   const labels = group.add(new C.LabelCollection({ scene }));
   const meshes: Engine.GeometryInstance[] = [];
   const markers = group.add(new C.PointPrimitiveCollection());
+  const collars = group.add(new C.BillboardCollection({ scene }));
   const updates: (() => void)[] = [];
   const visible = logs.filter((l) => contains(opening, l.xy));
   const limit = Math.max(0, ...visible.map(extent));
@@ -95,6 +97,13 @@ export function columns(
       );
     const land = ground(...log.xy, false);
     if (land === undefined) continue;
+    collars.add({
+      position: at(0),
+      image: boringIcon(),
+      width: 20,
+      height: 20,
+      disableDepthTestDistance: Infinity,
+    });
     const marker = markers.add({
       position: at(0),
       color: C.Color.fromCssColorString("#00d6c6"),

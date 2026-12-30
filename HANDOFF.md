@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX4
+## Current handoff · UX5
+
+UX5 adds sample-type symbols and a key in both workspaces. See README for codes and shared-coordinate behavior. Test with checktypes.mjs and checkgeology.mjs using OSG_URL. Concentration and screening colors are unchanged.
+
+## UX4
 
 UX4 adds 15° vertical-axis turns (Shift for 5°), N to face north and separate 5° tilt controls to both 3D and Split. Run checkangles.mjs against both workspaces.
 

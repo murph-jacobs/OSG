@@ -1,3 +1,4 @@
+import { sampleShape, type Shape } from "./sampleTypes";
 import type { Cut } from "./Cutaway";
 import { contains, dimensions } from "./cutGeometry";
 import { groundAt } from "./twin";
@@ -54,7 +55,7 @@ type Props = {
   aim?: { xy: [number, number]; zoomFactor?: number; spotlight?: boolean };
   analyte: string;
   clearFocus: () => void;
-  surfaceSites: { id: string; xy: [number, number] }[];
+  surfaceSites: { type: string; id: string; xy: [number, number] }[];
   screens: Screen[];
   selected?: string;
   site: string;
@@ -149,13 +150,64 @@ function terrain(C: Cesium, g: Grid, data: Float32Array) {
   });
 }
 // One texture per concentration class, shared by all midpoint symbols.
-function screenGlyph(css: string, selected: boolean, symbol?: string) {
+function screenGlyph(
+  css: string,
+  selected: boolean,
+  shape: Shape,
+  symbol?: string,
+) {
   const canvas = document.createElement("canvas");
   canvas.width = 48;
   canvas.height = 80;
   const ctx = canvas.getContext("2d")!;
   ctx.beginPath();
-  ctx.roundRect(3, 3, 42, 74, 10);
+  if (!symbol) ctx.scale(1, 80 / 48);
+  if (symbol) ctx.roundRect(3, 3, 42, 74, 10);
+  else if (shape === "circle") ctx.arc(24, 24, 20, 0, 2 * Math.PI);
+  else {
+    const vertices =
+      shape === "diamond"
+        ? [
+            [24, 4],
+            [44, 24],
+            [24, 44],
+            [4, 24],
+          ]
+        : shape === "triangle"
+          ? [
+              [24, 5],
+              [44, 43],
+              [4, 43],
+            ]
+          : shape === "cross"
+            ? [
+                [17, 4],
+                [31, 4],
+                [31, 17],
+                [44, 17],
+                [44, 31],
+                [31, 31],
+                [31, 44],
+                [17, 44],
+                [17, 31],
+                [4, 31],
+                [4, 17],
+                [17, 17],
+              ]
+            : [
+                [12, 4],
+                [36, 4],
+                [44, 12],
+                [44, 36],
+                [36, 44],
+                [12, 44],
+                [4, 36],
+                [4, 12],
+              ];
+    for (const [x, y] of vertices) ctx.lineTo(x, y);
+    ctx.closePath();
+  }
+  ctx.lineJoin = "round";
   ctx.fillStyle = css;
   ctx.fill();
   const shade = ctx.createLinearGradient(3, 0, 45, 0);
@@ -168,6 +220,7 @@ function screenGlyph(css: string, selected: boolean, symbol?: string) {
   ctx.lineWidth = selected ? 6 : 3;
   ctx.strokeStyle = selected ? "white" : "#102630cc";
   ctx.stroke();
+  ctx.resetTransform();
   if (symbol) {
     ctx.fillStyle = "white";
     ctx.textAlign = "center";
@@ -554,6 +607,30 @@ export function Globe(p: Props) {
     }
     const symbols = group.add(new C.BillboardCollection({ scene }));
     const glyphs = new Map<string, HTMLCanvasElement>();
+    function siteIcon(
+      code: string,
+      position: Engine.Cartesian3,
+      id: unknown,
+      selected: boolean,
+    ) {
+      const shape = sampleShape(code);
+      const key = "site-" + shape + selected;
+      if (!glyphs.has(key))
+        glyphs.set(
+          key,
+          screenGlyph(relief && selected ? "#ffdd53" : "#fff", false, shape),
+        );
+      const size = selected ? 16 : relief ? 11 : 8;
+      symbols
+        .add({
+          position,
+          id,
+          width: size,
+          height: size,
+          disableDepthTestDistance: relief ? Infinity : 0,
+        })
+        .setImage(key, glyphs.get(key)!);
+    }
     const connectors = group.add(new C.PolylineCollection());
     const guides = new Map<
       string,
@@ -744,19 +821,24 @@ export function Globe(p: Props) {
           intensity * (!trend && result.value < 0 ? 0.63 : 1),
           2800,
         );
-      const key = css + selected + (trend?.symbol ?? "");
+      const shape = sampleShape(s.site_type);
+      const key = shape + css + selected + (trend?.symbol ?? "");
       if (!glyphs.has(key))
-        glyphs.set(key, screenGlyph(css, selected, trend?.symbol));
-      const size = (selected ? 1.35 : 1) * Math.max(5, p.width * 6 * factor);
+        glyphs.set(key, screenGlyph(css, selected, shape, trend?.symbol));
+      const size =
+        (selected ? 1.35 : 1) *
+        (trend
+          ? Math.max(5, p.width * 6 * factor)
+          : Math.max(7, p.width * 7 * factor));
       const symbol = symbols.add({
         position: center,
         width: size,
-        height: size * 1.65,
+        height: trend ? size * 1.65 : size,
         color: C.Color.WHITE.withAlpha(
           intensity * (!trend && result.value < 0 ? 0.72 : 1),
         ),
         distanceDisplayCondition: new C.DistanceDisplayCondition(
-          p.measured ? 2800 : 0,
+          p.measured && (trend || shape === "circle") ? 2800 : 0,
           40000,
         ),
         scaleByDistance: new C.NearFarScalar(400, 1.1, 5000, 0.55),
@@ -832,22 +914,18 @@ export function Globe(p: Props) {
           const alt = relief
             ? elevation(s.longitude, s.latitude, true)
             : undefined;
-          points.add({
-            position:
-              alt === undefined
-                ? land
-                : C.Cartesian3.fromDegrees(
-                    s.longitude,
-                    s.latitude,
-                    pivot + (alt - pivot) * p.scale + 1,
-                  ),
-            color: relief && id === p.site ? C.Color.GOLD : C.Color.WHITE,
-            outlineWidth: relief ? 1.5 : 0,
-            outlineColor: C.Color.fromCssColorString("#08394a"),
-            disableDepthTestDistance: relief ? Infinity : 0,
-            pixelSize: id === p.site ? 12 : relief ? 7 : 4,
-            id: s,
-          });
+          siteIcon(
+            s.site_type,
+            alt === undefined
+              ? land
+              : C.Cartesian3.fromDegrees(
+                  s.longitude,
+                  s.latitude,
+                  pivot + (alt - pivot) * p.scale + 1,
+                ),
+            s,
+            id === p.site,
+          );
         }
       }
     }
@@ -998,21 +1076,18 @@ export function Globe(p: Props) {
     if (p.visible && !isolated && p.markers && p.opacity > 0 && p.missing)
       for (const {
         id,
+        type,
         xy: [x, y],
       } of p.surfaceSites) {
         const col = Math.floor(((x - g.west) * g.size) / (g.east - g.west));
         const row = Math.floor(((g.north - y) * g.size) / (g.north - g.south));
         const h = state.data[row * g.size + col];
-        points.add({
-          position: C.Cartesian3.fromDegrees(
-            x,
-            y,
-            pivot + (h - pivot) * p.scale + 1,
-          ),
-          pixelSize: id === p.site ? 12 : 6,
-          color: C.Color.WHITE,
-          id: { site_id: id, interval_id: "" },
-        });
+        siteIcon(
+          type,
+          C.Cartesian3.fromDegrees(x, y, pivot + (h - pivot) * p.scale + 1),
+          { site_id: id, interval_id: "" },
+          id === p.site,
+        );
       }
     const clearNotes =
       !p.story && p.labelMode !== "On hover" && host.current

@@ -91,7 +91,7 @@ export function Geology({
           {a.borings && (
             <>
               <small>
-                Gold rings on the map mark independent MassDEP borings. Columns
+                Gold squares on the map mark independent MassDEP borings. Columns
                 appear in Cutaway. Depths in ft below local land. Widths
                 exaggerated.
               </small>

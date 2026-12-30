@@ -1,3 +1,4 @@
+import {sampleShape,labelsByShape} from "../sampleTypes";
 import {drawFootprint} from "../Cutaway";
 import {bindPlanar} from "../liveBasemap";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -58,7 +59,12 @@ export function planar(host,change,select,initial){
     button.style.width=button.style.height=diameter;
     button.style.fontSize=(12*scale)+"px";
     if(v.symbols.shape==="square")button.style.borderRadius="2px";
-    button.title=g.rows[0].name+" · "+label+" · "+g.rows.length+" samples";
+    const shape=sampleShape(g.rows[0].type);
+    if(v.symbols.shape==="type"&&shape==="triangle"){
+      button.classList.add("surface");
+      button.style.setProperty("--sample-color",colors[label]);
+    }
+    button.title=g.rows[0].name+" · "+labelsByShape[shape]+" · "+label+" · "+g.rows.length+" samples";
     button.setAttribute("aria-label",button.title);
     button.onclick=()=>v.report?v.report.current.toggle?.(g):select(g);
     button.dataset.coord=g.key;

@@ -1,3 +1,4 @@
+import { boringIcon } from "./sampleTypes";
 import { readContours, mapContours, contourTiles } from "./topo";
 import { useSyncExternalStore } from "react";
 import type * as Engine from "cesium";
@@ -423,6 +424,11 @@ export function planarLand(m: Plan) {
   );
   function apply() {
     if (state.borings && !m.getSource("borings")) {
+      if (!m.hasImage("boring-log"))
+        m.addImage(
+          "boring-log",
+          boringIcon().getContext("2d")!.getImageData(0, 0, 48, 48),
+        );
       m.addSource("borings", {
         type: "geojson",
         data: {
@@ -437,12 +443,12 @@ export function planarLand(m: Plan) {
       m.addLayer({
         id: "borings",
         source: "borings",
-        type: "circle",
-        paint: {
-          "circle-radius": 10,
-          "circle-color": "transparent",
-          "circle-stroke-color": "#ffd35b",
-          "circle-stroke-width": 3,
+        type: "symbol",
+        layout: {
+          "icon-image": "boring-log",
+          "icon-size": 0.55,
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
         },
       });
     } else if (!state.borings && m.getSource("borings")) {

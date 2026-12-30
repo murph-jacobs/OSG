@@ -1,3 +1,5 @@
+import { SampleKey } from "./SampleKey";
+import { sampleShape, sprite } from "./sampleTypes";
 import { Cutaway, useCut, drawFootprint } from "./Cutaway";
 import { combined } from "./twin";
 import { HeightCard } from "./HeightCard";
@@ -969,6 +971,7 @@ function App() {
       });
       m.addLayer({
         id: "dots",
+        filter: ["==", ["get", "shape"], "circle"],
         source: "network",
         type: "circle",
         paint: {
@@ -999,28 +1002,22 @@ function App() {
         },
       });
       // Signed-distance icon keeps class colors and halos data-driven at every zoom.
-      const square = new Uint8Array(48 * 48 * 4);
-      for (let y = 0; y < 48; y++)
-        for (let x = 0; x < 48; x++) {
-          const distance =
-            16 - Math.max(Math.abs(x - 23.5), Math.abs(y - 23.5));
-          square[(y * 48 + x) * 4 + 3] = Math.min(
-            255,
-            Math.max(0, 192 + distance * 16),
-          );
-        }
-      m.addImage(
-        "well-square",
-        { width: 48, height: 48, data: square },
-        { sdf: true },
-      );
+      for (const shape of [
+        "square",
+        "diamond",
+        "triangle",
+        "cross",
+        "other",
+      ] as const)
+        m.addImage("well-" + shape, sprite(shape), { sdf: true });
       m.addLayer({
         id: "squares",
+        filter: ["!=", ["get", "shape"], "circle"],
         source: "network",
         type: "symbol",
         layout: {
           visibility: "none",
-          "icon-image": "well-square",
+          "icon-image": ["concat", "well-", ["get", "shape"]],
           "icon-allow-overlap": true,
           "icon-ignore-placement": true,
           "icon-size": [
@@ -1086,6 +1083,10 @@ function App() {
           geometry: { type: "Point" as const, coordinates: best.s.xy },
           properties: {
             id: best.s.id,
+            shape:
+              baseState.points.shape === "type"
+                ? sampleShape(best.s.type)
+                : baseState.points.shape,
             color: color(best.n),
             inside,
             index,
@@ -1113,6 +1114,7 @@ function App() {
     corridor,
     editing,
     baseState.points.size,
+    baseState.points.shape,
   ]);
   useEffect(() => {
     if (!ready) return;
@@ -1137,12 +1139,7 @@ function App() {
       map.current!.setLayoutProperty(
         id,
         "visibility",
-        reporting ||
-          modeling ||
-          trendMap ||
-          (id === "dots") !== (baseState.points.shape === "circle")
-          ? "none"
-          : "visible",
+        reporting || modeling || trendMap ? "none" : "visible",
       );
     if (reporting || modeling || trendMap || !site || !visible || filtered)
       return;
@@ -1171,6 +1168,12 @@ function App() {
         )
         .slice(0, 8)
     : [];
+  const showMissing =
+    criteria.status === "Missing" || missing || active === labels.length - 1;
+  const showCensored =
+    criteria.status === "Non-detect" ||
+    censored ||
+    active === labels.length - 2;
   const chemistry = (
     <>
       {" "}
@@ -1297,9 +1300,13 @@ function App() {
     if (m) {
       m.stop();
       m.fitBounds(
-        [[-70.574, 41.577], [-70.533, 41.647]],
+        [
+          [-70.574, 41.577],
+          [-70.533, 41.647],
+        ],
         { padding: 25, bearing: 0, pitch: 0, duration: 0, linear: true },
-        { fromViewer: true });
+        { fromViewer: true },
+      );
     }
   }
   function capture(): BookmarkView {
@@ -1810,6 +1817,38 @@ function App() {
               history
             </small>
           )}
+          {!reporting && !modeling && !trendActive && (
+            <SampleKey
+              borings={landSettings.borings && (planar || cut.active)}
+              codes={
+                visible
+                  ? [
+                      ...(planar && baseState.points.shape === "type"
+                        ? coordinates
+                            .filter(
+                              ({ best }) => !allowed || allowed.has(best.s.id),
+                            )
+                            .map(({ best }) => best.s.type)
+                        : []),
+                      ...(three
+                        ? shownScreens
+                            .filter((s) => {
+                              const value = results.get(s.interval_id)?.value;
+                              return (
+                                (value !== -2 || showMissing) &&
+                                (value !== -1 || showCensored)
+                              );
+                            })
+                            .map((s) => s.site_type)
+                        : []),
+                      ...(three && markers && terrain > 0 && showMissing
+                        ? shownSurface.map((s) => s.type)
+                        : []),
+                    ]
+                  : []
+              }
+            />
+          )}
           <small className="totals">
             {active === null ? coordinates.length : legend.counts[active]}{" "}
             locations · {shownScreens.length.toLocaleString()} intervals
@@ -1977,16 +2016,8 @@ function App() {
                 measured={measured}
                 width={width}
                 alpha={alpha}
-                missing={
-                  criteria.status === "Missing" ||
-                  missing ||
-                  active === labels.length - 1
-                }
-                censored={
-                  criteria.status === "Non-detect" ||
-                  censored ||
-                  active === labels.length - 2
-                }
+                missing={showMissing}
+                censored={showCensored}
                 markers={!trendActive && markers}
                 grid={grid}
                 gridMode={gridMode}

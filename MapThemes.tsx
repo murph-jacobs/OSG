@@ -81,13 +81,17 @@ export function PointStyle() {
     <details className="msStyle">
       <summary>2D monitoring symbols</summary>
       <div className="msButtons">
-        {["circle", "square"].map((shape) => (
+        {["type", "circle", "square"].map((shape) => (
           <button
             key={shape}
             aria-pressed={points.shape === shape}
             onClick={() => setPoints({ ...points, shape })}
           >
-            {shape === "circle" ? "Circle" : "Square"}
+            {shape === "type"
+              ? "By type"
+              : shape === "circle"
+                ? "Circle"
+                : "Square"}
           </button>
         ))}
       </div>
@@ -255,7 +259,7 @@ function valid(t: Theme) {
     range(t.tone.contrast, -80, 80) &&
     range(t.tone.saturation, -100, 80) &&
     range(t.points.size, 75, 180) &&
-    ["square", "circle"].includes(t.points.shape) &&
+    ["type", "square", "circle"].includes(t.points.shape) &&
     ["Off", "Elevation", "Hillshade"].includes(l.style) &&
     range(l.alpha, 0, 100) &&
     (l.geology === undefined || range(l.geology, 0, 100)) &&

@@ -133,7 +133,7 @@ export const chapters = [
         "Find MA-SDW 475",
         "Choose <b>Nitrate</b> and <b>All years</b>. Clear any active filters. Drag the map to pan and scroll to zoom. Click a point to inspect it, or type <b>475-0090</b> in the site search and choose MA-SDW 475-0090. Enter selects the first match.|In the right panel, find <b>Depth profile</b>. Select the 88.14–90.21 ft interval. Look for a peak of <b>1,600 µmol/L</b>. The value describes the selected interval over the chosen period.",
         "well",
-        "A 2D point can represent several depths. A colored interval represents a sampled range at a well. A sample adds a date and a result. Check all three before comparing values.",
+        "Shape identifies the sample type. Circles mark groundwater wells and samplers, triangles surface water, diamonds direct push and crosses gas vapor. Gold outlined squares mark separate boring logs when enabled. Color still follows the analytical legend. At shared coordinates the 2D shape follows the site supplying the displayed peak. A 2D point can represent several depths. A colored interval represents a sampled range at a well. A sample adds a date and a result. Check all three before comparing values.",
         "search site ID well location inspector",
       ),
       step(

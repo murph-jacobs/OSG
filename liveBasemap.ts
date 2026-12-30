@@ -59,7 +59,7 @@ function read() {
 const initial = read();
 export const naturalTone = { brightness: 0, contrast: 0, saturation: 0 };
 export const mutedTone = { brightness: 15, contrast: -18, saturation: -78 };
-export const normalPoints = { size: 100, shape: "circle" };
+export const normalPoints = { size: 100, shape: "type" };
 let settings = {
   tone: naturalTone,
   points: normalPoints,
