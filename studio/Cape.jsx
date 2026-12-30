@@ -5,6 +5,7 @@ import { Links } from "./Links";
 import { place } from "./leaders.mjs";
 
 export function useCapeEditor({
+  analytes,
   stations,
   context,
   w,
@@ -74,6 +75,7 @@ export function useCapeEditor({
   const editor = useEditor([page], 0, "Perimeter", busy, {
     revision,
     initialStyle,
+    analytes,
     disabled: !active,
     shared,
   });
@@ -241,7 +243,14 @@ export function useCapeEditor({
     manual,
     issues,
     findings,
-    links: <Links links={q.links} handlers={handlers} style={style} />,
+    links: (classes) => (
+      <Links
+        classes={classes}
+        links={q.links}
+        handlers={handlers}
+        style={style}
+      />
+    ),
     clearPaths: () =>
       update(tables.map((b) => ({ ...b, bends: undefined, side: undefined }))),
     score: Math.max(0, 100 - findings.reduce((n, f) => n + f.cost, 0)),

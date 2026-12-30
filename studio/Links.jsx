@@ -1,5 +1,5 @@
 import React from "react";
-export function Links({ links, style, handlers }) {
+export function Links({ links, style, handlers, classes }) {
   const active = handlers?.hover ?? handlers?.key;
   function events(b, i) {
     return handlers
@@ -56,6 +56,7 @@ export function Links({ links, style, handlers }) {
           </g>
         ))}
       {links.map((b, i) => {
+        const result = classes?.get(b.key);
         const [x, y] = b.point,
           [a, c] = b.badge ?? b.point;
         return (
@@ -117,8 +118,12 @@ export function Links({ links, style, handlers }) {
             <circle
               cx={x}
               cy={y}
-              r={style.symbol}
-              fill={style.marker === "Traditional" ? "white" : "#ffcf20"}
+              data-concentration={result?.label}
+              r={result ? Math.max(6, style.symbol) : style.symbol}
+              fill={
+                result?.color ??
+                (style.marker === "Traditional" ? "white" : "#ffcf20")
+              }
               stroke="black"
               strokeWidth="1.6"
             />

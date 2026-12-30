@@ -1,4 +1,6 @@
-import {figureDefault} from "../liveBasemap";
+import { ConcentrationKey } from "../studio/Concentration";
+import { colors, levels, category } from "./model.mjs";
+import { figureDefault } from "../liveBasemap";
 import { Links } from "../studio/Links";
 import { printPage, saveVector } from "../studio/export";
 import React, { useRef, useState, useEffect } from "react";
@@ -10,6 +12,24 @@ import { Basemap } from "../Basemap";
 import { screen } from "./core.mjs";
 import { Viewport } from "../studio/Viewport";
 import { useEditor } from "../studio/Editor";
+
+const colorField = (names) => "concentration:" + names.join("|");
+const entries = levels("Concentration").map((label) => ({
+  label: label.replace("≥100 ng/L", "100+"),
+  color: colors[label],
+}));
+function resultClass(sample, name) {
+  const [raw, remark] = sample?.results?.[name] ?? [];
+  const value = raw?.trim() && Number.isFinite(+raw) ? +raw : null;
+  const label = category(
+    {
+      peak: remark === "" ? value : null,
+      limit: remark === "<" ? value : null,
+    },
+    "Concentration",
+  );
+  return entries[levels("Concentration").indexOf(label)];
+}
 
 function Table({ box, compounds, rule, limits, scale, style }) {
   const numbered = style.marker === "Numbered",
@@ -127,6 +147,10 @@ export function Sheet({
   links,
 }) {
   const { map, ring, compounds, dim, area } = sheet;
+  const name = style[colorField(compounds)];
+  const classes = compounds.includes(name)
+    ? new Map(tables.map((b) => [b.key, resultClass(b.cols[0], name)]))
+    : undefined;
   const active = handlers?.hover ?? handlers?.key;
   function events(b, i) {
     return handlers
@@ -162,7 +186,7 @@ export function Sheet({
           strokeDasharray="10 6"
         />
       )}
-      <Links {...{ links, style, handlers }} />
+      <Links {...{ links, style, handlers, classes }} />
       {tables.map((box, i) => (
         <g
           key={box.key}
@@ -217,24 +241,36 @@ export function Sheet({
       />
       <path d="M25 905H1675" stroke="black" />
       <g fontSize="15">
-        <text x="40" y="930" fontWeight="bold">
-          Groundwater · Bold = detection · Gray = above EPA tap water RSL · &lt;
-          = non-detect · * = limit above RSL, unresolved
-        </text>
-        <text x="40" y="952">
-          — = unavailable · Letter flags as reported by USGS · RL = reporting
-          limit{limits ? " (result / RL)" : ""} · ft bgs = feet below land ·
-          Teal = area ·{" "}
-          {style.marker === "Numbered"
-            ? "Number = table"
-            : style.marker === "Traditional"
-              ? "Cross = well"
-              : "Well IDs"}
-        </text>
-        <text x="40" y="974">
-          {rule.source} · {rule.date} · HQ {rule.hq} · ng/L · Screening only,
-          not a compliance determination. NC = no comparison.
-        </text>
+        <g
+          transform={classes ? "translate(0 -7)" : undefined}
+          fontSize={classes ? 14 : 15}
+        >
+          <text x="40" y="930" fontWeight="bold">
+            Groundwater · Bold = detection · Gray = above EPA tap water RSL ·
+            &lt; = non-detect · * = limit above RSL, unresolved
+          </text>
+          <text x="40" y={classes ? 948 : 952}>
+            — = unavailable · Letter flags as reported by USGS · RL = reporting
+            limit{limits ? " (result / RL)" : ""} · ft bgs = feet below land ·
+            Teal = area ·{" "}
+            {style.marker === "Numbered"
+              ? "Number = table"
+              : style.marker === "Traditional"
+                ? "Cross = well"
+                : "Well IDs"}
+          </text>
+          <text x="40" y={classes ? 966 : 974}>
+            {rule.source} · {rule.date} · HQ {rule.hq} · ng/L · Screening only,
+            not a compliance determination. NC = no comparison.
+          </text>
+        </g>
+        {classes && (
+          <ConcentrationKey
+            pfas
+            title={name + " (ng/L) · First column"}
+            entries={entries}
+          />
+        )}
         {[0, 7].map((k, i) => (
           <g key={k} transform={`translate(40 ${985 + i * 28})`}>
             {compounds.slice(k, k + 7).map((n, j) => (
@@ -324,7 +360,11 @@ export function Proof({
     page,
     o.placement,
     busy,
-    { initialStyle: o.presentation },
+    {
+      initialStyle: o.presentation,
+      analytes: sheet.compounds,
+      colorField: colorField(sheet.compounds),
+    },
   );
   const photo = background(sheet)?.image;
   const flagged = qa.flatMap((q, i) =>

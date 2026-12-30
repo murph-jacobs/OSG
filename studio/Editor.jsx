@@ -258,6 +258,8 @@ export function useEditor(pages, page, placement, busy, options = {}) {
       </select>
     </label>
   );
+  const choices = options.analytes ?? [];
+  const field = options.colorField ?? "concentration";
   const controls = (
     <div inert={!!busy} className="edit9">
       <div className="proofBar">
@@ -277,6 +279,29 @@ export function useEditor(pages, page, placement, busy, options = {}) {
           ))}
         </select>
         {pick("Placement", "placement", ["Perimeter", "Proximity", "Balanced"])}
+        {choices.length > 0 && (
+          <label>
+            Symbol color
+            <select
+              aria-label="Symbol color"
+              value={
+                choices.includes(style[field])
+                  ? style[field]
+                  : !options.colorField && style[field] && choices.length === 1
+                    ? choices[0]
+                    : ""
+              }
+              onChange={(e) => change({ [field]: e.target.value })}
+            >
+              <option value="">Standard</option>
+              {choices.map((name) => (
+                <option key={name} value={name}>
+                  {name} concentration
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {pick("Markers", "marker", ["Numbered", "Traditional", "Well IDs"])}
         <label>
           <input

@@ -5,6 +5,7 @@ import type { Paths } from "../leaders";
 type Station = { name: string; x: number; y: number; points: XY[] };
 type Style = {
   marker: string;
+  concentration?: string;
   leaders: boolean;
   font: number;
   placement: string;
@@ -22,6 +23,7 @@ export type SavedLayout = Presentation & {
   }[];
 };
 export function useCapeEditor(options: {
+  analytes: string[];
   stations: Station[];
   context: Station[];
   w: number;
@@ -49,7 +51,7 @@ export function useCapeEditor(options: {
     badge: ReactNode;
   };
   handles: ReactNode;
-  links: ReactNode;
+  links: (classes?: Map<string, { color: string; label: string }>) => ReactNode;
   reset: () => void;
   clearPaths: () => void;
   style: Style;

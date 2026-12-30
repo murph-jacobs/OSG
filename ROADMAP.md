@@ -2,6 +2,10 @@
 
 ## Current priorities
 
+UX6 adds optional concentration colors and matching SVG/PDF keys to analytical figures in both datasets. See README for the result basis. Run checkfigurecolors.mjs with OSG_URL set to the Pages root.
+
+## UX5
+
 UX5 adds sample-type symbols and a key in both workspaces. See README for codes and shared-coordinate behavior. Test with checktypes.mjs and checkgeology.mjs using OSG_URL. Concentration and screening colors are unchanged.
 
 ## UX4

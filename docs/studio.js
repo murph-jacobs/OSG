@@ -191,7 +191,7 @@ export const studioChapters = [
         "Verify table 2 against its screening level",
         "Choose <b>Select</b>, click table 2 along the top edge and choose <b>Fit selection</b>. Confirm MA-MIW 361-0020, November 19, 2024 and 20.00 ft. The PFOS result of 9.9 ng/L exceeds the example EPA tap water level of 0.2 ng/L, so its cell is gray.|HFPO-DA reads &lt;2.1 with an asterisk. The reporting limit exceeds the 1.5 ng/L level. The actual value could fall on either side.",
         "detail",
-        "Bold indicates a detection. Gray indicates a detection above the selected screening level. A screening flag alone cannot establish exposure or a violation.",
+        "Choose <b>Symbol color → PFOS concentration</b> in the preview. Check the first result column against the ng/L legend. For paired results the second column is for comparison only. Choose Standard to restore the original markers. Bold indicates a detection. Gray indicates a detection above the selected screening level. A screening flag alone cannot establish exposure or a violation.",
         "gray shading exceedance unresolved",
       ),
       lesson(
@@ -295,7 +295,7 @@ export const studioChapters = [
         "Choose paired samples or peak maps",
         "Set <b>Analytical callouts</b> and <b>Reporting boundary</b> on. Generate the central preview and choose <b>Nitrate + Chloride</b>, <b>Latest per station</b> and <b>Shallowest sampled</b>. SiteLens finds the latest sampling date per station, then chooses the interval on that date. Check MA-FSW 573-M01-01PT on July 25, 2016. Nitrate is &lt;2 and chloride is 283 µmol/L.|Choose <b>Previous date</b> to compare the same interval. Keep Dates and Depths visible. For a single-analyte maximum, switch to <b>Nitrate peak</b> or <b>Chloride peak</b> and choose the period.",
         "central",
-        "This example deliberately uses No basemap. The blue Shading option separates table rows. Only the PFAS example uses gray cells to indicate screening exceedances.",
+        "In the preview, set <b>Symbol color</b> to Nitrate or Chloride concentration. The µmol/L legend describes the first column on paired sheets or the station peak on single-analyte sheets. White circles are additional sampling positions. This example deliberately uses No basemap. The blue Shading option separates table rows. Only the PFAS example uses gray cells to indicate screening exceedances.",
       ),
       lesson(
         "sites",

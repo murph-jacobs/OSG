@@ -404,6 +404,10 @@ See [the roadmap](ROADMAP.md) for the next development milestones.
 
 ## Figure Studio
 
+Choose **Reports → Generate preview → Symbol color** on an analytical sheet. For PFAS, select an area first. Standard keeps the original markers. Choose one displayed analyte to color the station dots and include the key in the preview, SVG and PDF. Numbers identify tables. The concentration classes use the default map breaks, independent of custom map styles and screening criteria.
+
+Paired sheets use the first result column only. Cape peak sheets use the displayed station maximum. White circles are other sampling positions. PFAS uses ng/L with breaks at 1, 10 and 100. Cape uses µmol/L with breaks at 50, 100, 250 and 500. Nondetects and missing results stay separate. PFAS sheets with the same compound list share the choice. Choose separately for a different compound list.
+
 ### Map Studio · MS1–MS4
 
 Open **Map** in either workspace. Drag the right edge to resize on desktop or focus the handle and press the left or right arrow key.

@@ -1,4 +1,5 @@
-import {figureDefault} from "./liveBasemap";
+import { capeKey, capeClass, ConcentrationKey } from "./studio/Concentration";
+import { figureDefault } from "./liveBasemap";
 import { printPage, saveVector, paperSizes, type Paper } from "./studio/export";
 import { FigureMark } from "./FigureMark";
 import { DisplayPicker } from "./ProductionPanel";
@@ -239,7 +240,9 @@ export function Figure(
         : {},
     [enabled, stations, layouts, key, W, H, outline, context],
   );
+  const analytes = dual ? ["Nitrate", "Chloride"] : [analyte];
   const editor = useCapeEditor({
+    analytes,
     stations: enabled ? stations : [],
     context,
     w: W,
@@ -260,6 +263,22 @@ export function Figure(
     storage: !entry && !key.startsWith("custom.") ? key : undefined,
   });
   const { score, findings, issues, locked, manual, crossings, style } = editor;
+  const colorBy =
+    enabled && style.concentration
+      ? dual
+        ? style.concentration
+        : analyte
+      : undefined;
+  const classes = colorBy
+    ? new Map(
+        stations.map((s) => {
+          const row = dual
+            ? s.sample?.columns[0].values[colorBy === "Nitrate" ? 0 : 1]
+            : (s.best ?? s.samples.find((r) => r.reported?.trim()));
+          return [s.name, capeClass(row)] as const;
+        }),
+      )
+    : undefined;
   const numbered = style.marker === "Numbered";
   const font = (n: number) => (n * style.font) / 100;
   const count = stations.reduce((n, s) => n + s.members.length, 0),
@@ -573,7 +592,7 @@ export function Figure(
               .filter((f) => !f.names.length)
               .map((f) => f.reason)
               .join(", ")}
-            data-credit={background?.credit}
+            data-credit={background?.credit ?? ""}
             data-image={
               !image
                 ? "loading"
@@ -630,7 +649,7 @@ export function Figure(
                         cx={a}
                         cy={b}
                         r={muted ? 6 : 8}
-                        fill={muted ? "#778591" : "#ffc14c"}
+                        fill={muted ? "#778591" : colorBy ? "white" : "#ffc14c"}
                         stroke={muted ? "#fff" : "#112739"}
                         strokeWidth="3"
                       />
@@ -639,7 +658,7 @@ export function Figure(
                 </g>
               );
             })}
-            {labels && editor.links}
+            {labels && editor.links(classes)}
             {enabled &&
               stations.map((s) => {
                 const { x, y, events, badge } = editor.table(s.name);
@@ -817,17 +836,21 @@ export function Figure(
             {detail ? (
               <>
                 <Locator index={indexMap} />
-                <circle
-                  cx="334"
-                  cy="932"
-                  r="8"
-                  stroke="#112739"
-                  fill="#ffc14c"
-                  strokeWidth="2"
-                />
-                <text x="350" y="938" fontWeight="bold">
-                  Sampling position · {groups.length} groups on this sheet
-                </text>
+                {!colorBy && (
+                  <>
+                    <circle
+                      cx="334"
+                      cy="932"
+                      r="8"
+                      stroke="#112739"
+                      fill="#ffc14c"
+                      strokeWidth="2"
+                    />
+                    <text x="350" y="938" fontWeight="bold">
+                      Sampling position · {groups.length} groups on this sheet
+                    </text>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -836,9 +859,11 @@ export function Figure(
                   <text x="45" y="938">
                     Legend
                   </text>
-                  <text x="350" y="938">
-                    Groundwater monitoring
-                  </text>
+                  {!colorBy && (
+                    <text x="350" y="938">
+                      Groundwater monitoring
+                    </text>
+                  )}
                 </g>
                 <circle
                   cx="56"
@@ -846,7 +871,7 @@ export function Figure(
                   r="8"
                   strokeWidth="3"
                   stroke="#112739"
-                  fill="#ffc14c"
+                  fill={colorBy && !numbered ? "white" : "#ffc14c"}
                 />
                 <text x="79" y="975">
                   {labels && numbered
@@ -876,6 +901,17 @@ export function Figure(
                     : "Demonstration figure"}
                 </text>
               </>
+            )}
+            {colorBy && (
+              <ConcentrationKey
+                entries={capeKey}
+                title={
+                  colorBy +
+                  " (µmol/L) · " +
+                  (dual ? "First column" : "Station peak") +
+                  " · White = other sampling position"
+                }
+              />
             )}
             <text x="350" y="968">
               {!labels

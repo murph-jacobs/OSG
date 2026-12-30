@@ -153,6 +153,7 @@
   max-width: 155px;
   margin: 0;
 }
+.pfProof .proofBar select[aria-label="Symbol color"] { max-width: 226px; }
 .pfProof .proofBar .style9 select {
   max-width: 135px;
 }
