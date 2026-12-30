@@ -27,7 +27,12 @@ try {
   await p.getByText("User Guide", { exact: true }).click();
   await p.locator("main h1").waitFor();
   await p.evaluate(() =>
-    Promise.all(Array.from(document.images, (i) => i.decode())),
+    Promise.all(
+      Array.from(document.images, (i) => {
+        i.loading = "eager";
+        return i.decode();
+      }),
+    ),
   );
   await p.screenshot({ path: "/tmp/ugdesktop.jpg" });
   assert.equal(await p.locator("section").count(), 6);
