@@ -230,12 +230,22 @@ article {
   display: flex;
   flex-direction: column;
 }
-article img {
+article > img,
+.well-detail {
   width: 100%;
   aspect-ratio: 1.65;
   object-fit: cover;
   border: 1px solid var(--edge);
   border-radius: 14px;
+}
+.well-detail {
+  overflow: hidden;
+}
+.well-detail img {
+  display: block;
+  width: 208%;
+  max-width: none;
+  transform: translate(-35%, -26%);
 }
 h3 {
   font-size: 28px;
