@@ -31,3 +31,17 @@ dialog.onclose = () => {
   video.removeAttribute("src");
   video.load();
 };
+
+// Keep the original illustration until a complete first frame is ready.
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+if (
+  !reduced.matches &&
+  window.WebGL2RenderingContext &&
+  !navigator.connection?.saveData
+) {
+  import("./landingScene.js")
+    .then(({ mount }) => mount(dialog, reduced))
+    .catch(() =>
+      console.info("SiteLens is using the static Cape Cod illustration."),
+    );
+}

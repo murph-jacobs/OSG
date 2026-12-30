@@ -59,14 +59,25 @@
           </div>
         </div>
         <figure>
-          <img
-            class="block"
-            src="./lp/cape.webp"
-            alt="Illustrated cutaway of Cape Cod with monitoring locations above color-coded nitrate samples"
-            fetchpriority="high"
-            width="1350"
-            height="1088"
-          />
+          <div class="stage">
+            <img
+              class="block"
+              src="./lp/cape.webp"
+              alt="Illustrated cutaway of Cape Cod with monitoring locations above color-coded nitrate samples"
+              fetchpriority="high"
+              width="1350"
+              height="1088"
+            />
+            <div id="rotation" hidden>
+              <span id="gesture">↔ &nbsp;Drag to explore</span>
+              <button
+                type="button"
+                id="motion"
+                aria-label="Pause rotation"
+                title="Pause rotation"
+              ></button>
+            </div>
+          </div>
           <figcaption>
             <svg><use href="#pin" /></svg>Cape Cod, MA <i></i>
             <span>Illustrative depths · USGS / Esri</span>

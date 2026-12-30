@@ -105,3 +105,11 @@ Direct npm dependency declarations at D1, grouped by the license metadata in [pa
 For a release, inventory the resolved dependency tree with `npm ls --all --json` and review transitive licenses, bundled icons, fonts, notices and Cesium third-party assets. Vite copies Cesium license and third-party metadata. For preprocessing review [requirements.txt](requirements.txt), including DuckDB, openpyxl, pyproj, rasterio and their native dependencies. Scientific cross-checks may also require SciPy. Use your organization's approved software review process.
 
 Track data and imagery separately. Retain USGS citations for [groundwater](https://doi.org/10.5066/F7DN448N) and [PFAS](https://doi.org/10.5066/P145WXTD) and the EPA references in [PFAS.md](PFAS.md). The PFAS metadata identifies CC0. Preserve terrain and datum grid provenance from [terrain.py](scripts/terrain.py). Review Esri, CARTO and underlying provider terms for display, printing, caching and redistribution. Keep attribution visible. Review outgoing requests before using sensitive locations. Files served by a static host are accessible to anyone with access to that host.
+
+## LP2 landing cutaway
+
+The landing page loads landingScene.js separately from both GIS workspaces. It draws a stylized 3D illustration with Three.js. The static Cape Cod image remains the fallback. The aerial texture is a north-up crop of Esri World Imagery centered on MA-SDW 475. The 25 selected locations match the original hero. Spatial selection favors visual separation in the opening view.
+
+Each heroWells.json entry holds normalized east and south coordinates and a list of [top feet, bottom feet, maximum detected nitrate in µmol/L]. A negative value indicates no detected result. The 64 intervals come from the Cape Cod screen and result exports. The approximate normalized offsets from (-70.54443438, 41.63878319) use 83,280 and 111,080 meters per degree, scaled by 0.53/735 and −0.532/735 respectively. The illustration separates the surface from the interval layer and enlarges short screens. Use the app to read actual depths.
+
+Run `OSG_URL=http://localhost:4399/OSG/ node checkrotation.mjs` to exercise mouse, keyboard, emulated touch, idle resume, reduced motion and WebGL context loss.
