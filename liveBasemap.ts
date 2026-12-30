@@ -235,11 +235,13 @@ export function bindPlanar(m: GLMap, pfas: boolean) {
         },
         m.getLayer("land")
           ? "land"
-          : pfas
-            ? undefined
-            : m.getLayer("idw")
-              ? "idw"
-              : "dots",
+          : m.getLayer("topo-edge")
+            ? "topo-edge"
+            : pfas
+              ? undefined
+              : m.getLayer("idw")
+                ? "idw"
+                : "dots",
       );
     } else if (m.getLayer("base"))
       m.setPaintProperty("base", "raster-opacity", opacity / 100);

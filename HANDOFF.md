@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX1
+## Current handoff · UX1.1
 
-UX1 improves 5 m topographic contour visibility in both workspaces. In Map → Terrain, enable 5 m contours. Switch between Esri imagery and Esri streets to check white lines with dark edges and maroon lines with white edges. Run checkcontours.mjs and checkland.mjs with OSG_URL pointing to the Pages preview. The shared grid and elevation calculations are unchanged. UG4 is on hold during user feedback review. UX2 (map recovery) is proposed, awaiting approval.
+UX1.1 replaces the UX1 raster bands with [5 m vector contours](TERRAIN.md) in both workspaces. Preserve public/land/contours-v1.bin when publishing. Inspect checkcontours.mjs screenshots at well scale and maximum zoom as well as the overview. In Map → Terrain, enable 5 m contours. Switch between Esri imagery and Esri streets to check white lines with dark edges and maroon lines with white edges. Run checkcontours.mjs and checkland.mjs with OSG_URL pointing to the Pages preview. The shared grid and elevation calculations are unchanged. UG4 is on hold during user feedback review. UX2 (map recovery) is proposed, awaiting approval.
 
 ## D2 baseline
 

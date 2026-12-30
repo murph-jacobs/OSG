@@ -7,7 +7,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
 });
 try {
-  for (const route of ["pfas/", "app.html"]) {
+  for (const route of ["app.html", "pfas/"]) {
     const p = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
@@ -19,25 +19,6 @@ try {
         "sitelens.basemap.v1",
         JSON.stringify({ choice: "esri", opacity: 100 }),
       );
-      // Inspect the actual relief overlay before it is uploaded to WebGL.
-      const encode = HTMLCanvasElement.prototype.toBlob;
-      HTMLCanvasElement.prototype.toBlob = function (...args) {
-        if (this.width === 2560 && this.height === 3200) {
-          const data = this.getContext("2d").getImageData(
-            0,
-            0,
-            this.width,
-            this.height,
-          ).data;
-          const colors = new Set();
-          for (let i = 0; i < data.length; i += 4) {
-            if (data[i + 3]) colors.add(data.slice(i, i + 4).join(","));
-            if (colors.size === 2) break;
-          }
-          window.contourColors = [...colors];
-        }
-        return encode.apply(this, args);
-      };
     });
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).click();
@@ -49,32 +30,69 @@ try {
     await click("Terrain");
     await p.getByLabel("5 m contours").check();
     const check = async (light) => {
-      const colors = light
-        ? ["120,24,54,255", "255,255,255,205"]
-        : ["255,255,255,255", "15,24,34,205"];
-      await p.waitForFunction(
-        (expected) => expected.every((c) => window.contourColors?.includes(c)),
-        colors,
-      );
-      await p.locator('canvas[data-land="visible"]').waitFor();
+      const color = light ? "#781836" : "#ffffff";
+      await p.locator('canvas[data-contours="' + color + '"]').waitFor();
+      await p.waitForTimeout(2400);
+    };
+    const shot = async (name) => {
       await p.waitForTimeout(1500);
-      await p.screenshot({
-        path:
-          "/tmp/ux-" +
-          route.split(/[./]/)[0] +
-          (light ? "-light" : "-air") +
-          ".jpg",
+      const capture = await p.screenshot({
+        path: "/tmp/vector-" + route.split(/[./]/)[0] + "-" + name + ".png",
       });
+      if (name === "streets") {
+        // Verify pixels too: a newly inserted basemap can obscure both line layers.
+        const pixels = await p.evaluate(async (data) => {
+          const image = new Image();
+          image.src = "data:image/png;base64," + data;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = 560;
+          canvas.height = 540;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, -460, -165);
+          const rgba = ctx.getImageData(0, 0, 560, 540).data;
+          let count = 0;
+          for (let i = 0; i < rgba.length; i += 4) {
+            const [r, g, b] = [rgba[i], rgba[i + 1], rgba[i + 2]];
+            if (r > 95 && r < 190 && r - g > 50 && b - g > 10 && r - b > 30)
+              count++;
+          }
+          return count;
+        }, capture.toString("base64"));
+        console.log("Maroon pixels", pixels);
+        assert(pixels > 250);
+      }
     };
     await check(false);
+    await shot("overview");
+    if (route === "app.html") {
+      const zoom = p.locator(".maplibregl-ctrl-zoom-in").first();
+      for (let i = 1; i <= 7; i++) {
+        await zoom.click();
+        await p.waitForTimeout(500);
+        if ([2, 4, 6, 7].includes(i)) await shot("zoom" + i);
+      }
+    } else {
+      await p.locator(".pfMark").first().click({ force: true });
+      await shot("well");
+      await click("Map");
+    }
     await click("Basemap");
     await click("Esri streets");
     await check(true);
+    await shot("light");
+    if (route === "app.html") {
+      for (let j = 0; j < 4; j++) {
+        await p.locator(".maplibregl-ctrl-zoom-out").first().click();
+        await p.waitForTimeout(550);
+      }
+      await shot("streets");
+    }
     await click("Esri imagery");
     await check(false);
     await click("Terrain");
     await p.getByLabel("5 m contours").uncheck();
-    await p.locator('canvas[data-land="off"]').waitFor();
+    await p.locator("canvas[data-contours]").waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
     console.log(route, "contour styles, switching and removal passed");
     await p.close();

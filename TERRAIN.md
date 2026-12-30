@@ -40,7 +40,7 @@ Both views use [DT3 elevation positioning](VERTICAL.md). A common exaggeration a
 
 ## Data and limitations
 
-[USGS 3DEP](https://www.usgs.gov/3d-elevation-program) project MA CentralEastern 2021 B21, UTM zone 19, tiles x36y461, x36y462, x37y461 and x37y462. The source is a 1 m bare-earth DEM. The packaged grid uses the 4 m overviews resampled to 2,560 × 3,200 cells, about 4.5 m on the ground. This is a modern topographic reference for all sample years. Water surfaces do not provide bathymetry. Terrain tapers at the outer ~220 m of the clip to avoid cliffs. The hover value is the source grid estimate in metres NAVD88 before exaggeration and taper. Grid precision of 0.1 m is an encoding choice, not a survey accuracy claim. The 5 m lines are visual elevation bands derived from adjacent grid cells. The color ramp spans 0–80 m. [MassGIS acquisition information](https://www.mass.gov/info-details/massgis-data-lidar-terrain-data).
+[USGS 3DEP](https://www.usgs.gov/3d-elevation-program) project MA CentralEastern 2021 B21, UTM zone 19, tiles x36y461, x36y462, x37y461 and x37y462. The source is a 1 m bare-earth DEM. The packaged grid uses the 4 m overviews resampled to 2,560 × 3,200 cells, about 4.5 m on the ground. This is a modern topographic reference for all sample years. Water surfaces do not provide bathymetry. Terrain tapers at the outer ~220 m of the clip to avoid cliffs. The hover value is the source grid estimate in metres NAVD88 before exaggeration and taper. Grid precision of 0.1 m is an encoding choice, not a survey accuracy claim. The 5 m lines interpolate elevation crossings between cell centers in the untapered grid. The color ramp spans 0–80 m. [MassGIS acquisition information](https://www.mass.gov/info-details/massgis-data-lidar-terrain-data).
 
 Cesium receives approximate ellipsoid heights via a 17 × 17 sample of NOAA GEOID18. This is separate from the NGVD29 interval grid. Do not subtract a PFAS sampling depth from the hover readout for scientific use.
 
@@ -49,6 +49,12 @@ Environmental layers come from public MassGIS and MassDEP feature services. Geom
 - [MassDEP hydrography, 1:25,000](https://www.mass.gov/info-details/massgis-data-massdep-hydrography-125000) supplies water bodies (polygon codes 1, 6, 8, 9), wetlands and bogs (2–5), and streams, ditches and channels (arc codes 4, 5, 6, 11).
 - [MassDEP wetland outlines and hydrologic connections](https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/MassDEP_Wetlands_Outlines_and_Labels/FeatureServer/1) include shorelines and closure lines. They come from a separate mapping product and may not align exactly with the filled polygons.
 - [Wellhead protection](https://www.mass.gov/info-details/massgis-data-massdep-wellhead-protection-areas-zone-ii-zone-i-iwpa) distinguishes approved Zone II areas and interim wellhead protection areas. Overlap alone does not establish exposure.
+
+## UX1.1 contour lines
+
+Use `python scripts/contours.py` with NumPy, Pillow and ContourPy (tested with 1.3.3) after refreshing relief.png. The script extracts positive 5 m levels with marching squares, simplifies paths to a tolerance of 0.12 cells and rounds bends with one corner cut limited to 0.25 cells along each segment. These display lines are approximate. Read point elevations from the terrain grid. Version the binary URL in Land.tsx when replacing geometry to preserve cached clients.
+
+MapLibre draws the lines with a 1.1 pixel core and 2.1 pixel casing. Cesium redraws them into transparent imagery tiles as terrain detail changes. During zoom, coarser tiles may remain visible until detailed tiles load. Both engines load the same local binary on demand. Check both workspaces with `node checkcontours.mjs` against the Pages preview, then inspect /tmp/vector-*.png at full resolution, especially zoom2, zoom4, zoom7 and streets. Run checkland.mjs for terrain and Split.
 
 ## Reproduction and checks
 

@@ -1,3 +1,4 @@
+import { readContours, mapContours, contourTiles } from "./topo";
 import { useSyncExternalStore } from "react";
 import type * as Engine from "cesium";
 import type { Map as Plan } from "maplibre-gl";
@@ -218,45 +219,26 @@ async function loadUnits() {
     Math.round(data[i * 4] / 20),
   );
 }
-// Shared by MapLibre and Cesium. Keep the existing 5 m crossings and
-// widen only their display footprint in the native relief raster.
-let contours: Uint8Array | undefined;
 let lightBase = false;
+let paths: Awaited<ReturnType<typeof readContours>> | undefined;
+let fetching = false;
 export function setContourBackground(light: boolean) {
-  if (lightBase === light) return;
+  if (light === lightBase) return;
   lightBase = light;
-  if (state.contours) setLand({});
+  if (state.contours) emit({});
 }
-
-function contourMask() {
-  if (contours) return contours;
-  const mask = new Uint8Array(W * H);
-  for (let y = 1; y < H; y++) {
-    for (let x = 1; x < W; x++) {
-      const i = y * W + x;
-      const h = at(i);
-      if (h <= 0) continue;
-      const band = Math.floor(h / 5);
-      if (
-        band === Math.floor(at(i - 1) / 5) &&
-        band === Math.floor(at(i - W) / 5)
-      )
-        continue;
-      // A rounded core with a contrasting outer edge. Never overwrite
-      // another crossing's core with the casing.
-      for (let dy = -2; dy <= 2; dy++) {
-        if (y + dy < 0 || y + dy >= H) continue;
-        for (let dx = -2; dx <= 2; dx++) {
-          const d = dx * dx + dy * dy;
-          if (d > 5 || x + dx < 0 || x + dx >= W) continue;
-          const k = i + dy * W + dx;
-          mask[k] = Math.max(mask[k], d <= 1 ? 2 : 1);
-        }
-      }
-    }
-  }
-  contours = mask;
-  return mask;
+function loadContours() {
+  if (paths || fetching) return;
+  fetching = true;
+  readContours(root + "contours-v1.bin", [w, s, e, n], W, H)
+    .then((lines) => {
+      paths = lines;
+      emit({});
+    })
+    .catch(() => emit({ error: true }))
+    .finally(() => {
+      fetching = false;
+    });
 }
 
 function paint(id: number) {
@@ -274,10 +256,7 @@ function paint(id: number) {
   a.width = W;
   a.height = H;
   const ctx = a.getContext("2d")!;
-  if (state.style !== "Off" || state.contours) {
-    const mask = state.contours ? contourMask() : undefined;
-    const ink = lightBase ? [120, 24, 54] : [255, 255, 255];
-    const casing = lightBase ? [255, 255, 255] : [15, 24, 34];
+  if (state.style !== "Off") {
     const image = ctx.createImageData(W, H),
       p = image.data;
     for (let i = 0; i < W * H; i++) {
@@ -285,13 +264,6 @@ function paint(id: number) {
         j = i * 4,
         shade = pixels[j + 2] / 255;
       reliefColor(p, j, h, shade, state.style, state.alpha);
-      if (mask?.[i]) {
-        const color = mask[i] === 2 ? ink : casing;
-        p[j] = color[0];
-        p[j + 1] = color[1];
-        p[j + 2] = color[2];
-        p[j + 3] = mask[i] === 2 ? 255 : 205;
-      }
     }
     ctx.putImageData(image, 0, 0);
   }
@@ -353,12 +325,12 @@ function paint(id: number) {
 export function setLand(p: Partial<typeof empty>) {
   const terrainOnly = Object.keys(p).length === 1 && p.terrain !== undefined;
   emit(p);
+  if (state.contours) loadContours();
   if (terrainOnly && state.ready) return;
   clearTimeout(timer);
   const id = ++generation;
   const draw =
     state.style !== "Off" ||
-    state.contours ||
     !!state.geology ||
     keys.some((k) => state.enabled[k]);
   if (!draw && state.url) {
@@ -366,7 +338,7 @@ export function setLand(p: Partial<typeof empty>) {
     surfaceCanvas = undefined;
     emit({ url: "" });
   }
-  if (!draw && !state.terrain) return;
+  if (!draw && !state.terrain && !state.contours) return;
   if (!state.ready) ensureLand();
   else if (draw) timer = window.setTimeout(() => paint(id), 95);
 }
@@ -395,7 +367,11 @@ function inspect(
   ctx.lineWidth = 7;
   const hide = () => (tag.hidden = true);
   function move(ev: PointerEvent) {
-    if (ev.buttons || !state.ready || (!state.url && !state.terrain))
+    if (
+      ev.buttons ||
+      !state.ready ||
+      (!state.url && !state.terrain && !state.contours)
+    )
       return hide();
     const ll = locate(ev.offsetX, ev.offsetY);
     if (!ll) return hide();
@@ -442,7 +418,6 @@ function inspect(
 }
 export function planarLand(m: Plan) {
   let url = "";
-  let reduction = 1;
   const release = inspect(m.getCanvas(), (x, y) =>
     m.unproject([x, y]).toArray(),
   );
@@ -474,33 +449,23 @@ export function planarLand(m: Plan) {
       m.removeLayer("borings");
       m.removeSource("borings");
     }
-    // MapLibre samples canvas sources without mipmaps. At overview scales
-    // prefilter to a power-of-two level so narrow contours don't alias.
-    const width =
-      ((512 * 2 ** m.getZoom() * (e - w)) / 360) * m.getPixelRatio();
-    const next =
-      state.contours && state.url
-        ? 2 ** Math.min(4, Math.max(0, Math.floor(Math.log2(W / width))))
-        : 1;
-    if (url === state.url && next === reduction) return;
-    reduction = next;
+    const before = m.getLayer("idw")
+      ? "idw"
+      : m.getLayer("dots")
+        ? "dots"
+        : m.getLayer("borings")
+          ? "borings"
+          : undefined;
+    mapContours(m, state.contours ? paths : undefined, lightBase, before);
+    if (url === state.url) return;
     url = state.url;
     m.getCanvas().dataset.land = url ? "visible" : "off";
     if (m.getLayer("land")) m.removeLayer("land");
     if (m.getSource("land")) m.removeSource("land");
     if (!url) return;
-    let canvas = surfaceCanvas!;
-    if (reduction > 1) {
-      canvas = document.createElement("canvas");
-      canvas.width = W / reduction;
-      canvas.height = H / reduction;
-      const ctx = canvas.getContext("2d")!;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(surfaceCanvas!, 0, 0, canvas.width, canvas.height);
-    }
     m.addSource("land", {
       type: "canvas",
-      canvas,
+      canvas: surfaceCanvas!,
       animate: false,
       coordinates: [
         [w, n],
@@ -516,20 +481,12 @@ export function planarLand(m: Plan) {
         source: "land",
         paint: { "raster-fade-duration": 0 },
       },
-      m.getLayer("idw")
-        ? "idw"
-        : m.getLayer("dots")
-          ? "dots"
-          : m.getLayer("borings")
-            ? "borings"
-            : undefined,
+      m.getLayer("topo-edge") ? "topo-edge" : before,
     );
   }
   apply();
-  m.on("zoomend", apply);
   const off = subscribe(apply);
   return () => {
-    m.off("zoomend", apply);
     off();
     release();
   };
@@ -545,13 +502,24 @@ export function globeLand(C: typeof Engine, scene: Engine.Scene) {
     const p = C.Cartographic.fromCartesian(hit);
     return [C.Math.toDegrees(p.longitude), C.Math.toDegrees(p.latitude)];
   });
+  let topo: Engine.ImageryLayer | undefined;
+  let currentLight = false;
   function apply() {
-    if (url === state.url && (!url || (layer && layers.contains(layer))))
+    const display = state.contours && paths;
+    if (
+      url === state.url &&
+      (!url || (layer && layers.contains(layer))) &&
+      (display
+        ? topo && layers.contains(topo) && currentLight === lightBase
+        : !topo)
+    )
       return;
+    if (topo && layers.contains(topo)) layers.remove(topo);
+    topo = undefined;
     url = state.url;
     if (layer && layers.contains(layer)) layers.remove(layer);
     layer = undefined;
-    if (url) {
+    if (url || display) {
       if (!layers.length) {
         const a = document.createElement("canvas");
         a.width = a.height = 1;
@@ -563,13 +531,25 @@ export function globeLand(C: typeof Engine, scene: Engine.Scene) {
           }),
         );
       }
-      layer = layers.addImageryProvider(
-        new C.SingleTileImageryProvider({
-          url,
-          tileWidth: W,
-          tileHeight: H,
-          rectangle: C.Rectangle.fromDegrees(w, s, e, n),
-        }),
+      if (url)
+        layer = layers.addImageryProvider(
+          new C.SingleTileImageryProvider({
+            url,
+            tileWidth: W,
+            tileHeight: H,
+            rectangle: C.Rectangle.fromDegrees(w, s, e, n),
+          }),
+        );
+    }
+    if (display) {
+      currentLight = lightBase;
+      topo = layers.addImageryProvider(
+        contourTiles(
+          C,
+          display,
+          lightBase,
+          C.Rectangle.fromDegrees(w, s, e, n),
+        ),
       );
     }
     scene.requestRender();
@@ -578,6 +558,7 @@ export function globeLand(C: typeof Engine, scene: Engine.Scene) {
   return {
     apply,
     release() {
+      if (topo && layers.contains(topo)) layers.remove(topo);
       off();
       release();
     },
