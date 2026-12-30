@@ -1,10 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10A.1
+## Current handoff · UX10A.2
 
-[Public evidence audit](PUBLIC_DATA_AUDIT.md) complete. Validate the 71 September 1995 stations and resolve conflicting heads before contouring. Check Quashnet coverage separately for PFAS.
-
-Read the [groundwater audit](GROUNDWATER_AUDIT.md) before UX10B. Groundwater contours remain unimplemented pending scientific review. UX9 remains live.
+[UX10A.2 well qualification](WELL_QUALIFICATION.md) supersedes the preliminary [public search](PUBLIC_DATA_AUDIT.md). Test the September 1995 primary and review sets separately. Quashnet files were reviewed. Keep its heads as measurements pending stronger support. No contour layer has shipped. UX9 remains live.
 
 Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
 
