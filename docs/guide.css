@@ -1,0 +1,161 @@
+@font-face {
+  font-family: Inter;
+  src: url(../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2);
+}
+@page {
+  size: letter;
+  margin: 0;
+}
+* {
+  box-sizing: border-box;
+  print-color-adjust: exact;
+}
+body {
+  background: #cedfe3;
+  margin: 0;
+  font:
+    15px/1.35 Inter,
+    sans-serif;
+  color: #183b4f;
+}
+section {
+  position: relative;
+  background: white;
+  width: 816px;
+  height: 1056px;
+  margin: auto;
+  padding: 0 42px;
+  break-after: page;
+}
+section:last-child {
+  break-after: auto;
+}
+header,
+footer,
+.row,
+h2 {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  justify-content: space-between;
+}
+header {
+  background: #061b28;
+  margin: 0 -42px;
+  padding: 0 42px;
+  height: 61px;
+  color: white;
+  font-size: 22px;
+  letter-spacing: -1px;
+  font-weight: 790;
+}
+header span {
+  color: #61e8d4;
+}
+header svg {
+  width: 27px;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+small {
+  font-size: 12px;
+  font-weight: 670;
+  text-transform: uppercase;
+  letter-spacing: 1.45px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  color: #08293a;
+  font-size: 37px;
+  letter-spacing: -1.65px;
+  line-height: 1.12;
+  margin: 22px 0 8px;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  color: #062c3d;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+b,
+a {
+  font-weight: 690;
+  color: #005f5b;
+}
+a {
+  text-underline-offset: 3px;
+}
+.row {
+  gap: 26px;
+  margin-top: 16px;
+}
+.row > div {
+  flex: 1;
+}
+p + p {
+  margin-top: 9px;
+}
+figure {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  flex: none;
+  outline: 1px solid #bcd0d6;
+  outline-offset: -1px;
+  background: #eef6f6;
+}
+figure img {
+  position: absolute;
+  max-width: none;
+}
+i {
+  display: inline-grid;
+  place-items: center;
+  background: #007772;
+  color: white;
+  width: 26px;
+  height: 26px;
+  font: 700 14px Inter;
+  font-style: normal;
+  border-radius: 50%;
+  flex: none;
+}
+figure i {
+  position: absolute;
+  box-shadow:
+    0 0 0 2px white,
+    0 2px 8px #0006;
+  transform: translate(-50%, -50%);
+}
+aside {
+  padding: 11px 16px;
+  background: #e6f6f4;
+  border-left: 4px solid #00847c;
+  margin-top: 14px;
+  font-size: 14px;
+}
+footer {
+  position: absolute;
+  left: 42px;
+  right: 42px;
+  bottom: 19px;
+  border-top: 1px solid #bcd0d6;
+  padding-top: 12px;
+  font-size: 12px;
+}
+footer a {
+  margin-right: 18px;
+}
+@media screen {
+  section {
+    margin: 12px auto;
+  }
+}
