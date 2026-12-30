@@ -134,6 +134,7 @@ function Picture({ pic, pins }) {
       <img
         draggable="false"
         src={pic.src}
+        loading={pins === undefined ? "eager" : "lazy"}
         alt={pic.alt}
         width="1440"
         height="900"
@@ -316,9 +317,12 @@ function Guide() {
               onClick={closeMobile}
             />
             <nav aria-label="Guide chapters">
-              {topics.map((t) => (
-                <div key={t.id}>
-                  <small>{t.group}</small>
+              {topics.map((t, n) => (
+                <div
+                  key={t.id}
+                  className={topics[n + 1]?.group === t.group ? "grouped" : ""}
+                >
+                  {topics[n - 1]?.group !== t.group && <small>{t.group}</small>}
                   <a
                     aria-current={t === topic ? "page" : undefined}
                     href={link(t)}
@@ -354,12 +358,20 @@ function Guide() {
           <div className="actions">
             <a
               className="primary"
-              href={topic.id === "figures" ? "../pfas/#report" : "../pfas/"}
+              href={
+                topic.workspace === "cape"
+                  ? "../app.html"
+                  : topic.id === "figures"
+                    ? "../pfas/#report"
+                    : "../pfas/"
+              }
               target="_blank"
             >
-              {topic.id === "figures"
-                ? "Open Figure Studio"
-                : "Try the PFAS map"}{" "}
+              {topic.workspace === "cape"
+                ? "Open Nitrate / Chloride"
+                : topic.id === "figures"
+                  ? "Open Figure Studio"
+                  : "Try the PFAS map"}{" "}
               <ArrowUpRight />
             </a>
             <a href={pdf} download>
@@ -395,11 +407,29 @@ function Guide() {
                   aria-label={"Enlarge " + images[s.image].alt}
                   onClick={() => show(images[s.image])}
                 >
-                  <Picture pic={images[s.image]} pins={quick} />
+                  <Picture
+                    pic={images[s.image]}
+                    pins={quick || Boolean(topic.workspace)}
+                  />
                   <b>
                     <Maximize2 />
                   </b>
                 </button>
+              )}
+              {topic.workspace && s.image != null && (
+                <div className="caption">
+                  {images[s.image].pins.some((p) => p.text) ? (
+                    <ol>
+                      {images[s.image].pins.map((p) => (
+                        <li key={p.label}>
+                          <b>{p.label}</b> {p.text}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    images[s.image].alt
+                  )}
+                </div>
               )}
               {s.note && (
                 <aside>

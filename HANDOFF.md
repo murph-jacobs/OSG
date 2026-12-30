@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+UG3A adds eight illustrated Explore chapters to the [online guide](https://murph-jacobs.github.io/OSG/docs/#navigation). See docs/README.md for capture and validation. UG3B covers analysis, UG3C Figure Studio and UG3D Report Studio.
+
 UG2.5 publishes the [online guide](https://murph-jacobs.github.io/OSG/docs/) from docs/index.html. The old HTML address now redirects. See docs/README.md and checkguide.mjs. Full chapters remain future work.
 
 UG1 and UG2 add the [documentation framework and illustrated quick start](docs/README.md). Preserve SiteLens-Quick-Start.html and .pdf in the Pages root. The full manual and in-app help remain future work.

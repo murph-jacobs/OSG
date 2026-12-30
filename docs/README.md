@@ -34,3 +34,11 @@ Vite builds docs/index.html at /docs/. The legacy root HTML file redirects to it
 Add reference chapters in topics.js with unique chapter and step IDs. These IDs are bookmark targets. Use the keywords field for synonyms. Search runs locally and favors heading matches. The app buttons open the actual workspace. The user invokes the depth shortcut manually.
 
 Run npm run build:pages, then preview the output with Vite. Run OSG_URL=http://localhost:4791/OSG/ node checkguide.mjs with the actual preview port. Restore the published Quick Start PDF to public/ before a fresh Pages deployment or generate it with docs/publish.mjs. The site links to the canonical public PDF.
+
+## UG3A exploration chapters
+
+Edit chapters.js for the eight Explore chapters, including screenshot captions and percentage markers. Keep chapter and section IDs stable. Each chapter opens its assigned dataset. The article screenshots have numbered keys, while the enlarged image is unmarked for inspection.
+
+To regenerate screenshots with a trusted preview running, set OSG_URL to its root including the trailing slash. Set SHOTS to a review directory. Run `node docs/explore.mjs map`, then repeat for focus, cut, geo, profile and section. Review tiles and camera position before copying images into docs/explore. The section capture restores only the example geometry and starting selection in an isolated browser, then uses Table and Pin interval to create both callouts. The 270 m route is an illustration. Drawing by hand will vary.
+
+Run `node docs/check-explore.mjs` and `node checkguide.mjs` against the published root. The latter verifies the PDF through its same-origin download link. The two-page PDF remains the Quick Start. The complete manual is a later phase.

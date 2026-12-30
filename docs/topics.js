@@ -1,3 +1,4 @@
+import { chapters, illustrations } from "./chapters";
 import printSource from "./quick-start/guide.html?raw";
 import { Compass, Layers, ScanLine, FileText, LifeBuoy } from "lucide-react";
 const doc = new DOMParser().parseFromString(printSource, "text/html");
@@ -20,6 +21,7 @@ export const images = [...doc.querySelectorAll("figure")].map((f) => {
     })),
   };
 });
+Object.assign(images, illustrations);
 const quick = [...doc.querySelectorAll("h2")].map((h, i) => {
   let node = h.nextElementSibling,
     html = "";
@@ -48,34 +50,7 @@ export const topics = [
     lead: doc.querySelector("h1+p").textContent,
     steps: quick,
   },
-  {
-    id: "navigation",
-    group: "Explore",
-    icon: Layers,
-    name: "Maps and 3D",
-    title: "Navigate above and below ground",
-    lead: "Choose a workspace, then keep a single well in view as you move between the aerial map and the subsurface.",
-    steps: [
-      entry(
-        "datasets",
-        "Choose your dataset",
-        "Use the menu beside the SiteLens logo. Choose <b>Cape Cod · PFAS</b> for screening and the 15-depth example. Use <b>Nitrate / Chloride</b> to draw a sampling transect, model a plume or investigate trends. The left toolbar changes with the dataset.",
-        0,
-      ),
-      entry(
-        "cameras",
-        "Pan and orbit underground",
-        "Select <b>Split</b> to keep your bearings. Drag the 2D map to move the linked views. In the underground view, drag to pan, scroll to zoom and hold <b>Shift</b> while dragging to orbit. Click a colored sample to inspect its depth.",
-        "1",
-        "camera rotate tilt moving",
-      ),
-      entry(
-        "scale",
-        "Read the depth scale",
-        "A vertical scale of 3× stretches the display to separate samples visually. A sample labeled 76.32 ft is still 76.32 ft below local land. An elevation uses a separate vertical reference and can be negative.",
-      ),
-    ],
-  },
+  ...chapters,
   {
     id: "screening",
     group: "Analyze",
