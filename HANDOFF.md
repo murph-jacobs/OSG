@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10B.1
+## Current handoff · UX10B.2
 
-[UX10B.1 qualification](SURFACE_QUALIFICATION.md) favors nine wells for a bounded 2D trial. Resolve the vertical conversion discrepancy before 3D and verify eastern screen records. Quashnet remains measurement-only. UX9 remains live.
+[UX10B.2 reconciliation](DATUM_RECONCILIATION.md) tested VERTCON 3.0 in isolation. Production remains on the legacy calibration. Coordinate a pinned release before 3D groundwater overlays. Keep the [nine-well trial](SURFACE_QUALIFICATION.md) in NGVD 29 for 2D. Quashnet remains measurement-only.
 
 Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
 
