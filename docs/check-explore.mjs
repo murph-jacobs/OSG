@@ -26,6 +26,12 @@ try {
     "trends",
     "screening",
     "intelligence",
+    "figures",
+    "samples",
+    "cape-figures",
+    "layout",
+    "editing",
+    "batch",
   ]) {
     const tab = p.locator('nav a[href="#' + key + '"]');
     await tab.click();
@@ -33,7 +39,17 @@ try {
     assert((await p.locator("main section").count()) >= 4);
     assert(
       (await p.locator("main .primary").getAttribute("href")).includes(
-        ["geology", "split", "screening"].includes(key) ? "pfas/" : "app.html",
+        [
+          "geology",
+          "split",
+          "screening",
+          "figures",
+          "samples",
+          "layout",
+          "editing",
+        ].includes(key)
+          ? "pfas/"
+          : "app.html",
       ),
     );
     await p.evaluate(() =>
@@ -57,6 +73,26 @@ try {
     console.log(key, await p.locator("main section").count());
   }
   await p.setViewportSize({ width: 375, height: 830 });
+  for (const route of [
+    "figures/areas",
+    "figures/leaders",
+    "figures/export",
+    "samples/dates",
+    "cape-figures/chemistry",
+    "layout/symbols",
+    "editing/bend",
+    "batch/coverage",
+  ]) {
+    await p.goto(base + "docs/#" + route);
+    await p.locator("section#" + route.split("/")[1]).waitFor();
+    await p.evaluate(() => document.fonts.ready);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      route,
+    );
+  }
   await p.goto(base + "docs/#pins/pin");
   await p.locator("#pin").waitFor();
   await p.locator(".jump summary").click();

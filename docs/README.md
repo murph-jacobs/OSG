@@ -46,3 +46,9 @@ Run `node docs/check-explore.mjs` and `node checkguide.mjs` against the publishe
 ## UG3B analysis chapters
 
 Edit analysis.js for the four Analyze chapters and their screenshot keys. Preserve the screening anchors markers, results and limits. Run `node docs/capture-analysis.mjs plume` against the same preview as UG3A and repeat with trend, pfas and intel. Check the 12 captures against the worked examples before replacing docs/analysis images. The selected sample also uses the existing Quick Start image. Run both guide checks above after building.
+
+## UG3C Figure Studio
+
+The six chapters in studio.js use 20 annotated screenshots in studio/. Keep figures/areas, figures/leaders and figures/export stable for older bookmarks. Run `node docs/capture-studio.mjs pfas` and `node docs/capture-studio.mjs cape` with SHOTS set to a separate review directory and OSG_URL set to the preview root. For the Cape batch, optional AOC_CACHE uses the same exact URL matches as checkbatch.mjs (1.url through 3.url and aoc1.jpg through aoc3.jpg). The blocked example came from unavailable imagery. The passing example used matching cached imagery. Never substitute an unrelated photograph.
+
+Review the West totals, unknown depths and table 2 first. Compare the paired run and confirm 35 samples at 20 locations. For the historical batch, verify the coverage denominator and inspect 8-01 with context locations. Check both the old links and the new mobile routes with docs/check-explore.mjs. Use checkguide.mjs on the deployed site for search and Quick Start regression checks.

@@ -361,7 +361,7 @@ function Guide() {
               href={
                 topic.workspace === "cape"
                   ? "../app.html"
-                  : topic.id === "figures"
+                  : topic.group === "Figure Studio"
                     ? "../pfas/#report"
                     : "../pfas/"
               }
@@ -369,7 +369,7 @@ function Guide() {
             >
               {topic.workspace === "cape"
                 ? "Open Nitrate / Chloride"
-                : topic.id === "figures"
+                : topic.group === "Figure Studio"
                   ? "Open Figure Studio"
                   : "Try the PFAS map"}{" "}
               <ArrowUpRight />

@@ -1,7 +1,8 @@
+import { studioImages, studioChapters } from "./studio";
 import { analysisChapters, analysisImages } from "./analysis";
 import { chapters, illustrations } from "./chapters";
 import printSource from "./quick-start/guide.html?raw";
-import { Compass, Layers, FileText, LifeBuoy } from "lucide-react";
+import { Compass, Layers, LifeBuoy } from "lucide-react";
 const doc = new DOMParser().parseFromString(printSource, "text/html");
 const pictures = import.meta.glob("./quick-start/images/*.jpg", {
   eager: true,
@@ -22,7 +23,7 @@ export const images = [...doc.querySelectorAll("figure")].map((f) => {
     })),
   };
 });
-Object.assign(images, illustrations, analysisImages);
+Object.assign(images, illustrations, analysisImages, studioImages);
 const quick = [...doc.querySelectorAll("h2")].map((h, i) => {
   let node = h.nextElementSibling,
     html = "";
@@ -53,34 +54,7 @@ export const topics = [
   },
   ...chapters,
   ...analysisChapters,
-  {
-    id: "figures",
-    group: "Deliver",
-    icon: FileText,
-    name: "Figure Studio",
-    title: "Prepare a PFAS figure",
-    lead: "Build a map for a reporting area and check how the analytical tables connect to monitoring locations.",
-    steps: [
-      entry(
-        "areas",
-        "Choose a reporting area",
-        "Open <b>Reports → Figure Studio → Area</b>. AOC means area of concern. These demonstration boundaries define the selection, not a contamination boundary. Select West and check the location count before generating a preview.",
-        3,
-      ),
-      entry(
-        "leaders",
-        "Move a table and adjust its leader line",
-        "In the preview, choose <b>Select</b> and turn <b>Leaders</b> on. Drag a table to lock its position. Double-click the table to release it. For a line with bends, select the table and drag a teal bend handle. Follow the line to the matching yellow number. Use <b>Pan</b> to move the sheet without moving a table.",
-        4,
-        "edit callout label textbox reposition",
-      ),
-      entry(
-        "export",
-        "Check the sheet before export",
-        "Zoom in on crowded locations. Check the review bar for overlaps, obscured points and disconnected lines. Confirm the imagery and date on each table. Choose <b>Sheet PDF</b> for this page or <b>Export set PDF</b> for the complete set.",
-      ),
-    ],
-  },
+  ...studioChapters,
   {
     id: "help",
     group: "Reference",
