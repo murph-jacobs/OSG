@@ -117,6 +117,7 @@ export function classify(peaks: number[], s: Style) {
 type Props = {
   style: Style;
   change: (v: Style) => void;
+  intervals?: boolean;
   scale: ReturnType<typeof classify>;
   active: number | null;
   isolate: (v: number | null) => void;
@@ -124,6 +125,7 @@ type Props = {
 };
 export function Symbology({
   style: s,
+  intervals,
   change,
   scale,
   active,
@@ -286,7 +288,7 @@ export function Symbology({
         </div>
       </details>
       <div className="legendHead">
-        Coordinates · click to isolate{" "}
+        {intervals ? "3D intervals" : "Coordinates"} · click to isolate{" "}
         {active !== null && (
           <button onClick={() => isolate(null)}>Show all</button>
         )}
@@ -297,7 +299,7 @@ export function Symbology({
           <button
             className="legend"
             key={i}
-            disabled={!scale.counts[i]}
+            disabled={!scale.counts[i] && active !== i}
             aria-pressed={active === i}
             onPointerEnter={() => highlight(i)}
             onPointerLeave={() => highlight(null)}

@@ -394,6 +394,7 @@ function Profile({
 
 let screens: Screen[] = [];
 let surfaceSites: Site[] = [];
+const noSurfaceSites: Site[] = [];
 function App() {
   const baseState = useBasemap();
   const sat = baseState.choice !== "carto" && baseState.choice !== "street";
@@ -742,7 +743,7 @@ function App() {
     () => (allowed ? included.filter((s) => allowed.has(s.site_id)) : included),
     [included, allowed],
   );
-  const shownScreens = useMemo(
+  const locationScreens = useMemo(
     () => (allowed ? sliced.filter((s) => allowed.has(s.site_id)) : sliced),
     [allowed, sliced],
   );
@@ -783,6 +784,40 @@ function App() {
       ),
     [legend, network, matchesData],
   );
+  // Keep the coordinate-derived breaks fixed. A location peak must never
+  // decide which intervals qualify for the depth view.
+  const byInterval = three && view !== "Surface" && !trendActive && !modeling;
+  const intervalScale = useMemo(() => {
+    const counts = legend.labels.map(() => 0);
+    for (const s of sliced)
+      counts[legend.index(results.get(s.interval_id)!.value)]++;
+    return { ...legend, counts };
+  }, [legend, sliced, results]);
+  const intervalFilter = byInterval ? active : null;
+  const shownScreens = useMemo(
+    () =>
+      intervalFilter === null
+        ? locationScreens
+        : sliced.filter(
+            (s) =>
+              legend.index(results.get(s.interval_id)!.value) ===
+              intervalFilter,
+          ),
+    [intervalFilter, locationScreens, sliced, legend, results],
+  );
+  const matchingIds = useMemo(
+    () =>
+      intervalFilter === null
+        ? undefined
+        : new Set(shownScreens.map((s) => s.interval_id)),
+    [intervalFilter, shownScreens],
+  );
+  const intervalSites = useMemo(
+    () => new Set(shownScreens.map((s) => s.site_id)),
+    [shownScreens],
+  );
+  const coordinateCount =
+    active === null ? coordinates.length : (legend.counts[active] ?? 0);
   const waterRecords = useMemo(() => {
     const values = new Map<string, Water>();
     for (const [id, rows] of waterBySite) {
@@ -1428,15 +1463,24 @@ function App() {
     Number(!!band) +
     Number(active !== null) +
     Number(year !== "All years");
-  const locations =
-    active === null ? coordinates.length : (legend.counts[active] ?? 0);
+  const locations = matchingIds
+    ? new Set(shownScreens.map((s) => s.longitude + "," + s.latitude)).size
+    : coordinateCount;
   const observations = useMemo(
     () =>
       [...sites.values()].reduce(
-        (n, s) => n + (!allowed || allowed.has(s.id) ? filter(s).length : 0),
+        (n, s) =>
+          n +
+          (matchingIds
+            ? filter(s).filter(
+                (r) => r.interval_id && matchingIds.has(r.interval_id),
+              ).length
+            : !allowed || allowed.has(s.id)
+              ? filter(s).length
+              : 0),
         0,
       ),
-    [allowed, matchesData, bandIds],
+    [allowed, matchesData, bandIds, matchingIds],
   );
   const totals =
     shownScreens.length.toLocaleString() +
@@ -1483,7 +1527,7 @@ function App() {
         )}
         {active !== null && (
           <button title="Show all classes" onClick={() => isolate(null)}>
-            Peak {labels[active]} ×
+            {byInterval ? "Interval peak" : "Peak"} {labels[active]} ×
           </button>
         )}
         {chips.map(
@@ -1612,7 +1656,7 @@ function App() {
       radius={radius}
       caption={analyte + " · Peak µmol/L · " + (year || "All years")}
       read={() =>
-        shownScreens.map((s) => {
+        locationScreens.map((s) => {
           const r = results.get(s.interval_id)!;
           return {
             longitude: s.longitude,
@@ -1841,7 +1885,11 @@ function App() {
                             })
                             .map((s) => s.site_type)
                         : []),
-                      ...(three && markers && terrain > 0 && showMissing
+                      ...(three &&
+                      !matchingIds &&
+                      markers &&
+                      terrain > 0 &&
+                      showMissing
                         ? shownSurface.map((s) => s.type)
                         : []),
                     ]
@@ -1850,13 +1898,17 @@ function App() {
             />
           )}
           <small className="totals">
-            {active === null ? coordinates.length : legend.counts[active]}{" "}
-            locations · {shownScreens.length.toLocaleString()} intervals
+            {split && byInterval ? "2D · " : ""}
+            {split ? coordinateCount : locations} locations ·{" "}
+            {split && byInterval ? "3D · " : ""}
+            {shownScreens.length.toLocaleString()} intervals
           </small>
         </div>
         {!locations && count > 0 && !modeling && !trendActive && (
           <div className="emptyFilters">
-            No monitoring locations match your filters.{" "}
+            {matchingIds
+              ? "No 3D intervals match this class."
+              : "No monitoring locations match your filters."}{" "}
             <button onClick={review}>Review filters</button>
             <button onClick={resetFilters}>Clear all</button>
           </div>
@@ -1997,7 +2049,7 @@ function App() {
                 cut={cut}
                 labelMode={labelMode}
                 bookmark={globe}
-                surfaceSites={shownSurface}
+                surfaceSites={matchingIds ? noSurfaceSites : shownSurface}
                 screens={trendActive ? network : shownScreens}
                 trends={intervalSymbols}
                 rate={rate}
@@ -2293,7 +2345,8 @@ function App() {
                   isolate(null);
                 changeStyle(v);
               }}
-              scale={legend}
+              scale={byInterval ? intervalScale : legend}
+              intervals={byInterval}
               active={active}
               isolate={(i) => {
                 isolate(i);
@@ -2306,18 +2359,20 @@ function App() {
               highlight={highlight}
             />
             <p>
-              {three
+              {byInterval
                 ? split
-                  ? "2D shows the highest peak across depths. 3D shows each interval. Linked cameras follow 2D pans and zooms in Overview and Oblique."
-                  : "Counts use coordinate peaks. Symbols show individual intervals. Water levels are blue."
+                  ? "Counts use 3D intervals. The same class filters 2D by location peak and 3D by interval peak. The two views can show different wells."
+                  : "Each interval uses its own peak for the selected period. Counts include hidden classes. Water levels are blue."
                 : "Highest detection across included depths at each coordinate."}
             </p>
             <hr />
             <div className="count">
               <MapPin />
-              {(allowed?.size ?? sites.size).toLocaleString()} sites ·{" "}
-              {active === null ? coordinates.length : legend.counts[active]}{" "}
-              coordinates
+              {(matchingIds
+                ? intervalSites.size
+                : (allowed?.size ?? sites.size)
+              ).toLocaleString()}{" "}
+              sites · {locations} coordinates
             </div>
           </MapStudio>
           <div className="toolScroll" hidden={tool !== "Filters"}>
@@ -2711,97 +2766,114 @@ function App() {
                   Inspect matching depths here
                 </button>
               )}
-              {filtered && !outside && !trendActive && (
-                <button className="restore" onClick={review}>
-                  Outside current filters · Review filters
-                </button>
-              )}
-              {!outside && (!filtered || trendActive) && (
-                <>
-                  {trend && selectedScreen && (
-                    <TrendChart
-                      key={trend.id + analyte}
-                      trend={trend}
-                      analyte={analyte}
-                      label={
-                        site.name +
-                        " · " +
-                        selectedScreen.top_ft +
-                        "–" +
-                        selectedScreen.bottom_ft +
-                        " ft below land"
-                      }
-                      rows={site.rows.filter(
-                        (r) =>
-                          r.analyte_id === analyte && r.interval_id === depth,
-                      )}
-                    />
-                  )}
-                  <div className="siteBody">
-                    <div>
-                      <Profile
-                        symbols={intervalSymbols}
-                        rate={rate}
-                        eligible={trendActive ? bandIds : eligible}
-                        color={color}
-                        site={site}
-                        depth={depth}
-                        filter={filter}
-                        year={year}
-                        onPick={(s, d) => {
-                          select(s.id);
-                          setIntervalId(d);
-                        }}
+              {(matchingIds ? !intervalSites.has(site.id) : filtered) &&
+                !outside &&
+                !trendActive && (
+                  <button className="restore" onClick={review}>
+                    Outside current filters · Review filters
+                  </button>
+                )}
+              {matchingIds &&
+                intervalSites.has(site.id) &&
+                depth &&
+                !matchingIds.has(depth) && (
+                  <p className="notice">
+                    Selected interval outside the 3D class.
+                  </p>
+                )}
+              {!outside &&
+                (matchingIds
+                  ? intervalSites.has(site.id)
+                  : !filtered || trendActive) && (
+                  <>
+                    {trend && selectedScreen && (
+                      <TrendChart
+                        key={trend.id + analyte}
+                        trend={trend}
+                        analyte={analyte}
+                        label={
+                          site.name +
+                          " · " +
+                          selectedScreen.top_ft +
+                          "–" +
+                          selectedScreen.bottom_ft +
+                          " ft below land"
+                        }
+                        rows={site.rows.filter(
+                          (r) =>
+                            r.analyte_id === analyte && r.interval_id === depth,
+                        )}
                       />
+                    )}
+                    <div className="siteBody">
+                      <div>
+                        <Profile
+                          symbols={intervalSymbols}
+                          rate={rate}
+                          eligible={
+                            trendActive ? bandIds : (matchingIds ?? eligible)
+                          }
+                          color={color}
+                          site={site}
+                          depth={depth}
+                          filter={filter}
+                          year={year}
+                          onPick={(s, d) => {
+                            select(s.id);
+                            setIntervalId(d);
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <hr />
+                        {!trend && (
+                          <>
+                            {" "}
+                            <div className="row">
+                              <strong>
+                                <FlaskConical />
+                                {title}
+                              </strong>
+                              <small>{history.length} results</small>
+                            </div>
+                            {latest ? (
+                              <>
+                                <h1>
+                                  {latest.reported} <small>µmol/L</small>
+                                </h1>
+                                <small>
+                                  Latest result {format(latest.sampled)}
+                                </small>
+                                {expanded && <Stats rows={history} />}
+                                <Chart rows={history} />
+                                {history.some(
+                                  (r) => r.upper_bound !== null,
+                                ) && (
+                                  <p>○ Open circles show reporting limits.</p>
+                                )}
+                                <details>
+                                  <summary>Sample records</summary>
+                                  {history
+                                    .slice()
+                                    .reverse()
+                                    .map((r) => (
+                                      <p key={r.sample_id}>
+                                        {r.sampled} · {r.reported} µmol/L
+                                        <br />
+                                        Sample {r.sample_id}
+                                      </p>
+                                    ))}
+                                </details>
+                              </>
+                            ) : (
+                              <p>No {analyte} result for this selection.</p>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <hr />
-                      {!trend && (
-                        <>
-                          {" "}
-                          <div className="row">
-                            <strong>
-                              <FlaskConical />
-                              {title}
-                            </strong>
-                            <small>{history.length} results</small>
-                          </div>
-                          {latest ? (
-                            <>
-                              <h1>
-                                {latest.reported} <small>µmol/L</small>
-                              </h1>
-                              <small>
-                                Latest result {format(latest.sampled)}
-                              </small>
-                              {expanded && <Stats rows={history} />}
-                              <Chart rows={history} />
-                              {history.some((r) => r.upper_bound !== null) && (
-                                <p>○ Open circles show reporting limits.</p>
-                              )}
-                              <details>
-                                <summary>Sample records</summary>
-                                {history
-                                  .slice()
-                                  .reverse()
-                                  .map((r) => (
-                                    <p key={r.sample_id}>
-                                      {r.sampled} · {r.reported} µmol/L
-                                      <br />
-                                      Sample {r.sample_id}
-                                    </p>
-                                  ))}
-                              </details>
-                            </>
-                          ) : (
-                            <p>No {analyte} result for this selection.</p>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
             </section>
           )}
         {section && (

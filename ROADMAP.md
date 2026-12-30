@@ -2,6 +2,10 @@
 
 ## Current priorities
 
+UX7 filters 3D classes by interval in both datasets. Split keeps the 2D location rule. Run checkintervals.mjs with OSG_URL set to the Pages root. See SCIENTIFIC_METHODS.md for aggregation rules.
+
+## UX6
+
 UX6 adds optional concentration colors and matching SVG/PDF keys to analytical figures in both datasets. See README for the result basis. Run checkfigurecolors.mjs with OSG_URL set to the Pages root.
 
 ## UX5

@@ -342,9 +342,7 @@ Custom breaks include the lower bound. Screening uses a strict greater-than
 test against a user value in µmol/L. This is exploratory, with no regulatory
 determination. Non-detects and absent results remain distinct.
 
-Hover a class to preview matching 2D points. Click to isolate coordinates
-in all views. The legend keeps the full distribution for comparison.
-Matching coordinates retain all depths, subject to interval display settings.
+Hover a class to preview matching 2D points. Under **Map → Layers → Layer details & display**, click a class to isolate it. The 2D map uses location peaks. Subsurface 3D views use the peak at each interval. In Split the same class applies independently to each pane, so a location absent from 2D may still have qualifying intervals in 3D. Class counts use intervals in depth views and coordinates in 2D. They show the distribution before class isolation.
 Change the year or analyte to clear isolation, or use **Show all**. Saved
 transects include the style and location filter.
 
@@ -388,7 +386,7 @@ published extent. All depths also includes sites without interval geometry.
 
 Without date or sample criteria the count includes intervals without chemistry.
 Location peaks, automatic class breaks and depth profiles use eligible
-intervals. The legend can further restrict locations. Cesium visibility
+intervals. The legend can further restrict locations in 2D or intervals in 3D. Cesium visibility
 settings such as hiding missing results still apply. A band change clears
 class isolation. Reset filters restores all years, depths and locations,
 leaving the analyte, camera and symbology in place. Transects and exported
@@ -452,6 +450,8 @@ In PFAS **3D** or **Split**, click **3D · 3× depth** in the upper left of the 
 **Overview** fades the surface to 85%, **Oblique** and **Reset** to 38%, and **Underground** hides it. A visible basemap is needed for the PFAS surface. The flat reference represents local land at each well. It cannot be used to infer topography or compare absolute elevations.
 
 For nitrate and chloride, **Map → 3D scene → Well display → Grid reference** switches between depth below ground and NGVD29 elevation. Underground fades out terrain and leaving it restores the previous nonzero terrain opacity.
+
+In PFAS depth views choose a compound and **Concentration**, then use the legend or **Filters → Interval category**. Each displayed depth is classified independently, including in screening status and magnitude modes. Repeated samples at that depth use the selected period. Unknown depths stay out of the depth view. Surface and 2D maps use locations. In Split, legend counts refer to 3D intervals.
 
 ### PFAS 3D navigation · R10F.3
 

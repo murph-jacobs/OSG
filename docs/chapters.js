@@ -216,7 +216,7 @@ export const chapters = [
       step(
         "qualify",
         "Combine chemistry and location criteria",
-        "Under <b>Concentration</b>, At least and At most include the boundary values and apply to detections. Under <b>Detection & sampling</b>, select a result status or minimum matching sample count per interval. Missing means no result for that analyte in the period. A non-detect has a reported limit.|Use <b>Monitoring locations</b> to include or exclude selected sites. For a map boundary, open <b>Spatial selection</b>, choose Rectangle and click opposite corners, or use Polygon and place at least three vertices. Choose <b>Apply area</b>.",
+        "In a 3D depth view, choose <b>Map → Layers → Layer details &amp; display</b> and click a nitrate or chloride class. Only matching intervals remain. Choose <b>Show all</b> to restore them. For PFAS choose a compound and <b>Concentration</b>, then <b>Filters → Interval category</b>. In Split the 2D map uses location peaks and the 3D pane uses individual depths. A well can appear in just one pane.|Under <b>Concentration</b>, At least and At most include the boundary values and apply to detections. Under <b>Detection & sampling</b>, select a result status or minimum matching sample count per interval. Missing means no result for that analyte in the period. A non-detect has a reported limit.|Use <b>Monitoring locations</b> to include or exclude selected sites. For a map boundary, open <b>Spatial selection</b>, choose Rectangle and click opposite corners, or use Polygon and place at least three vertices. Choose <b>Apply area</b>.",
       ),
       step(
         "pause",

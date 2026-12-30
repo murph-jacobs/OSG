@@ -68,7 +68,7 @@ in the period, never a zero. A positive sample minimum counts matching
 records, including replicates, before peak aggregation. This differs from
 the distinct-date eligibility rule for Mann–Kendall. Well lists and areas
 select sites before aggregating peaks at coincident coordinates. Legend class
-isolation follows aggregation. The selected subset controls which intervals
+isolation follows aggregation. In nitrate and chloride depth views it uses each interval’s own peak among qualifying records, with the same coordinate-derived breaks as 2D. PFAS depth views classify the records at each coordinate and measured depth, after separating vertical references for elevation display. Unmeasured depths do not enter these classes. Split applies the selected class independently to location aggregates in 2D and interval aggregates in 3D. The selected subset controls which intervals
 appear on a section. Trend fitting and adjustment still use the complete
 groundwater network within the vertical band. IDW inputs come from the
 single model year, vertical band and explicit model location selection.

@@ -75,3 +75,17 @@ export function underground(groups,compound,rule){
  }
  return points;
 }
+
+// Filter rendered depth points after reference alignment. Keep the original
+// date ordering in the inspector and one shared group per surviving location.
+export function matchingDepths(intervals,mode,filter,compound,rule){
+ const matches=intervals.filter(p=>category(p,mode)===filter);
+ const included=new Set(matches.flatMap(p=>p.rows));
+ const groups=new Map();
+ for(const {group} of matches){
+  if(groups.has(group))continue;
+  const rows=group.rows.filter(row=>included.has(row));
+  groups.set(group,{...group,rows,...classify(rows,compound,rule)});
+ }
+ return {groups:[...groups.values()],points:matches.map(p=>({...p,group:groups.get(p.group)}))};
+}

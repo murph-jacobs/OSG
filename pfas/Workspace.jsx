@@ -13,7 +13,7 @@ import React,{useEffect,useState,useMemo,useRef} from "react";
 import {Search,Layers,SlidersHorizontal,Waves,X,LocateFixed,FileText,MapPin} from "lucide-react";
 import {DatasetIdentity,MapHome} from "../DatasetIdentity";
 import {validate,ingest,criteria,position} from "./core.mjs";
-import {locations,underground,classify,category,levels,colors,depthOf} from "./model.mjs";
+import {locations,underground,matchingDepths,classify,category,levels,colors,depthOf} from "./model.mjs";
 import {planar} from "./map.mjs";
 import {depthScene} from "./depth.mjs";
 import {Analysis,Inspector} from "./Inspector.jsx";
@@ -54,7 +54,7 @@ function View({deep,view,change,select}){
   {deep&&<>
     {!view.terrain&&!view.aligned&&view.key&&view.visible&&view.labelMode!=="Off"&&view.labelMode!=="On hover"&&<small className="wellDatum">Elevation · {view.units} NAVD88</small>}
     {view.cut.active&&<Cutaway cut={view.cut}/>}
-    {!view.cut.active&&!view.terrain&&!view.points.length&&<div className="pfEmpty">No measured depths in this selection</div>}
+    {!view.cut.active&&!view.terrain&&!view.points.length&&<div className="pfEmpty">No matching measured depths</div>}
     <CameraTools labelMode={view.labelMode} setLabelMode={view.setLabelMode} aligned={view.aligned} grid={view.grid} units={view.units} contrast={view.contrast} terrain={view.terrain} loading={view.pending} selected={!!view.key} underground={!!view.points.length}
      hasPhoto={!!view.twin||view.terrain||view.overlay||view.hasPhoto}
      surface={view.terrain?view.landOpacity:view.surface}
@@ -87,9 +87,10 @@ function Explorer({data,upload,error}){
  const water=medium==="GW";
  const supported=water&&(!compound||Object.hasOwn(rule.limits,compound));
  const all=useMemo(()=>locations(data.samples,options),[data,options]);
- const groups=useMemo(()=>all.filter(g=>!filter||category(g,mode)===filter),[all,filter,mode]);
- const points=useMemo(()=>{
-  const local=underground(groups,compound,rule);
+ const mapGroups=useMemo(()=>all.filter(g=>!filter||category(g,mode)===filter),[all,filter,mode]);
+ const byInterval=layout!=="2D"&&!terrain;
+ const intervals=useMemo(()=>{
+  const local=underground(all,compound,rule);
   if(!aligned)return local;
   // Depth alone cannot identify an elevation when co-located screens have different land references.
   return local.flatMap(p=>{
@@ -103,9 +104,14 @@ function Explorer({data,upload,error}){
     }
     return [...bins.values()].map(({ref,rows})=>({...p,ref,rows,...classify(rows,compound,rule)}));
   })
- },[groups,compound,rule,aligned]);
- const selected=groups.find(g=>g.rows.includes(sample));
- const missing=groups.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
+ },[all,compound,rule,aligned]);
+ // Classify only after splitting equal depths by vertical reference.
+ const {groups,points}=useMemo(()=>byInterval&&filter
+   ? matchingDepths(intervals,mode,filter,compound,rule)
+   : {groups:mapGroups,points:intervals},
+   [byInterval,filter,intervals,mode,compound,rule,mapGroups]);
+ const selected=groups.find(g=>g.rows.includes(sample))??(layout==="Split"?mapGroups.find(g=>g.rows.includes(sample)):undefined);
+ const missing=all.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
  const deepScene=useRef(null),[visible,setVisible]=useState(true);
  const cut=useCut(layout!=="2D"&&twin==="Cutaway",selected?.xy);
@@ -156,7 +162,7 @@ function Explorer({data,upload,error}){
   move(prev=>({...prev,...input,zoom:Math.max(7,Math.min(20,input.zoom??prev.zoom))}));
  }
  function select(g,s){
-  const target=s??(layout==="2D"?g.rows[0]:g.rows.find(r=>depthOf(r)!==null)??g.rows[0]);
+  const target=s??(byInterval&&filter?points.find(p=>p.group.key===g.key)?.rows[0]:null)??(layout==="2D"?g.rows[0]:g.rows.find(r=>depthOf(r)!==null)??g.rows[0]);
   pick(target);open("");if(cut.active)return;
   change({xy:g.xy,zoom:Math.max(camera.zoom,17),shot:{kind:"Focus"}});
  }
@@ -222,10 +228,11 @@ function Explorer({data,upload,error}){
     {(min||max)&&<button className="chip" onClick={()=>update({min:"",max:""})}>{min||0}–{max||"∞"} ft ×</button>}
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
     {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
-    <SampleKey codes={view.visible&&groups.length&&(layout!=="2D"||basemap.points.shape==="type")?[medium]:[]} borings={land.borings&&(layout!=="3D"||cut.active)}/>
+    <SampleKey codes={view.visible&&(groups.length||(layout==="Split"&&mapGroups.length))&&(layout!=="2D"||basemap.points.shape==="type")?[medium]:[]} borings={land.borings&&(layout!=="3D"||cut.active)}/>
+    {byInterval&&<small>{points.length} intervals · {new Set(points.map(p=>p.group.key)).size} locations</small>}
     {layout!=="2D"&&terrain&&<small>LiDAR · {stretch}× relief · Surface locations only</small>}
     {layout!=="2D"&&!terrain&&!aligned&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
-    {layout!=="2D"&&!terrain&&aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {groups.reduce((n,g)=>n+g.rows.length,0)-points.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
+    {layout!=="2D"&&!terrain&&aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {all.reduce((n,g)=>n+g.rows.length,0)-intervals.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
    </div>
    <nav className="rail" aria-label="Workspace">{controls.map(([name,Icon])=>
     <button key={name} aria-label={name} aria-pressed={panel===name} onClick={()=>{if(name==="Reports"){display("2D");expand(false)}open(panel===name?"":name);pick(null)}}><Icon/>{name==="Map"&&<OverlayBadge/>}{name}</button>)}</nav>
@@ -266,8 +273,8 @@ function Explorer({data,upload,error}){
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}
      </MapStudio>}
      {panel==="Filters"&&<>
-      <h3>Filter locations</h3>
-      <select aria-label="Location category" value={filter} onChange={e=>update({filter:e.target.value})}><option value="">All locations</option>{levels(mode).map(x=><option key={x}>{x}</option>)}</select>
+      <h3>{byInterval?"Filter 3D intervals":"Filter locations"}</h3>
+      <select aria-label={byInterval?"Interval category":"Location category"} value={filter} onChange={e=>update({filter:e.target.value})}><option value="">{byInterval?"All intervals":"All locations"}</option>{levels(mode).map(x=><option key={x}>{x}</option>)}</select>
       {water&&<><h3>Feet below land</h3>
        {["min","max"].map(k=><label key={k}>{k==="min"?"From":"To"}<input type="number" min="0" step="any" value={options[k]} onChange={e=>update({[k]:e.target.value})}/></label>)}
        <p>{min&&max&&+min>+max?"From must not exceed To.":"A depth range excludes samples without measured depth."}</p></>}
@@ -278,18 +285,19 @@ function Explorer({data,upload,error}){
        <i style={{background:colors[category(g,mode)]}}/><span>{g.rows[0].name}<small>{g.rows.length} samples · {category(g,mode)}</small></span></button>)}</>}
     </div>}</aside>}
    <div className={"pfViews "+(layout==="Split"?"pair":"")}>
-    {layout!=="3D"&&<View key="flat" deep={false} view={view} change={change} select={select}/>}
+    {layout!=="3D"&&<View key="flat" deep={false} view={{...view,groups:mapGroups}} change={change} select={select}/>}
     {layout!=="2D"&&<View key="deep" deep view={view} change={change} select={select}/>}
     <div className="pfGroundCredit">{attribution[basemap.active]}{basemap.failed?" · Unavailable":""}</div>
     <button className="pfFit" onClick={fit} aria-label="Fit visible locations"><LocateFixed/></button>
-    {!groups.length&&<div className="pfEmpty">No matching locations</div>}
+    {!byInterval&&!groups.length&&<div className="pfEmpty">No matching locations</div>}
     <div className="pfLegend">
      <button onClick={()=>expand(!legend)} aria-expanded={legend}>{mode==="Status"?"EPA screening":mode==="Magnitude"?"Highest ratio":"Peak · ng/L"} {legend?"−":"+"}</button>
      {legend&&<>
+      {byInterval&&<small>3D intervals by depth</small>}
       {levels(mode).map(label=><button key={label} aria-pressed={label===filter} onClick={()=>update({filter:filter===label?"":label})}>
-       <i style={{background:colors[label]}}/>{label}<b>{all.filter(g=>category(g,mode)===label).length}</b>
+       <i style={{background:colors[label]}}/>{label}<b>{(byInterval?intervals:all).filter(g=>category(g,mode)===label).length}</b>
       </button>)}
-      <small>{mode==="Status"?"Red = above. Number = distinct compounds above in 2D. Orange = limit too high.":mode==="Magnitude"?"Result ÷ EPA level, not risk.":"Highest detection per point."} Counts include all matching locations, even those without depth.</small>
+      <small>{mode==="Status"?"Red = above. Number = distinct compounds above in 2D. Orange = limit too high.":mode==="Magnitude"?"Result ÷ EPA level, not risk.":"Highest detection per point."} {byInterval?(layout==="Split"?"Counts use 3D intervals. 2D filters by location, so wells may differ.":"Each depth is classified separately."):"Counts include all matching locations, even those without depth."}</small>
      </>}
     </div>
    </div>
