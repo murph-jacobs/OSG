@@ -1,5 +1,17 @@
 # SiteLens handoff for Remediation Experiment
 
+## Current handoff · D2
+
+Start with [Codex orientation](CODEX_START_HERE.md). D2 documents continuity and publishing only. The last website milestone was UG3D (source 1201df6, Pages fb7656b). Fetch current tips before relying on these historical references.
+
+The online guide covers exploration, analysis, Figure Studio and Report Studio. Only Quick Start has a printable guide. **UG4 is proposed, awaiting direction.** Reuse the guide content for a separate printable manual with linked contents, readable annotations and consistent pagination. Preserve online layouts and existing downloads.
+
+For a report regression check select all three PFAS areas, default screening and filters, Full investigation, Project manager, briefing enabled and shallowest standard maps. Expect 71 locations, 381 samples, 13 compounds and 23 pages including three landscape sheets. See [training checks](docs/README.md).
+
+## Earlier releases
+
+Older next-step statements describe their release dates. Use the current handoff above for planning.
+
 UG3D adds [Report Studio](https://murph-jacobs.github.io/OSG/docs/#reports) with seven chapters, 43 sections and 35 annotated screenshots. See docs/README.md for reproduction and checks. The printable download remains Quick Start.
 
 UG3C adds [Figure Studio](https://murph-jacobs.github.io/OSG/docs/#figures) with six chapters, 32 sections and 20 annotated images. Capture and test instructions are in docs/README.md. UG3D Report Studio is next.

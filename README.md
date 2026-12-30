@@ -1,5 +1,7 @@
 # SiteLens | One site. Multiple perspectives.
 
+[Resume development in Codex](CODEX_START_HERE.md) · [Product vision](PRODUCT_VISION.md) · [Publishing](DEPLOYMENT.md)
+
 [SiteLens home and film](https://murph-jacobs.github.io/OSG/) · [Explore Cape Cod](https://murph-jacobs.github.io/OSG/app.html) · [Explore PFAS](https://murph-jacobs.github.io/OSG/pfas/) · [Install locally](DEVELOPER_SETUP.md) · [Reuse a feature](DEVELOPER_GUIDE.md)
 
 [New to SiteLens? Start with the illustrated five-minute guide (PDF)](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.pdf) · [Browser edition](https://murph-jacobs.github.io/OSG/docs/)

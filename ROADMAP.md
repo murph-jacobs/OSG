@@ -1,5 +1,13 @@
 # SiteLens roadmap
 
+## Current priorities
+
+D2 completes the [repository continuity package](CODEX_START_HERE.md). UG3A–D are live. UG4, a complete printable user manual derived from the online lessons, is proposed only. Confirm the next assignment with the owner.
+
+## Release history
+
+Earlier plans below are historical.
+
 UG3D adds [Report Studio](https://murph-jacobs.github.io/OSG/docs/#reports) with seven chapters, 43 sections and 35 annotated screenshots. See docs/README.md for reproduction and checks. The printable download remains Quick Start.
 
 UG3C adds [Figure Studio](https://murph-jacobs.github.io/OSG/docs/#figures) with six chapters, 32 sections and 20 annotated images. Capture and test instructions are in docs/README.md. UG3D Report Studio is next.

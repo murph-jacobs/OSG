@@ -1,0 +1,52 @@
+# Publishing SiteLens
+
+The public repository is [murph-jacobs/OSG](https://github.com/murph-jacobs/OSG). Source lives on main. GitHub Pages serves the root of gh-pages at https://murph-jacobs.github.io/OSG/. A push to main alone does not publish the site. Never publish from a corporate mirror to the public demo.
+
+| Change | Destination |
+| --- | --- |
+| Repository instructions or Markdown only | Check links and diff, push main and verify the remote commit. Leave Pages untouched. |
+| Online guide or download | Push source to main. Publish the changed guide entry, assets and intended downloads on gh-pages. |
+| Application or landing page | Push tested source to main. Publish the relevant built entries and dependencies on gh-pages. Verify live behavior. |
+
+## Prepare and test
+
+Confirm origin, branch tips, status and Pages settings. With authenticated GitHub CLI use `gh api repos/murph-jacobs/OSG/pages --jq .source`. Check existing workflows before pushing. Avoid new workflows, empty rebuild commits and redundant runs. Previous main documentation releases used `[skip ci]` where no required checks applied. Keep the Pages commit free of skip markers.
+
+Restore the verified snapshot following [developer setup](DEVELOPER_SETUP.md). Check the film and gallery instructions there. Run relevant numerical and browser tests. Build with `npm run build:pages` to keep the /OSG/ base path. In a separate terminal run:
+
+```sh
+node_modules/.bin/vite preview --base /OSG/ --host 127.0.0.1 --port 4791 --strictPort
+```
+
+Set `export OSG_URL=http://127.0.0.1:4791/OSG/` for scripts honoring that variable. Use the applicable checks below. Published-only downloads may require the live checks. Verify staged changes with `git diff --cached --check`, commit the intended files and push main. Compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/main`.
+
+## Publish only when public content changed
+
+Use a fresh worktree from the current production branch. Run from the source root in Bash.
+
+```sh
+git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+pages=$(mktemp -d)
+git worktree add --detach "$pages" origin/gh-pages
+git -C "$pages" status -sb
+```
+
+- Preserve .nojekyll, cape, cesium, land, pfas, lp, docs, the root Quick Start HTML and PDF, and all unrelated assets. Never replace the branch with a clean dist directory. Keep old hashed dependencies available to cached pages.
+- For a guide release copy dist/docs/index.html to the matching worktree path and include every new referenced asset under assets, including shared chunks, fonts, styles and images. Inspect nested imports. For site releases include each changed entry and its complete dependency tree. Check for unexpected changes to existing files. Test the assembled tree before pushing.
+- Keep lp/film.mp4 and lp/gallery/SiteLens-Figure.pdf and SiteLens-Report.pdf intact. The [V6.1 master](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-film-v6.1) is separate from the web copy. Preserve captions and download links. PM1 editable marketing files were not tracked in main at D2. Locate originals before editing.
+- Stage only intended paths in the Pages worktree. Review `git -C "$pages" diff --cached --stat` and `git -C "$pages" diff --cached --check`. Commit there and run `git -C "$pages" push origin HEAD:gh-pages`. If rejected, fetch and reconcile concurrent changes. Never force-push.
+
+## Verify production
+
+Compare the Pages commit with `gh api repos/murph-jacobs/OSG/pages/builds/latest --jq '[.commit,.status]'`. Wait for the matching build to be built. If unavailable, check the public entry and its new hashed assets directly. Confirm the intended behavior in a fresh browser session. A successful HTTP response alone can still be an old page.
+
+Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspect each script’s URL support before relying on it.
+
+| Surface | Checks |
+| --- | --- |
+| Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Play the film and open samples. |
+| app.html and pfas/ | Load observations, select a location, try Split and inspect a depth. Exercise the changed workflow on both affected routes. |
+| docs/ | Run node docs/check-explore.mjs and node checkguide.mjs. Check mobile navigation, image enlargement and PDF download. |
+| pfas/#report | Run node checkreportqa.mjs and node checkreports.mjs for reporting changes. Check mixed paper sizes and the three-area example. |
+
+Return the live link and steps to reproduce. Distinguish tested locally, source pushed, Pages deployed and live verified. If blocked, give the exact step and remaining work. For a regression, restore affected entries from the last verified Pages commit through a new reviewed commit, preserve unrelated changes and verify again.

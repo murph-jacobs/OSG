@@ -1,5 +1,7 @@
 # Working on SiteLens
 
+For a new thread use [CODEX_START_HERE.md](CODEX_START_HERE.md) after the handoff. Follow [product priorities](PRODUCT_VISION.md) and [publishing instructions](DEPLOYMENT.md). The owner reviews public changes on GitHub Pages. Advice requests and onboarding do not authorize implementation.
+
 Read [HANDOFF.md](HANDOFF.md) first. Check branch, recent commits and working tree before editing. Preserve unrelated work. The repository is OSG and the product is SiteLens.
 
 - Consult [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and [ROADMAP.md](ROADMAP.md) for priorities. Planned features are context until requested.
@@ -8,7 +10,7 @@ Read [HANDOFF.md](HANDOFF.md) first. Check branch, recent commits and working tr
 - Keep raw releases, databases, generated exports and builds out of main. Preserve old browser saves when changing configuration formats.
 - In the original public repository, publish tested app changes to GitHub Pages and verify https://murph-jacobs.github.io/OSG/ for review.
 - For app changes, run relevant numerical and browser checks and the Pages build. Distinguish local work, pushed source and deployed assets. Report verification gaps.
-- Update the handoff and roadmap at phase transitions. Documentation alone needs no Pages deployment.
+- Update the handoff and roadmap at phase transitions. Repository-only documentation stays on main. Publish online guide changes to Pages.
 
 
 ## D1 handoff maintenance
