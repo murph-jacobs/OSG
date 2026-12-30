@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+UG3D adds [Report Studio](https://murph-jacobs.github.io/OSG/docs/#reports) with seven chapters, 43 sections and 35 annotated screenshots. See docs/README.md for reproduction and checks. The printable download remains Quick Start.
+
 UG3C adds [Figure Studio](https://murph-jacobs.github.io/OSG/docs/#figures) with six chapters, 32 sections and 20 annotated images. Capture and test instructions are in docs/README.md. UG3D Report Studio is next.
 
 UG3B adds [four analysis chapters](https://murph-jacobs.github.io/OSG/docs/#plumes) with 19 worked sections. Next is UG3C Figure Studio, followed by UG3D Report Studio.

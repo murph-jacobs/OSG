@@ -52,3 +52,16 @@ Edit analysis.js for the four Analyze chapters and their screenshot keys. Preser
 The six chapters in studio.js use 20 annotated screenshots in studio/. Keep figures/areas, figures/leaders and figures/export stable for older bookmarks. Run `node docs/capture-studio.mjs pfas` and `node docs/capture-studio.mjs cape` with SHOTS set to a separate review directory and OSG_URL set to the preview root. For the Cape batch, optional AOC_CACHE uses the same exact URL matches as checkbatch.mjs (1.url through 3.url and aoc1.jpg through aoc3.jpg). The blocked example came from unavailable imagery. The passing example used matching cached imagery. Never substitute an unrelated photograph.
 
 Review the West totals, unknown depths and table 2 first. Compare the paired run and confirm 35 samples at 20 locations. For the historical batch, verify the coverage denominator and inspect 8-01 with context locations. Check both the old links and the new mobile routes with docs/check-explore.mjs. Use checkguide.mjs on the deployed site for search and Quick Start regression checks.
+
+### UG3D · Report Studio
+
+Start at [First report](https://murph-jacobs.github.io/OSG/docs/#reports). The seven chapters in reports.js follow one full investigation. To refresh the 35 unannotated source images, run the following from the repository root with the Pages preview running. Use SHOTS=/tmp/report-shots to inspect results before replacing docs/reports. The guide adds numbered pins at display time. Check their placement after any layout change.
+
+    export OSG_URL=http://localhost:4791/OSG/
+    node docs/capture-reports.mjs
+    node checkreportqa.mjs
+    node checkreports.mjs
+    npm run build:pages
+    node docs/check-explore.mjs
+
+Check the 71-location, 381-sample baseline and inspect the Letter to Tabloid transition on pages 20–21. After publishing, run both docs/check-explore.mjs and checkguide.mjs with OSG_URL=https://murph-jacobs.github.io/OSG/ to verify navigation and existing Quick Start downloads.

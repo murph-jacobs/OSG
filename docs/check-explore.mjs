@@ -31,6 +31,13 @@ try {
     "cape-figures",
     "layout",
     "editing",
+    "reports",
+    "reader",
+    "statistics",
+    "exhibits",
+    "report-maps",
+    "narrative",
+    "validation",
     "batch",
   ]) {
     const tab = p.locator('nav a[href="#' + key + '"]');
@@ -47,6 +54,13 @@ try {
           "samples",
           "layout",
           "editing",
+          "reports",
+          "reader",
+          "statistics",
+          "exhibits",
+          "report-maps",
+          "narrative",
+          "validation",
         ].includes(key)
           ? "pfas/"
           : "app.html",
@@ -82,6 +96,13 @@ try {
     "layout/symbols",
     "editing/bend",
     "batch/coverage",
+    "reports/areas",
+    "reader/central",
+    "statistics/matrix",
+    "exhibits/depth",
+    "report-maps/zoom",
+    "narrative/review",
+    "validation/print",
   ]) {
     await p.goto(base + "docs/#" + route);
     await p.locator("section#" + route.split("/")[1]).waitFor();

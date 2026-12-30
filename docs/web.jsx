@@ -361,7 +361,7 @@ function Guide() {
               href={
                 topic.workspace === "cape"
                   ? "../app.html"
-                  : topic.group === "Figure Studio"
+                  : ["Figure Studio", "Report Studio"].includes(topic.group)
                     ? "../pfas/#report"
                     : "../pfas/"
               }
@@ -369,9 +369,11 @@ function Guide() {
             >
               {topic.workspace === "cape"
                 ? "Open Nitrate / Chloride"
-                : topic.group === "Figure Studio"
-                  ? "Open Figure Studio"
-                  : "Try the PFAS map"}{" "}
+                : topic.group === "Report Studio"
+                  ? "Open Report Studio"
+                  : topic.group === "Figure Studio"
+                    ? "Open Reports"
+                    : "Try the PFAS map"}{" "}
               <ArrowUpRight />
             </a>
             <a href={pdf} download>

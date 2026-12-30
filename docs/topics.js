@@ -1,3 +1,4 @@
+import { reportImages, reportChapters } from "./reports";
 import { studioImages, studioChapters } from "./studio";
 import { analysisChapters, analysisImages } from "./analysis";
 import { chapters, illustrations } from "./chapters";
@@ -23,7 +24,13 @@ export const images = [...doc.querySelectorAll("figure")].map((f) => {
     })),
   };
 });
-Object.assign(images, illustrations, analysisImages, studioImages);
+Object.assign(
+  images,
+  illustrations,
+  analysisImages,
+  studioImages,
+  reportImages,
+);
 const quick = [...doc.querySelectorAll("h2")].map((h, i) => {
   let node = h.nextElementSibling,
     html = "";
@@ -55,6 +62,7 @@ export const topics = [
   ...chapters,
   ...analysisChapters,
   ...studioChapters,
+  ...reportChapters,
   {
     id: "help",
     group: "Reference",
