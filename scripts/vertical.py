@@ -5,7 +5,7 @@ import json
 import subprocess
 from osgeo import gdal, ogr
 from pyproj import Transformer
-from pyproj.enums import TransformDirection
+from vertcon3 import vertcon3
 
 subprocess.run(["node", "scripts/setup-demo.mjs", "--check"], check=True)
 root = Path("data/raw/vertical")
@@ -18,8 +18,6 @@ def grid(file, digest, operation="vgridshift"):
         raise ValueError(file)
     return Transformer.from_pipeline(f"+proj={operation} +multiplier=1 +grids={dest.resolve()}")
 
-nad = grid("us_noaa_conus.tif", "44611d823c48e5347500ee6afe40ff33d2b88cf817bf59f705ed4a4c3bd687d7", "hgridshift")
-vert = grid("us_noaa_vertcone.tif", "867f1a943bce71a8c8ed5b43cce0c3590d49f94c1054793497e083cc53f3d3b0")
 geoid = grid("us_noaa_g2018u0.tif", "fa9a407ac7ee3f5a3694008e4bcd09ce9cc250452f0c3b11700a4960340abce2")
 rgb = gdal.Open("public/land/relief.png").ReadAsArray()
 dem = (256 * rgb[0].astype(float) + rgb[1]) / 10 - 10
@@ -33,8 +31,7 @@ console.log(JSON.stringify([...data('cape/screen_interval.json').map(s=>[s.longi
 """]))
 cache = {}
 for x,y in sorted(set(map(tuple,locations))):
-    xx,yy = nad.transform(x,y,direction=TransformDirection.INVERSE,errcheck=True)
-    shift = vert.transform(xx,yy,0,errcheck=True)[2]
+    shift = vertcon3(x, y)
     n = geoid.transform(x,y,0,errcheck=True)[2]
     assert -1 < shift < 0 and -32 < n < -25
     u,v = (x+70.63)*2560/.14-.5,(41.70-y)*3200/.13-.5

@@ -101,7 +101,7 @@ function load() {
     });
     resources = Promise.all([
       lib,
-      fetch(base + "cape/terrain.json").then((r) => r.json()),
+      fetch(base + "cape/terrain-vertcon3.json").then((r) => r.json()),
       fetch(base + "cape/terrain.bin")
         .then((r) => r.arrayBuffer())
         .then((b) => new Float32Array(b)),
@@ -117,7 +117,7 @@ function terrain(C: Cesium, g: Grid, data: Float32Array) {
     width: 65,
     height: 65,
     tilingScheme: scheme,
-    credit: "USGS 3DEP · NOAA GEOID18 / VERTCON",
+    credit: "USGS 3DEP · NOAA GEOID18 / VERTCON 3.0",
     callback(x, y, level) {
       const r = scheme.tileXYToRectangle(x, y, level);
       const samples = new Float32Array(65 * 65);

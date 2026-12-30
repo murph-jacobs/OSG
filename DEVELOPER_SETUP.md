@@ -29,7 +29,7 @@ For a corporate import substitute the internal clone URL and directory. Use the 
 | Approved internal Git server containing the pinned commit | `node scripts/setup-demo.mjs --remote "INTERNAL_GIT_URL"` |
 | Extracted data ZIP | `node scripts/setup-demo.mjs --from "../SiteLens-data"` |
 
-The script looks for the pinned Pages commit `88c05c7` locally before fetching that exact commit. A shallow import, rewritten history or server restrictions may make the commit unavailable. Use the ZIP route in that case. No branch switch is needed.
+The script looks for the pinned Pages commit `9d76da5` locally before fetching that exact commit. A shallow import, rewritten history or server restrictions may make the commit unavailable. Use the ZIP route in that case. No branch switch is needed.
 
 ### Transfer data to a restricted network
 
@@ -49,7 +49,7 @@ unzip -n ../SiteLens-data.zip -d ../SiteLens-data
 node scripts/setup-demo.mjs --from ../SiteLens-data
 ```
 
-The directory passed to `--from` must directly contain `cape/` and `pfas/`. The package excludes application source, npm dependencies, original USGS releases and basemap tiles. Use an approved internal npm registry or a populated platform-specific npm cache for isolated installs. The ZIP includes a single NAIP photograph for the PFAS reporting areas. Choose Local NAIP in the report or figure preview to avoid remote basemap calls there. Interactive maps still need tiles. Older seven-file transfers work with a warning. Run setup again with a fresh ZIP to add the photograph before using --check.
+The directory passed to `--from` must directly contain `cape/` and `pfas/`. The package excludes application source, npm dependencies, original USGS releases and basemap tiles. Use an approved internal npm registry or a populated platform-specific npm cache for isolated installs. The ZIP includes a single NAIP photograph for the PFAS reporting areas. Choose Local NAIP in the report or figure preview to avoid remote basemap calls there. Interactive maps still need tiles. Use a UX10B.3 or later transfer containing terrain-vertcon3.json. The older terrain.json belongs to the legacy conversion. Transfers without the photograph can restore seven current files with a warning. Existing clones can rerun setup to fetch the new file without overwriting the old one. Run setup again with a fresh ZIP to add the photograph before using --check.
 
 ## 3. Install and start
 

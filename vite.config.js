@@ -6,7 +6,7 @@ for (const file of [
   "result.json",
   "screen_interval.json",
   "water_level.json",
-  "terrain.json",
+  "terrain-vertcon3.json",
   "terrain.bin",
 ]) {
   copyFileSync("data/processed/" + file, "public/cape/" + file);

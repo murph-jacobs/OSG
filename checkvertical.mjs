@@ -9,7 +9,29 @@ const refs = rows.map((s) => sampleHeight(s, position(s)));
 const groundwater = refs.filter(Boolean);
 const screens = read("cape/screen_interval.json");
 const wells = screens.map(intervalHeight);
-const offsets = read("cape/terrain.json").offsets;
+const offsets = read("cape/terrain-vertcon3.json").offsets;
+// Both browser lookup paths must use the same pinned NCAT release.
+const shifts = JSON.parse(readFileSync("scripts/vertcon3.json"));
+const grid = JSON.parse(readFileSync("vertical-grid.json"));
+assert.equal(Object.keys(shifts).length, 503);
+assert.equal(Object.keys(grid).length, 501);
+for (const [key, [shift]] of Object.entries(grid)) {
+  assert.equal(shift, shifts[key]);
+  assert.ok(shift >= -0.374 && shift <= -0.324);
+}
+assert.equal(Object.keys(offsets).length, 1735);
+for (const site of read("cape/locations.geojson").features) {
+  const key = site.geometry.coordinates.map((v) => v.toFixed(9)).join(",");
+  const h = offsets[site.id];
+  assert.ok(Number.isFinite(h) && Number.isFinite(shifts[key]));
+  if (grid[key])
+    assert.ok(Math.abs(h - shifts[key] - grid[key][1]) < 0.000006);
+}
+// The two locations without screen records have no inspector grid entry.
+assert.equal(offsets["413810070322501"], -28.7322);
+assert.equal(offsets["413821070324503"], -28.74502);
+assert.equal(wells.filter((v) => v?.review).length, 232);
+assert.equal(groundwater.filter((v) => v.review).length, 57);
 assert.equal(wells.filter(Boolean).length, 2224);
 assert.equal(groundwater.length, 614);
 assert.equal(groundwater.filter((r) => r.estimated).length, 3);
@@ -53,6 +75,8 @@ for (const [i, s] of rows.entries()) {
     );
 }
 const s = rows.find((s) => s.vertical === "NGVD29");
+const navd = sampleHeight({ ...s, vertical: "NAVD88" }, position(s));
+assert.equal(navd.top, Number(s.altitude) * ft);
 for (const patch of [
   { vertical: "unknown" },
   { altitude: "bad" },

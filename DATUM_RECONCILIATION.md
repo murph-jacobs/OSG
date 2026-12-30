@@ -1,5 +1,7 @@
 # UX10B.2 · Vertical datum reconciliation
 
+**Release update.** UX10B.3 supersedes the trial decision below. See [current calibration](VERTICAL.md) for the deployed method.
+
 **Decision.** Adopt NOAA VERTCON 3.0 as the target for a coordinated migration. Keep the production calibration and pinned demo intact pending release review. The [nine-well preview](SURFACE_QUALIFICATION.md) can use ft NGVD 29 in 2D. Hold 3D groundwater overlay until the migration is verified. This investigation uses source 5bae192.
 
 ## Conversion evidence

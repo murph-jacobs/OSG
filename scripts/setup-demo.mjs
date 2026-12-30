@@ -41,7 +41,7 @@ function setup([mode, arg, ...extra]) {
       "Usage: node scripts/setup-demo.mjs [--check | --remote URL | --from FOLDER | --zip NEW_FILE]",
     );
   const names = Object.keys(snapshot.files);
-  // A D1 transfer predates the local background. Preserve its seven-file restore.
+  // Allow a current transfer without imagery. Never mix legacy offsets with VERTCON 3.
   const legacy =
     mode === "--from" &&
     !stat(resolve(arg, "pfas/naip-aoc.jpg")) &&
@@ -113,7 +113,7 @@ function setup([mode, arg, ...extra]) {
   }
   if (legacy)
     console.warn(
-      "Older transfer lacks the local NAIP image. Restore from a current ZIP for offline figure backgrounds.",
+      "Transfer lacks the local NAIP image. Restore from a current ZIP for offline figure backgrounds.",
     );
   console.log(
     legacy

@@ -25,16 +25,20 @@ For 2,224 nitrate/chloride screens, use NGVD29 top and bottom and infer land fro
 
 | Comparison | Median absolute difference | Maximum | Over 1 m | Mapped water | Any review flag |
 |---|---:|---:|---:|---:|---:|
-| PFAS reported land vs terrain (611) | 0.177 m | 6.712 m | 17 | 18 | 57 |
-| Nitrate/chloride inferred land vs terrain (2,224) | 0.099 m | 3.963 m | 3 | 228 | 231 |
+| PFAS reported land vs terrain (611) | 0.129 m | 6.636 m | 19 | 18 | 57 |
+| Nitrate/chloride inferred land vs terrain (2,224) | 0.105 m | 4.045 m | 4 | 228 | 232 |
 
 Exclude terrain-derived land from independent comparisons. Review flags may overlap. The 1 m and 0.1 ft thresholds are demo checks, not accuracy claims. Shorelines, generalized polygons, historical land changes and coordinate precision can affect comparisons. Review flagged observations before interpreting relationships to a continuous terrain surface.
 
 ## DT3B · Positioning
 
-The display uses 0.3048 m per foot. At 501 unique demo coordinates, the lookup uses the inverse NOAA CONUS horizontal grid from NAD83 to obtain the NAD27 lookup position for VERTCON East. Add the local shift (−0.262041 to −0.259346 m) to NGVD29 elevation for NAVD88. Add GEOID18 undulation at the NAD83 position for approximate ellipsoid height in Cesium. Agreement with prior screen offsets within 0.000011 m tests computation only. No survey-grade realization or epoch adjustment is implied.
+The display uses 0.3048 m per foot. The [pinned NOAA NCAT VERTCON 3.0 shifts](scripts/vertcon3.json) cover 501 inspector coordinates and two additional terrain locations. Add the location-specific shift once to NGVD 29 heights. Keep native NAVD 88 and terrain estimates unchanged. Add GEOID18 undulation at the NAD83 position for approximate ellipsoid height in Cesium. Agreement with Cesium screen offsets within 0.000011 m tests computation only. No survey-grade realization or epoch adjustment is implied.
 
 The terrain estimate uses bilinear interpolation between pixel centers in the shipped relief raster. Suppress terrain fallback at mapped water, near raster edges and outside coverage. Unknown coordinates need a new calibration. Exaggeration scales the rendered vertical distance from a common −28.4 m ellipsoid pivot. It never scales source measurements.
+
+## UX10B.3 calibration
+
+For each key (longitude, latitude to nine decimals), query [NCAT](https://geodesy.noaa.gov/api/ncat/llh?lat=41.64&lon=-70.544&inDatum=NAD83(2011)&outDatum=NAD83(2011)&inVertDatum=NGVD29&outVertDatum=NAVD88&orthoHt=10) using the site coordinates. NAD83(2011) approximates the horizontal realization. Check the source, destination and VERTCON version, subtract 10 m from destOrthoht and round to 0.001 m. Preserve published uncertainty during review. The [trial](DATUM_RECONCILIATION.md) explains the accuracy limits. Rebuild both caches together. The versioned terrain-vertcon3.json keeps old app bundles paired with their previous offsets. FSW 251-0070 now warrants terrain review. The two additional PFAS terrain discrepancies already carried closure warnings.
 
 ## Verification and regeneration
 

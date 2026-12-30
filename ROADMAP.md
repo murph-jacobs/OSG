@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-[UX10B.2 reconciliation](DATUM_RECONCILIATION.md) tested VERTCON 3.0 in isolation. Production remains on the legacy calibration. Coordinate a pinned release before 3D groundwater overlays. Keep the [nine-well trial](SURFACE_QUALIFICATION.md) in NGVD 29 for 2D. Quashnet remains measurement-only.
+UX10B.3 uses [VERTCON 3.0](VERTICAL.md) in both datasets. The [reconciliation study](DATUM_RECONCILIATION.md) records the prior trial. Next is the [nine-well 2D preview](SURFACE_QUALIFICATION.md) in NGVD 29. Quashnet remains measurement-only. No new contours shipped.
 
 ## Conceptual site model program
 

@@ -83,15 +83,13 @@ sample and paired well measurements. Raw and processed directories stay local.
 
 After scripts/build.py run `.venv/bin/python scripts/terrain.py` before
 starting Vite. The script pins URLs and SHA-256 for the USGS 3DEP 1/3 arc
-second n42w071 DEM (January 2023 object) and NOAA GEOID18 and eastern
-VERTCON grids distributed by PROJ. Sources retrieved 2026-12-24 according
+second n42w071 DEM (January 2023 object) and the NOAA GEOID18 grid distributed by PROJ. Sources retrieved 2026-12-24 according
 to the cloud clock. The DEM reflects modern topography across all years.
 The 1280² bilinear crop spans 70.61–70.48° W and 41.55–41.73° N.
 The outer 40 cells blend to a flat regional reference outside the study area.
 
 Terrain heights use NAVD88 meters plus GEOID18 geoid undulation.
-For surveys, add VERTCON's NGVD29-to-NAVD88 shift evaluated at NAD27
-coordinates, then GEOID18. The resulting heights approximate ellipsoid
+For surveys, add the [VERTCON 3.0](VERTICAL.md) NGVD29-to-NAVD88 shift at each site, then GEOID18. The resulting heights approximate ellipsoid
 heights for visualization. Horizontal NAD83 realizations and WGS84 are
 treated as coincident at map resolution. Historical survey elevations
 can differ from the DEM. Preserve the measured geometry at these locations.

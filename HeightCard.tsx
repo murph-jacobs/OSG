@@ -44,7 +44,7 @@ export function HeightCard({
       </button>
       <p>
         {source}
-        {source.startsWith("NGVD29") ? " · NOAA VERTCON " + fmt(shift) : ""}
+        {source.startsWith("NGVD29") ? " · NOAA VERTCON 3.0 " + fmt(shift) : ""}
       </p>
       {estimated ? (
         <p>
