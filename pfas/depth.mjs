@@ -549,8 +549,19 @@ export async function depthScene(host, change, select) {
   resize.observe(host);
   return {
     preset,
-    navigate(turn, factor) {
-      angle += C.Math.toDegrees(turn);
+    navigate(turn, factor, tilt = 0, north = false) {
+      if (!state) return;
+      angle = north ? 0 : angle + C.Math.toDegrees(turn);
+      if (tilt)
+        pitch = Math.max(
+          state.terrain ? 20 : 3,
+          Math.min(88, pitch - C.Math.toDegrees(tilt)),
+        );
+      if (factor === 1) {
+        framing = null;
+        camera();
+        return;
+      }
       manual({
         zoom: Math.max(7, Math.min(20, state.zoom - Math.log2(factor))),
       });

@@ -154,6 +154,8 @@ in the filter period. Its date may differ from the chemistry sample date.
 
 Choose **Home** (house icon beside Split) to recover the map in either dataset. It keeps your layout, selection, analytical filters and screening criteria. It restores monitoring visibility, closes cutaways, exits camera focus and returns to a north-up overview. Split cameras are linked again. Nitrate / Chloride frames the monitoring network and PFAS frames the filtered locations. If a filter excludes every observation, the map will still be empty.
 
+In 3D or Split, use the curved arrows to orbit 15° around the vertical axis (Shift-click for 5°). N faces north without resetting zoom or tilt. The chevrons tilt the camera in 5° steps.
+
 In 3D or Split, use the upper-right camera menu in either dataset. Choose **Overview** for a north-up view looking down 84° from horizontal. Choose **Oblique** to look across wells at 28° down and a heading of 32° clockwise from north. Oblique frames the selected well or a local group of wells. The camera angle changes how depths appear on screen. It does not change vertical exaggeration or the measurements. Choose **Surface** for LiDAR terrain or **Underground** to hide terrain and explore the interval.
 Use Isolate site to show only co-located intervals. Reset restores the
 current preset. In both datasets use right-drag or Shift + drag to orbit,

@@ -279,3 +279,15 @@
 .wellDetail.toLeft:before {right:auto;left:100%}
 .wellTag {padding:4px 7px;font-size:11px;border-color:#ffffff52;border-radius:5px}
 .wellDatum{position:absolute;left:12px;bottom:35px;background:#092537dd;color:white;padding:4px 7px;border-radius:5px;pointer-events:none;font:11px system-ui}
+.cameraMove button:nth-child(6) {
+  border-top: 1px solid #dee7ed;
+}
+@media (max-height: 520px) {
+  .cameraMove {
+    display: grid;
+    grid-template-columns: repeat(2, 34px);
+  }
+  .cameraMove button:nth-child(5) {
+    grid-column: span 2;
+  }
+}

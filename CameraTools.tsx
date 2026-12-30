@@ -6,6 +6,8 @@ import {
   X,
   Crosshair,
   LocateFixed,
+  ChevronUp,
+  ChevronDown,
   RotateCcw,
   RotateCw,
   Plus,
@@ -302,7 +304,7 @@ export function CameraTools(view: Props) {
 export function Navigation({
   move,
 }: {
-  move: (turn: number, factor: number) => void;
+  move: (turn: number, factor: number, tilt?: number, north?: boolean) => void;
 }) {
   return (
     <nav className="cameraMove" aria-label="3D navigation">
@@ -312,11 +314,38 @@ export function Navigation({
       <button title="Zoom out" onClick={() => move(0, 1.4)}>
         <Minus size={17} />
       </button>
-      <button title="Orbit left" onClick={() => move(-Math.PI / 8, 1)}>
+      <button
+        aria-label="Orbit left"
+        title="Orbit left 15° · Shift for 5°"
+        onClick={(e) => move(-Math.PI / (e.shiftKey ? 36 : 12), 1)}
+      >
         <RotateCcw size={17} />
       </button>
-      <button title="Orbit right" onClick={() => move(Math.PI / 8, 1)}>
+      <button
+        aria-label="Orbit right"
+        title="Orbit right 15° · Shift for 5°"
+        onClick={(e) => move(Math.PI / (e.shiftKey ? 36 : 12), 1)}
+      >
         <RotateCw size={17} />
+      </button>
+      <button
+        title="Face north"
+        aria-label="Face north"
+        onClick={() => move(0, 1, 0, true)}
+      >
+        N
+      </button>
+      <button
+        title="Tilt up toward the horizon"
+        onClick={() => move(0, 1, Math.PI / 36)}
+      >
+        <ChevronUp />
+      </button>
+      <button
+        title="Tilt down toward the ground"
+        onClick={() => move(0, 1, -Math.PI / 36)}
+      >
+        <ChevronDown />
       </button>
     </nav>
   );

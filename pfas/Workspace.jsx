@@ -63,7 +63,7 @@ function View({deep,view,change,select}){
      perspective={perspective} choose={choose} reset={()=>choose(perspective)}
      focus={view.key&&(view.terrain||view.points.some(p=>p.group.key===view.key))?()=>choose("Focus"):undefined}/>
     <div className="pfHint">Drag to pan · Right-drag or Shift + drag to orbit</div>
-    <Navigation move={(turn,factor)=>instance.current?.navigate(turn,factor)}/>
+    <Navigation move={(...args)=>instance.current?.navigate(...args)}/>
   </>}
  </div>;
 }

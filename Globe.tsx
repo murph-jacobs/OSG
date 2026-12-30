@@ -226,7 +226,9 @@ export function Globe(p: Props) {
   const trackDepth = useRef((s: Screen, scale: number) => {});
   const restore = useRef<null | (() => void)>(null);
   const locator = useRef<HTMLDivElement>(null);
-  const navigate = useRef((turn: number, zoom: number, reset = false) => {});
+  const navigate = useRef(
+    (turn: number, zoom: number, reset = false, tilt = 0, north = false) => {},
+  );
   const [isolate, limit] = useState(false);
   const previousIsolation = useRef(isolate);
   if (!p.aim?.spotlight) previousIsolation.current = isolate;
@@ -1154,6 +1156,8 @@ export function Globe(p: Props) {
     let heading = defaultHeading,
       pitch = defaultPitch,
       distance = range;
+    let lastEye: Engine.Cartesian3 | undefined;
+    let lastDirection: Engine.Cartesian3 | undefined;
     function draw() {
       const c = C.Cartographic.fromCartesian(center);
       pivotXY.current = [
@@ -1163,6 +1167,8 @@ export function Globe(p: Props) {
       camera.cancelFlight();
       camera.lookAt(center, new C.HeadingPitchRange(heading, pitch, distance));
       camera.lookAtTransform(C.Matrix4.IDENTITY);
+      lastEye = camera.positionWC.clone();
+      lastDirection = camera.directionWC.clone();
       scene.requestRender();
     }
     const home = center;
@@ -1267,7 +1273,7 @@ export function Globe(p: Props) {
       center = next;
       draw();
     };
-    navigate.current = (turn, zoom, reset = false) => {
+    navigate.current = (turn, zoom, reset = false, tilt = 0, north = false) => {
       stop();
       if (reset) {
         center = home;
@@ -1275,13 +1281,37 @@ export function Globe(p: Props) {
         pitch = defaultPitch;
         distance = range;
       } else {
-        if (!underground) {
-          heading = camera.heading;
-          pitch = Math.max(-1.53, Math.min(-0.04, camera.pitch));
-          distance = C.Cartesian3.distance(camera.positionWC, center);
+        // Only resync after native Cesium gestures. Reading world heading on
+        // every step introduces drift relative to the pivot's local vertical.
+        const V = C.Cartesian3;
+        if (
+          !underground &&
+          (!V.equalsEpsilon(lastEye, camera.positionWC, 0, 1e-6) ||
+            !V.equalsEpsilon(lastDirection, camera.directionWC, 0, 1e-12))
+        ) {
+          distance = V.distance(camera.positionWC, center);
+          const ray = new C.Ray(camera.positionWC, camera.directionWC);
+          center = C.Ray.getPoint(ray, distance);
+          const local = C.Matrix4.inverseTransformation(
+            C.Transforms.eastNorthUpToFixedFrame(center),
+            new C.Matrix4(),
+          );
+          const dir = C.Matrix4.multiplyByPointAsVector(
+            local,
+            camera.directionWC,
+            new V(),
+          );
+          heading = Math.atan2(dir.x, dir.y);
+          pitch = Math.atan2(dir.z, Math.hypot(dir.x, dir.y));
         }
-        heading += turn;
-        distance = Math.max(5, Math.min(23000, distance * zoom));
+        heading = north ? 0 : heading + turn;
+        if (tilt)
+          pitch = Math.max(
+            -C.Math.toRadians(88),
+            Math.min(underground ? 1.5 : -0.04, pitch + tilt),
+          );
+        if (zoom !== 1)
+          distance = Math.max(5, Math.min(23000, distance * zoom));
       }
       draw();
     };
@@ -1507,7 +1537,11 @@ export function Globe(p: Props) {
         )}
       </div>
       {state && !p.story && (
-        <Navigation move={(turn, factor) => navigate.current(turn, factor)} />
+        <Navigation
+          move={(turn, factor, tilt, north) =>
+            navigate.current(turn, factor, false, tilt, north)
+          }
+        />
       )}
       {state && (
         <nav aria-label="3D camera" className="orbit">

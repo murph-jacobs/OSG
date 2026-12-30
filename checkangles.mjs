@@ -38,6 +38,7 @@ try {
       const original = Cesium.Camera.prototype.lookAt;
       Cesium.Camera.prototype.lookAt = function (target, offset) {
         window.pose = {
+          center: [target.x, target.y, target.z],
           pitch: (-offset.pitch * 180) / Math.PI,
           heading: (offset.heading * 180) / Math.PI,
           range: offset.range,
@@ -61,9 +62,45 @@ try {
         assert(Math.abs(pose.heading - (name === "Overview" ? 0 : 32)) < 0.01);
         if (name === "Overview") overview = pose;
         else assert(pose.range < overview.range);
+        const steps = await p.locator(".cameraMove").evaluate((nav) => {
+          const press = (selector, shiftKey = false) => {
+            nav
+              .querySelector(selector)
+              .dispatchEvent(
+                new MouseEvent("click", { bubbles: true, shiftKey }),
+              );
+            return window.pose;
+          };
+          return [
+            press('[aria-label="Orbit right"]'),
+            press('[aria-label="Orbit left"]', true),
+            press('[title^="Tilt up"]'),
+            press('[title^="Tilt down"]'),
+            press('[aria-label="Face north"]'),
+          ];
+        });
+        for (const [i, step] of steps.entries()) {
+          assert.deepEqual(step.center, pose.center);
+          assert.equal(step.range, pose.range);
+          assert(
+            Math.abs(
+              step.heading -
+                [
+                  pose.heading + 15,
+                  pose.heading + 10,
+                  pose.heading + 10,
+                  pose.heading + 10,
+                  0,
+                ][i],
+            ) < 0.001,
+          );
+          assert(Math.abs(step.pitch - pose.pitch + (i === 2 ? 5 : 0)) < 0.001);
+        }
+        await menu.selectOption(name);
         await p.screenshot({ path: "/tmp/" + key + ".jpg", quality: 92 });
       }
     }
+    await p.evaluate(() => (window.pose = null));
     await click("Home");
     await p.waitForFunction(() => window.pose?.heading === 0);
     assert.equal(await menu.inputValue(), "Overview");

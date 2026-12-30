@@ -2,7 +2,11 @@
 
 ## Current priorities
 
-UX3 separates Overview (84° down, north up) from Oblique (28° down, 32° heading) in both workspaces. The nitrate saved-view key remains Network. Run `node checkangles.mjs` with OSG_URL pointing at the Pages preview for both 3D and Split, then `node checknavigation.mjs` for PFAS gestures. UX4 (rotation controls) is proposed. UG4 remains on hold.
+UX4 adds 15° vertical-axis turns (Shift for 5°), N to face north and separate 5° tilt controls to both 3D and Split. Run checkangles.mjs against both workspaces.
+
+## UX3
+
+UX3 separates Overview (84° down, north up) from Oblique (28° down, 32° heading) in both workspaces. The nitrate saved-view key remains Network. Run `node checkangles.mjs` with OSG_URL pointing at the Pages preview for both 3D and Split, then `node checknavigation.mjs` for PFAS gestures. UG4 remains on hold.
 
 ## UX2
 
