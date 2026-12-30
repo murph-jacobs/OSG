@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+UG2.5 publishes the [online guide](https://murph-jacobs.github.io/OSG/docs/) from docs/index.html. The old HTML address now redirects. See docs/README.md and checkguide.mjs. Full chapters remain future work.
+
 UG1 and UG2 add the [documentation framework and illustrated quick start](docs/README.md). Preserve SiteLens-Quick-Start.html and .pdf in the Pages root. The full manual and in-app help remain future work.
 
 LP2 adds the rotating Cape Cod model in landingScene.js. Run checkrotation.mjs against the Pages preview alongside checklanding.mjs. LP2.1 shares controls across WebGL and Canvas 2D. Reduced motion starts paused and data saver offers manual loading.

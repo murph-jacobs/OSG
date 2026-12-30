@@ -2,7 +2,7 @@
 
 [SiteLens home and film](https://murph-jacobs.github.io/OSG/) · [Explore Cape Cod](https://murph-jacobs.github.io/OSG/app.html) · [Explore PFAS](https://murph-jacobs.github.io/OSG/pfas/) · [Install locally](DEVELOPER_SETUP.md) · [Reuse a feature](DEVELOPER_GUIDE.md)
 
-[New to SiteLens? Start with the illustrated five-minute guide (PDF)](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.pdf) · [Browser edition](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.html)
+[New to SiteLens? Start with the illustrated five-minute guide (PDF)](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.pdf) · [Browser edition](https://murph-jacobs.github.io/OSG/docs/)
 
 SiteLens is an experimental environmental investigation workspace. Explore groundwater in linked MapLibre and Cesium views, examine chemistry by interval, compare screening results and produce annotated figures and printable reports.
 

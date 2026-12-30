@@ -21,7 +21,7 @@ const html = fs
   );
 const dest = path.join(process.env.OUT || "dist", "SiteLens-Quick-Start");
 fs.mkdirSync(path.dirname(dest), { recursive: true });
-fs.writeFileSync(dest + ".html", html);
+fs.writeFileSync(dest + "-Offline.html", html);
 const b = await chromium.launch({
   executablePath: process.env.CHROME || "/usr/bin/chromium",
   args: ["--no-sandbox"],

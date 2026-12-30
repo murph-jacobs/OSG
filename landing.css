@@ -645,3 +645,4 @@ footer {
     display: none;
   }
 }
+@media(max-width:760px){nav a[href="#capabilities"]{display:none}} @media(max-width:400px){nav a[href="#gallery"]{display:none}}

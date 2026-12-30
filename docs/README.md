@@ -1,6 +1,6 @@
 # SiteLens learning materials
 
-[Five-minute Quick Start PDF](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.pdf) · [Browser edition](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.html) · [Feature inventory](INVENTORY.md)
+[Five-minute Quick Start PDF](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.pdf) · [Browser edition](https://murph-jacobs.github.io/OSG/docs/) · [Feature inventory](INVENTORY.md)
 
 ## Teaching standard
 
@@ -23,6 +23,14 @@ Run from the repository root after installing project dependencies per [develope
 1. Run `OUT=dist node docs/publish.mjs` for the offline HTML and PDF using committed captures. The build embeds Inter and screenshots. No capture or live data is needed. Edit quick-start/guide.html, not the generated files.
 2. To refresh images, run `OSG_URL=https://murph-jacobs.github.io/OSG/ SHOTS=/tmp/guide-review node docs/capture.mjs` or supply the local Pages preview root ending in a slash. Check all five images before replacing the files in quick-start/images. Omitting SHOTS writes to the source image directory.
 3. The capture script checks the depth count, two PFOS readings and number of tables. Run `node checkpfas-depth.mjs` to check the data. Then publish again, confirm two Letter pages with pdfinfo, inspect the links with pdfinfo -url and review both pages at print size. The publisher rejects insufficient footer clearance.
-4. Copy the two SiteLens-Quick-Start files to the gh-pages root after the app build. Preserve these files on subsequent deployments. Keep generated outputs out of main.
+4. Copy the PDF to the gh-pages root. The optional -Offline.html is the standalone print edition. Do not overwrite SiteLens-Quick-Start.html, which redirects existing bookmarks to the online guide.
 
 Future chapters should reference the inventory and use their own capture scenario. This package covers the five-minute guide only.
+
+## UG2.5 web edition
+
+Vite builds docs/index.html at /docs/. The legacy root HTML file redirects to it. The Quick Start text and numbered screenshot positions come from quick-start/guide.html. Keep its six h2 elements, adjacent paragraphs, two notes and five figures in order, or update the extraction in topics.js alongside them. All HTML comes from reviewed repository content. Never use external input for the HTML fields.
+
+Add reference chapters in topics.js with unique chapter and step IDs. These IDs are bookmark targets. Use the keywords field for synonyms. Search runs locally and favors heading matches. The app buttons open the actual workspace. The user invokes the depth shortcut manually.
+
+Run npm run build:pages, then preview the output with Vite. Run OSG_URL=http://localhost:4791/OSG/ node checkguide.mjs with the actual preview port. Restore the published Quick Start PDF to public/ before a fresh Pages deployment or generate it with docs/publish.mjs. The site links to the canonical public PDF.

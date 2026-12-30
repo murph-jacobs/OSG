@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+UG2.5 publishes the [online guide](https://murph-jacobs.github.io/OSG/docs/) from docs/index.html. The old HTML address now redirects. See docs/README.md and checkguide.mjs. Full chapters remain future work.
+
 UG1 and UG2 add the [documentation framework and illustrated quick start](docs/README.md). Preserve SiteLens-Quick-Start.html and .pdf in the Pages root. The full manual and in-app help remain future work.
 
 LP4 and LP5 add the output gallery and technology footer. Restore the sample PDFs from gh-pages as described in DEVELOPER_SETUP.md before a fresh deploy. Verify with checkgallery.mjs.
