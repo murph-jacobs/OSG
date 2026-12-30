@@ -504,3 +504,144 @@ video {
 #activate:not([hidden]) {
   display: block;
 }
+#gallery {
+  padding: clamp(48px, 6vw, 88px) 0;
+}
+.examples,
+.foundation {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.examples button {
+  text-align: left;
+  align-self: start;
+}
+.examples img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: contain;
+  background: #03101c;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.examples button:hover img {
+  border-color: var(--mint);
+}
+.examples strong {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.examples svg {
+  transform: rotate(-45deg);
+  flex: none;
+}
+.examples small {
+  display: block;
+  color: var(--pale);
+  margin-top: 7px;
+}
+.foundation {
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+}
+.foundation h2 {
+  font-size: clamp(32px, 3vw, 44px);
+  margin: 14px 0 22px;
+}
+.foundation .primary {
+  display: inline-flex;
+  padding: 14px 20px;
+  border-radius: 9px;
+}
+footer {
+  background: #091f2e;
+}
+#viewer {
+  max-height: 97dvh;
+}
+#viewer .bar button {
+  width: 38px;
+  font-size: 28px;
+}
+#sheet {
+  display: flex;
+  overflow: auto;
+  height: calc(94dvh - 168px);
+  background: #020e16;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+#sheet img {
+  margin: auto;
+  flex: none;
+  user-select: none;
+}
+#sheet.zoomed {
+  cursor: grab;
+}
+#sheet.zoomed:active {
+  cursor: grabbing;
+}
+.tools,
+.tools div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tools {
+  padding: 10px;
+  gap: 10px 20px;
+}
+.tools button,
+.tools select {
+  font: inherit;
+  background: #16394b;
+  color: white;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  min-width: 40px;
+  height: 40px;
+}
+.tools a {
+  color: var(--mint);
+  font-size: 14px;
+}
+.tools [hidden] {
+  display: none;
+}
+.tools button:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 1050px) {
+  .examples {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 32px;
+  }
+  nav a[href="#sources"] {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .foundation,
+  .examples {
+    grid-template-columns: 1fr;
+  }
+  nav a[href="#capabilities"] {
+    display: none;
+  }
+  .tools select {
+    max-width: 90%;
+  }
+}
+@media (max-width: 460px) {
+  nav .git {
+    display: none;
+  }
+}

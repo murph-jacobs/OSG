@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+LP4 and LP5 add the output gallery and technology footer. Restore the sample PDFs from gh-pages as described in DEVELOPER_SETUP.md before a fresh deploy. Verify with checkgallery.mjs.
+
 LP2 adds the rotating Cape Cod model in landingScene.js. Run checkrotation.mjs against the Pages preview alongside checklanding.mjs. LP2.1 shares controls across WebGL and Canvas 2D. Reduced motion starts paused and data saver offers manual loading.
 
 LP1 adds a lightweight landing page with the captioned V6 film. Use app.html for nitrate/chloride and pfas/ for PFAS. Preserve gh-pages:lp/film.mp4 on deployment (see DEVELOPER_SETUP.md). Run checklanding.mjs against the Pages preview.

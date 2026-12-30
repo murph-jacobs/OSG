@@ -32,6 +32,7 @@
           ><svg><use href="#mark" /></svg>Site<span>Lens</span></a
         >
         <a href="#capabilities">Capabilities</a>
+        <a href="#gallery">Gallery</a>
         <a href="#sources">Data sources</a>
         <a class="git" href="https://github.com/murph-jacobs/OSG"
           >GitHub <svg><use href="#arrow" /></svg
@@ -140,17 +141,59 @@
           </div>
         </div>
       </section>
+      <section id="gallery" class="wrap">
+        <div class="eyebrow">Cape Cod · Sample gallery</div>
+        <h2>See what SiteLens produces.</h2>
+        <div class="examples">
+          <button data-example="figure" aria-haspopup="dialog">
+            <img loading="lazy" src="./lp/gallery/figure.webp" alt="" /><strong
+              >PFAS analytical figure<svg><use href="#arrow" /></svg></strong
+            ><small>12 numbered locations · PDF</small></button
+          ><button data-example="report-7" aria-haspopup="dialog">
+            <img
+              loading="lazy"
+              src="./lp/gallery/report-7.webp"
+              alt=""
+            /><strong
+              >Investigation report<svg><use href="#arrow" /></svg></strong
+            ><small>5 sample pages · Full PDF</small></button
+          ><button data-example="plume" aria-haspopup="dialog">
+            <img loading="lazy" src="./lp/gallery/plume.webp" alt="" /><strong
+              >Nitrate plume<svg><use href="#arrow" /></svg></strong
+            ><small>2016 · Modeled concentrations</small></button
+          ><button data-example="section" aria-haspopup="dialog">
+            <img loading="lazy" src="./lp/gallery/section.webp" alt="" /><strong
+              >Cross-section<svg><use href="#arrow" /></svg></strong
+            ><small>Two pinned nitrate samples</small>
+          </button>
+        </div>
+      </section>
     </main>
     <footer id="sources">
       <div class="wrap">
-        <strong>Data sources</strong>
-        <p>
-          USGS groundwater and elevation data · EPA regional screening levels ·
-          Esri World Imagery
-        </p>
-        <a href="https://github.com/murph-jacobs/OSG#readme"
-          >Project documentation and credits ↗</a
-        >
+        <div class="foundation">
+          <div>
+            <div class="eyebrow">Under the hood</div>
+            <h2>Open technology.<br />Public data.</h2>
+            <a class="primary" href="./app.html">Enter SiteLens →</a>
+          </div>
+          <div>
+            <strong>How it works</strong>
+            <p>
+              MapLibre draws the maps and CesiumJS brings the terrain and wells
+              into 3D. Python and DuckDB prepare the data ahead of time so you
+              can run analyses in your browser.
+            </p>
+            <strong>Data sources</strong>
+            <p>
+              USGS groundwater samples and elevation · EPA regional screening
+              levels · MassGIS environmental layers · Esri World Imagery
+            </p>
+            <a href="https://github.com/murph-jacobs/OSG#readme"
+              >View source and credits on GitHub →</a
+            >
+          </div>
+        </div>
       </div>
     </footer>
     <dialog aria-labelledby="film-title">
@@ -175,8 +218,36 @@
         <span id="status" role="status"></span
         ><a
           href="https://github.com/murph-jacobs/OSG/releases/tag/sitelens-film-v6"
-          >Download original on GitHub ↗</a
+          >Download original on GitHub →</a
         >
+      </div>
+    </dialog>
+    <dialog id="viewer" aria-labelledby="example-title">
+      <div class="bar">
+        <strong id="example-title"></strong
+        ><button aria-label="Close preview" autofocus>×</button>
+      </div>
+      <div
+        id="sheet"
+        tabindex="0"
+        role="region"
+        aria-label="Preview. Zoom in and drag or use arrow keys to pan."
+      >
+        <img draggable="false" alt="" />
+      </div>
+      <div class="tools">
+        <select aria-label="Report page">
+          <option value="3">3 · Executive summary</option>
+          <option value="7">7 · Location map</option>
+          <option value="11">11 · Analytical results</option>
+          <option value="16">16 · Depth profile</option>
+          <option value="21">21 · Analytical map</option>
+        </select>
+        <div>
+          <button aria-label="Zoom out">−</button><button id="fit">Fit</button
+          ><button aria-label="Zoom in">+</button>
+        </div>
+        <a download>Download PDF</a>
       </div>
     </dialog>
     <script type="module" src="./landing.js"></script>

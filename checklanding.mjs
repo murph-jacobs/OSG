@@ -46,7 +46,7 @@ try {
   );
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => !document.querySelector("video").src);
-  await p.getByText("Enter SiteLens").click();
+  await p.locator(".hero").getByText("Enter SiteLens").click();
   await p.getByText("Split", { exact: true }).waitFor();
   await p.getByLabel("Cape Cod dataset").selectOption("pfas");
   await p.locator(".pfMark").first().waitFor();

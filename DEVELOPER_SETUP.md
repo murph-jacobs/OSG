@@ -105,4 +105,14 @@ Serve the project root with a trailing slash. The landing page uses the Cape Cod
 
 Watch demo requests lp/film.mp4 only on demand. The 1080p web copy lives on gh-pages. For local playback without a network connection or before publishing a complete replacement build, copy gh-pages:lp/film.mp4 into public/lp/film.mp4 before building. Keep this file out of main. Without it the player tries the public Pages copy. The release link offers the original master.
 
+The LP4 gallery uses previews in main. Restore the two PDF downloads after fetching gh-pages and before building or testing.
+
+```sh
+for name in SiteLens-Figure SiteLens-Report; do
+  git show "origin/gh-pages:lp/gallery/$name.pdf" > "public/lp/gallery/$name.pdf"
+done
+```
+
+Run `checkgallery.mjs` alongside the landing page checks with OSG_URL set to the preview root.
+
 Run `OSG_URL=http://localhost:4399/OSG/ node checklanding.mjs` on the preview to check desktop and mobile layouts, video playback, seeking and both dataset routes. Other browser checks still accept the site root as OSG_URL.
