@@ -3,8 +3,8 @@ import "./landing.css";
 const dialog = document.querySelector("dialog");
 const video = dialog.querySelector("video");
 const status = document.querySelector("#status");
-const film = new URL("lp/film.mp4", document.baseURI);
-const hosted = "https://murph-jacobs.github.io/OSG/lp/film.mp4";
+const film = new URL("lp/film.mp4?v=6.1", document.baseURI);
+const hosted = "https://murph-jacobs.github.io/OSG/lp/film.mp4?v=6.1";
 document.querySelector("#watch").onclick = () => {
   dialog.showModal();
   status.textContent = "Loading video…";
