@@ -10,7 +10,7 @@ p.on("pageerror", (e) => {
   console.log(e.message);
   errors.push(e.message);
 });
-await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
+await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:5173").href);
 const click = (label) => p.getByText(label, { exact: true }).first().click();
 await p.locator(".selected").waitFor();
 await click("3D");

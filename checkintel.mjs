@@ -12,7 +12,7 @@ try {
     console.log(e.message);
     errors.push(e.message);
   });
-  await p.goto(process.env.OSG_URL ?? "http://localhost:3000", {
+  await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:3000").href, {
     waitUntil: "domcontentloaded",
   });
   const click = (name) => p.getByRole("button", { name, exact: true }).click();

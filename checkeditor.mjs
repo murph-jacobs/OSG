@@ -38,7 +38,7 @@ try {
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await p.goto(
     (process.env.OSG_URL || "http://localhost:4399/OSG/") +
-      (cape ? "" : "pfas/"),
+      (cape ? "app.html" : "pfas/"),
   );
   await click("Reports");
   if (!cape) await p.getByRole("button", { name: /AOC 1 · West/ }).click();

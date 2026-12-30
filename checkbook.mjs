@@ -44,7 +44,7 @@ try {
       await click("Reports");
     await click("Site layer");
   };
-  await p.goto(process.env.OSG_URL ?? "http://localhost:3000", {
+  await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:3000").href, {
     waitUntil: "domcontentloaded",
   });
   await layer();

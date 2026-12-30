@@ -392,7 +392,7 @@ try {
   await click("Back to setup");
   await click("Figure Studio");
   await p.getByText("Generate preview").waitFor();
-  await p.goto(url);
+  await p.goto(url + "app.html");
   await click("Reports");
   await click("Report Studio");
   await p.locator(".rsSetup").waitFor();

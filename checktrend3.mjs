@@ -12,7 +12,7 @@ try {
     errors.push(e.message);
     console.log(e.message);
   });
-  await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
+  await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:5173").href);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Split");
   await p.locator("#earth canvas").first().waitFor();

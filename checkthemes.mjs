@@ -29,7 +29,7 @@ try {
   p.setDefaultTimeout(22000);
   for (const route of ["", "pfas/"]) {
     const open = async () => {
-      await p.goto(base + route);
+      await p.goto(base + (route || "app.html"));
       if (route) {
         await p.locator(".pfMark").first().waitFor();
         await click("Map");

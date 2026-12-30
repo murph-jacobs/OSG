@@ -7,7 +7,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({ viewport: { width: 1440, height: 840 } });
   p.on("pageerror", (e) => console.log(e.message));
-  await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
+  await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:5173").href);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Analysis");
   await click("Trend analysis");

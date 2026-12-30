@@ -63,7 +63,7 @@ node checkselection.mjs
 npm run dev
 ```
 
-Expect six Cape Cod exports, PFAS and local imagery verified. Some tests exit silently on success. Use the localhost URL printed by Vite, usually http://localhost:5173/. Use `/pfas/` for the second entry point. Serve over localhost or HTTPS for browser features including the briefing verification. Opening index.html directly bypasses Vite and asset routing.
+Expect six Cape Cod exports, PFAS and local imagery verified. Some tests exit silently on success. Use the localhost URL printed by Vite, usually http://localhost:5173/. Choose Enter SiteLens or open `/app.html` directly for nitrate and chloride. Use `/pfas/` for PFAS. Serve over localhost or HTTPS for browser features including the briefing verification. Opening index.html directly bypasses Vite and asset routing.
 
 ### Acceptance checklist
 
@@ -97,3 +97,12 @@ For the full browser regression on Linux, install Chromium at `/usr/bin/chromium
 For data lineage work, use a second checkout and [INGESTION.md](INGESTION.md). Obtain the original files matching [the manifest](data/manifest.json), install Python 3.12 and [requirements.txt](requirements.txt) in a virtual environment, run scripts/build.py and then scripts/terrain.py. DuckDB is local to preparation. Public source availability can change. The snapshot cannot recover the original database or QA rows.
 
 For PFAS use [PFAS.md](PFAS.md) and the original v2.0 CSV with `node scripts/package-pfas.mjs PATH_TO_CSV` in a checkout without a packaged PFAS file. [Reproduce the investigation](PFAS_INVESTIGATION.md) separately. Keep the two vertical references distinct. Changes to data or EPA inputs require scientific review before reusing prepared conclusions.
+
+
+## LP1 landing page
+
+Serve the project root with a trailing slash. The landing page uses the Cape Cod illustration and stills in public/lp. The illustration selects wells and exaggerates depths for readability. The app entry points stay independent of the film.
+
+Watch demo requests lp/film.mp4 only on demand. The 1080p web copy lives on gh-pages. For local playback without a network connection or before publishing a complete replacement build, copy gh-pages:lp/film.mp4 into public/lp/film.mp4 before building. Keep this file out of main. Without it the player tries the public Pages copy. The release link offers the original master.
+
+Run `OSG_URL=http://localhost:4399/OSG/ node checklanding.mjs` on the preview to check desktop and mobile layouts, video playback, seeking and both dataset routes. Other browser checks still accept the site root as OSG_URL.

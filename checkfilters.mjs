@@ -10,7 +10,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route("**/tiles/**", (r) => r.abort());
-  await p.goto(process.env.OSG_URL ?? "http://localhost:3000", {
+  await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:3000").href, {
     waitUntil: "domcontentloaded",
   });
   const button = (name) => p.getByRole("button", { name, exact: true }).click();

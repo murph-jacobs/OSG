@@ -38,7 +38,7 @@ try {
       console.log(m.text().slice(0, 135));
   });
   const base = process.env.OSG_URL || "http://localhost:4298/OSG/";
-  await p.goto(base, { waitUntil: "domcontentloaded" });
+  await p.goto(base + "app.html", { waitUntil: "domcontentloaded" });
   const sel = p.getByLabel("Cape Cod dataset");
   await sel.selectOption("pfas");
   await p.locator(".pfMark").first().waitFor();

@@ -27,7 +27,7 @@ try {
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const base = process.env.OSG_URL || "http://localhost:4521/OSG/";
   for (const route of ["", "pfas/"]) {
-    await p.goto(base + route);
+    await p.goto(base + (route || "app.html"));
     if (route) await p.locator(".pfMark").first().waitFor();
     await click("3D");
     if (!route) await click("Close panel");

@@ -13,7 +13,7 @@ p.on("response", (r) => {
   if (r.status() >= 400) console.log(r.url());
 });
 import assert from "node:assert/strict";
-await p.goto(process.env.OSG_URL ?? "http://localhost:5173");
+await p.goto(new URL("app.html", process.env.OSG_URL ?? "http://localhost:5173").href);
 await p.getByText("3D", { exact: true }).click();
 await p.locator("#earth canvas").waitFor();
 await p.getByRole("button", { name: "3D settings" }).click();

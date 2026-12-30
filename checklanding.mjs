@@ -1,0 +1,58 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const b = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+const url = process.env.OSG_URL || "http://localhost:4567/OSG/";
+try {
+  const p = await b.newPage({
+    ignoreHTTPSErrors: true,
+    reducedMotion: "reduce",
+  });
+  const requests = [];
+  p.on("request", (r) => requests.push(r.url()));
+  p.on("pageerror", console.error);
+  p.on("response", (r) => {
+    if (r.url().includes(".mp4")) console.log(r.status(), r.url());
+  });
+  await p.goto(url);
+  for (const width of [375, 1024, 1440]) {
+    await p.setViewportSize({ width, height: 850 });
+    await p.evaluate(() => document.fonts.ready);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.screenshot({
+      path: "/tmp/landing" + width + ".jpg",
+      fullPage: true,
+    });
+  }
+  assert(
+    !requests.some((r) => /\.mp4|\/cesium\/|\/cape\/|samples.json/.test(r)),
+  );
+  await p.locator("#watch").click();
+  const v = p.locator("video");
+  await p.waitForFunction(
+    () => document.querySelector("video").currentTime > 0.1,
+    null,
+    { timeout: 15000 },
+  );
+  await v.evaluate((v) => (v.currentTime = 176));
+  await p.waitForFunction(
+    () => document.querySelector("video").currentTime > 176.1,
+  );
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(() => !document.querySelector("video").src);
+  await p.getByText("Enter SiteLens").click();
+  await p.getByText("Split", { exact: true }).waitFor();
+  await p.getByLabel("Cape Cod dataset").selectOption("pfas");
+  await p.locator(".pfMark").first().waitFor();
+  await p.getByLabel("Cape Cod dataset").selectOption("cape");
+  await p.waitForURL("**/app.html");
+  console.log("Landing page, playback, seek and workspace navigation passed");
+} finally {
+  await b.close();
+}

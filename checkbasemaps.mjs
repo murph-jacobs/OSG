@@ -52,7 +52,7 @@ try {
       .inputValue(),
     "local",
   );
-  await p.goto(base);
+  await p.goto(base + "app.html");
   await p.locator("#map canvas").first().waitFor();
   await click("Basemap");
   assert.equal(await p.getByLabel("Basemap opacity").inputValue(), "65");

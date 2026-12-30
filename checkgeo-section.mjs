@@ -28,7 +28,7 @@ try {
   const base = process.env.OSG_URL || "http://localhost:4521/OSG/";
   for (const route of ["pfas/", ""]) {
     await p.setViewportSize({ width: 1230, height: 780 });
-    await p.goto(base + route);
+    await p.goto(base + (route || "app.html"));
     if (route) {
       await p.locator(".pfMark").first().waitFor();
       await click("Map");

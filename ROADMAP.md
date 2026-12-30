@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+LP1 adds a lightweight landing page with the captioned V6 film. Use app.html for nitrate/chloride and pfas/ for PFAS. Preserve gh-pages:lp/film.mp4 on deployment (see DEVELOPER_SETUP.md). Run checklanding.mjs against the Pages preview.
+
 [DT5D](GEOLOGY.md) adds a shared depth and elevation guide to movable cutaways. See LogInspector.tsx, logProbe.ts and geology.ts. Keep volumes deferred until independent evidence supports interpolation.
 
 [DT5C](GEOLOGY.md) adds a geological cross-section viewer to both groundwater workspaces and the nitrate/chloride transect tools. Keep independent logs and chemistry separate.
