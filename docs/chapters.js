@@ -278,7 +278,7 @@ export const chapters = [
       step(
         "perspectives",
         "Choose a perspective",
-        "Start in <b>3D</b> or <b>Split</b>. Open the perspective list beside Focus well. Use <b>Overview</b> to get oriented, <b>Oblique</b> for an angled look across wells and <b>Underground</b> to inspect sample depths.|<b>Surface</b> shows the land. <b>X-ray</b> combines translucent terrain with the well columns. <b>Cutaway</b> removes part of the terrain so you can inspect the columns inside the opening. Let the scene finish loading before switching again.",
+        "Start in <b>3D</b> or <b>Split</b>. Open the perspective list beside Focus well. Choose <b>Overview</b> for a nearly vertical, north-up view of the network. Switch to <b>Oblique</b> for a low, angled view across the wells. Compare the spacing between depths, then use <b>Underground</b> to inspect samples.|<b>Surface</b> shows the land. <b>X-ray</b> combines translucent terrain with the well columns. <b>Cutaway</b> removes part of the terrain so you can inspect the columns inside the opening. Let the scene finish loading before switching again.",
       ),
       step(
         "photography",

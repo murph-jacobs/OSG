@@ -2,7 +2,11 @@
 
 ## Current priorities
 
-UX2 adds Home beside Split in both workspaces. Home recovers navigation, exits cutaway and focus, shows the network and keeps analytical filters. Reset in the camera menu still restarts only the current perspective. Set OSG_URL to the Pages preview root and run `node checkhome.mjs` for 2D, 3D, Split, narrow headers and active filters. UX3 (perspective refinements) is proposed only. UG4 remains on hold.
+UX3 separates Overview (84° down, north up) from Oblique (28° down, 32° heading) in both workspaces. The nitrate saved-view key remains Network. Run `node checkangles.mjs` with OSG_URL pointing at the Pages preview for both 3D and Split, then `node checknavigation.mjs` for PFAS gestures. UX4 (rotation controls) is proposed. UG4 remains on hold.
+
+## UX2
+
+UX2 adds Home beside Split in both workspaces. Home recovers navigation, exits cutaway and focus, shows the network and keeps analytical filters. Reset in the camera menu still restarts only the current perspective. Set OSG_URL to the Pages preview root and run `node checkhome.mjs` for 2D, 3D, Split, narrow headers and active filters. UG4 remains on hold.
 
 ## UX1.1
 

@@ -70,7 +70,7 @@ try {
     assert(
       Math.abs(
         result.pitch +
-          ({ Overview: 73, Underground: 7, Oblique: 36 }[name] * Math.PI) / 180,
+          ({ Overview: 84, Underground: 7, Oblique: 28 }[name] * Math.PI) / 180,
       ) < 0.001,
     );
     await p.screenshot({ path: "/tmp/nav" + name + ".jpg" });

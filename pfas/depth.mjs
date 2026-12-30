@@ -1,5 +1,5 @@
 import { columns, logRange } from "../geology";
-import { groundAt } from "../twin";
+import { groundAt, overviewPitch, obliquePitch, obliqueHeading } from "../twin";
 import { contains, dimensions } from "../cutGeometry";
 import { annotate } from "../wellLabels";
 import { sampleHeight } from "../vertical";
@@ -217,16 +217,17 @@ export async function depthScene(host, change, select) {
     const radius = Math.max(
       ...frameGroups.map((g) => V.distance(xyz(xy, 0), xyz(g.xy, 0))),
     );
-    angle = 0;
+    const angled = !state.twin && (kind === "Oblique" || kind === "Reset");
+    angle = angled ? obliqueHeading : 0;
     pitch = state.twin
       ? state.twin === "Cutaway"
         ? 53
         : 33
       : kind === "Overview"
-        ? 73
+        ? overviewPitch
         : kind === "Focus" || kind === "Underground"
           ? 7
-          : 36;
+          : obliquePitch;
     height = (upper + lower) / 2;
     const aspect = width() / Math.max(100, host.clientHeight);
     const side = width() / Math.max(100, host.clientWidth);
@@ -643,14 +644,22 @@ export async function depthScene(host, change, select) {
       )
         draw(v);
       state = v;
-      if (v.shot?.home && v.shot !== old?.shot) {
+      if (
+        !v.terrain &&
+        !v.twin &&
+        v.shot !== old?.shot &&
+        (v.shot?.home ||
+          (!v.points.length && ["Overview", "Oblique"].includes(v.shot?.kind)))
+      ) {
         scene.camera.cancelFlight();
         if (v.points.length) preset("Overview", false);
         else {
           // A filter may legitimately leave no measured depths.
           framing = null;
-          angle = height = 0;
-          pitch = 73;
+          const angled = v.shot.kind === "Oblique";
+          height = 0;
+          angle = angled ? obliqueHeading : 0;
+          pitch = angled ? obliquePitch : overviewPitch;
           camera();
         }
         return;

@@ -2,7 +2,13 @@ import type { Cut } from "./Cutaway";
 import { contains, dimensions } from "./cutGeometry";
 import { groundAt } from "./twin";
 import { annotate, type Note } from "./wellLabels";
-import { combined, windowAt } from "./twin";
+import {
+  combined,
+  windowAt,
+  overviewPitch,
+  obliquePitch,
+  obliqueHeading,
+} from "./twin";
 import { calibration, pivot } from "./vertical";
 import { Navigation } from "./CameraTools";
 import { columns, logRange } from "./geology";
@@ -1064,8 +1070,15 @@ export function Globe(p: Props) {
   useEffect(() => {
     if (!state) return;
     const { C, widget, g } = state;
-    const s = p.screens.find((s) => s.interval_id === p.selected);
+    const plan = !p.story && p.view === "Network";
+    const angled = !p.story && p.view === "Oblique";
+    let s = p.screens.find((s) => s.interval_id === p.selected);
     const surface = p.surfaceSites.find((a) => a.id === p.site);
+    // A filter can remove the selected depth. Frame a remaining interval
+    // without changing the actual selection or reverting to Overview.
+    if (angled && !s && !surface) {
+      s = p.screens.find((row) => row.site_id === p.site) ?? p.screens[0];
+    }
     if (p.home) limit(false);
     const overview = p.view === "Network" || (!s && !surface);
     const z = s
@@ -1075,13 +1088,13 @@ export function Globe(p: Props) {
           pivot) *
           p.scale
       : 0;
-    let center = p.home
+    let center = plan
       ? C.Cartesian3.fromDegrees(-70.5535, 41.612, 0)
       : overview
-      ? C.Cartesian3.fromDegrees(-70.544, 41.637, 0)
-      : s
-        ? C.Cartesian3.fromDegrees(s.longitude, s.latitude, z)
-        : C.Cartesian3.fromDegrees(...surface!.xy, 0);
+        ? C.Cartesian3.fromDegrees(-70.544, 41.637, 0)
+        : s
+          ? C.Cartesian3.fromDegrees(s.longitude, s.latitude, z)
+          : C.Cartesian3.fromDegrees(...surface!.xy, 0);
     const underground = p.view === "Underground" && !!s;
     if (opening) {
       const elevationM = elevation(...opening.xy, true) ?? pivot;
@@ -1102,26 +1115,43 @@ export function Globe(p: Props) {
             ),
           p.scale * 85,
         )
-      : overview
-        ? 14500
-        : underground
-          ? Math.max(65, p.scale * 14)
-          : twin
-            ? Math.max(p.view === "Cutaway" ? 700 : 1200, 155 * p.scale)
-            : Math.max(2200, 180 * p.scale);
+      : plan
+        ? Math.max(
+            11500,
+            (8900 * widget.canvas.clientWidth) /
+              Math.max(1, widget.canvas.clientHeight),
+          )
+        : angled && !overview
+          ? Math.max(1500, 180 * p.scale)
+          : overview
+            ? 14500
+            : underground
+              ? Math.max(65, p.scale * 14)
+              : twin
+                ? Math.max(p.view === "Cutaway" ? 700 : 1200, 155 * p.scale)
+                : Math.max(2200, 180 * p.scale);
     const { camera, scene } = widget;
     const controller = scene.screenSpaceCameraController;
     const canvas = scene.canvas;
-    const defaultPitch = opening
-      ? -0.94
-      : overview
-        ? -1.2
-        : underground
-          ? -0.07
-          : twin
-            ? -0.82
-            : -0.6;
-    let heading = p.home ? 0 : 0.45,
+    const defaultPitch = plan
+      ? -C.Math.toRadians(overviewPitch)
+      : angled
+        ? -C.Math.toRadians(obliquePitch)
+        : opening
+          ? -0.94
+          : overview
+            ? -1.2
+            : underground
+              ? -0.07
+              : twin
+                ? -0.82
+                : -0.6;
+    const defaultHeading = plan
+      ? 0
+      : angled
+        ? C.Math.toRadians(obliqueHeading)
+        : 0.45;
+    let heading = defaultHeading,
       pitch = defaultPitch,
       distance = range;
     function draw() {
@@ -1241,7 +1271,7 @@ export function Globe(p: Props) {
       stop();
       if (reset) {
         center = home;
-        heading = 0.45;
+        heading = defaultHeading;
         pitch = defaultPitch;
         distance = range;
       } else {

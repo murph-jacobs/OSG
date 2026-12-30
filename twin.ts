@@ -2,6 +2,11 @@ import { planes, type Opening } from "./cutGeometry";
 import type * as Engine from "cesium";
 export const combined = (name: string) =>
   name === "X-ray" || name === "Cutaway";
+// Degrees below horizontal and clockwise from north at the camera target.
+export const overviewPitch = 84;
+export const obliquePitch = 28;
+export const obliqueHeading = 32;
+
 export const perspectives = [
   "Surface",
   "Overview",
