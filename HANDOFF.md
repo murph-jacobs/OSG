@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10A
+## Current handoff · UX10A.1
+
+[Public evidence audit](PUBLIC_DATA_AUDIT.md) complete. Validate the 71 September 1995 stations and resolve conflicting heads before contouring. Check Quashnet coverage separately for PFAS.
 
 Read the [groundwater audit](GROUNDWATER_AUDIT.md) before UX10B. Groundwater contours remain unimplemented pending scientific review. UX9 remains live.
 

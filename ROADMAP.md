@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+[Public evidence audit](PUBLIC_DATA_AUDIT.md) complete. Validate the 71 September 1995 stations and resolve conflicting heads before contouring. Check Quashnet coverage separately for PFAS.
+
 [UX10A groundwater audit](GROUNDWATER_AUDIT.md) complete. Review the September 1995 pilot before interpolation. PFAS needs independent water levels.
 
 ## Conceptual site model program
