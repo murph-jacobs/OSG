@@ -97,7 +97,7 @@ export const illustrations = Object.fromEntries(
     },
   ]),
 );
-function step(id, title, text, image, note, keywords = "") {
+export function step(id, title, text, image, note, keywords = "") {
   return {
     id,
     title,

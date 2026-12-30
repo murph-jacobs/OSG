@@ -42,3 +42,7 @@ Edit chapters.js for the eight Explore chapters, including screenshot captions a
 To regenerate screenshots with a trusted preview running, set OSG_URL to its root including the trailing slash. Set SHOTS to a review directory. Run `node docs/explore.mjs map`, then repeat for focus, cut, geo, profile and section. Review tiles and camera position before copying images into docs/explore. The section capture restores only the example geometry and starting selection in an isolated browser, then uses Table and Pin interval to create both callouts. The 270 m route is an illustration. Drawing by hand will vary.
 
 Run `node docs/check-explore.mjs` and `node checkguide.mjs` against the published root. The latter verifies the PDF through its same-origin download link. The two-page PDF remains the Quick Start. The complete manual is a later phase.
+
+## UG3B analysis chapters
+
+Edit analysis.js for the four Analyze chapters and their screenshot keys. Preserve the screening anchors markers, results and limits. Run `node docs/capture-analysis.mjs plume` against the same preview as UG3A and repeat with trend, pfas and intel. Check the 12 captures against the worked examples before replacing docs/analysis images. The selected sample also uses the existing Quick Start image. Run both guide checks above after building.

@@ -22,6 +22,10 @@ try {
     "geology",
     "sections",
     "pins",
+    "plumes",
+    "trends",
+    "screening",
+    "intelligence",
   ]) {
     const tab = p.locator('nav a[href="#' + key + '"]');
     await tab.click();
@@ -29,7 +33,7 @@ try {
     assert((await p.locator("main section").count()) >= 4);
     assert(
       (await p.locator("main .primary").getAttribute("href")).includes(
-        ["geology", "split"].includes(key) ? "pfas/" : "app.html",
+        ["geology", "split", "screening"].includes(key) ? "pfas/" : "app.html",
       ),
     );
     await p.evaluate(() =>

@@ -1,6 +1,7 @@
+import { analysisChapters, analysisImages } from "./analysis";
 import { chapters, illustrations } from "./chapters";
 import printSource from "./quick-start/guide.html?raw";
-import { Compass, Layers, ScanLine, FileText, LifeBuoy } from "lucide-react";
+import { Compass, Layers, FileText, LifeBuoy } from "lucide-react";
 const doc = new DOMParser().parseFromString(printSource, "text/html");
 const pictures = import.meta.glob("./quick-start/images/*.jpg", {
   eager: true,
@@ -21,7 +22,7 @@ export const images = [...doc.querySelectorAll("figure")].map((f) => {
     })),
   };
 });
-Object.assign(images, illustrations);
+Object.assign(images, illustrations, analysisImages);
 const quick = [...doc.querySelectorAll("h2")].map((h, i) => {
   let node = h.nextElementSibling,
     html = "";
@@ -51,34 +52,7 @@ export const topics = [
     steps: quick,
   },
   ...chapters,
-  {
-    id: "screening",
-    group: "Analyze",
-    icon: ScanLine,
-    name: "PFAS screening",
-    title: "Read the PFAS screening map",
-    lead: "A map marker summarizes a location. The inspector lets you check one sample at a time.",
-    steps: [
-      entry(
-        "markers",
-        "What do the red numbers mean?",
-        "Use <b>Groundwater</b>, <b>All screened</b> and <b>Screening status</b>. Each red number counts distinct compounds detected above their screening levels in the matching samples. Repeated detections of one compound count once. Click the marker to see the list.",
-        1,
-        "dots circle exceedance",
-      ),
-      entry(
-        "results",
-        "Check one result against the RSL",
-        "Choose a depth in <b>Location details</b> and scroll to <b>Selected sample</b>. Compare each result with its own regional screening level (RSL) in ng/L. The Cape Cod example uses EPA tap water levels to screen groundwater. A result above a level calls for review. It does not establish exposure or a violation.",
-        2,
-      ),
-      entry(
-        "limits",
-        "Why is a result unresolved?",
-        "A less-than sign indicates a non-detect. If the reporting limit exceeds the screening level, the result cannot tell you which side of the threshold the concentration falls on. Do not treat it as zero.",
-      ),
-    ],
-  },
+  ...analysisChapters,
   {
     id: "figures",
     group: "Deliver",
