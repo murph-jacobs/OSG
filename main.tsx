@@ -1,3 +1,4 @@
+import { QualifierGuide } from "./QualifierGuide";
 import { SampleKey } from "./SampleKey";
 import { sampleShape, sprite } from "./sampleTypes";
 import { Cutaway, useCut, drawFootprint } from "./Cutaway";
@@ -95,6 +96,8 @@ type Row = {
   sampled: string;
   analyte_id: string;
   reported: string;
+  qualifier: string | null;
+  reporting_limit: number | null;
   concentration: number | null;
   upper_bound: number | null;
 };
@@ -116,6 +119,16 @@ const kinds: Record<string, string> = {
 };
 const sites = new Map<string, Site>(),
   groups = new Map<string, Site[]>();
+function labDetails(r: Row) {
+  const status = r.upper_bound !== null ? "Non-detect" : "Detected";
+  const limit = r.reporting_limit === null ? "not provided" : r.reporting_limit + " µmol/L";
+  return status + (r.qualifier ? " (" + r.qualifier + ")" : "") + " · RL " + limit;
+}
+
+function bounds(rows: Row[]) {
+  return [...new Set(rows.map((r) => r.reported))].join(" / ");
+}
+
 function peak(rows: Row[]) {
   return Math.max(-2, ...rows.map((r) => r.concentration ?? -1));
 }
@@ -210,7 +223,7 @@ function Chart({ rows }: { rows: Row[] }) {
               strokeWidth="1.2"
             >
               <title>
-                {format(r.sampled)} · {r.reported} µmol/L
+                {format(r.sampled)} · {r.reported} µmol/L · {labDetails(r)}
               </title>
             </circle>
           </g>
@@ -268,13 +281,15 @@ function Profile({
         .filter((d) => !eligible || eligible.has(d))
         .map((d) => {
           const [, top, bottom] = d.split("/").map(Number);
-          const value = peak(rows.filter((r) => (r.interval_id ?? "") === d));
+          const interval = rows.filter((r) => (r.interval_id ?? "") === d);
+          const value = peak(interval);
           return {
             s,
             d,
             top,
             bottom,
             value,
+            limitText: value === -1 ? bounds(interval) : "",
             active: site === s && d === (depth ?? ""),
           };
         });
@@ -310,7 +325,7 @@ function Profile({
       <div className="row units">
         <small>ft below land surface</small>
         <small>
-          {symbols ? (rate ? "µmol/L/year" : "Trend") : "Peak · µmol/L"}
+          {symbols ? (rate ? "µmol/L/year" : "Trend") : "Peak or bound · µmol/L"}
         </small>
       </div>
       <div className="profileBody">
@@ -347,7 +362,7 @@ function Profile({
           )}
         </div>
         <div className="ports">
-          {entries.map(({ s, d, top, bottom, value, active }) => (
+          {entries.map(({ s, d, top, bottom, value, limitText, active }) => (
             <button
               key={d || s.id}
               ref={active ? selected : null}
@@ -371,7 +386,7 @@ function Profile({
                   : value === -2
                     ? "No data"
                     : value === -1
-                      ? "Below limit"
+                      ? limitText
                       : value}
               </b>
             </button>
@@ -768,13 +783,13 @@ function App() {
       new Map(
         network.map((i) => {
           const s = sites.get(i.site_id)!;
-          const value = peak(
-            filter(s).filter((r) => r.interval_id === i.interval_id),
-          );
+          const interval = filter(s).filter((r) => r.interval_id === i.interval_id);
+          const value = peak(interval);
           return [
             i.interval_id,
             {
               value,
+              limitText: value === -1 ? bounds(interval) + " µmol/L" : undefined,
               factor: legend.factor(legend.index(value)),
               color: color(value),
               name: s.name,
@@ -2844,12 +2859,14 @@ function App() {
                                 <small>
                                   Latest result {format(latest.sampled)}
                                 </small>
+                                <p>{labDetails(latest)}</p>
+                                <QualifierGuide />
                                 {expanded && <Stats rows={history} />}
                                 <Chart rows={history} />
                                 {history.some(
                                   (r) => r.upper_bound !== null,
                                 ) && (
-                                  <p>○ Open circles show reporting limits.</p>
+                                  <p>○ Open circles show reported upper bounds.</p>
                                 )}
                                 <details>
                                   <summary>Sample records</summary>
@@ -2859,6 +2876,8 @@ function App() {
                                     .map((r) => (
                                       <p key={r.sample_id}>
                                         {r.sampled} · {r.reported} µmol/L
+                                        <br />
+                                        {labDetails(r)}
                                         <br />
                                         Sample {r.sample_id}
                                       </p>

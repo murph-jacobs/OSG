@@ -1,3 +1,4 @@
+import { reading, labLimit } from "./reading.mjs";
 import { columns, logRange } from "../geology";
 import { groundAt, overviewPitch, obliquePitch, obliqueHeading } from "../twin";
 import { contains, dimensions } from "../cutGeometry";
@@ -410,6 +411,7 @@ export async function depthScene(host, change, select) {
         if (picked) {
           const ref = point.ref ?? sampleHeight(sample, g.xy);
           const info = classify([sample], v.compound, v.rule);
+          const tuple = v.compound && sample.results[v.compound];
           const n = info.above.length;
           const status = n
             ? n + " compound" + (n === 1 ? "" : "s") + " above screening level"
@@ -436,6 +438,7 @@ export async function depthScene(host, change, select) {
               " " +
               v.units +
               " below land",
+            ...(tuple ? [v.compound + " · " + reading(tuple) + " ng/L", labLimit(tuple)] : []),
             status,
             ...(n && info.unknown.length
               ? [info.unknown.length + " unresolved"]

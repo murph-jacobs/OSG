@@ -166,6 +166,10 @@ analyte and year carry between views. Open the upper-left **3D display** control
 The five sites without measured intervals have surface markers only.
 Run `node check3.mjs` against the development server for a 3D round trip.
 
+### Reading lab results
+
+Open a location and expand **Sample records** for nitrate and chloride reporting limits by date. For PFAS choose a sample and read the laboratory RL/MQL below each result in ng/L. For example, search for 413735070320723 and select November 16, 2021. PFOS was reported as <4.67 ng/L with a separate RL/MQL of 14.84 ng/L. Open **Reading qualifiers and limits** for the notation and **Laboratory & limits** for method detection limits and the source dictionary.
+
 ### Exploring both views
 
 Choose **Split** to see the map and subsurface together. Pick a dot to

@@ -6,6 +6,10 @@ The [R10E.1 investigation](PFAS_INVESTIGATION.md) distinguishes groundwater dept
 
 ## Observations
 
+For nitrate and chloride, retain the reported string, qualifier and laboratory reporting limit (µmol/L) for each result. A depth with only non-detects can have several distinct reported bounds over time. The profile lists these separately.
+
+PFAS retains the remark, value, case-sensitive flags, method detection limit and RL/MQL (ng/L). Of 21,017 non-detects in this release, 3,731 have an RL/MQL numerically different from the reported bound and 936 lack an RL/MQL. The dash indicates missing information. Never substitute the bound or MDL for a missing RL/MQL. Use the reported bound for screening. Neither release supplies uppercase J or U. Do not convert lowercase u to U or assign J to a detection based on its relation to the reporting limit.
+
 See [INGESTION.md](INGESTION.md) and the [manifest](data/manifest.json) for the [USGS Cape Cod release](https://doi.org/10.5066/F7DN448N), v1.1, April 2025. Sampling campaigns span 1978–2018. Individual analytes have different coverage. The uploaded archives are hash-pinned. Publisher attachment URLs were unresolved at ingestion.
 
 Use primary samples for exploration. Keep field duplicates identifiable and blanks and rinses separate. Preserve original text and reporting limits. A censored value has a null concentration and an upper bound. Missing measurements supply no result. Never replace either with zero.

@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX7
+## Current handoff · UX8
+
+UX8 shows analytical flags and lab limits in both sample inspectors. Run node checkqualifiers.mjs with OSG_URL set to the Pages root. See SCIENTIFIC_METHODS.md for the distinction between bounds and laboratory limits.
+
+## UX7
 
 UX7 filters 3D classes by interval in both datasets. Split keeps the 2D location rule. Run checkintervals.mjs with OSG_URL set to the Pages root. See SCIENTIFIC_METHODS.md for aggregation rules.
 

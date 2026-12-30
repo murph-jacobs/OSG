@@ -65,7 +65,7 @@ type Props = {
   visible: boolean;
   results: Map<
     string,
-    { name: string; color: string; value: number; factor: number }
+    { name: string; color: string; value: number; factor: number; limitText?: string }
   >;
   pathMode: PathMode;
   measured: boolean;
@@ -494,7 +494,7 @@ export function Globe(p: Props) {
             (r.value === -2
               ? "No result"
               : r.value === -1
-                ? "Below limit"
+                ? (r.limitText ?? "Below limit")
                 : "Peak " + r.value + " µmol/L"));
         tip.current.style.left =
           Math.max(4, Math.min(canvas.clientWidth - 252, e.offsetX + 12)) +
@@ -871,7 +871,7 @@ export function Globe(p: Props) {
           result.value === -2
             ? "No result"
             : result.value === -1
-              ? "Below limit"
+              ? (result.limitText ?? "Below limit")
               : result.value + " µmol/L";
         notes.push({
           name: result.name,
@@ -892,7 +892,7 @@ export function Globe(p: Props) {
                   " " +
                   gridUnit +
                   " below land",
-                "Peak " + p.analyte + " · " + value,
+                (result.value >= 0 ? "Peak " : "") + p.analyte + " · " + value,
                 ...(trend ? [trend.label] : []),
               ]
             : undefined,
@@ -1556,11 +1556,11 @@ export function Globe(p: Props) {
                     "Outside trend display")
                   ) : (
                     <>
-                      Peak {p.analyte} ·{" "}
+                      {result.value >= 0 && "Peak "}{p.analyte} ·{" "}
                       {result.value === -2
                         ? "No result"
                         : result.value === -1
-                          ? "Below limit"
+                          ? (result.limitText ?? "Below limit")
                           : result.value + " µmol/L"}
                     </>
                   )}
