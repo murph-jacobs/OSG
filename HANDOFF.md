@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10B
+## Current handoff · UX10B.1
 
-[UX10B surface comparison](GROUNDWATER_MODEL.md) builds on [well qualification](WELL_QUALIFICATION.md). Keep nine reference wells and sixteen for sensitivity testing. Verify surveys, screens and gap coverage before publishing contours. Quashnet remains measurement-only. UX9 remains live.
+[UX10B.1 qualification](SURFACE_QUALIFICATION.md) favors nine wells for a bounded 2D trial. Resolve the vertical conversion discrepancy before 3D and verify eastern screen records. Quashnet remains measurement-only. UX9 remains live.
 
 Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
 

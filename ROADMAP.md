@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-[UX10B surface comparison](GROUNDWATER_MODEL.md) builds on [well qualification](WELL_QUALIFICATION.md). Keep nine reference wells and sixteen for sensitivity testing. Verify surveys, screens and gap coverage before publishing contours. Quashnet remains measurement-only. UX9 remains live.
+[UX10B.1 qualification](SURFACE_QUALIFICATION.md) favors nine wells for a bounded 2D trial. Resolve the vertical conversion discrepancy before 3D and verify eastern screen records. Quashnet remains measurement-only. UX9 remains live.
 
 ## Conceptual site model program
 
