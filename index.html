@@ -1,16 +1,173 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#061824" />
+    <meta
+      name="description"
+      content="Explore Cape Cod groundwater in 2D and 3D, compare samples at depth and create environmental reports with SiteLens."
+    />
     <link rel="icon" href="./sitelens.svg" />
-    <title>SiteLens · Cape Cod groundwater</title>
-    <script type="module" crossorigin src="/OSG/assets/index-BoA0g1Dv.js"></script>
-    <link rel="modulepreload" crossorigin href="/OSG/assets/shell-Dot9jEqX.js">
-    <link rel="stylesheet" crossorigin href="/OSG/assets/shell-N0VomWvy.css">
-    <link rel="stylesheet" crossorigin href="/OSG/assets/index-BoLNRQnO.css">
+    <title>SiteLens · See beyond the surface</title>
+    <script type="module" crossorigin src="/OSG/assets/index-CdI4u5HI.js"></script>
+    <link rel="modulepreload" crossorigin href="/OSG/assets/inter-N7BS3NJG.js">
+    <link rel="stylesheet" crossorigin href="/OSG/assets/inter-D4uH8QuR.css">
+    <link rel="stylesheet" crossorigin href="/OSG/assets/index-CZNVlJbq.css">
   </head>
-  <body style="margin: 0">
-    <div id="root">Loading SiteLens · Cape Cod…</div>
+  <body>
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+      <defs>
+        <symbol id="mark" viewBox="0 0 32 32">
+          <path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M3 12h18M14 5l7 7-7 7" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a href="./" class="logo"
+          ><svg><use href="#mark" /></svg>Site<span>Lens</span></a
+        >
+        <a href="#capabilities">Capabilities</a>
+        <a href="#sources">Data sources</a>
+        <a class="git" href="https://github.com/murph-jacobs/OSG"
+          >GitHub <svg><use href="#arrow" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero wrap">
+        <div class="copy">
+          <div class="eyebrow">Environmental investigations</div>
+          <h1>See beyond<br />the <span>surface.</span></h1>
+          <p>
+            Explore groundwater in 3D, compare samples at different depths, and
+            turn your findings into maps and reports.
+          </p>
+          <div class="actions">
+            <a class="primary" href="./app.html"
+              >Enter SiteLens <svg><use href="#arrow" /></svg
+            ></a>
+            <button id="watch">
+              <svg viewBox="0 0 24 24">
+                <path fill="currentColor" d="M6 4v16l14-8z" /></svg
+              >Watch demo <small>4:20</small>
+            </button>
+          </div>
+        </div>
+        <figure>
+          <img
+            class="block"
+            src="./lp/cape.webp"
+            alt="Illustrated cutaway of Cape Cod with monitoring locations above color-coded nitrate samples"
+            fetchpriority="high"
+            width="1350"
+            height="1088"
+          />
+          <figcaption>
+            <svg><use href="#pin" /></svg>Cape Cod, MA <i></i>
+            <span>Illustrative depths · USGS / Esri</span>
+          </figcaption>
+        </figure>
+      </section>
+      <section id="capabilities">
+        <div class="wrap">
+          <div class="eyebrow">Capabilities</div>
+          <h2>From the first sample to the final report.</h2>
+          <div class="cards">
+            <article>
+              <img
+                src="./lp/explore.webp"
+                loading="lazy"
+                alt="PFAS samples at depth in SiteLens"
+              />
+              <h3>Explore</h3>
+              <p>
+                Pan across an aerial map and follow a well underground. Pin
+                samples along a cross-section to compare depths.
+              </p>
+              <a href="./app.html"
+                >Explore groundwater <svg><use href="#arrow" /></svg
+              ></a>
+            </article>
+            <article>
+              <img
+                src="./lp/analyze.webp"
+                loading="lazy"
+                alt="Modeled nitrate plume over aerial imagery"
+              />
+              <h3>Analyze</h3>
+              <p>
+                Model nitrate plumes, test trends over time, or see which PFAS
+                detections exceed EPA screening levels.
+              </p>
+              <a href="./pfas/"
+                >Explore PFAS <svg><use href="#arrow" /></svg
+              ></a>
+            </article>
+            <article>
+              <img
+                src="./lp/deliver.webp"
+                loading="lazy"
+                alt="Numbered PFAS map with analytical callouts"
+              />
+              <h3>Deliver</h3>
+              <p>
+                Select reporting areas, adjust labels and leader lines, and
+                assemble figures and tables into a draft for technical review.
+              </p>
+              <a href="./pfas/#report"
+                >Open reporting tools <svg><use href="#arrow" /></svg
+              ></a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer id="sources">
+      <div class="wrap">
+        <strong>Data sources</strong>
+        <p>
+          USGS groundwater and elevation data · EPA regional screening levels ·
+          Esri World Imagery
+        </p>
+        <a href="https://github.com/murph-jacobs/OSG#readme"
+          >Project documentation and credits ↗</a
+        >
+      </div>
+    </footer>
+    <dialog aria-labelledby="film-title">
+      <div class="bar">
+        <strong id="film-title">SiteLens · Product demo</strong
+        ><button id="close" aria-label="Close video">×</button>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="none"
+        aria-label="SiteLens product film"
+      >
+        <track
+          kind="captions"
+          src="./lp/captions.vtt"
+          srclang="en"
+          label="English"
+        />
+      </video>
+      <div class="bar">
+        <span id="status" role="status"></span
+        ><a
+          href="https://github.com/murph-jacobs/OSG/releases/tag/sitelens-film-v6"
+          >Download original on GitHub ↗</a
+        >
+      </div>
+    </dialog>
   </body>
 </html>
