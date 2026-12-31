@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+UX10C.1 links Underground pan and zoom in both directions in nitrate/chloride Split. Keep MapLibre echo suppression and independent orbit. PFAS shares navigation automatically. Run `node checkunderground-link.mjs` with OSG_URL set to the Pages preview.
+
 [UX10C](SCIENTIFIC_METHODS.md#ux10c--groundwater-elevation-preview) adds optional 27 September 1995 nine-well contours to the nitrate/chloride 2D map and the map side of Split. Preserve the mask, survey date, original NGVD 29 values and independent chemistry filters. Quashnet stays separate. A future 3D surface needs its own review and [VERTCON 3.0](VERTICAL.md) placement.
 
 ## Conceptual site model program

@@ -77,6 +77,7 @@ type Props = {
   grid: boolean;
   gridMode: string;
   water: Map<string, number>;
+  onUndergroundMove?: (xy: [number, number], zoomDelta: number) => void;
   onPick: (id: string, d: string) => void;
   focus: number;
   home?: boolean;
@@ -375,6 +376,9 @@ export function Globe(p: Props) {
     };
   }, [state, p.cut?.read]);
   const [error, fail] = useState(false);
+  // Linking can change without reinitializing the free camera.
+  const undergroundMove = useRef(p.onUndergroundMove);
+  undergroundMove.current = p.onUndergroundMove;
   const pick = useRef(p.onPick);
   pick.current = p.onPick;
   useEffect(() => {
@@ -1246,6 +1250,12 @@ export function Globe(p: Props) {
       lastDirection = camera.directionWC.clone();
       scene.requestRender();
     }
+    // Only direct controls report back. Presets, restored views and incoming
+    // MapLibre updates must not echo back or override saved map positions.
+    function syncMap(previousRange: number) {
+      if (underground && pivotXY.current)
+        undergroundMove.current?.(pivotXY.current, Math.log2(previousRange / distance));
+    }
     const home = center;
     trackDepth.current = (interval, scale) => {
       if (!underground) return;
@@ -1336,7 +1346,15 @@ export function Globe(p: Props) {
         step();
         return;
       }
-      if (underground) return;
+      if (underground) {
+        // Keep the pivot elevation (including exaggeration and manual vertical
+        // panning) and local orbit angles, even when looking upward.
+        const { height } = C.Cartographic.fromCartesian(center);
+        center = C.Cartesian3.fromDegrees(...xy, height);
+        distance = Math.max(5, Math.min(23000, distance * (zoomFactor ?? 1)));
+        draw();
+        return;
+      }
       heading = camera.heading;
       pitch = Math.max(-1.53, Math.min(-0.04, camera.pitch));
       const next = C.Cartesian3.fromDegrees(...xy, 0);
@@ -1350,6 +1368,7 @@ export function Globe(p: Props) {
     };
     navigate.current = (turn, zoom, reset = false, tilt = 0, north = false) => {
       stop();
+      const previousRange = distance;
       if (reset) {
         center = home;
         heading = defaultHeading;
@@ -1389,6 +1408,7 @@ export function Globe(p: Props) {
           distance = Math.max(5, Math.min(23000, distance * zoom));
       }
       draw();
+      if (reset || zoom !== 1) syncMap(previousRange);
     };
     // A cutaway gets a second camera setup when the terrain finishes loading.
     // Keep the saved pose pending until that setup so it wins over the preset.
@@ -1472,6 +1492,10 @@ export function Globe(p: Props) {
           previous.clientX - e.clientX,
           e.clientY - previous.clientY,
         );
+        previous = e;
+        draw();
+        syncMap(distance);
+        return;
       } else {
         heading -= (e.clientX - previous.clientX) * 0.006;
         pitch = Math.max(
@@ -1502,8 +1526,10 @@ export function Globe(p: Props) {
         e.offsetX - canvas.clientWidth / 2,
         canvas.clientHeight / 2 - e.offsetY,
       );
+      const previousRange = distance;
       distance = next;
       draw();
+      syncMap(previousRange);
     }
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", drag);

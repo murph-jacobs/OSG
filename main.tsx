@@ -966,7 +966,6 @@ function App() {
       if (
         split &&
         linked &&
-        view !== "Underground" &&
         !("fromViewer" in e) &&
         !(
           "originalEvent" in e &&
@@ -1887,7 +1886,7 @@ function App() {
               <button
                 aria-pressed={linked}
                 aria-label="Link cameras"
-                title="Follow 2D navigation in 3D and center picks across views. Underground stays on its interval."
+                title="Follow 2D navigation in 3D and center picks across views. Underground shares pan and zoom in both directions."
                 onClick={() => {
                   link(!linked);
                   point(undefined);
@@ -2145,6 +2144,13 @@ function App() {
                 home={homeFocus === focus}
                 aim={split || aim?.spotlight ? aim : undefined}
                 split={split}
+                onUndergroundMove={split && linked ? (center, zoomDelta) => {
+                  const m = map.current;
+                  if (m) m.jumpTo(
+                    { center, zoom: m.getZoom() + zoomDelta },
+                    { fromViewer: true },
+                  );
+                } : undefined}
                 onPick={fromGlobe}
               />
             </div>

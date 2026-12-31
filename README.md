@@ -190,7 +190,10 @@ Picking another location first keeps the original return view.
 A linked map pan or zoom moves Overview or
 Oblique as you navigate. A 3D pick centers the map. Orbiting
 changes the direction arrow on the map and keeps the map stationary.
-Underground stays focused on the selected depth. Turn linking off for
+In Underground, pan or zoom in either pane to move the other. Moving the
+map preserves the 3D pivot elevation, heading and tilt. A direct 3D drag
+can still move vertically. Selecting an interval focuses it again.
+Turn linking off for
 independent navigation with a shared selection and filters.
 
 Drag the divider or focus it and use arrow keys. Double-click it or
