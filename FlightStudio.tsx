@@ -545,13 +545,13 @@ function Cockpit({
         const candidates = stops.map(p => ({
           p, world: pos([p.longitude, p.latitude], trip.center(p)),
         }));
-        let held: typeof pinned, since = 0, clock = 0;
+        let held: typeof pinned;
         function forwardSample(el: HTMLDivElement, m: number) {
           const r = el.getBoundingClientRect();
           const blockers = Array.from(el.parentElement!.querySelectorAll(
             ".flControls, .flBadge, .flVelocity"
           ), node => node.getBoundingClientRect());
-          let best: typeof pinned, cost = Infinity;
+          let passing: typeof pinned;
           for (const {p, world} of candidates) {
             const lead = p.station - m;
             if (lead <= 0 || lead > 400 || (held && p.station < held.station)) continue;
@@ -561,16 +561,12 @@ function Cockpit({
                 Math.min(x, y, r.width-x, r.height-y) < 24 ||
                 blockers.some(b => r.left+x > b.left-24 && r.left+x < b.right+24 &&
                   r.top+y > b.top-24 && r.top+y < b.bottom+24)) continue;
-            const edge = Math.max(Math.abs(2*x/r.width-1), Math.abs(2*y/r.height-1));
-            // Hold a readable target, then yield before it reaches the edge.
-            if (held === p && clock-since < 4 && edge < .82 && lead > 5) return p;
-            const score = lead + edge*28 + (lead < 12 || edge > .8 ? 90 : 0)
-              - (held === p ? 8 : 0);
-            if (score < cost) { best = p; cost = score; }
+            // Stops are ordered by route distance. Keep the first visible
+            // approach until the last 5 m, then yield to the next visible stop.
+            if (lead > 5) return p;
+            passing ??= p;
           }
-          if (held !== best) since = clock;
-          held = best;
-          return best;
+          return passing;
         }
         let lastStation = -1, last = 0,
           priorPick: typeof pinned,
@@ -616,10 +612,9 @@ function Cockpit({
               });
               widget.render();
               if (m !== lastStation && (m < lastStation || m-lastStation > 3.01 || !running.current)) held = undefined;
-              if (m !== lastStation) clock += dt;
               lastStation = m;
-              if (chosen.current) held = undefined;
-              const p = chosen.current ?? forwardSample(el, m);
+              held = chosen.current ? undefined : forwardSample(el, m);
+              const p = chosen.current ?? held;
               const target = p ? projectTarget(scene, pos([p.longitude,p.latitude],trip.center(p)),p.interval_id) : undefined;
               position.current?.(xy, p);
               // Commit the card and target before the new Cesium frame paints.

@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL3C.1
+## Current handoff · FL3C.2
+
+Run `node checkforward.mjs` against the assembled Pages tree using OSG_URL to audit the full demo, handoff distances, inspector and gold column agreement, and visibility. The test uses a 1906 × 895 browser window. `node checktracking.mjs` checks FSW 567 at 170 m and FSW 591 at 175 m. Viewport size affects when an interval exits the view.
 
 Flight Studio defaults to Analytical transect labels when the ribbon is open. Run `node checkribbon.mjs` with OSG_URL for sizing, station synchronization, inspector linking and the 455 m demonstration. Compact hides column labels and Expanded increases vertical separation.
 

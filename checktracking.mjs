@@ -43,7 +43,7 @@ const jump = async (n) => {
 try {
   await p.goto(
     (process.env.OSG_URL || "http://127.0.0.1:4791/OSG/") +
-      "app.html?release=fl3b",
+      "app.html?release=fl3c2",
     { waitUntil: "domcontentloaded" },
   );
   await open();
@@ -58,7 +58,7 @@ try {
       return render.apply(this, args);
     };
   });
-  for (const m of [375, 380, 427, 443]) {
+  for (const m of [375, 380, 170, 175, 427, 443]) {
     if (m === 380) {
       await click("Edit route");
       await click("Below ground");
@@ -118,6 +118,8 @@ try {
     console.log(m, info);
     await shot(String(m));
     assert.equal(info.well, info.name);
+    if (m === 170) assert.match(info.name, /FSW 567/);
+    if (m === 175) assert.match(info.name, /FSW 591/);
     assert.equal(info.value, expected);
     assert(info.color);
     assert(info.anchor < 1);

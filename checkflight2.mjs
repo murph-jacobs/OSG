@@ -81,6 +81,8 @@ try {
   assert.notEqual(initial, mid);
   assert.match(mid, /100 ft below terrain · -2\.2 m NAVD88/);
   await shot("depth");
+  // FSW 591 has multiple profile intervals. The nearer stop at 380 m can have just one.
+  await jump(200);
   await p.locator(".flStack button[aria-pressed=false]").first().click();
   assert.match(await p.locator(".flCard").innerText(), /pinned/i);
   await click("Next →");

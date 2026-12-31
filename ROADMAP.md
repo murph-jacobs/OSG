@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL3C.2 prioritizes visible stops in route order and retains the approaching interval until the final 5 m or the visibility margin.
+
 FL3C.1 adds well identifiers, measured readings, a gold inspector column and three transect heights to Flight Studio.
 
 FL3B limits automatic flight cards to upcoming stops visible in Cesium. Manual inspection retains directional cues.
