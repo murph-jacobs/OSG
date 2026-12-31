@@ -1,5 +1,5 @@
 import { position } from "./core.mjs";
-import { category, colors } from "./model.mjs";
+import { category, colors, levels } from "./model.mjs";
 
 // FL4A · 2022 multi-date groundwater tour. Original JSON row identity
 // distinguishes duplicates, even at the same station, depth and time.
@@ -60,5 +60,10 @@ export function flightData(data, sampleHeight) {
       ];
     });
   }
-  return { observations, compounds };
+  const bands = levels("Concentration");
+  const scale = [...bands.slice(0, -2).reverse(), bands.at(-2)].map(key => ({
+    label: key.replace(" detected", "").replace(" ng/L", "").replace("Non-detect", "Nondetect"),
+    color: colors[key],
+  }));
+  return { observations, compounds, scale };
 }

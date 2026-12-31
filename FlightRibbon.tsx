@@ -7,6 +7,7 @@ import "./flightRibbon.css";
 
 type Point = Trip["near"][number];
 type Props = {
+  scale: { label: string; color: string }[];
   trip: Trip;
   distance: number;
   title: string;
@@ -56,7 +57,41 @@ function section(trip: Trip) {
   return { path, samples, step, bottom, top };
 }
 
+function FlightScale({ scale, narrow }: { scale: Props["scale"]; narrow: boolean }) {
+  const key = "sitelens.flight.legend";
+  const [choice, setChoice] = useState(() => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  });
+  const visible = choice === null ? !narrow : choice === "open";
+  const action = visible ? "Hide concentration legend" : "Show concentration legend";
+  return (
+    <button
+      className="frScale"
+      data-narrow={narrow}
+      aria-expanded={visible}
+      aria-label={action}
+      title={action + " · ND means nondetect"}
+      onClick={() => {
+        const next = visible ? "closed" : "open";
+        setChoice(next);
+        try { localStorage.setItem(key, next); } catch { /* Session only */ }
+      }}
+    >
+      {!visible && "Legend"}
+      <span className="frBands">
+        {scale.map(({ label, color }, i) => (
+          <span key={i} style={{borderColor: color}} aria-label={label}>
+            {visible && (label === "Nondetect" ? "ND" : label)}
+          </span>
+        ))}
+      </span>
+      {visible ? <ChevronUp size={13}/> : <ChevronDown size={13}/>}
+    </button>
+  );
+}
+
 export function FlightRibbon({
+  scale,
   trip,
   distance: d,
   title,
@@ -235,6 +270,7 @@ export function FlightRibbon({
             {title} · {trip.units}
           </b>
         </button>
+        <FlightScale scale={scale} narrow={width < (trip.pfas ? 1010 : 1360)} />
         {!trip.pfas && label(behind, "Behind")}
         {trip.pfas && <span>Camera {Math.round(d)} m</span>}
         {((open && labeled) || trip.pfas) && label(card, "Featured")}

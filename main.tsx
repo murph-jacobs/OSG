@@ -1792,6 +1792,10 @@ function App() {
     <>
       {flight && (
         <FlightStudio
+          scale={labels.slice(0, -1).map((label, i) => ({
+            label: label === "Below limit only" ? "Nondetect" : label.replaceAll(" ", ""),
+            color: colors[i],
+          }))}
           close={() => setFlight(false)}
           title={title}
           observations={(demo) => (demo ? screens : sliced).flatMap((screen) => {

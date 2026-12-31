@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL4B.1
+## Current handoff · FL5
+
+Flight Studio shows a collapsible horizontal concentration scale in the transect header. Run `node checkflightlegend.mjs` with OSG_URL set to the assembled or live site root with a trailing slash. It checks PFOS, nitrate and chloride across four widths. The scale reuses the existing concentration classes. ND means nondetect. The browser remembers explicit legend visibility under `sitelens.flight.legend`.
+
+## FL4B.1 regression checks
 
 Check PFOS at 161, 165 and 194 m for MIW 345 → 241 → 344 on the desktop test viewport. MIW 241 is a measured fallback below the route. See the FL4B.1 methods for pitch and visibility rules.
 

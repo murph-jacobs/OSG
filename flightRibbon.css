@@ -305,3 +305,39 @@
     font-size: 20px;
   }
 }
+
+.frHead > button:first-child {
+  margin-right: 0;
+}
+.fl .fr .frHead button.frScale {
+  margin-right: auto;
+  padding: 3px 6px;
+  color: #cae1ea;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 15px;
+  max-width: 100%;
+}
+.frBands {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.frBands > span {
+  border-top: 5px solid;
+  border-radius: 2px;
+  min-width: 10px;
+}
+.frBands > span:last-child {
+  margin-left: 6px;
+}
+.frScale[aria-expanded="true"] .frBands > span {
+  min-width: 39px;
+  padding: 1px 5px 0;
+}
+.frScale[data-narrow="true"][aria-expanded="true"] {
+  order: 3;
+  margin-inline: auto;
+  flex-basis: 100%;
+}

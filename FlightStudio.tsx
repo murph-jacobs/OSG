@@ -37,6 +37,7 @@ type Observation = Screen & {
   history: Reading[];
 };
 type Props = {
+  scale: { label: string; color: string }[];
   title: string;
   compounds?: string[];
   observations: (demo: boolean, compound: string) => Observation[];
@@ -372,6 +373,7 @@ function Plan({
   );
 }
 function Cockpit({
+  scale,
   trip,
   title,
   position,
@@ -381,6 +383,7 @@ function Cockpit({
   setCruise,
   setSlow,
 }: {
+  scale: Props["scale"];
   slow: boolean;
   cruise: number;
   setCruise: (v: number) => void;
@@ -778,6 +781,7 @@ function Cockpit({
         </div>
       </div>
       <FlightRibbon
+        scale={scale}
         trip={trip}
         distance={d}
         title={title}
@@ -841,6 +845,7 @@ function Cockpit({
 }
 export function FlightStudio({
   title: initial,
+  scale,
   observations,
   compounds,
   close,
@@ -916,6 +921,7 @@ export function FlightStudio({
         />
         {flying ? (
           <Cockpit
+            scale={scale}
             title={title}
             position={position}
             trip={trip}
