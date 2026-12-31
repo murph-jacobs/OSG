@@ -1,64 +1,514 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SiteLens · Canonical data model</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;background:#eef5f6;color:#19394c;font:16px/1.55 system-ui}main,nav{width:min(1080px,94%);margin:auto}nav{display:flex;justify-content:space-between;padding:20px 0}a{color:#006963;font-weight:700}header,section{padding:clamp(17px,4vw,46px);margin-bottom:22px;background:white;border-radius:18px}header{background:linear-gradient(115deg,#092639,#10585f);color:white}header a,header small{color:#79f3db}h1,h2{line-height:1.08;letter-spacing:-.04em;margin:14px 0}h1{font-size:clamp(34px,6vw,62px)}h2{font-size:32px}small{color:#007772;font-weight:800;letter-spacing:2px}p{max-width:83ch}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box,aside{background:#e4f5f1;padding:18px;border-radius:10px}b{display:block;color:#056763}aside{margin-top:15px;background:#fff3df;border-left:4px solid #e69b39}article{text-align:center;background:#0c384c;color:white;padding:15px;border-radius:10px}article b{color:#79f3db}center{font-size:22px;color:#008276}table{border-collapse:collapse;width:100%;font-size:14px;margin:20px 0}td,th{text-align:left;padding:11px;border-bottom:1px solid #d3e1e6;vertical-align:top}th{color:white;background:#123c50}tr:nth-child(odd){background:#f4f9fa}img{width:100%}figure{margin:25px 0;overflow:auto}summary{cursor:pointer;color:#006963;font-weight:700;padding:12px}details{border-bottom:1px solid #cee0e3}@media(max-width:680px){.grid{grid-template-columns:1fr}img{min-width:680px}td,th{padding:6px;overflow-wrap:anywhere}table{font-size:12px}}@media print{section{break-before:page}body{print-color-adjust:exact}}
-</style>
-<nav><a href="../">◇ SiteLens</a><a href="../methods/">Scientific methods ↗</a></nav><main>
-<header><small>SM9 &nbsp; / &nbsp; REFERENCE DESIGN &nbsp; · &nbsp; 1.0 RC1</small><h1>One model for two data sources</h1><p>Give a project team one way to ask which well, which sample and which result, whether the record came through an EQuIS report or a warehouse view.</p><a href="#flow">Follow the data ↓</a>　<a href="#schema">Explore the ERD ↓</a>　<a href="model.sql" download>Download SQL ↓</a></header>
-<section id=flow><small>01　/　PROJECT LEAD</small><h2>Where the transformation happens</h2><p>Choose the authoritative feed for each domain. A Gold view that already carries EQuIS chemistry may supply all results while EIA reports fill a construction gap. Check lineage before combining them.</p>
-<div class=grid><article><b>A　 EQuIS</b>Versioned EIA report exports</article><article><b>B　 Data warehouse</b>Curated Fabric Gold views</article>
-<div class=box><b>↓　Fabric or Azure landing</b>Archive the original report, export parameters, row count and digest. Validate field types before promotion.</div><div class=box><b>↓　Read-only projection</b>Pin the view version and extract time. Require sample-level detail, original limits and source keys.</div></div>
-<center>↘　　　↙</center><article><b>Fabric transformation · shared contract</b>Resolve identity → normalize units and datums → reconcile counts</article>
-<center>↓</center><div class=grid><div class=box><b>Accepted snapshot</b>Versioned project views or files → authorized API → SiteLens adapters → maps and reports</div><div class=box><b>Exceptions</b>Rejected rows and reasons → steward review → corrected source → new batch</div></div>
-<aside>Proposed architecture. The two public extracts have been loaded into an isolated SQLite reference model. Enterprise feeds, security and application adapters still need implementation. No work data belongs on public Pages.</aside></section>
-<section id=schema><small>02　/　DATA ENGINEER</small><h2>Observations and identity</h2><p>Read each arrow from one parent to many possible children. A dashed arrow allows the parent key to be absent. Boxes show selected fields. Every row belongs to one snapshot and carries its own ID, source reference and original payload.</p>
-<figure><a href="erd0.svg"><img src="erd0.svg" alt="Station links to positions, heads, spans and samples. Results belong to samples."></a></figure>
-<div class=grid><div class=box><b>One sample → many results</b>Preserve a field duplicate as a separate sample. Keep laboratory reruns distinct with a test and result key. Never join a mixture across samples.</div><div class=box><b>One station → many positions</b>Keep original coordinates and reference systems. Resolve the valid survey at sampling time. Co-located IDs stay distinct even when displayed as one dot.</div></div>
-<p>Click a diagram for the full-size vector. <a href="model.sql">Full field types, keys and constraints</a> · <a href="https://github.com/murph-jacobs/OSG/blob/main/scripts/canonical.py">Reference loader</a></p></section>
-<section><small>03　/　SNAPSHOT AUDIT</small><h2>60,741 laboratory results</h2>
-<table><tr><th>Reference load<th>Nitrate / chloride<th>PFAS
-<tr><td>Station identities<td>1,803 including 68 unlocated<td>569
-<tr><td>Position rows<td>1,735 mapped features<td>921 source-row positions
-<tr><td>Spans<td>2,224 intervals<td>763 depth points
-<tr><td>Samples<td>16,165<td>921
-<tr><td>Results<td>31,888 µmol/L records<td>28,853 ng/L records
-<tr><td>Nondetects<td>3,297<td>21,017
-<tr><td>Water readings<td>8,290<td>Separate Quashnet source</table>
-<p>Source baseline b67b7d4. Both loads passed SQLite foreign-key checks. Row counts measure preservation at import. They do not certify field accuracy or application parity.</p>
-<div class=grid><div class=box><b>Nitrate and chloride</b>Use site_id, interval_id and sample_id. The snapshot permits a result key combining sample and analyte. One result lacks an interval. Retain its chemistry. Sampling intervals do not prove well construction.</div><div class=box><b>PFAS</b>Explode each compound tuple into a result. Retain remark, flags, MDL and RL separately. The frozen file uses row ordinals for sample identity. Replace these with durable keys before incremental refresh.</div></div>
-<aside>275 water readings refer to 68 IDs outside the location export. Keep them unlocated until reconciled. Of 763 PFAS groundwater depths, 149 reference a waterbody bottom in centimeters. A point has equal endpoints and carries no inferred screen length.</aside></section>
-<section><small>04　/　INTEGRATION SPECIFICATION</small><h2>Request these exports first</h2><p>Proposed EIA report names and matching Gold projections. Agree on these outputs with the data owner. Actual report columns and warehouse objects have not been inspected.</p>
-<table><tr><th>Extract / view<th>Grain and required source keys<th>Target and validation
-<tr><td>Locations<td>Facility + location + survey revision<td>station, position · x/y, CRS, date, type. Retain leading zeros.
-<tr><td>Samples<td>Field sample + location + optional interval<td>sample, span · timestamp with zone, medium, purpose, endpoints, units and reference
-<tr><td>Results<td>Sample + test + analyte + result revision<td>result · chemical basis, method, text, flags, numeric fields, limits and units
-<tr><td>WaterLevels<td>Well + visit + reading ID<td>head · measuring point, depth, elevation, datum and pumping status
-<tr><td>Construction<td>Location + completion + segment<td>completion, segment, span · dates, casing, screen, seal, reference
-<tr><td>BoringLogs<td>Boring + logged interval<td>lithology, span · raw description, code and gaps
-<tr><td>Hydrostratigraphy<td>Interval + interpretation revision<td>aquifer, assignment · unit, confidence and approved run</table>
-<h3>Example · one censored result</h3><article>Lab text &lt;2　→　status ND　→　value NULL　→　bound 2</article><p>Retain the original unit. A missing RL remains null. A blank analyte field supplies no result. Map J/U and combined qualifiers through an approved lab dictionary before accepting rows. Preserve rejected records in the exception log.</p>
-<details><summary>File and refresh contract</summary><p>Use UTF-8 CSV with quoted fields and explicit null tokens, or typed Parquet. Keep IDs as strings, decimal text for exact comparisons, ISO timestamps with offset and the original time precision. Ship a manifest with project, batch, source version, dictionary version, row counts, extraction UTC and SHA-256 per file.</p><p>Scope durable IDs by project and source namespace. Maintain a governed crosswalk for shared keys. Reject conflicting versions rather than taking the last row. Load a complete snapshot transactionally. A repeated batch with the same digest is a no-op. Reject changed content under the same batch ID. Promote by switching the active snapshot pointer. Retain the previous pointer for rollback.</p></details>
-<details><summary>What the reference SQL leaves to production</summary><p>Batch is globally unique and identifies one project release. Each table uses (batch, id). Nullable fields carry SQL NULL. Source references in the prototype use local keys. Production needs immutable file and row locators, approved code lists, unit conversions, exact decimals, temporal position selection, parent station consistency, provenance checks on run inputs and project-level access enforcement. SQLite REAL is for profiling. Retain original decimal text for screening.</p></details></section>
-<section><small>05　/　SCIENTIFIC TEAM</small><h2>From a boring to a conceptual site model</h2>
-<p>A logged sand interval is an observation. Correlating it to an aquifer requires a named interpretation. Allow competing assignments and preserve the evidence for each revision.</p>
-<figure><a href="erd1.svg"><img src="erd1.svg" alt="Completion, segment, lithology, aquifer interpretation, model lineage and exhibit relationships"></a></figure>
-<article>Logged spans → reviewed unit assignments → modeled solids → cutaway</article>
-<p>Use input_record to bind each run to source entities, criteria and prior products by table and row ID within the batch. Check these polymorphic references in the adapter. Preserve method version, parameters, exclusions, validation errors and reviewer decision. A new snapshot triggers reassessment.</p>
-<p>Store heavy raster, mesh and volume files outside the relational tables. Products carry URI, digest, CRS, vertical datum, units, timing and uncertainty. Require an explicit support mask. Features represent infrastructure, sources, pathways or receptors. A directed connection records a hypothesis within an interpretation. Preserve alternative scenarios in distinct runs.</p>
-<aside>A chloride curtain is one section with no lateral thickness. A defensible 3D plume needs additional spatial validation. Keep nitrate flights measurement-only and Quashnet separate from the 1995 head model.</aside></section>
-<section><small>06　/　APPLICATION AUDIT</small><h2>What each workflow needs</h2>
-<table><tr><th>Capability family<th>Canonical inputs and project dependency
-<tr><td>2D, filters, Home, themes and search<td>Station, position, sample and result. Configure bounds, valid coordinates, units, medium symbols and peak grouping.
-<tr><td>3D, Split, terrain and cutaways<td>Span, position and terrain product. Replace Cape grids, datum shifts and imagery. Preserve local and aligned modes.
-<tr><td>Inspectors, profiles and methods<td>Result, sample and method version. Keep reported flags, limits, duplicate identity and depth references.
-<tr><td>Sections, pins, views and Intelligence<td>Workspace settings plus snapshot IDs. Store paths, offsets, camera, annotations and story references. Reauthor local narratives.
-<tr><td>Trend and Quick Plume<td>Full interval histories versus selected annual peaks. Distinct runs record adjustment family, censoring, radius and support.
-<tr><td>PFAS screening and HI<td>Criteria and one sample’s results. Version pathway and mixture rules separately. Verify all four components.
-<tr><td>Head lines and surfaces<td>Dated heads, completions, aquifer review and masked product. Requalify wells per event.
-<tr><td>Flight Studio and presets<td>Workspace routes, campaign, spans and results. Replace demo eligibility. Halos and ribbon points reference measurements. Curtain requires a separate product.
-<tr><td>Figures, reports and exports<td>Workspace, run, product and exhibit. Preserve selection, area definitions, denominators, legend and QA alongside each output.
-<tr><td>Future CSM<td>Logged intervals, reviewed assignments, connected features, parallel transects and versioned geological products.</table>
-<a href="https://github.com/murph-jacobs/OSG/tree/main/methods">Module-level audit ↗</a> · <a href="../methods/#approval">Scientific release checks ↗</a></section>
-<section><small>07　/　PILOT PLAN</small><h2>Prove one cluster before scaling</h2>
-<div class=grid><div class=box><b>01　Data steward</b>Identify authoritative Gold domains and missing EIA fields. Export one well cluster with a duplicate, nondetect, multiple depths and historical survey.</div><div class=box><b>02　Data engineer</b>Compare both feeds at source-key level. Reject orphan results, inverted intervals, unknown units and duplicate revisions. Reconcile every accepted or quarantined row.</div><div class=box><b>03　Application team</b>Build read-only adapters for both existing applications. Compare counts, dates, peaks, HI outcomes, positions, figures and saved IDs against the baseline. Test refresh and rollback.</div><div class=box><b>04　Scientific lead</b>Approve individual derived products separately. Document permitted uses, assumptions and review dates. Revoke stale outputs after changes.</div></div>
-<p>Release candidate 1.0. Permit optional additions in minor versions. Changing keys, grain, units or null meaning requires a major migration and parallel comparison. Enforce least privilege, project isolation, export controls and audit logging before any private pilot.</p>
-<a href="#flow">Back to architecture ↑</a></section></main></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Canonical Data Model · SiteLens</title>
+    <meta
+      name="description"
+      content="Explore the SiteLens data model, EQuIS exports and Fabric Gold integration."
+    />
+    <link rel="icon" href="../sitelens.svg" />
+    <script type="module" crossorigin src="/OSG/assets/index-mF7RqyDv.js"></script>
+    <link rel="modulepreload" crossorigin href="/OSG/assets/inter-N7BS3NJG.js">
+    <link rel="stylesheet" crossorigin href="/OSG/assets/inter-D4uH8QuR.css">
+    <link rel="stylesheet" crossorigin href="/OSG/assets/index--1D4o-kS.css">
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="../"
+        ><img src="../sitelens.svg" alt="" />Site<span>Lens</span></a
+      ><a href="../methods/">Scientific Methods</a
+      ><a class="pdf" href="./SiteLens-Implementation.pdf" download
+        >↓ Manual <span>PDF</span></a
+      >
+    </header>
+    <div class="layout">
+      <aside>
+        <label for="jump">Chapters</label
+        ><select id="jump"></select>
+        <nav aria-label="Data model chapters"></nav>
+      </aside>
+      <main>
+        <div id="cover">
+          <div class="tag">Implementation guide · 1.0 RC1</div>
+          <h1>SiteLens data model</h1>
+          <p>
+            Trace a result from an EQuIS report or Fabric Gold view to the
+            sample, well and map it belongs to.
+          </p>
+          <div class="links">
+            <a href="#flow">Follow the data →</a
+            ><a href="#schema">Explore the ERD →</a
+            ><a href="./model.sql" download>SQL ↓</a>
+          </div>
+        </div>
+        <div class="printonly" id="contents"></div>
+        <details class="paths">
+          <summary>Find your starting point</summary>
+          <div class="grid">
+            <div class="box">
+              <a href="#pilot">Project leads →</a><br />Plan a pilot and assign
+              review responsibilities.
+            </div>
+            <div class="box">
+              <a href="#exports">Data engineers →</a><br />Request exports and
+              reconcile keys, units and limits.
+            </div>
+            <div class="box">
+              <a href="#geology">Environmental scientists →</a><br />Trace
+              observations into reviewed interpretations.
+            </div>
+          </div>
+        </details>
+        <div id="chapters">
+          <article id="flow">
+            <div class="tag">01　/　PROJECT LEAD</div>
+            <h2>Where the transformation happens</h2>
+            <p>
+              Choose the authoritative feed for each domain. A Gold view that
+              already carries EQuIS chemistry may supply all results while EIA
+              reports fill a construction gap. Check lineage before combining
+              them.
+            </p>
+            <div class="diagram"></div>
+            <div class="note">
+              Proposed architecture. The two public extracts have been loaded
+              into an isolated SQLite reference model. Enterprise feeds,
+              security and application adapters still need implementation. No
+              work data belongs on public Pages.
+            </div>
+          </article>
+          <article id="schema">
+            <div class="tag">02　/　DATA ENGINEER</div>
+            <h2>Observations and identity</h2>
+            <p>
+              Follow each line from one parent to zero or more children. A
+              dashed line means a child can omit that parent. Each record uses
+              its snapshot batch and local ID together as its primary key (PK).
+              Foreign keys (FK) stay within that batch.
+            </p>
+            <div class="diagram"></div>
+            <div class="grid">
+              <div class="box">
+                <b>One sample → many results</b>Preserve a field duplicate as a
+                separate sample. Keep laboratory reruns distinct with a test and
+                result key. Never join a mixture across samples.
+              </div>
+              <div class="box">
+                <b>One station → many positions</b>Keep original coordinates and
+                reference systems. Resolve the valid survey at sampling time.
+                Co-located IDs stay distinct even when displayed as one dot.
+              </div>
+            </div>
+            <p>
+              <a href="./erd0.svg">Observation diagram (SVG)</a> ·
+              <a href="model.sql">Full field types, keys and constraints</a> ·
+              <a
+                href="https://github.com/murph-jacobs/OSG/blob/main/scripts/canonical.py"
+                >Reference loader</a
+              >
+            </p>
+          </article>
+          <article id="audit">
+            <div class="tag">03　/　SNAPSHOT AUDIT</div>
+            <h2>60,741 laboratory results</h2>
+            <table>
+              <tr>
+                <th>Reference load</th>
+                <th>Nitrate / chloride</th>
+                <th>
+                  PFAS
+                  <tr>
+                    <td>Station identities</td>
+                    <td>1,803 including 68 unlocated</td>
+                    <td>
+                      569
+                      <tr>
+                        <td>Position rows</td>
+                        <td>1,735 mapped features</td>
+                        <td>
+                          921 source-row positions
+                          <tr>
+                            <td>Spans</td>
+                            <td>2,224 intervals</td>
+                            <td>
+                              763 depth points
+                              <tr>
+                                <td>Samples</td>
+                                <td>16,165</td>
+                                <td>
+                                  921
+                                  <tr>
+                                    <td>Results</td>
+                                    <td>31,888 µmol/L records</td>
+                                    <td>
+                                      28,853 ng/L records
+                                      <tr>
+                                        <td>Nondetects</td>
+                                        <td>3,297</td>
+                                        <td>
+                                          21,017
+                                          <tr>
+                                            <td>Water readings</td>
+                                            <td>8,290</td>
+                                            <td>Separate Quashnet source</td>
+                                          </tr>
+                                        </td>
+                                      </tr>
+                                    </td>
+                                  </tr>
+                                </td>
+                              </tr>
+                            </td>
+                          </tr>
+                        </td>
+                      </tr>
+                    </td>
+                  </tr>
+                </th>
+              </tr>
+            </table>
+            <p>
+              Source baseline b67b7d4. Both loads passed SQLite foreign-key
+              checks. Row counts measure preservation at import. They do not
+              certify field accuracy or application parity.
+            </p>
+            <div class="grid">
+              <div class="box">
+                <b>Nitrate and chloride</b>Use site_id, interval_id and
+                sample_id. The snapshot permits a result key combining sample
+                and analyte. One result lacks an interval. Retain its chemistry.
+                Sampling intervals do not prove well construction.
+              </div>
+              <div class="box">
+                <b>PFAS</b>Explode each compound tuple into a result. Retain
+                remark, flags, MDL and RL separately. The frozen file uses row
+                ordinals for sample identity. Replace these with durable keys
+                before incremental refresh.
+              </div>
+            </div>
+            <div class="note">
+              275 water readings refer to 68 IDs outside the location export.
+              Keep them unlocated until reconciled. Of 763 PFAS groundwater
+              depths, 149 reference a waterbody bottom in centimeters. A point
+              has equal endpoints and carries no inferred screen length.
+            </div>
+          </article>
+          <article id="exports">
+            <div class="tag">04　/　INTEGRATION SPECIFICATION</div>
+            <h2>Request these exports first</h2>
+            <p>
+              Proposed EIA report names and matching Gold projections. Agree on
+              these outputs with the data owner. Actual report columns and
+              warehouse objects have not been inspected.
+            </p>
+            <table>
+              <tr>
+                <th>Extract / view</th>
+                <th>Grain and required source keys</th>
+                <th>
+                  Target and validation
+                  <tr>
+                    <td>Locations</td>
+                    <td>Facility + location + survey revision</td>
+                    <td>
+                      station, position · x/y, CRS, date, type. Retain leading
+                      zeros.
+                      <tr>
+                        <td>Samples</td>
+                        <td>Field sample + location + optional interval</td>
+                        <td>
+                          sample, span · timestamp with zone, medium, purpose,
+                          endpoints, units and reference
+                          <tr>
+                            <td>Results</td>
+                            <td>Sample + test + analyte + result revision</td>
+                            <td>
+                              result · chemical basis, method, text, flags,
+                              numeric fields, limits and units
+                              <tr>
+                                <td>WaterLevels</td>
+                                <td>Well + visit + reading ID</td>
+                                <td>
+                                  head · measuring point, depth, elevation,
+                                  datum and pumping status
+                                  <tr>
+                                    <td>Construction</td>
+                                    <td>Location + completion + segment</td>
+                                    <td>
+                                      completion, segment, span · dates, casing,
+                                      screen, seal, reference
+                                      <tr>
+                                        <td>BoringLogs</td>
+                                        <td>Boring + logged interval</td>
+                                        <td>
+                                          lithology, span · raw description,
+                                          code and gaps
+                                          <tr>
+                                            <td>Hydrostratigraphy</td>
+                                            <td>
+                                              Interval + interpretation revision
+                                            </td>
+                                            <td>
+                                              aquifer, assignment · unit,
+                                              confidence and approved run
+                                            </td>
+                                          </tr>
+                                        </td>
+                                      </tr>
+                                    </td>
+                                  </tr>
+                                </td>
+                              </tr>
+                            </td>
+                          </tr>
+                        </td>
+                      </tr>
+                    </td>
+                  </tr>
+                </th>
+              </tr>
+            </table>
+            <h3>Example · one censored result</h3>
+            <div class="eq">
+              Lab text &lt;2　→　status ND　→　value NULL　→　bound 2
+            </div>
+            <p>
+              Retain the original unit. A missing RL remains null. A blank
+              analyte field supplies no result. Map J/U and combined qualifiers
+              through an approved lab dictionary before accepting rows. Preserve
+              rejected records in the exception log.
+            </p>
+            <details>
+              <summary>File and refresh contract</summary>
+              <p>
+                Use UTF-8 CSV with quoted fields and explicit null tokens, or
+                typed Parquet. Keep IDs as strings, decimal text for exact
+                comparisons, ISO timestamps with offset and the original time
+                precision. Ship a manifest with project, batch, source version,
+                dictionary version, row counts, extraction UTC and SHA-256 per
+                file.
+              </p>
+              <p>
+                Scope durable IDs by project and source namespace. Maintain a
+                governed crosswalk for shared keys. Reject conflicting versions
+                rather than taking the last row. Load a complete snapshot
+                transactionally. A repeated batch with the same digest is a
+                no-op. Reject changed content under the same batch ID. Promote
+                by switching the active snapshot pointer. Retain the previous
+                pointer for rollback.
+              </p>
+            </details>
+            <details>
+              <summary>What the reference SQL leaves to production</summary>
+              <p>
+                Batch is globally unique and identifies one project release.
+                Each child table uses (batch, id). Nullable fields carry SQL
+                NULL. Source references in the prototype use local keys.
+                Production needs immutable file and row locators, approved code
+                lists, unit conversions, exact decimals, temporal position
+                selection, parent station consistency, provenance checks on run
+                inputs and project-level access enforcement. SQLite REAL is for
+                profiling. Retain original decimal text for screening.
+              </p>
+            </details>
+          </article>
+          <article id="geology">
+            <div class="tag">05　/　SCIENTIFIC TEAM</div>
+            <h2>From a boring to a conceptual site model</h2>
+            <p>
+              A logged sand interval is an observation. Correlating it to an
+              aquifer requires a named interpretation. Allow competing
+              assignments and preserve the evidence for each revision.
+            </p>
+            <div class="diagram"></div>
+            <div class="eq">
+              Logged spans → reviewed unit assignments → modeled solids →
+              cutaway
+            </div>
+            <div class="lineage">
+              <h3>From analysis to publication</h3>
+              <p>
+                A criterion can enter a run through input_record. This link uses
+                a table name and ID, so the loader must check it. Two keys on
+                connection identify the starting and ending features.
+              </p>
+              <div class="diagram"></div>
+              <a href="./erd1.svg">Combined interpretation diagram (SVG)</a>
+            </div>
+            <p>
+              Use input_record to bind each run to source entities, criteria and
+              prior products by table and row ID within the batch. Check these
+              polymorphic references in the adapter. Preserve method version,
+              parameters, exclusions, validation errors and reviewer decision. A
+              new snapshot triggers reassessment.
+            </p>
+            <p>
+              Store heavy raster, mesh and volume files outside the relational
+              tables. Products carry URI, digest, CRS, vertical datum, units,
+              timing and uncertainty. Require an explicit support mask. Features
+              represent infrastructure, sources, pathways or receptors. A
+              directed connection records a hypothesis within an interpretation.
+              Preserve alternative scenarios in distinct runs.
+            </p>
+            <div class="note">
+              A chloride curtain is one section with no lateral thickness. A
+              defensible 3D plume needs additional spatial validation. Keep
+              nitrate flights measurement-only and Quashnet separate from the
+              1995 head model.
+            </div>
+          </article>
+          <article id="workflows">
+            <div class="tag">06　/　APPLICATION AUDIT</div>
+            <h2>What each workflow needs</h2>
+            <table>
+              <tr>
+                <th>Capability family</th>
+                <th>
+                  Canonical inputs and project dependency
+                  <tr>
+                    <td>2D, filters, Home, themes and search</td>
+                    <td>
+                      Station, position, sample and result. Configure bounds,
+                      valid coordinates, units, medium symbols and peak
+                      grouping.
+                      <tr>
+                        <td>3D, Split, terrain and cutaways</td>
+                        <td>
+                          Span, position and terrain product. Replace Cape
+                          grids, datum shifts and imagery. Preserve local and
+                          aligned modes.
+                          <tr>
+                            <td>Inspectors, profiles and methods</td>
+                            <td>
+                              Result, sample and method version. Keep reported
+                              flags, limits, duplicate identity and depth
+                              references.
+                              <tr>
+                                <td>Sections, pins, views and Intelligence</td>
+                                <td>
+                                  Workspace settings plus snapshot IDs. Store
+                                  paths, offsets, camera, annotations and story
+                                  references. Reauthor local narratives.
+                                  <tr>
+                                    <td>Trend and Quick Plume</td>
+                                    <td>
+                                      Full interval histories versus selected
+                                      annual peaks. Distinct runs record
+                                      adjustment family, censoring, radius and
+                                      support.
+                                      <tr>
+                                        <td>PFAS screening and HI</td>
+                                        <td>
+                                          Criteria and one sample’s results.
+                                          Version pathway and mixture rules
+                                          separately. Verify all four
+                                          components.
+                                          <tr>
+                                            <td>Head lines and surfaces</td>
+                                            <td>
+                                              Dated heads, completions, aquifer
+                                              review and masked product.
+                                              Requalify wells per event.
+                                              <tr>
+                                                <td>
+                                                  Flight Studio and presets
+                                                </td>
+                                                <td>
+                                                  Workspace routes, campaign,
+                                                  spans and results. Replace
+                                                  demo eligibility. Halos and
+                                                  ribbon points reference
+                                                  measurements. Curtain requires
+                                                  a separate product.
+                                                  <tr>
+                                                    <td>
+                                                      Figures, reports and
+                                                      exports
+                                                    </td>
+                                                    <td>
+                                                      Workspace, run, product
+                                                      and exhibit. Preserve
+                                                      selection, area
+                                                      definitions, denominators,
+                                                      legend and QA alongside
+                                                      each output.
+                                                      <tr>
+                                                        <td>Future CSM</td>
+                                                        <td>
+                                                          Logged intervals,
+                                                          reviewed assignments,
+                                                          connected features,
+                                                          parallel transects and
+                                                          versioned geological
+                                                          products.
+                                                        </td>
+                                                      </tr>
+                                                    </td>
+                                                  </tr>
+                                                </td>
+                                              </tr>
+                                            </td>
+                                          </tr>
+                                        </td>
+                                      </tr>
+                                    </td>
+                                  </tr>
+                                </td>
+                              </tr>
+                            </td>
+                          </tr>
+                        </td>
+                      </tr>
+                    </td>
+                  </tr>
+                </th>
+              </tr>
+            </table>
+            <a href="https://github.com/murph-jacobs/OSG/tree/main/methods"
+              >Module-level audit ↗</a
+            >
+            · <a href="../methods/#approval">Scientific release checks ↗</a>
+          </article>
+          <article id="pilot">
+            <div class="tag">07　/　PILOT PLAN</div>
+            <h2>Prove one cluster before scaling</h2>
+            <div class="grid">
+              <div class="box">
+                <b>01　Data steward</b>Identify authoritative Gold domains and
+                missing EIA fields. Export one well cluster with a duplicate,
+                nondetect, multiple depths and historical survey.
+              </div>
+              <div class="box">
+                <b>02　Data engineer</b>Compare both feeds at source-key level.
+                Reject orphan results, inverted intervals, unknown units and
+                duplicate revisions. Reconcile every accepted or quarantined
+                row.
+              </div>
+              <div class="box">
+                <b>03　Application team</b>Build read-only adapters for both
+                existing applications. Compare counts, dates, peaks, HI
+                outcomes, positions, figures and saved IDs against the baseline.
+                Test refresh and rollback.
+              </div>
+              <div class="box">
+                <b>04　Scientific lead</b>Approve individual derived products
+                separately. Document permitted uses, assumptions and review
+                dates. Revoke stale outputs after changes.
+              </div>
+            </div>
+            <p>
+              Release candidate 1.0. Permit optional additions in minor
+              versions. Changing keys, grain, units or null meaning requires a
+              major migration and parallel comparison. Enforce least privilege,
+              project isolation, export controls and audit logging before any
+              private pilot.
+            </p>
+            <a href="#flow">Back to architecture ↑</a>
+          </article>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
