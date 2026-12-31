@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL3B limits automatic flight cards to upcoming stops visible in Cesium. Manual inspection retains directional cues.
+
 FL3A.1 connects the flight inspector to the selected sample with a gold reticle or directional cue while preserving camera motion and analytical colors.
 
 FL3A adds a synchronized analytical cross-section, numeric readings ahead and behind the camera, and point inspection to both Flight Studio vertical modes.

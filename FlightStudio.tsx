@@ -1,7 +1,7 @@
 import { FlightTarget, projectTarget } from "./FlightTarget";
 import { FlightRibbon } from "./FlightRibbon";
 import { useEffect, useRef, useState, useMemo } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import * as maplibre from "maplibre-gl";
 import {
   Plane,
@@ -386,13 +386,8 @@ function Cockpit({
   };
   const { length, at, z, stops } = trip;
 
-  const upcoming = (m: number) =>
-    stops.find(
-      (p, i) =>
-        p.station +
-          Math.min(7, ((stops[i + 1]?.station ?? Infinity) - p.station) / 2) >=
-        m,
-    );
+  const [featured, feature] = useState<typeof pinned>();
+  const ahead = stops.findIndex(p => p.station > d);
   const nearest = (m: number) =>
     stops.reduce(
       (best, p) => Math.min(best, Math.abs(p.station - m)),
@@ -400,19 +395,19 @@ function Cockpit({
     );
   const factor = (m: number) =>
     Math.min(1, 0.3 + Math.max(0, nearest(m) - 10) * 0.035);
-  const card = pinned ?? upcoming(d);
+  const card = pinned ?? featured;
   const [projection, track] = useState<ReturnType<typeof projectTarget>>();
   const current = stops.findIndex(
     (p) => p.longitude === card?.longitude && p.latitude === card?.latitude,
   );
   const nextIndex =
-    card && current < 0
+    !card ? ahead : current < 0
       ? stops.findIndex((p) => p.station > card.station)
       : current + 1;
   const previousIndex =
     current >= 0
       ? current - 1
-      : nextIndex < 0 || !card
+      : nextIndex < 0
         ? stops.length - 1
         : nextIndex - 1;
   function jump(index: number) {
@@ -546,7 +541,38 @@ function Cockpit({
           line([grid(x, y0), grid(x, y1)], "#33779068", 1);
         for (let y = y0; y < y1; y += 20)
           line([grid(x0, y), grid(x1, y)], "#33779068", 1);
-        let last = 0,
+        // Keep route qualification and slowdown independent of camera visibility.
+        const candidates = stops.map(p => ({
+          p, world: pos([p.longitude, p.latitude], trip.center(p)),
+        }));
+        let held: typeof pinned, since = 0, clock = 0;
+        function forwardSample(el: HTMLDivElement, m: number) {
+          const r = el.getBoundingClientRect();
+          const blockers = Array.from(el.parentElement!.querySelectorAll(
+            ".flControls, .flBadge, .flVelocity"
+          ), node => node.getBoundingClientRect());
+          let best: typeof pinned, cost = Infinity;
+          for (const {p, world} of candidates) {
+            const lead = p.station - m;
+            if (lead <= 0 || lead > 400 || (held && p.station < held.station)) continue;
+            const q = projectTarget(scene, world, p.interval_id);
+            const {x,y} = q;
+            if (q.behind || q.clipped || x == null || y == null ||
+                Math.min(x, y, r.width-x, r.height-y) < 24 ||
+                blockers.some(b => r.left+x > b.left-24 && r.left+x < b.right+24 &&
+                  r.top+y > b.top-24 && r.top+y < b.bottom+24)) continue;
+            const edge = Math.max(Math.abs(2*x/r.width-1), Math.abs(2*y/r.height-1));
+            // Hold a readable target, then yield before it reaches the edge.
+            if (held === p && clock-since < 4 && edge < .82 && lead > 5) return p;
+            const score = lead + edge*28 + (lead < 12 || edge > .8 ? 90 : 0)
+              - (held === p ? 8 : 0);
+            if (score < cost) { best = p; cost = score; }
+          }
+          if (held !== best) since = clock;
+          held = best;
+          return best;
+        }
+        let lastStation = -1, last = 0,
           priorPick: typeof pinned,
           previous = -1,
           width = 0,
@@ -588,12 +614,21 @@ function Cockpit({
                 destination: pos(xy, trip.altitude(m)),
                 orientation: { heading, pitch: -0.07, roll: 0 },
               });
-              const p = chosen.current ?? upcoming(m);
               widget.render();
-              track(p ? projectTarget(scene,pos([p.longitude,p.latitude],trip.center(p)),p.interval_id):undefined);
+              if (m !== lastStation && (m < lastStation || m-lastStation > 3.01 || !running.current)) held = undefined;
+              if (m !== lastStation) clock += dt;
+              lastStation = m;
+              if (chosen.current) held = undefined;
+              const p = chosen.current ?? forwardSample(el, m);
+              const target = p ? projectTarget(scene, pos([p.longitude,p.latitude],trip.center(p)),p.interval_id) : undefined;
               position.current?.(xy, p);
-              update(m);
-              setReady(true);
+              // Commit the card and target before the new Cesium frame paints.
+              flushSync(() => {
+                feature(chosen.current ? undefined : p);
+                track(target);
+                update(m);
+                setReady(true);
+              });
             }
             frame = requestAnimationFrame(tick);
           } catch {
@@ -690,7 +725,7 @@ function Cockpit({
             ← Previous
           </button>
           <button
-            disabled={!card || !stops[nextIndex]}
+            disabled={!stops[nextIndex]}
             onClick={() => jump(nextIndex)}
           >
             Next →
@@ -716,7 +751,9 @@ function Cockpit({
           />
         ) : (
           <p>
-            {stops.length
+            {ahead >= 0
+              ? `Scanning ahead · Next route stop ${Math.ceil(stops[ahead].station-d)} m ahead`
+              : stops.length
               ? "Last stop passed. Use Previous to revisit it."
               : "No stops in this corridor. Try another depth or click a point."}
           </p>
