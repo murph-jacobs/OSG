@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL6D.1 refines chloride shading and contour labels in the existing demonstration while retaining the original support mask and cell values.
+
 FL6D adds optional experimental chloride interpolation to the QW2016 demonstration at fixed elevation. Nitrate, PFAS, drawn paths and terrain-following flights remain measured-only pending separate evaluation.
 
 FL6A adds optional detection halos with adjustable intensity in both flight datasets. Interpolation remains future work.

@@ -495,6 +495,7 @@ export function FlightRibbon({
               />
               {field && (
                 <ChlorideLayer
+                  cursor={d}
                   field={field}
                   left={left}
                   width={right - left}

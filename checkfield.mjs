@@ -57,3 +57,40 @@ for (const [j, row] of g.entries())
   }
 console.log({ n, max, cell: g[29][90] });
 assert(max < 0.001);
+
+import { shade, contour, resolution } from "./chloridePresentation.ts";
+const rgba = shade(g);
+for (let y = 0; y < 82 * resolution; y++)
+  for (let x = 0; x < 400 * resolution; x++) {
+    assert.equal(
+      rgba[4 * (y * 400 * resolution + x) + 3] > 0,
+      !!g[Math.floor(y / resolution)][Math.floor(x / resolution)],
+    );
+  }
+const low = { value: 100 },
+  high = { value: 1500 };
+assert.equal(
+  contour(
+    [
+      [low, high],
+      [high, low],
+    ],
+    500,
+  ).path,
+  "",
+);
+assert.equal(
+  contour(
+    [
+      [low, high],
+      [null, high],
+    ],
+    500,
+  ).path,
+  "",
+);
+for (const level of [500, 1000]) {
+  const { path, labels } = contour(g, level);
+  assert(labels.length && path.includes("Q"));
+  console.log(level, labels.length, "candidate labels");
+}

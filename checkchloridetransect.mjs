@@ -18,7 +18,7 @@ try {
     await p.goto(
       (process.env.OSG_URL || "http://localhost:19854/OSG/") +
         (pf ? "pfas/" : "app.html") +
-        "?FL6D",
+        "?FL6D1",
       { waitUntil: "domcontentloaded" },
     );
     if (name === "Chloride")
@@ -62,6 +62,18 @@ try {
     };
     const shot = async (n) =>
       p.screenshot({ path: (process.env.SHOTS || "/tmp/") + n + ".jpg" });
+    await p.getByLabel("Flight distance").evaluate((e) => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      ).set.call(e, "217");
+      e.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await p.waitForTimeout(450);
+    await p.mouse.move(50, 50);
+    await shot("at217");
+    const labels = await p.locator(".clLayer text").allTextContents();
+    assert(labels.includes("500") && labels.includes("1,000"));
     await move(180);
     await shot("field");
     assert.match(await p.locator(".clTip").innerText(), /616 µmol/);
@@ -79,6 +91,8 @@ try {
     await p.mouse.move(50, 50);
     await shot("full");
     await click("Follow");
+    await p.waitForTimeout(400);
+    await shot("follow");
     await p
       .locator(".frPlot circle[data-station]")
       .nth(4)
