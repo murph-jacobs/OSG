@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-SM1–SM7 documents the two public snapshots, scientific choices, validation results and implementation review. See [Scientific Methods & Validation](https://murph-jacobs.github.io/OSG/methods/). SM8 adds contextual science cards for both applications and Flight Studio. A private project architecture (SM9) remains a future option.
+SM1–SM7 documents the two public snapshots, scientific choices, validation results and implementation review. See [Scientific Methods & Validation](https://murph-jacobs.github.io/OSG/methods/). SM8 adds contextual science cards for both applications and Flight Studio. SM9 introduces a reference canonical model. Next validate real EIA and Gold mappings privately and build parity adapters.
 
 FL6E completed. Keep nitrate transects measurement-only. Consider numeric peak labels and outlines for elevated measured intervals. Revisit interpolation with denser independent profiles.
 
