@@ -1,3 +1,4 @@
+import type {Preset} from "./FlightPresets";
 import { makeField, ChlorideLayer } from "./ChlorideLayer";
 import { createPortal } from "react-dom";
 import { FlaskConical } from "lucide-react";
@@ -8,6 +9,7 @@ import "./flightRibbon.css";
 
 type Point = Trip["near"][number];
 type Props = {
+  preset?:Preset;
   scale: { label: string; color: string }[];
   trip: Trip;
   distance: number;
@@ -108,6 +110,7 @@ function FlightScale({
 }
 
 export function FlightRibbon({
+  preset,
   scale,
   trip,
   distance: d,
@@ -116,12 +119,14 @@ export function FlightRibbon({
   inspect,
   scrub,
 }: Props) {
+  const interpolated = preset==="section" || preset==="curtain";
+  const expanded = interpolated || preset==="inspect";
   const [open, expand] = useState(
-    () => window.innerHeight >= 650 && window.innerWidth > 720,
+    () => expanded || (window.innerHeight >= 650 && window.innerWidth > 720),
   );
-  const [mode, setMode] = useState("Analytical");
+  const [mode, setMode] = useState(expanded && window.innerHeight>=800 && window.innerWidth>1040 ? "Expanded":"Analytical");
   const available = !!trip.campaign && title === "Chloride";
-  const [enabled, enable] = useState(false);
+  const [enabled, enable] = useState(interpolated);
   const [opacity, fade] = useState(78);
   const [contours, outline] = useState(true);
   const [probe, probeAt] = useState<{
@@ -138,7 +143,7 @@ export function FlightRibbon({
   const extra = mode === "Expanded" ? 88 : 0;
   const band = labeled ? 48 : 0;
   const height = 124 + extra + band;
-  const [full, overview] = useState(false);
+  const [full, overview] = useState(preset==="section");
   const chart = useRef<SVGSVGElement>(null);
   const [width, resize] = useState(800);
   useEffect(() => {

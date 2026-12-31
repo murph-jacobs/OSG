@@ -1,3 +1,4 @@
+import {FlightPresets,presets,type Preset} from "./FlightPresets";
 import {addCurtain} from "./ChlorideCurtain";
 import {makeField} from "./ChlorideLayer";
 import { paintHalos, type HaloPoint } from "./flightHalos";
@@ -44,7 +45,8 @@ type Props = {
   scale: { label: string; color: string }[];
   title: string;
   compounds?: string[];
-  observations: (demo: boolean, compound: string) => Observation[];
+  presetScale?: Props["scale"];
+  observations: (demo: boolean, compound: string, preset:boolean) => Observation[];
   close: () => void;
 };
 const pfasRoute: XY[] = [
@@ -378,6 +380,7 @@ function Plan({
   );
 }
 function Cockpit({
+  preset,
   scale,
   trip,
   title,
@@ -388,6 +391,7 @@ function Cockpit({
   setCruise,
   setSlow,
 }: {
+  preset?: Preset;
   scale: Props["scale"];
   slow: boolean;
   cruise: number;
@@ -399,7 +403,7 @@ function Cockpit({
   back: () => void;
 }) {
   const canCurtain = !!trip.campaign && title === "Chloride";
-  const [curtain, setCurtain] = useState(false);
+  const [curtain, setCurtain] = useState(canCurtain && preset==="curtain");
   const [alpha, setAlpha] = useState(55);
   const [sideDistance,setSideDistance]=useState(170);
   const offsetRef=useRef(sideDistance);
@@ -407,7 +411,7 @@ function Cockpit({
   const curtainState = useRef(0);
   curtainState.current = canCurtain && curtain ? alpha : 0;
   const haloCanvas = useRef<HTMLCanvasElement>(null);
-  const [halos, setHalos] = useState(false);
+  const [halos, setHalos] = useState(preset==="glow");
   const [intensity, setIntensity] = useState(65);
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false),
@@ -834,6 +838,7 @@ function Cockpit({
         </div>
       </div>
       <FlightRibbon
+        preset={preset}
         scale={scale}
         trip={trip}
         distance={d}
@@ -923,6 +928,7 @@ function Cockpit({
 }
 export function FlightStudio({
   title: initial,
+  presetScale,
   scale,
   observations,
   compounds,
@@ -930,7 +936,10 @@ export function FlightStudio({
 }: Props) {
   const pfas = !!compounds;
   const [analyte, choose] = useState(initial);
-  const title = pfas ? analyte : initial;
+  const [preset,setPreset]=useState<Preset>();
+  const [demoSpeed,changeSpeed]=useState(10);
+  const [demoSlow,changeSlow]=useState(true);
+  const title = pfas ? analyte : preset==="curtain" || preset==="section" ? "Chloride" : initial;
   const dialog = useRef<HTMLDialogElement>(null);
   const [demo, mode] = useState(true),
     [custom, set] = useState<XY[]>([]),
@@ -945,11 +954,13 @@ export function FlightStudio({
     if (depth) ensureLand();
   }, [depth]);
   const position = useRef<Tracker["current"]>(undefined);
-  const data = useMemo(() => observations(demo, title), [demo, title]);
-  const path = demo ? (pfas ? pfasRoute : demoRoute) : custom;
+  // Presets are temporary. The manual plan, including unsaved vertices, stays intact.
+  const useDemo = demo || !!preset;
+  const data = useMemo(() => observations(useDemo, title,!!preset), [useDemo,title,preset]);
+  const path = useDemo ? (pfas ? pfasRoute : demoRoute) : custom;
   const trip = useMemo(
-    () => route(path, data, Number(height), depth, demo ? pfas : smooth, pfas),
-    [path, data, height, depth, smooth, land.ready],
+    () => route(path, data, preset ? (pfas ? 0 : -5) : Number(height), !preset && depth, useDemo ? pfas : smooth, pfas),
+    [path, data, height, depth, smooth, land.ready, preset, useDemo, pfas],
   );
   useEffect(() => {
     const el = dialog.current!;
@@ -973,7 +984,7 @@ export function FlightStudio({
         <Plane size={21} />
         <b>Flight Studio</b>
         <span>
-          {title} · {pfas ? "2022 · Multiple dates" : demo ? "QW2016" : "Map selection"}
+          {title} · {pfas ? "2022 · Multiple dates" : useDemo ? "QW2016" : "Map selection"}
         </span>
         <button onClick={close} aria-label="Exit flight">
           <X size={18} /> Exit
@@ -999,19 +1010,22 @@ export function FlightStudio({
         />
         {flying ? (
           <Cockpit
-            scale={scale}
+            preset={preset}
+            scale={preset && presetScale ? presetScale : scale}
             title={title}
             position={position}
             trip={trip}
-            back={() => fly(false)}
-            slow={slow}
-            setSlow={setSlow}
-            cruise={cruise}
-            setCruise={setCruise}
+            back={() => {setPreset(undefined);fly(false)}}
+            slow={preset?demoSlow:slow}
+            setSlow={preset?changeSlow:setSlow}
+            cruise={preset?demoSpeed:cruise}
+            setCruise={preset?changeSpeed:setCruise}
           />
         ) : (
           <div className="flConfig">
-            <strong>UNDERGROUND · PREVIEW</strong>
+            <FlightPresets pfas={pfas} title={title} launch={id=>{
+              setPreset(id);changeSlow(true);changeSpeed(presets[id].speed);fly(true);
+            }}/>
             <h2>Plan your flight</h2>
             {compounds && (
               <label>

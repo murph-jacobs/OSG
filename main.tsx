@@ -136,6 +136,7 @@ function bounds(rows: Row[]) {
   return [...new Set(rows.map((r) => r.reported))].join(" / ");
 }
 
+const demoLegend = classify([], initialStyle);
 function peak(rows: Row[]) {
   return Math.max(-2, ...rows.map((r) => r.concentration ?? -1));
 }
@@ -1798,16 +1799,20 @@ function App() {
           }))}
           close={() => setFlight(false)}
           title={title}
-          observations={(demo) => (demo ? screens : sliced).flatMap((screen) => {
+          presetScale={demoLegend.labels.slice(0,-1).map((label,i)=>({
+            label:label==="Below limit only"?"Nondetect":label.replaceAll(" ",""),color:demoLegend.colors[i],
+          }))}
+          observations={(demo,compound,preset) => (demo ? screens : sliced).flatMap((screen) => {
+            const key=preset?demoLegend:legend;
             const s = sites.get(screen.site_id)!;
             const rows = (demo ? s.rows : filter(s)).filter((r) =>
               r.interval_id === screen.interval_id &&
-              (!demo || (r.event_id === "QW2016" && r.analyte_id === analyte)));
+              (!demo || (r.event_id === "QW2016" && r.analyte_id === compound.toLowerCase())));
             const value = peak(rows);
             if (!rows.length || (!demo && active !== null && legend.index(value) !== active)) return [];
             const sample = rows.slice().sort((a,b) =>
               (b.concentration ?? -1) - (a.concentration ?? -1) || (b.sampled+(b.sample_time??"")).localeCompare(a.sampled+(a.sample_time??"")))[0];
-            return [{ ...screen, name: s.name, band: legend.index(value), color: color(value), sample, history: rows }];
+            return [{ ...screen, name: s.name, band: key.index(value), color: key.color(value), sample, history: rows }];
           })}
         />
       )}

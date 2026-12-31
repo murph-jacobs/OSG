@@ -557,3 +557,14 @@
   accent-color: #007f82;
 }
 .fl .flPanel .flCurtain {width:100%;margin-bottom:8px}
+.flPresets {padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #cddfe3}
+.flTiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.fl .flTiles button[data-preset]{text-align:left;justify-content:flex-start;padding:9px 7px;gap:6px;font-size:12px;background:#f1f8f7;border-color:#c6e0de}
+.fl .flTiles button[data-preset]:hover {background:#d8f5ef;border-color:#008e87}
+.fl .flTiles button[data-preset]:first-child {grid-column:1/-1;background:linear-gradient(110deg,#0b2b3c,#105361);color:white;border:0;padding:12px}
+.fl .flTiles button[data-preset]:first-child:hover {background:#006963}
+.flTiles small {display:block;font-size:10px;margin-top:3px;font-weight:500}
+.flTiles svg {flex-shrink:0;color:#00847f}
+.flTiles button:first-child svg {color:#6df3d8}
+.flPresets p {font-size:11px;margin:8px 0 0;line-height:1.4}
+.flTiles button:first-child small {color:#c2f3ef}
