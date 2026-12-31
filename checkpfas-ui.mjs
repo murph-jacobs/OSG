@@ -76,7 +76,7 @@ try {
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.setViewportSize({width:1440,height:1040});
   await sel.selectOption("cape");
-  await p.waitForURL(base);
+  await p.waitForURL(new URL("app.html", base).href);
   await sel.waitFor();
   assert.equal(await sel.inputValue(),"cape");
   assert.deepEqual(errors,[]);
