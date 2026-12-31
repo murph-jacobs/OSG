@@ -44,11 +44,19 @@ try {
       tagged: true,
     });
   } else {
-    const pdf = await p.request.get(base + "methods/SiteLens-Methods.pdf");
-    assert.deepEqual(
-      await pdf.body(),
-      fs.readFileSync("dist/methods/SiteLens-Methods.pdf"),
-    );
+    for (const file of ["SiteLens-Methods.pdf", "holdouts.csv"]) {
+      const [download] = await Promise.all([
+        p.waitForEvent("download", { timeout: 45000 }),
+        p.locator('a[download][href="./' + file + '"]').click(),
+      ]);
+      assert.equal(await download.failure(), null);
+      assert(
+        fs
+          .readFileSync(await download.path())
+          .equals(fs.readFileSync("dist/methods/" + file)),
+        file,
+      );
+    }
   }
   await p.locator('nav [href="#validation"]').click();
   assert.match(await txt("#pair"), /43.6/);
