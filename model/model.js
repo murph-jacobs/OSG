@@ -11,9 +11,12 @@ const titles = [
   "Geology & product ERDs",
   "Application requirements",
   "Pilot checklist",
+  "Source lineage",
+  "Elevation review",
+  "Survey validation",
 ];
 chapters.forEach((a, i) => {
-  const n = "0" + (i + 1);
+  const n = String(i + 1).padStart(2, "0");
   $("nav").insertAdjacentHTML(
     "beforeend",
     `<a href="#${a.id}"><span>${n}</span>${titles[i]}</a>`,
@@ -69,10 +72,26 @@ const sources = {
   ],
 };
 const meanings = {
+  project: "Project identity and application settings within a release.",
+  facility: "Governed site grouping within a project.",
+  source_record:
+    "One original record. Use its namespace and locator to trace imported facts.",
+  lab_test:
+    "A test on one sample. Preserve source test IDs and retain reruns separately.",
+  height_obs:
+    "Original sample altitude in source units. A missing datum needs review.",
+  transformation:
+    "Versioned vertical conversion with a grid location and digest.",
+  resolution: "A reviewed elevation produced by a specified transformation.",
+  survey: "A dated water level event under one scientific run.",
+  membership:
+    "The inclusion or exclusion of a reading and the reason for that decision.",
+  validation: "A reviewer's finding for one model performance measure.",
   snapshot:
     "One versioned project release. All other tables reference its batch.",
   station: "A stable monitoring location, even when its coordinates change.",
-  position: "A coordinate survey valid from a given date.",
+  position:
+    "Source coordinates with an optional observation date. A sampling date alone cannot identify a survey.",
   span: "A depth point or interval with a stated reference.",
   sample:
     "A collection event at a station, optionally tied to a depth interval.",
@@ -98,7 +117,8 @@ const meanings = {
 const fields = {
   batch: "Project release key",
   id: "Local record key",
-  source_ref: "Original record locator",
+  raw_top: "Upper endpoint as supplied in the PFAS export",
+  raw_bottom: "Lower endpoint as supplied in the PFAS export",
   payload: "Source content",
   bound: "Censoring limit",
   mdl: "Method detection limit",
@@ -132,9 +152,9 @@ const layouts = [
     ["", "", "SiteLens"],
   ],
   [
-    ["position", "station", "head"],
-    ["snapshot", "span", "sample"],
-    ["", "", "result"],
+    ["position", "station", "span"],
+    ["", "sample", ""],
+    ["", "lab_test", "result"],
   ],
   [
     ["station", "span", "lithology"],
@@ -146,9 +166,22 @@ const layouts = [
     ["workspace", "product", "feature"],
     ["exhibit", "", "connection"],
   ],
+
+  [
+    ["project", "facility", "station"],
+    ["snapshot", "source_record", "result"],
+  ],
+  [
+    ["sample", "height_obs", ""],
+    ["", "resolution", "transformation"],
+  ],
+  [
+    ["validation", "run", "survey"],
+    ["", "head", "membership"],
+  ],
 ];
 async function load() {
-  const sql = await (await fetch("./model.sql")).text();
+  const sql = await (await fetch("./model.sql?rc2")).text();
   const tables = {};
   for (const [, name, body] of sql.matchAll(
     /CREATE TABLE (\w+) \(([\s\S]*?)\);/g,
@@ -203,7 +236,11 @@ function draw(host, i, tables) {
       path = `M${x + Math.sign(u - x) * 102} ${y}H${u - Math.sign(u - x) * 105}`;
     else if (x === u)
       path = `M${x + offset} ${y + Math.sign(v - y) * h}V${v - Math.sign(v - y) * (h + 3)}`;
-    else if (i === 1) path = "M470 117V144H660V168";
+    else if (i === 1)
+      path =
+        from === "sample"
+          ? "M492 223H660V326"
+          : `M${x} 117V223H${x === 120 ? 285 : 495}`;
     else if (i === 2) path = "M440 117V139H525V381H495";
     else if (flow) path = `M${x} ${y + h}V${v}H${u + Math.sign(x - u) * 105}`;
     else path = "M390 275V381H225";
@@ -244,7 +281,12 @@ function draw(host, i, tables) {
     if (flow)
       inside = `<path d="${icons[j % 7]}" transform="translate(-73,0) scale(.83)" fill="none" stroke="white" stroke-width="2"/><text x="-49" y="-5" fill="white" font-weight="700" font-size="16">${name}</text><text x="-49" y="17" fill="white" font-size="13">${sources[name][0]}</text>`;
     else {
-      const fk = tables[name].filter((f) => f.parent && f.key !== "batch");
+      const fk = tables[name].filter(
+        (f) =>
+          f.parent &&
+          f.key !== "batch" &&
+          (f.key !== "source_record" || (i === 4 && name === "result")),
+      );
       for (const f of fk)
         if (nodes[f.parent])
           connect(
@@ -253,20 +295,27 @@ function draw(host, i, tables) {
             !f.required,
             name === "connection" ? (f.key === "target" ? 20 : -20) : 0,
           );
+      if (name === "source_record" && i === 4) connect("snapshot", name);
       const line = fk.length
-        ? "FK   " + fk.map((f) => f.key + (f.required ? "" : "?")).join(", ")
+        ? "FK   " +
+          fk
+            .slice(0, 2)
+            .map((f) => f.key + (f.required ? "" : "?"))
+            .join(", ") +
+          (fk.length > 2 ? " …" : "")
         : tables[name]
             .filter(
-              (f) => !["batch", "id", "payload", "source_ref"].includes(f.key),
+              (f) =>
+                !["batch", "id", "payload", "source_record"].includes(f.key),
             )
             .slice(0, 2)
             .map((f) => f.key)
             .join(" · ");
-      inside = `<path fill="${color}" d="M-102 -15v-27q0 -10 10 -10h184q10 0 10 10v27Z"/><text x="-88" y="-27" font-size="18" font-weight="700" fill="white">${name}</text><text x="-88" y="10" font-size="15" font-weight="650" fill="${color}">PK　batch${name === "snapshot" ? "" : " + id"}</text><text x="-88" y="35" font-size="14" fill="#14374a">${line}</text>`;
+      inside = `<path fill="${color}" d="M-102 -15v-27q0 -10 10 -10h184q10 0 10 10v27Z"/><text x="-88" y="-27" font-size="18" font-weight="700" fill="white">${name}</text><text x="-88" y="10" font-size="15" font-weight="650" fill="${color}">PK　batch${name === "snapshot" ? "" : " + id"}</text><text x="-88" y="35" font-size="${line.length > 21 ? 11 : 14}" fill="#14374a">${line}</text>`;
     }
     cards += `<g role="button" aria-label="${name}" tabindex="0" transform="translate(${x},${y})"><rect x="-102" y="-${h}" width="204" height="${2 * h}" rx="10" fill="${flow ? color : "white"}" stroke="${color}"/>${inside}</g>`;
   }
-  host.innerHTML = `<div class="barTools web"><strong>${["Source to map", "Field observations", "Subsurface interpretation", "Analytical products"][i]}</strong><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Fit</button><button>Expand</button></div><div class="viewport"><svg viewBox="0 0 780 ${flow ? 490 : 446}" aria-label="Interactive diagram"><defs><marker id="tip${i}" orient="auto" markerWidth="8" markerHeight="10" refX="7" refY="5"><path d="${flow ? "M0 1L7 5L0 9Z" : "M7 0L0 5L7 10M0 5H7"}" stroke="#437584" fill="${flow ? "#437584" : "none"}"/></marker></defs>${edges + cards}</svg></div><div class="refs">${flow ? "Select a stage to inspect the proposed handoff." : "1 → many · dashed = optional FK · select a table for all fields"}</div><div class="info web" aria-live="polite"></div>`;
+  host.innerHTML = `<div class="barTools web"><strong>${["Source to map", "Field observations", "Subsurface interpretation", "Analytical products", "Project and source keys", "Vertical review", "Water level selection"][i]}</strong><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Fit</button><button>Expand</button></div><div class="viewport"><svg viewBox="0 0 780 ${flow ? 490 : layouts[i].length === 2 ? 293 : 446}" aria-label="Interactive diagram"><defs><marker id="tip${i}" orient="auto" markerWidth="8" markerHeight="10" refX="7" refY="5"><path d="${flow ? "M0 1L7 5L0 9Z" : "M7 0L0 5L7 10M0 5H7"}" stroke="#437584" fill="${flow ? "#437584" : "none"}"/></marker></defs>${edges + cards}</svg></div><div class="refs">${flow ? "Select a stage to inspect the proposed handoff." : "Selected links · 1 → many · dashed = optional · select a table for all keys"}</div><div class="info web" aria-live="polite"></div>`;
   const view = host.querySelector(".viewport"),
     svg = view.firstChild,
     info = host.querySelector(".info");
@@ -316,6 +365,18 @@ function draw(host, i, tables) {
       }
     };
     if (flow) g.onmouseenter = show;
-    if (name === ["Fabric", "sample", "assignment", "product"][i]) show();
+    if (
+      name ===
+      [
+        "Fabric",
+        "sample",
+        "assignment",
+        "product",
+        "source_record",
+        "height_obs",
+        "membership",
+      ][i]
+    )
+      show();
   });
 }

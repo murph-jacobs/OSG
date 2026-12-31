@@ -27,7 +27,7 @@
       </aside>
       <main>
         <div id="cover">
-          <div class="tag">Implementation guide · 1.0 RC1</div>
+          <div class="tag">Implementation guide · 1.0 RC2</div>
           <h1>SiteLens data model</h1>
           <p>
             Trace a result from an EQuIS report or Fabric Gold view to the
@@ -93,7 +93,7 @@
               </div>
               <div class="box">
                 <b>One station → many positions</b>Keep original coordinates and
-                reference systems. Resolve the valid survey at sampling time.
+                reference systems. Bind each sample to one verified position.
                 Co-located IDs stay distinct even when displayed as one dot.
               </div>
             </div>
@@ -179,9 +179,9 @@
               </div>
               <div class="box">
                 <b>PFAS</b>Explode each compound tuple into a result. Retain
-                remark, flags, MDL and RL separately. The frozen file uses row
-                ordinals for sample identity. Replace these with durable keys
-                before incremental refresh.
+                remark, flags, MDL and RL separately. RC2 uses a composite key
+                for this frozen release. Keep the row number only for
+                traceability. Require a durable source ID for refresh.
               </div>
             </div>
             <div class="note">
@@ -221,8 +221,8 @@
                             <td>Results</td>
                             <td>Sample + test + analyte + result revision</td>
                             <td>
-                              result · chemical basis, method, text, flags,
-                              numeric fields, limits and units
+                              lab_test, result · chemical basis, method, text,
+                              flags, numeric fields, limits and units
                               <tr>
                                 <td>WaterLevels</td>
                                 <td>Well + visit + reading ID</td>
@@ -495,13 +495,128 @@
               </div>
             </div>
             <p>
-              Release candidate 1.0. Permit optional additions in minor
-              versions. Changing keys, grain, units or null meaning requires a
-              major migration and parallel comparison. Enforce least privilege,
-              project isolation, export controls and audit logging before any
-              private pilot.
+              Release candidate 1.0 RC2. Rebuild RC1 in parallel from source.
+              Permit optional additions in minor versions. Changing keys, grain,
+              units or null meaning requires a major migration and parallel
+              comparison. Enforce least privilege, project isolation, export
+              controls and audit logging before any private pilot.
             </p>
             <a href="#flow">Back to architecture ↑</a>
+          </article>
+          <article id="lineage">
+            <div class="tag">08 / Implementation · RC2</div>
+            <h2>One result, one map position</h2>
+            <p>
+              Start with one facility. Export a versioned EQuIS EIA report into
+              Fabric or Azure, or pin the warehouse Gold view. Compare source
+              keys before combining feeds. Keep one copy of each source row and
+              let individual results point back to it.
+            </p>
+            <div class="diagram"></div>
+            <h3>Why the position key matters</h3>
+            <table>
+              <tr>
+                <th>PFAS join</th>
+                <th>Rows returned</th>
+                <th>Extra rows</th>
+              </tr>
+              <tr>
+                <td>Station alone</td>
+                <td>64,692</td>
+                <td>35,839</td>
+              </tr>
+              <tr>
+                <td>Station and date</td>
+                <td>29,021</td>
+                <td>168</td>
+              </tr>
+              <tr>
+                <td>RC2 · mapped_result</td>
+                <td>28,853</td>
+                <td>0</td>
+              </tr>
+            </table>
+            <p>
+              The mapped_result view follows each sample’s position ID within
+              its batch and station. The nitrate/chloride check also returned
+              all 31,888 results once. Keep separate wells at shared
+              coordinates. Quarantine unresolved position links before
+              publishing a mapped release.
+            </p>
+            <div class="note">
+              <b>From source to laboratory test</b>For this PFAS extract,
+              station, date, time, depth, bed depth and lab together identify a
+              sample. Corrections could change that key. Obtain immutable
+              project, facility, sample, test and result identifiers before
+              refreshing. The demonstration groups PFAS by sample and Cape tests
+              by sample and analyte. These are temporary groupings. Preserve
+              reruns and revisions separately.
+            </div>
+          </article>
+          <article id="elevations">
+            <div class="tag">09 / Spatial review</div>
+            <h2>Which elevation can we use?</h2>
+            <p>
+              Keep the reported altitude and measurement reference alongside any
+              reviewed elevation. Trace a conversion to its method, version and
+              grid. A reviewer decides whether the output can support a 3D
+              scene.
+            </p>
+            <div class="diagram"></div>
+            <h3>Protect the original measurements</h3>
+            <p>
+              Of 611 PFAS altitude records, 588 name NGVD29 and 23 lack a
+              vertical datum. Leave those 23 unresolved until verified. Preserve
+              source text for coordinates and depths. A lookup in the current
+              application can depend on decimal formatting.
+            </p>
+            <div class="note">
+              <b>Flight Studio acceptance test</b>The original PFOS demo
+              supplied 315 observations. In the migration experiment, rewriting
+              numeric strings produced 318. Removing altitude metadata produced
+              zero. Require matching identities, elevations, review flags and
+              sample order before switching readers.
+            </div>
+            <p>
+              RC2 stores these observations and provides empty transformation
+              and resolution tables for future review. Retain terrain, geoid and
+              VERTCON assets separately with their coverage and checksums. Keep
+              land depths in feet distinct from bed depths in centimeters.
+            </p>
+          </article>
+          <article id="survey">
+            <div class="tag">10 / Scientific review</div>
+            <h2>From readings to a reviewed survey</h2>
+            <p>
+              The nitrate/chloride demonstration uses nine selected measurements
+              from September 27, 1995. RC2 links those readings to the survey by
+              reading ID. Seventy station and date combinations in the full
+              history have more than one reading.
+            </p>
+            <div class="diagram"></div>
+            <h3>Separate observations from decisions</h3>
+            <p>
+              Record why each candidate was included or excluded. Check
+              completion, aquifer, measuring point, pumping status, date and
+              datum. The example records the published nine inclusions. It does
+              not infer exclusions for the other readings or extend the surface
+              to Quashnet.
+            </p>
+            <div class="note">
+              <b>Release a scientific product separately</b>Store method
+              revision, input IDs, support mask, performance measures, review
+              outcome and product digest. Keep unreviewed interpretation layers
+              disabled. Repeat validation when source records change.
+            </div>
+            <h3>Before an enterprise pilot</h3>
+            <p>
+              Reconcile each result and flag against the source, including the
+              936 PFAS nondetects with no RL and 3,731 with a bound different
+              from the RL. Test permissions, lookup speed, saved identifiers and
+              rollback on private infrastructure. The SQLite model demonstrates
+              relationships. Fabric access controls, source mappings, scientific
+              approvals and application adapters still require implementation.
+            </p>
           </article>
         </div>
       </main>

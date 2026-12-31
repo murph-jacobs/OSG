@@ -1,5 +1,9 @@
 # SiteLens roadmap
 
+## SM9.2 · Enterprise readiness
+
+RC2 adds explicit sample positions, source lineage, laboratory test revisions, original elevation fields, transformation review and water survey membership. Both reference releases reconcile. Next proposed work is isolated compatibility adapters and side-by-side validation before any application migration.
+
 ## SM9.0.1 · Data model documentation
 
 Shared Scientific Methods styling, interactive source flow, three SQL-backed relationship diagrams, audience paths and printable implementation guide. Enterprise integration and compatibility testing remain future work.

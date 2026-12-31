@@ -142,7 +142,7 @@ g[aria-pressed="true"] rect {
     content: "SiteLens     /     CANONICAL DATA MODEL";
   }
   @bottom-left {
-    content: "IMPLEMENTATION GUIDE     /     1.0 RC1";
+    content: "IMPLEMENTATION GUIDE     /     1.0 RC2";
   }
 }
 @media print {
@@ -169,10 +169,10 @@ g[aria-pressed="true"] rect {
   }
   #contents {
     columns: 1;
-    font-size: 13pt;
+    font-size: 11pt;
   }
   #contents a {
-    padding: 10px;
+    padding: 5px;
   }
   #contents span {
     margin-right: 14px;
@@ -184,7 +184,7 @@ g[aria-pressed="true"] rect {
 }
 @media print {
   .paths {
-    margin: 30px 0;
+    margin: 14px 0;
   }
   .paths .grid {
     grid-template-columns: 1fr;

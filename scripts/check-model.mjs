@@ -35,7 +35,18 @@ try {
       else assert.deepEqual(style, baseline);
     }
     await page.waitForSelector(".diagram g");
-    assert.equal(await page.locator("g").count(), 31);
+    assert.equal(await page.locator("g").count(), 45);
+    assert.equal(await page.locator(".diagram").count(), 7);
+    assert.equal(
+      new Set(
+        await page
+          .locator("article:not(#flow) g")
+          .evaluateAll((nodes) =>
+            nodes.map((n) => n.getAttribute("aria-label")),
+          ),
+      ).size,
+      30,
+    );
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

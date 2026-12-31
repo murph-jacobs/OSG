@@ -1,5 +1,9 @@
 # SiteLens handoff for Remediation Experiment
 
+## SM9.2 · Canonical reference 1.0 RC2
+
+Run python scripts/canonical.py with Graphviz and pinned exports before the SM9.0.1 build and print steps. Six ERDs cover 30 tables. RC2 changes keys and requires a fresh isolated load. Use mapped_result for batch-safe maps. No production reader uses this schema. Future adapter work must test exact display strings, sample IDs, flight order and elevations against the original readers. Never infer a datum or treat demo lab groups as enterprise test IDs.
+
 ## SM9.0.1 · Implementation guide
 
 Source in model/ shares methods/style.css. SQL and standalone vectors remain in public/model/. After npm run build:pages serve dist under /OSG/ and run node scripts/check-model.mjs http://localhost:19891/OSG/ --print to generate dist/model/SiteLens-Implementation.pdf. Check PDF headings and diagrams. Publish the model directory and referenced assets together. Repeat the check on Pages without --print. No changes to RC1 or application adapters.
