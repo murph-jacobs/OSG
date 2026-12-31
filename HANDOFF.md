@@ -1,5 +1,9 @@
 # SiteLens handoff for Remediation Experiment
 
+## SM9.0.1 · Implementation guide
+
+Source in model/ shares methods/style.css. SQL and standalone vectors remain in public/model/. After npm run build:pages serve dist under /OSG/ and run node scripts/check-model.mjs http://localhost:19891/OSG/ --print to generate dist/model/SiteLens-Implementation.pdf. Check PDF headings and diagrams. Publish the model directory and referenced assets together. Repeat the check on Pages without --print. No changes to RC1 or application adapters.
+
 ## SM9 · Canonical model RC1
 
 See public/model/ and run python scripts/canonical.py with Graphviz after snapshot setup. Both reference loads run in memory. Application adapters and private source contracts remain pending.

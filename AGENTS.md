@@ -18,3 +18,7 @@ Read [HANDOFF.md](HANDOFF.md) first. Check branch, recent commits and working tr
 - Test setup changes in a fresh clone. Keep scripts/setup-demo.mjs independent of npm hooks, the application and deployment. Preserve differing local files and exercise ZIP restore and repeat runs.
 - Keep the pinned snapshot and its eight hashes together. When changing a release, verify both datasets and the scientific briefing independently before updating references.
 - Keep internal mirrors separate from the public deployment. Never publish work data, credentials, or private configurations to the demo.
+
+## Documentation consistency
+
+Use the Scientific Methods header, logo, Inter Variable typography, chapter navigation, shared methods/style.css and print conventions for online technical guides. Compare each new guide against /methods/ at desktop and mobile widths before publication. Extend scripts/check-model.mjs for new guides. Review diagrams and PDF headers visually as well.

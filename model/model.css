@@ -1,0 +1,195 @@
+@import "../methods/style.css";
+#cover {
+  padding-block: 28px;
+}
+#cover h1 {
+  font-size: clamp(30px, 3vw, 42px);
+}
+#cover p {
+  font-size: 16px;
+}
+#cover .links {
+  margin-top: 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.box,
+.info {
+  background: #eaf7f4;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 0.9em;
+}
+.box b {
+  display: block;
+  margin-bottom: 5px;
+}
+article p + p,
+details {
+  margin-top: 14px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #006c68;
+}
+.diagram {
+  margin: 20px 0;
+  background: white;
+}
+.barTools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.barTools strong {
+  margin-right: auto;
+}
+button {
+  border: 1px solid #afc8cd;
+  background: white;
+  color: #006c68;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 650;
+}
+button:hover,
+button:focus-visible {
+  background: #d5eee9;
+}
+.viewport {
+  background:
+    radial-gradient(#cbdde2 0.8px, transparent 1px) 0 0/16px 16px,
+    #f2f7f8;
+  overflow: auto;
+  max-height: 65vh;
+  cursor: grab;
+  border: 1px solid #dae5e7;
+  border-radius: 10px;
+  user-select: none;
+}
+svg {
+  display: block;
+  width: 100%;
+  min-width: 510px;
+}
+g {
+  cursor: pointer;
+}
+g:hover rect,
+g:focus rect,
+g[aria-pressed="true"] rect {
+  stroke: #e6a021;
+  stroke-width: 5;
+}
+.diagram .refs {
+  margin: 8px 0;
+}
+.info {
+  max-height: 245px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.info table {
+  margin-bottom: 0;
+  background: white;
+}
+.info td,
+.info th {
+  padding: 5px;
+}
+.diagram:fullscreen {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+}
+:fullscreen .viewport,
+:fullscreen .info {
+  max-height: none;
+  min-height: 0;
+}
+:fullscreen .barTools {
+  grid-column: 1/-1;
+}
+:fullscreen .info {
+  grid-area: 2/2;
+}
+@media (max-width: 700px) {
+  .diagram:fullscreen {
+    display: block;
+    overflow: auto;
+  }
+  .barTools strong {
+    width: 100%;
+  }
+  header a:nth-child(2) {
+    max-width: 76px;
+  }
+}
+@page {
+  @top-left {
+    content: "SiteLens     /     CANONICAL DATA MODEL";
+  }
+  @bottom-left {
+    content: "IMPLEMENTATION GUIDE     /     1.0 RC1";
+  }
+}
+@media print {
+  .viewport {
+    max-height: none;
+    overflow: visible;
+  }
+  svg {
+    width: 100% !important;
+  }
+  .diagram {
+    margin: 10px 0;
+  }
+  .diagram .refs {
+    display: none;
+  }
+  g[aria-pressed] rect {
+    stroke-width: 1;
+    stroke: #437584;
+  }
+  .lineage,
+  #exports details:first-of-type {
+    break-before: page;
+  }
+  #contents {
+    columns: 1;
+    font-size: 13pt;
+  }
+  #contents a {
+    padding: 10px;
+  }
+  #contents span {
+    margin-right: 14px;
+  }
+}
+.paths {
+  margin: -8px 0 17px 5px;
+  font-size: 14px;
+}
+@media print {
+  .paths {
+    margin: 30px 0;
+  }
+  .paths .grid {
+    grid-template-columns: 1fr;
+  }
+  .paths .box {
+    font-size: 11pt;
+  }
+}
