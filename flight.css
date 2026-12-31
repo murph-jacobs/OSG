@@ -1,0 +1,325 @@
+.fl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: #123848;
+  background: #092233;
+  font:
+    14px/1.45 Inter,
+    system-ui;
+}
+.fl * {
+  box-sizing: border-box;
+}
+.flHead,
+.flRow,
+.flControls,
+.fl button,
+.flCard strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.flHead {
+  height: 58px;
+  padding: 0 18px;
+  color: white;
+  border-bottom: 1px solid #376276;
+}
+.flHead b {
+  font-size: 18px;
+}
+.flHead span {
+  margin-left: 12px;
+  color: #a3dedd;
+}
+.flHead > svg,
+.flCard strong {
+  color: #67f3de;
+}
+.fl button:not(.maplibregl-ctrl-group button),
+.fl select,
+.flConfig input {
+  border: 1px solid #cadce0;
+  background: white;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #124355;
+  cursor: pointer;
+  font:
+    600 13px Inter,
+    system-ui;
+  justify-content: center;
+}
+.flHead button {
+  margin-left: auto;
+}
+.fl button:hover {
+  filter: brightness(0.94);
+}
+.fl button.flPrimary,
+.fl button[aria-pressed="true"] {
+  background: #007b76 !important;
+  border-color: #007b76 !important;
+  color: white !important;
+}
+.fl button:disabled {
+  opacity: 0.55;
+}
+.flMain {
+  height: calc(100% - 58px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+}
+.flLive {
+  grid-template-columns: 29% 71%;
+}
+.flPlan,
+.flCockpit {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.flMap,
+.flScene {
+  position: absolute;
+  inset: 0;
+}
+.flScene canvas {
+  width: 100%;
+  height: 100%;
+}
+.flPin,
+.flTracker {
+  background: #092233;
+  color: white;
+  border: 2px solid #62fedf;
+  width: 26px;
+  height: 26px;
+  line-height: 22px;
+  border-radius: 100%;
+  font-weight: 750;
+  text-align: center;
+  pointer-events: none;
+}
+.flTracker {
+  width: 18px;
+  height: 18px;
+  background: #52f8dc;
+  border-color: white;
+  box-shadow:
+    0 0 0 8px #08dabe66,
+    0 0 0 2px #054557;
+}
+.flConfig {
+  background: white;
+  padding: 24px;
+  overflow: auto;
+}
+.flConfig strong {
+  color: #007c76;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.flConfig h2 {
+  font-size: 24px;
+  margin: 4px 0 20px;
+}
+.flConfig p {
+  color: #4a6572;
+  font-size: 13px;
+}
+.flRow button {
+  flex: 1;
+}
+.flConfig label,
+.flStats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 650;
+  gap: 10px;
+  margin-top: 20px;
+}
+.flConfig input {
+  width: 88px;
+}
+.flStats {
+  padding: 16px;
+  background: #e9f5f4;
+  border-radius: 12px;
+  color: #005652;
+  font-size: 21px;
+}
+.flStats small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.flConfig .flPrimary {
+  width: 100%;
+  margin-top: 15px;
+  padding: 13px !important;
+}
+.flBadge,
+.flNotice,
+.flHint,
+.flControls,
+.flCard,
+.flMessage {
+  position: absolute;
+  left: 18px;
+  color: white;
+  background: #082133ee;
+  border: 1px solid #42717f;
+  box-shadow: 0 6px 26px #00182244;
+  border-radius: 13px;
+  padding: 10px 14px;
+  font-size: 12px;
+}
+.flBadge,
+.flNotice {
+  top: 16px;
+}
+.flHint {
+  bottom: 28px;
+  pointer-events: none;
+}
+.flNotice {
+  pointer-events: none;
+}
+.flMessage {
+  top: 45%;
+}
+.flControls {
+  bottom: 16px;
+  right: 18px;
+  flex-wrap: wrap;
+}
+.flControls input {
+  flex: 1;
+  min-width: 80px;
+  accent-color: #64ffe3;
+}
+.flCard {
+  top: 16px;
+  right: 16px;
+  left: auto;
+  max-width: 300px;
+  padding: 16px;
+  background: linear-gradient(120deg, #072135f5, #104f5af5);
+  border-radius: 16px;
+}
+.flCard strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+.flCard b {
+  display: block;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.flCard div:not(.flOffset) {
+  font-size: 26px;
+  font-weight: 750;
+}
+.flCard small {
+  font-size: 13px;
+}
+.flCard i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 9px;
+}
+.flCard .flOffset {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #437081;
+  color: #a7ede5;
+}
+@media (max-width: 800px) {
+  .flMain {
+    grid-template-columns: 100%;
+    grid-template-rows: 40% 60%;
+  }
+  .flLive {
+    grid-template-rows: 26% 74%;
+  }
+  .flHead {
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .flHead span {
+    font-size: 10px;
+    flex: 1;
+    margin: 0;
+  }
+  .flHead b {
+    font-size: 14px;
+  }
+  .flConfig {
+    padding: 14px;
+  }
+  .flCard {
+    top: 46px;
+    right: 8px;
+    padding: 9px;
+  }
+  .flBadge {
+    top: 5px;
+    left: 8px;
+    padding: 5px;
+  }
+  .flControls {
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 6px;
+    gap: 5px;
+  }
+  .flControls input {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .flControls button,
+  .flControls select {
+    padding: 6px !important;
+  }
+}
+.flControls select {
+  width: auto;
+  flex: none;
+}
+.flCard small {
+  color: #b4dfeb;
+}
+.flHalo {
+  pointer-events: none;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #ffe284;
+  box-shadow: 0 0 0 2px #1c364e;
+  border-radius: 50%;
+}
+.flLive .flPin {
+  opacity: 0.78;
+}
+.flControls {
+  bottom: 26px;
+}
+.flControls span {
+  white-space: nowrap;
+}
+.flCard .flOffset {
+  display: block;
+}

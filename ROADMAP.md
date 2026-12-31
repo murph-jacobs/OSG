@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL1 adds an experimental underground flight for nitrate and chloride. Gather feedback on the QW2016 demonstration and custom paths before extending flight modes.
+
 UX12 extends the dark hover and hybrid inspector to nitrate and chloride in 2D, 3D and Split, including the depth profile.
 
 UX11D.1 keeps the dark hover preview and pairs a dark summary with light analytical rows in the pinned PFAS inspector.

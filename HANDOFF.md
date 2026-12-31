@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX12
+## Current handoff · FL1
+
+Flight Studio in app.html opens an isolated Cesium scene and MapLibre route planner. Test the nitrate QW2016 demo and a drawn chloride path with `OSG_URL=http://127.0.0.1:4791/OSG/ node checkflight.mjs` and repeat on Pages. See [flight methods](SCIENTIFIC_METHODS.md#fl1--underground-flight). Routes are temporary.
 
 UX12 adds nitrate and chloride sample cards in app.html. See [chemistry cards](SCIENTIFIC_METHODS.md#ux12--chemistry-cards). Run `OSG_URL=http://127.0.0.1:4900/OSG/ node checkchemistry.mjs` against a Pages preview, then repeat with the live base URL. Sample cards toggle independently of the PFAS app.
 

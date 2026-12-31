@@ -90,7 +90,7 @@ type Props = {
 };
 const base = import.meta.env.BASE_URL;
 let resources: Promise<[Cesium, Grid, Float32Array]> | undefined;
-function load() {
+export function load() {
   if (!resources) {
     const lib = new Promise<Cesium>((resolve, reject) => {
       Object.assign(window, {

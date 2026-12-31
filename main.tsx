@@ -1,3 +1,4 @@
+import { FlightStudio } from "./FlightStudio";
 import {ChemistryCard, ChemistryPreview, type CardController, type CardHover} from "./ChemistryCard";
 import { HeadOverlay, HeadControls } from "./GroundwaterLayer";
 import { initialHeads, savedHeads, survey } from "./groundwater";
@@ -97,6 +98,7 @@ type Row = {
   site_id: string;
   interval_id: string | null;
   sample_id: string;
+  event_id: string;
   sampled: string;
   analyte_id: string;
   reported: string;
@@ -922,6 +924,7 @@ function App() {
   }
   const title = analyte === "nitrate" ? "Nitrate" : "Chloride";
   const reporting = panel && tool === "Reports";
+  const [flight, setFlight] = useState(false);
   const [cards,setCards]=useState(true);
   const cardRef=useRef<CardController["current"]>(null);
   const previewRef=useRef<CardHover>(()=>{});
@@ -1786,6 +1789,23 @@ function App() {
 
   return (
     <>
+      {flight && (
+        <FlightStudio
+          close={() => setFlight(false)}
+          title={title}
+          observations={(demo) => (demo ? screens : sliced).flatMap((screen) => {
+            const s = sites.get(screen.site_id)!;
+            const rows = (demo ? s.rows : filter(s)).filter((r) =>
+              r.interval_id === screen.interval_id &&
+              (!demo || (r.event_id === "QW2016" && r.analyte_id === analyte)));
+            const value = peak(rows);
+            if (!rows.length || (!demo && active !== null && legend.index(value) !== active)) return [];
+            const sample = rows.slice().sort((a,b) =>
+              (b.concentration ?? -1) - (a.concentration ?? -1) || b.sampled.localeCompare(a.sampled))[0];
+            return [{ ...screen, name: s.name, color: color(value), sample }];
+          })}
+        />
+      )}
       {cardsOn&&<ChemistryPreview controller={cardRef} key={layout+analyte+year+depth}/>}
       <header>
         <DatasetIdentity />
@@ -1925,6 +1945,9 @@ function App() {
       >
         <div className="syncbar">
           {chemistry}
+          {!trendActive && !reporting && !modeling && !editing && !draw && (
+            <button className="chip" onClick={() => setFlight(true)}>✈ Flight Studio</button>
+          )}
           {!trendActive&&!reporting&&!modeling&&<button className="chip" aria-pressed={cards} onClick={()=>setCards(!cards)}>Sample cards {cards?"✓":"+"}</button>}
           {!visible && (
             <button className="chip" onClick={() => show(true)}>
