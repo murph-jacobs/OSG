@@ -233,3 +233,9 @@ Automatic selection evaluates the existing depth-qualified stops up to 400 m ahe
 ## FL3C.1 · Labeled analytical transect
 
 Analytical and Expanded modes label sampling columns with shortened identifiers. The label shows the existing qualified stop reading at that coordinate, or a dash when none qualifies. The gold column always represents the inspector interval, including manually pinned intervals at other depths. Featured follows the inspector, while Previous and Next stop follow route order. Crowded labels are suppressed in favor of the inspector and nearest stops. The observations remain on the chart. Hover for full identifiers and select a reading to inspect its interval. Compact removes column labels. Changing height does not alter the data, camera path or stop rules.
+
+## FL3C.3 · Interactive transect inspector
+
+Hover previews use the same interval result as the pinned inspector. Peak detection refers to the highest detection for this interval within the flight selection. If all results are nondetects, the latest reported bound is shown. The reporting limit and lab flag belong to the displayed result. A dash indicates a missing limit or no recorded flag.
+
+The miniature profile shows midpoint depth increasing downward, normalized to the shallowest and deepest interval midpoints at the same coordinates. The white ring identifies the previewed interval. Midpoint elevation uses the active flight datum without display exaggeration. Along-route distances are measured from the camera station to the route projection. Off-route distance is horizontal separation from the route. Hover has no effect on camera motion, stop eligibility or automatic handoff.

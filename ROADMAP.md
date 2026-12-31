@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL3C.3 adds analytical hover cards and a depth profile to the interactive transect.
+
 FL3C.2 prioritizes visible stops in route order and retains the approaching interval until the final 5 m or the visibility margin.
 
 FL3C.1 adds well identifiers, measured readings, a gold inspector column and three transect heights to Flight Studio.

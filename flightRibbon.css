@@ -180,3 +180,128 @@
     line-height: 13px;
   }
 }
+.frPreview {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  width: min(336px, calc(100vw - 16px));
+  padding: 14px 16px 12px;
+  color: #f6fcff;
+  background:
+    radial-gradient(ellipse at top right, #125868, transparent 64%), #082637;
+  border: 1px solid #478797;
+  border-radius: 16px;
+  box-shadow:
+    0 12px 36px #00162177,
+    0 2px 6px #00162155;
+  font-size: 12px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.frPreview::after {
+  content: "";
+  position: absolute;
+  left: var(--tip);
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #082637;
+  border: solid #478797;
+  border-width: 0 1px 1px 0;
+}
+.frPreview[data-above="false"]::after {
+  top: -6px;
+  transform: translateX(-50%) rotate(225deg);
+}
+.fpTop,
+.fpBody,
+.fpMeta,
+.fpRoute,
+.fpResult {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.fpTop {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #70eedb;
+}
+.fpTop span {
+  margin-left: auto;
+  color: #b1d9e3;
+  font-size: 10px;
+}
+.frPreview > strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 15px;
+}
+.fpBody,
+.fpMeta,
+.fpRoute {
+  justify-content: space-between;
+}
+.fpBody {
+  margin: 6px 0 10px;
+  color: #d4e8ef;
+}
+.fl .frPreview .fpBody svg {
+  flex: none;
+  background: #05263888;
+  border-radius: 12px;
+}
+.fpResult {
+  color: white;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.fpResult i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.fl .frPreview .fpResult small {
+  color: #d2edf6;
+  font-size: 12px;
+  font-weight: 500;
+}
+.fpType,
+.fpRoute b {
+  color: #76efda;
+  font-weight: 700;
+}
+.fpMeta {
+  border-block: 1px solid #ffffff30;
+  padding: 8px 0;
+  color: #b5d4dd;
+  font-size: 10.5px;
+}
+.fpMeta strong {
+  display: block;
+  color: white;
+  font-size: 12px;
+}
+.fpRoute {
+  padding-top: 9px;
+  font-size: 11.5px;
+}
+.frWell:focus-visible rect,
+.frPlot circle[data-previewing="true"] {
+  stroke: white;
+  stroke-width: 2;
+}
+@media (max-height: 360px) {
+  .frPreview {
+    font-size: 10px;
+    padding: 6px 10px;
+    line-height: 1.25;
+  }
+  .fpResult {
+    font-size: 20px;
+  }
+}

@@ -19,7 +19,7 @@ p.on("console", (e) => {
 });
 const shot = (name) =>
   p.screenshot({
-    path: (process.env.SHOTS || "/tmp/") + "FL3C1-" + name + ".jpg",
+    path: (process.env.SHOTS || "/tmp/") + "FL3C3-" + name + ".jpg",
   });
 const click = (name) =>
   p.getByRole("button", { name, exact: true }).first().click();
@@ -83,7 +83,7 @@ async function sync() {
 try {
   await p.goto(
     (process.env.OSG_URL || "http://127.0.0.1:4791/OSG/") +
-      "app.html?release=fl3c1",
+      "app.html?release=fl3c3",
     { waitUntil: "domcontentloaded" },
   );
   await open();
@@ -106,6 +106,13 @@ try {
   console.log(await p.locator(".frHead").innerText());
   assert.match(await side("Ahead").innerText(), /54\.6/);
   assert.match(await side("Behind").innerText(), /39\.8/);
+  const tip = p.locator(".frPreview");
+  await side("Behind").hover();
+  await tip.waitFor({ timeout: 5000 });
+  assert.match(await tip.innerText(), /39.8/);
+  assert.match(await tip.innerText(), /NGVD29/);
+  await p.keyboard.press("Escape");
+  assert.equal(await tip.count(), 0);
   await shot("ribbon");
   await side("Behind").click();
   assert.match(await p.locator(".flCard").innerText(), /39\.8/);
@@ -140,7 +147,23 @@ try {
   const mode = p.getByLabel("Transect height");
   const target = p.locator('.frWell[data-active="true"]');
   console.log(await p.locator(".frHead").innerText());
+  await target.hover();
+  await tip.waitFor({ timeout: 5000 });
+  assert.match(await tip.innerText(), /31.6/);
+  assert.match(await tip.innerText(), /NAVD88/);
+  const profile = await tip.locator(".fpBody svg").boundingBox();
+  assert(profile.width >= 60 && profile.height >= 90);
+  assert.equal(await tip.locator(".fpBody circle").count(), 16);
   await shot("analytical");
+  const nd = p.locator('.frWell[aria-label*="< 2"]').first();
+  await nd.hover({ timeout: 5000 });
+  console.log(await tip.innerText());
+  assert.match(await tip.innerText(), /Latest nondetect/);
+  assert.match(await tip.innerText(), /< 2/);
+  assert.match(await p.locator(".flCard").innerText(), /31.6/);
+  await shot("limit");
+  await p.mouse.move(20, 20);
+
   assert.match(await target.textContent(), /31.6/);
   assert.match(await side("Ahead").innerText(), /13.1/);
   assert.match(await side("Behind").innerText(), /19.2/);
@@ -158,8 +181,25 @@ try {
       assert(xs.length >= 4 && xs.every((x, i) => !i || x - xs[i - 1] >= 88));
       assert.match(await target.textContent(), /31.6/);
     }
-    if (size === "Expanded") await shot("expanded");
+    if (size === "Expanded") {
+      const dot = p.locator('.frPlot circle[data-reading="31.6"]').first();
+      await dot.hover({ timeout: 5000 });
+      assert.match(await tip.innerText(), /31.6/);
+      await shot("expanded");
+      await dot.click();
+      assert.equal(await tip.count(), 0);
+    }
   }
+  await click("Play flight");
+  await side("Featured").hover();
+  const start = +(await distance.inputValue());
+  await p.waitForFunction(
+    (m) => +document.querySelector(".flControls input").value > m + 1,
+    start,
+    { timeout: 6000 },
+  );
+  await click("Pause flight");
+  await jump(455);
   await target.click();
   assert.match(await p.locator(".flCard").innerText(), /Pinned/i);
   await p.setViewportSize({ width: 390, height: 850 });

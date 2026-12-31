@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { FlaskConical } from "lucide-react";
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import type { Trip } from "./FlightStudio";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import "./flightRibbon.css";
@@ -127,14 +129,52 @@ export function FlightRibbon({
     () => path.map((p) => p.station + "," + p.h).join(" "),
     [path],
   );
-  const [hover, show] = useState<Point>();
+  const [hover, show] = useState<{
+    anchor: Element;
+    p: Point;
+    reading: boolean;
+  }>();
+  const preview = (p: Point, reading = true) => ({
+    "data-preview": p.interval_id,
+    "aria-label": reading
+      ? describe(p)
+      : p.name + " · No stop at flight elevation",
+    onMouseEnter: (e: React.MouseEvent) =>
+      show({ anchor: e.currentTarget, p, reading }),
+    onMouseLeave: () => show(undefined),
+    onFocus: (e: React.FocusEvent) =>
+      show({ anchor: e.currentTarget, p, reading }),
+    onBlur: () => show(undefined),
+  });
+  function pin(p: Point) {
+    show(undefined);
+    inspect(p);
+  }
+  useEffect(() => {
+    if (!hover) return;
+    const dismiss = () => show(undefined);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        dismiss();
+      }
+    };
+    window.addEventListener("keydown", escape, true);
+    window.addEventListener("scroll", dismiss, true);
+    window.addEventListener("resize", dismiss);
+    return () => {
+      window.removeEventListener("keydown", escape, true);
+      window.removeEventListener("scroll", dismiss, true);
+      window.removeEventListener("resize", dismiss);
+    };
+  }, [hover]);
   const label = (p: Point | undefined, side: string) => (
     <button
       className="frValue"
       data-side={side}
       disabled={!p}
-      title={p ? describe(p) : "No qualifying stop"}
-      onClick={() => p && inspect(p)}
+      {...(p ? preview(p) : { title: "No qualifying stop" })}
+      onClick={() => p && pin(p)}
     >
       <span>
         {side === "Ahead" ? "Next stop" : side === "Behind" ? "Previous" : side}
@@ -163,6 +203,15 @@ export function FlightRibbon({
       data-open={open}
       data-distance={d}
     >
+      {hover && (
+        <TransectPreview
+          {...hover}
+          trip={trip}
+          title={title}
+          d={d}
+          clear={show}
+        />
+      )}
       <div className="frHead">
         <button
           aria-expanded={open}
@@ -222,19 +271,21 @@ export function FlightRibbon({
                 className="frWell"
                 data-active={active}
                 transform={`translate(${cx} 0)`}
-                onMouseEnter={() => show(p)}
-                onMouseLeave={() => show(undefined)}
+                {...preview(p, reading)}
+                tabIndex={reading ? 0 : undefined}
+                role={reading ? "button" : undefined}
+                onKeyDown={(e) => {
+                  if (reading && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    pin(p);
+                  }
+                }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (reading) inspect(p);
+                  if (reading) pin(p);
                 }}
                 style={{ cursor: reading ? "pointer" : "help" }}
               >
-                <title>
-                  {reading
-                    ? describe(p)
-                    : p.name + " · No stop at flight elevation"}
-                </title>
                 <path
                   d={`M0 39 L${x(p.station) - cx} 52`}
                   stroke={active ? "#ffda76" : "#719ba8"}
@@ -349,11 +400,11 @@ export function FlightRibbon({
                   strokeWidth={p.sample.concentration === null ? 1.8 : 1}
                   data-station={p.station}
                   data-reading={p.sample.reported}
-                  onMouseEnter={() => show(p)}
-                  onMouseLeave={() => show(undefined)}
+                  {...preview(p)}
+                  data-previewing={hover?.p === p}
                   onClick={(e) => {
                     e.stopPropagation();
-                    inspect(p);
+                    pin(p);
                   }}
                 />
               ))}
@@ -394,21 +445,178 @@ export function FlightRibbon({
             </g>
           </svg>
           <div className="frFoot">
-            {hover ? (
-              describe(hover)
-            ) : (
-              <>
-                Elevation · m {trip.depth ? "NAVD88" : "NGVD29"}　|　±25 m
-                corridor　·　● Peak　○ Nondetect　<span>┄ Flight path</span>
-                　|　
-                {labeled
-                  ? " Stops ±2 m · — no stop · Gold = inspected interval"
-                  : "Click a point to inspect"}
-              </>
-            )}
+            Elevation · m {trip.depth ? "NAVD88" : "NGVD29"}　|　±25 m
+            corridor　·　● Peak　○ Nondetect　<span>┄ Flight path</span>
+            　|　
+            {labeled
+              ? " Stops ±2 m · — no stop · Gold = inspected interval"
+              : "Click a point to inspect"}
           </div>
         </>
       )}
     </div>
+  );
+}
+
+function TransectPreview({
+  p,
+  anchor,
+  reading,
+  trip,
+  title,
+  d,
+  clear,
+}: {
+  p: Point;
+  anchor: Element;
+  reading: boolean;
+  trip: Trip;
+  title: string;
+  d: number;
+  clear: (v: undefined) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const host = anchor.closest("dialog");
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (
+      !node ||
+      !anchor.isConnected ||
+      anchor.getAttribute("data-preview") !== String(p.interval_id)
+    ) {
+      clear(undefined);
+      return;
+    }
+    const box = anchor.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const left = Math.max(
+      8,
+      Math.min(innerWidth - node.offsetWidth - 8, x - node.offsetWidth / 2),
+    );
+    const above = box.top > node.offsetHeight + 18;
+    node.style.left = left + "px";
+    node.style.top =
+      Math.max(
+        6,
+        above
+          ? box.top - node.offsetHeight - 12
+          : Math.min(innerHeight - node.offsetHeight - 6, box.bottom + 12),
+      ) + "px";
+    node.style.setProperty(
+      "--tip",
+      Math.max(18, Math.min(node.offsetWidth - 18, x - left)) + "px",
+    );
+    node.dataset.above = String(above);
+  });
+  const profile = useMemo(
+    () =>
+      trip.near
+        .filter((q) => q.longitude === p.longitude && q.latitude === p.latitude)
+        .sort((a, b) => a.top_ft - b.top_ft),
+    [p, trip],
+  );
+  if (!host) return null;
+  const diff = p.station - d,
+    s = p.sample,
+    nd = s.concentration === null;
+  const depth = (q: Point) => (q.top_ft + q.bottom_ft) / 2;
+  const first = depth(profile[0]),
+    range = depth(profile[profile.length - 1]) - first;
+  const cy = (q: Point) => (range ? 8 + (80 * (depth(q) - first)) / range : 48);
+  return createPortal(
+    <div ref={ref} className="frPreview" role="tooltip">
+      <div className="fpTop">
+        <FlaskConical size={15} />
+        {title}
+        <span>Transect</span>
+      </div>
+      <strong>{p.name}</strong>
+      {reading ? (
+        <>
+          <div className="fpBody">
+            <div>
+              <div className="fpResult">
+                <i style={{ background: p.color }} />
+                {s.reported}
+                <small>µmol/L</small>
+              </div>
+              <div className="fpType">
+                {nd ? "Latest nondetect" : "Peak detection"}
+              </div>
+              <div>
+                {s.sampled} {s.sample_time}
+              </div>
+              <div>
+                {p.top_ft}–{p.bottom_ft} ft below land
+              </div>
+            </div>
+            <svg
+              width="62"
+              viewBox="0 0 62 96"
+              style={{ width: 62, height: "min(96px, 21vh)" }}
+              height="96"
+              aria-label="Sample depths at this location"
+            >
+              <line x1="32" x2="32" y1="5" y2="91" stroke="#6295a8" />
+              {profile.map((q) => (
+                <circle
+                  key={q.interval_id}
+                  cx="32"
+                  cy={cy(q)}
+                  r="2.9"
+                  stroke={q.color}
+                  fill={q.sample.concentration === null ? "#082639" : q.color}
+                />
+              ))}
+              <circle
+                cx="32"
+                cy={cy(p)}
+                r="6.5"
+                fill={p.color}
+                stroke="white"
+                strokeWidth="2"
+              />
+              <path d={`M12 ${cy(p) - 4}l7 4 -7 4Z`} fill="white" />
+            </svg>
+          </div>
+          <div className="fpMeta">
+            <span>
+              Midpoint
+              <strong>
+                {trip.center(p).toFixed(2)} m {trip.depth ? "NAVD88" : "NGVD29"}
+              </strong>
+            </span>
+            <span>
+              Lab flag<strong>{s.qualifier || "—"}</strong>
+            </span>
+            <span>
+              Reporting limit
+              <strong>
+                {s.reporting_limit == null
+                  ? "—"
+                  : s.reporting_limit + " µmol/L"}
+              </strong>
+            </span>
+          </div>
+        </>
+      ) : (
+        <p>
+          No qualifying result at flight elevation. Hover a sample point to
+          explore other depths.
+        </p>
+      )}
+      <div className="fpRoute">
+        <span>
+          {Math.abs(diff) < 1
+            ? "Passing"
+            : Math.round(Math.abs(diff)) +
+              " m " +
+              (diff > 0 ? "ahead" : "behind")}{" "}
+          · {Math.round(p.offset)} m off route
+        </span>
+        {reading && <b>Click to pin</b>}
+      </div>
+    </div>,
+    host,
   );
 }

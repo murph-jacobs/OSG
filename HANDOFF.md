@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL3C.2
+## Current handoff · FL3C.3
+
+Flight Studio previews analytical data on hover over a transect point, well label or header reading. Click a result to pause and pin. Escape dismisses the preview. Check the assembled release and live site with `OSG_URL` and `node checkribbon.mjs`, including detection, nondetect, moving preview and click behavior.
 
 Run `node checkforward.mjs` against the assembled Pages tree using OSG_URL to audit the full demo, handoff distances, inspector and gold column agreement, and visibility. The test uses a 1906 × 895 browser window. `node checktracking.mjs` checks FSW 567 at 170 m and FSW 591 at 175 m. Viewport size affects when an interval exits the view.
 

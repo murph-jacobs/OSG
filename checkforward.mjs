@@ -57,8 +57,9 @@ try {
             ?.innerText.split("·")
             .at(-1)
             .trim(),
-          document.querySelector('.frWell[data-active="true"] title')
-            ?.textContent,
+          document
+            .querySelector('.frWell[data-active="true"]')
+            ?.getAttribute("aria-label"),
         ]);
         last = d;
       }
