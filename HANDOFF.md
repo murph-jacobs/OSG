@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL3A
+## Current handoff · FL3A.1
+
+Flight Studio links the inspected interval to its projected Cesium point. A solid leader marks a visible sample. A dashed leader indicates a directional cue. Camera-relative visibility can differ from distance along the route. The connector hides when the inspector is stacked or scrolled away. Run `OSG_URL=https://murph-jacobs.github.io/OSG/ node checktracking.mjs` for the visible, off-screen and behind-camera demo cases.
 
 The nitrate/chloride [analytical flight ribbon](SCIENTIFIC_METHODS.md#fl3a--analytical-flight-ribbon) reads the flight camera distance. Test the assembled Pages tree and the live release using `OSG_URL` with `node checkribbon.mjs`. The chart starts collapsed on narrow or short screens.
 

@@ -1,3 +1,4 @@
+import { FlightTarget, projectTarget } from "./FlightTarget";
 import { FlightRibbon } from "./FlightRibbon";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
@@ -400,6 +401,7 @@ function Cockpit({
   const factor = (m: number) =>
     Math.min(1, 0.3 + Math.max(0, nearest(m) - 10) * 0.035);
   const card = pinned ?? upcoming(d);
+  const [projection, track] = useState<ReturnType<typeof projectTarget>>();
   const current = stops.findIndex(
     (p) => p.longitude === card?.longitude && p.latitude === card?.latitude,
   );
@@ -496,13 +498,6 @@ function Cockpit({
             scaleByDistance: new C.NearFarScalar(5, 1.6, 320, 0.38),
           });
         }
-        const ring = points.add({
-          pixelSize: 34,
-          color: C.Color.TRANSPARENT,
-          outlineWidth: 3,
-          outlineColor: color("#64ffe3"),
-          disableDepthTestDistance: Infinity,
-        });
         const pick = new C.ScreenSpaceEventHandler(scene.canvas);
         pick.setInputAction(
           ({ position }: { position: import("cesium").Cartesian2 }) => {
@@ -594,10 +589,8 @@ function Cockpit({
                 orientation: { heading, pitch: -0.07, roll: 0 },
               });
               const p = chosen.current ?? upcoming(m);
-              ring.show = !!p;
-              if (p)
-                ring.position = pos([p.longitude, p.latitude], trip.center(p));
               widget.render();
+              track(p ? projectTarget(scene,pos([p.longitude,p.latitude],trip.center(p)),p.interval_id):undefined);
               position.current?.(xy, p);
               update(m);
               setReady(true);
@@ -685,6 +678,9 @@ function Cockpit({
         </div>
       </div>
       <FlightRibbon trip={trip} distance={d} title={title} card={card} inspect={inspect} scrub={(m)=>{toggle(false);seek(m)}} />
+      {ready && !error && card && projection?.id === card.interval_id && (
+        <FlightTarget key={card.interval_id} point={projection} value={card.sample.reported}/>
+      )}
       <aside className="flPanel">
         <div className="flRow">
           <button
