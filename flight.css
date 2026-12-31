@@ -495,3 +495,38 @@
     bottom: 19px;
   }
 }
+.pfHeader button.pfFlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 7px;
+  color: white;
+  background: #096962;
+  border: 1px solid #095e59;
+  padding: 9px 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.pfHeader button.pfFlight:hover {
+  background: #074753;
+}
+.flPlan .flMap {
+  position: absolute;
+  inset: 0;
+}
+.flPF .flConfig select[aria-label="Flight compound"] {
+  width: 140px;
+}
+@media (max-width: 1020px) {
+  .pfHeader button.pfFlight {
+    padding: 7px;
+  }
+  .pfHeader .pfFlight span {
+    display: none;
+  }
+}
+@container (min-width:720px) {
+  .flPF .frValue strong {
+    display: inline;
+  }
+}

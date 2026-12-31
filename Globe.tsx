@@ -90,21 +90,25 @@ type Props = {
 };
 const base = import.meta.env.BASE_URL;
 let resources: Promise<[Cesium, Grid, Float32Array]> | undefined;
+let engine: Promise<Cesium> | undefined;
+export function loadEngine() {
+  return engine ??= new Promise<Cesium>((resolve, reject) => {
+    Object.assign(window, {
+      CESIUM_BASE_URL: new URL(base + "cesium/", location.href).href,
+    });
+    const script = document.createElement("script");
+    script.src = base + "cesium/Cesium.js";
+    script.onload = () => resolve((window as any).Cesium);
+    script.onerror = reject;
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = base + "cesium/Widgets/CesiumWidget/CesiumWidget.css";
+    document.head.append(css, script);
+  });
+}
 export function load() {
   if (!resources) {
-    const lib = new Promise<Cesium>((resolve, reject) => {
-      Object.assign(window, {
-        CESIUM_BASE_URL: new URL(base + "cesium/", location.href).href,
-      });
-      const script = document.createElement("script");
-      script.src = base + "cesium/Cesium.js";
-      script.onload = () => resolve((window as any).Cesium);
-      script.onerror = reject;
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = base + "cesium/Widgets/CesiumWidget/CesiumWidget.css";
-      document.head.append(css, script);
-    });
+    const lib = loadEngine();
     resources = Promise.all([
       lib,
       fetch(base + "cape/terrain-vertcon3.json").then((r) => r.json()),

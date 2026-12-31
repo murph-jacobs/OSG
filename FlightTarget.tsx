@@ -69,9 +69,11 @@ function measure(root: HTMLDivElement) {
 export function FlightTarget({
   point,
   value,
+  units,
 }: {
   point: Projection;
   value: string;
+  units: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [box, set] = useState<ReturnType<typeof measure>>();
@@ -96,7 +98,7 @@ export function FlightTarget({
   }, []);
   return (
     <div className="ftLayer" ref={root}>
-      {box && <Target point={point} value={value} box={box} />}
+      {box && <Target point={point} value={value} units={units} box={box} />}
     </div>
   );
 }
@@ -105,10 +107,12 @@ function Target({
   box,
   point: p,
   value,
+  units,
 }: {
   box: Box;
   point: Projection;
   value: string;
+  units: string;
 }) {
   const { w, h, bottom, anchor } = box;
   const px = p.x ?? -1,
@@ -223,7 +227,7 @@ function Target({
         style={{ left: labelX, top: labelY, width: labelWidth }}
       >
         {!visible && <span>{status}</span>}
-        <b>{value}</b> µmol/L
+        <b>{value}</b> {units}
       </div>
     </div>
   );

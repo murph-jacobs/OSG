@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL3C.3
+## Current handoff · FL4B
+
+PFAS → Flight Studio opens the 2022 PFOS pilot. See [FL4B methods](SCIENTIFIC_METHODS.md#fl4b--pfas-flight-studio). Set OSG_URL to the assembled or published site root with a trailing slash. Run `node checkpfasflight.mjs` for the stop, inspection and custom route checks and `FULL=1 node checkpfasflight.mjs` for continuous playback. Run `node --experimental-strip-types checkpfasflightdata.mjs` with Node 24 to verify the source rows. Keep the nitrate/chloride flight regression checks.
 
 Flight Studio previews analytical data on hover over a transect point, well label or header reading. Click a result to pause and pin. Escape dismisses the preview. Check the assembled release and live site with `OSG_URL` and `node checkribbon.mjs`, including detection, nondetect, moving preview and click behavior.
 

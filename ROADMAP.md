@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL4B brings the FL4A West–Central–East route and user-drawn paths to PFAS with single-compound readings. Screening and Hazard Index flight modes remain future work.
+
 FL3C.3 adds analytical hover cards and a depth profile to the interactive transect.
 
 FL3C.2 prioritizes visible stops in route order and retains the approaching interval until the final 5 m or the visibility margin.

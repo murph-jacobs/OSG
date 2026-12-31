@@ -12,24 +12,7 @@ import { fadeSurface } from "../surfaceFade";
 import { shiftPivot } from "../cameraPlane";
 import { bindGlobe } from "../liveBasemap";
 import { classify, category, colors } from "./model.mjs";
-let engine;
-function cesium() {
-  if (!engine)
-    engine = new Promise((resolve, reject) => {
-      const path = new URL(import.meta.env.BASE_URL + "cesium/", location.href)
-        .href;
-      window.CESIUM_BASE_URL = path;
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = path + "Widgets/CesiumWidget/CesiumWidget.css";
-      const script = document.createElement("script");
-      script.src = path + "Cesium.js";
-      script.onload = () => resolve(window.Cesium);
-      script.onerror = reject;
-      document.head.append(css, script);
-    });
-  return engine;
-}
+import {loadEngine as cesium} from "../Globe";
 
 // Local depth view. Land is the common zero surface, never an elevation datum.
 export async function depthScene(host, change, select) {

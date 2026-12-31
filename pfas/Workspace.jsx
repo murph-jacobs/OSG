@@ -1,3 +1,6 @@
+import {FlightStudio} from "../FlightStudio";
+import {flightData} from "./flight.mjs";
+import {Plane} from "lucide-react";
 import {HI,hiLabel} from "./hiMap.mjs";
 import {method} from "./hazard.mjs";
 import {Preview} from "./Mixture.jsx";
@@ -77,6 +80,8 @@ function View({deep,view,change,select}){
 // Identify a sample without persisting laboratory results or relying on CSV order.
 const sampleKey=s=>JSON.stringify([s.id,s.date,s.time,s.depth,s.type,s.lab]);
 function Explorer({data,upload,error}){
+ const [flight,setFlight]=useState(false);
+ const flightModel=useMemo(()=>flight?flightData(data,sampleHeight):null,[data,flight]);
  const [mixture,setMixture]=useState(true), hover=useRef(null);
  const [options,set]=useState(defaults);
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
@@ -253,13 +258,15 @@ function Explorer({data,upload,error}){
  const years=[...new Set(data.samples.map(s=>s.date.slice(0,4)))].sort();
  const changed=search||min||max||year||filter||!water||compound||rule!==criteria[0]||mode!=="Status";
  return <>
-  {cards&&<Preview key={layout+panel+medium+mode+year+compound+filter} controller={hover}/>}
+  {flightModel&&<FlightStudio title="PFOS" {...flightModel} close={()=>setFlight(false)}/>}
+  {cards&&!flight&&<Preview key={layout+panel+medium+mode+year+compound+filter} controller={hover}/>}
   <header className="pfHeader">
    <DatasetIdentity pfas/>
    <div className="tabs modes">{["2D","3D","Split"].map(v=><button key={v} className={layout===v?"active":""}
     disabled={!water&&v!=="2D"} title={!water?"Depth views require groundwater":v}
     onClick={()=>show(v)}>{v}</button>)}</div>
    <MapHome recover={recoverMap}/>
+   <button className="pfFlight" aria-label="Flight Studio" title="Flight Studio" onClick={()=>setFlight(true)}><Plane size={16}/> <span>Flight Studio</span></button>
    <div className="search"><Search/><input type="search" aria-label="Find site" placeholder="Search site name or ID" value={search} onChange={e=>update({search:e.target.value})}
     onKeyDown={e=>{if(e.key==="Enter"&&groups.length)select(groups[0])}}/></div>
   </header>

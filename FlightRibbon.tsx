@@ -26,11 +26,10 @@ function describe(p: Point) {
     p.name +
     " · " +
     p.sample.reported +
-    " µmol/L · " +
+    (p.navd != null ? " ng/L · " : " µmol/L · ") +
     p.sample.sampled +
     " · " +
-    p.top_ft +
-    "–" +
+    (p.navd != null ? "" : p.top_ft + "–") +
     p.bottom_ft +
     " ft below land · " +
     Math.round(p.offset) +
@@ -87,7 +86,15 @@ export function FlightRibbon({
     () => section(trip),
     [trip],
   );
-  const span = Math.min(trip.length, full ? Infinity : 300);
+  // Keep the cursor and forward target in the same window, even across long gaps.
+  const span = Math.min(
+    trip.length,
+    full
+      ? Infinity
+      : trip.pfas && card
+        ? Math.max(300, 2 * Math.abs(card.station - d) + 24)
+        : 300,
+  );
   const start = Math.min(Math.max(0, d - span / 2), trip.length - span);
   const left = 42,
     right = Math.max(left + 1, width - 15);
@@ -181,7 +188,10 @@ export function FlightRibbon({
       </span>
       {p ? (
         <>
-          <strong>{shortName(p)}</strong>
+          <strong>
+            {shortName(p)}
+            {trip.pfas ? " · " + Math.round(p.station) + " m" : ""}
+          </strong>
           <i style={{ background: p.color }} />
           <b>{p.sample.reported}</b>
           <span>
@@ -221,11 +231,14 @@ export function FlightRibbon({
           }}
         >
           {open ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-          <b>{title} · µmol/L</b>
+          <b>
+            {title} · {trip.units}
+          </b>
         </button>
-        {label(behind, "Behind")}
-        {open && labeled && label(card, "Featured")}
-        {label(ahead, "Ahead")}
+        {!trip.pfas && label(behind, "Behind")}
+        {trip.pfas && <span>Camera {Math.round(d)} m</span>}
+        {((open && labeled) || trip.pfas) && label(card, "Featured")}
+        {!trip.pfas && label(ahead, "Ahead")}
         {open && (
           <select
             aria-label="Transect height"
@@ -270,6 +283,7 @@ export function FlightRibbon({
                 key={p.interval_id}
                 className="frWell"
                 data-active={active}
+                data-interval={p.interval_id}
                 transform={`translate(${cx} 0)`}
                 {...preview(p, reading)}
                 tabIndex={reading ? 0 : undefined}
@@ -400,6 +414,7 @@ export function FlightRibbon({
                   strokeWidth={p.sample.concentration === null ? 1.8 : 1}
                   data-station={p.station}
                   data-reading={p.sample.reported}
+                  data-interval={p.interval_id}
                   {...preview(p)}
                   data-previewing={hover?.p === p}
                   onClick={(e) => {
@@ -415,6 +430,7 @@ export function FlightRibbon({
                   <circle
                     cx={x(card.station)}
                     cy={y(trip.center(card))}
+                    data-inspected={card.interval_id}
                     r={7}
                     stroke="#ffd87a"
                     strokeWidth={2}
@@ -445,11 +461,12 @@ export function FlightRibbon({
             </g>
           </svg>
           <div className="frFoot">
-            Elevation · m {trip.depth ? "NAVD88" : "NGVD29"}　|　±25 m
-            corridor　·　● Peak　○ Nondetect　<span>┄ Flight path</span>
+            Elevation · m {trip.datum}　|　±25 m corridor　·　● {trip.pfas ? "Detected" : "Peak"}　○ Nondetect　<span>┄ Flight path</span>
             　|　
             {labeled
-              ? " Stops ±2 m · — no stop · Gold = inspected interval"
+              ? trip.pfas
+                ? " Stops ±2 m · Gold = inspected sample"
+                : " Stops ±2 m · — no stop · Gold = inspected interval"
               : "Click a point to inspect"}
           </div>
         </>
@@ -538,16 +555,23 @@ function TransectPreview({
               <div className="fpResult">
                 <i style={{ background: p.color }} />
                 {s.reported}
-                <small>µmol/L</small>
+                <small>{trip.units}</small>
               </div>
               <div className="fpType">
-                {nd ? "Latest nondetect" : "Peak detection"}
+                {trip.pfas
+                  ? nd
+                    ? "Nondetect"
+                    : "Detection"
+                  : nd
+                    ? "Latest nondetect"
+                    : "Peak detection"}
               </div>
               <div>
                 {s.sampled} {s.sample_time}
               </div>
               <div>
-                {p.top_ft}–{p.bottom_ft} ft below land
+                {trip.pfas ? p.top_ft : p.top_ft + "–" + p.bottom_ft} ft below
+                land
               </div>
             </div>
             <svg
@@ -583,7 +607,7 @@ function TransectPreview({
             <span>
               Midpoint
               <strong>
-                {trip.center(p).toFixed(2)} m {trip.depth ? "NAVD88" : "NGVD29"}
+                {trip.center(p).toFixed(2)} m {trip.datum}
               </strong>
             </span>
             <span>
@@ -594,7 +618,7 @@ function TransectPreview({
               <strong>
                 {s.reporting_limit == null
                   ? "—"
-                  : s.reporting_limit + " µmol/L"}
+                  : s.reporting_limit + " " + trip.units}
               </strong>
             </span>
           </div>
@@ -604,6 +628,11 @@ function TransectPreview({
           No qualifying result at flight elevation. Hover a sample point to
           explore other depths.
         </p>
+      )}
+      {trip.pfas && reading && (
+        <div>
+          MDL {s.mdl ?? "—"} ng/L · Flag {s.qualifier || "—"}
+        </div>
       )}
       <div className="fpRoute">
         <span>
