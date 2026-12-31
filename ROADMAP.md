@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL4B.1 keeps visible PFAS stops in route order and flags the nearest measured fallback within ±5 m when no sample qualifies within ±2 m.
+
 FL4B brings the FL4A West–Central–East route and user-drawn paths to PFAS with single-compound readings. Screening and Hazard Index flight modes remain future work.
 
 FL3C.3 adds analytical hover cards and a depth profile to the interactive transect.

@@ -127,7 +127,7 @@ function route(
     Math.abs(center(p) - level(at(p.station)));
   const choices = covered
     ? near
-        .filter((p) => p.offset <= 25 && delta(p) <= 2)
+        .filter((p) => p.offset <= 25 && delta(p) <= (pfas ? 5 : 2))
         .sort((a, b) => delta(a) - delta(b) || a.offset - b.offset)
     : [];
   const unique = new Map<string, (typeof choices)[number]>();
@@ -138,7 +138,31 @@ function route(
   const stops = [...unique.values()].sort((a, b) => a.station - b.station);
 
   const altitude = (m: number) => level(at(m));
+  const fallback = new Set(pfas ? stops.filter(p => delta(p) > 2) : []);
+  function fallbackLabel(p: (typeof near)[number]) {
+    if (!fallback.has(p)) return "";
+    const dz = center(p) - altitude(p.station);
+    return `Nearest measured sample · ${Math.abs(dz).toFixed(2)} m ${dz < 0 ? "below" : "above"} flight`;
+  }
+  // Ease the viewing angle toward deeper or shallower fallback samples.
+  // Blend overlapping approaches without changing flight height or heading.
+  function pitch(m: number) {
+    const ease = (v: number) => {
+      const t = Math.max(0, Math.min(1, v));
+      return t * t * (3 - 2 * t);
+    };
+    let bias = 0;
+    for (const p of fallback) {
+      const ahead = p.station - m;
+      if (ahead <= 0 || ahead >= 75) continue;
+      bias += Math.sign(center(p) - altitude(p.station)) *
+        ease((75 - ahead) / 45) * ease(ahead / 18);
+    }
+    return -0.07 + 0.22 * Math.max(-1, Math.min(1, bias));
+  }
   return {
+    pitch,
+    fallbackLabel,
     length,
     vertices,
     pfas,
@@ -597,8 +621,8 @@ function Cockpit({
             )
               continue;
             // Stops are ordered by route distance. Keep the first visible
-            // approach until the last 5 m, then yield to the next visible stop.
-            if (lead > 5) return p;
+            // PFAS location until passed or no longer safely visible.
+            if (trip.pfas || lead > 5) return p;
             passing ??= p;
           }
           return passing;
@@ -644,7 +668,7 @@ function Cockpit({
               widget.resize();
               widget.camera.setView({
                 destination: pos(xy, trip.altitude(m)),
-                orientation: { heading, pitch: -0.07, roll: 0 },
+                orientation: { heading, pitch: trip.pitch(m), roll: 0 },
               });
               widget.render();
               if (
@@ -1025,7 +1049,7 @@ export function FlightStudio({
             </div>
             <p>
               Cards highlight one {pfas ? "sample" : "interval"} per location
-              within 25 m of the route and ±2 m of flight elevation. The grid is
+              within 25 m of the route and ±2 m of flight elevation.{trip.pfas && " If needed, use the nearest measured sample within ±5 m."} The grid is
               a visual guide.
             </p>
             {valid &&
@@ -1163,6 +1187,7 @@ function Inspector({
             MDL {sample.mdl ?? "—"} · RL/MQL {sample.reporting_limit ?? "—"} ng/L
           </>
         )}
+        {trip.fallbackLabel(card) && <span style={{display:"block",color:"#ffe092",fontWeight:700}}>{trip.fallbackLabel(card)}</span>}
         <div className="flOffset">
           {trip.pfas && <>At {Math.round(card.station)} m · </>}
           {Math.round(card.offset)} m off route ·{" "}

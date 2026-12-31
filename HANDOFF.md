@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL4B
+## Current handoff · FL4B.1
+
+Check PFOS at 161, 165 and 194 m for MIW 345 → 241 → 344 on the desktop test viewport. MIW 241 is a measured fallback below the route. See the FL4B.1 methods for pitch and visibility rules.
 
 PFAS → Flight Studio opens the 2022 PFOS pilot. See [FL4B methods](SCIENTIFIC_METHODS.md#fl4b--pfas-flight-studio). Set OSG_URL to the assembled or published site root with a trailing slash. Run `node checkpfasflight.mjs` for the stop, inspection and custom route checks and `FULL=1 node checkpfasflight.mjs` for continuous playback. Run `node --experimental-strip-types checkpfasflightdata.mjs` with Node 24 to verify the source rows. Keep the nitrate/chloride flight regression checks.
 

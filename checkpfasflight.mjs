@@ -26,7 +26,7 @@ const shot = async (name) =>
 try {
   p.setDefaultTimeout(25000);
   await p.goto(
-    (process.env.OSG_URL || "http://localhost:19854/OSG/") + "pfas/?FL4B",
+    (process.env.OSG_URL || "http://localhost:19854/OSG/") + "pfas/?FL4B1",
     { waitUntil: "domcontentloaded" },
   );
   await click("Flight Studio");
@@ -125,11 +125,11 @@ try {
         ) > 1
       )
         fail("ribbon");
-      if (a.runs.at(-1)?.id !== id)
-        a.runs.push({ id, d, station: x.station, value: x.sample.reported });
+      if (a.runs.at(-1)?.id === id) a.runs.at(-1).end = d;
+      else a.runs.push({ id, d, station: x.station, value: x.sample.reported });
     };
   });
-  const ids = [767, 751, 739, 338, 353, 657, 367, 381, 396, 724, 709];
+  const ids = [767, 751, 418, 739, 338, 353, 657, 367, 381, 396, 724, 709];
   if (process.env.FULL) {
     await p.evaluate(() => {
       function check() {
@@ -148,7 +148,9 @@ try {
       { timeout: 600000 },
     );
   } else {
-    for (const m of [20, 106, 194, 255, 357, 420, 470, 520, 600, 676, 749]) {
+    for (const m of [
+      20, 106, 161, 165, 194, 255, 357, 420, 470, 520, 600, 676, 749,
+    ]) {
       await distance.evaluate((e, m) => {
         Object.getOwnPropertyDescriptor(
           HTMLInputElement.prototype,
@@ -158,7 +160,23 @@ try {
       }, m);
       await p.waitForTimeout(450);
       await p.evaluate(() => verify());
-      if (m === 357 || m === 520) await shot(String(m));
+      const expected = { 161: 751, 165: 418, 194: 739 }[m];
+      if (expected)
+        assert.equal(
+          await p.locator(".flCard").getAttribute("data-interval"),
+          "pfas-" + expected,
+        );
+      if (m === 165) {
+        assert.match(
+          await p.locator(".flCard").innerText(),
+          /536[\s\S]*3\.99 m below flight/,
+        );
+        assert.match(
+          await p.locator(".frWell[data-active=true]").textContent(),
+          /536\*/,
+        );
+      }
+      if ([161, 165, 194, 357, 520].includes(m)) await shot(String(m));
     }
   }
   const a = await p.evaluate(() => audit);

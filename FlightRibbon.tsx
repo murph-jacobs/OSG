@@ -309,7 +309,7 @@ export function FlightRibbon({
                   {shortName(p)}
                 </text>
                 <text textAnchor="middle" y={32}>
-                  {reading ? p.sample.reported : "—"}
+                  {reading ? p.sample.reported + (trip.fallbackLabel(p) ? "*" : "") : "—"}
                 </text>
               </g>
             ))}
@@ -465,7 +465,7 @@ export function FlightRibbon({
             　|　
             {labeled
               ? trip.pfas
-                ? " Stops ±2 m · Gold = inspected sample"
+                ? " Stops ±2 m · * nearest within ±5 m · — no stop · Gold = inspected sample"
                 : " Stops ±2 m · — no stop · Gold = inspected interval"
               : "Click a point to inspect"}
           </div>
@@ -625,7 +625,7 @@ function TransectPreview({
         </>
       ) : (
         <p>
-          No qualifying result at flight elevation. Hover a sample point to
+          {trip.pfas ? "No qualifying result within 5 m of flight elevation." : "No qualifying result at flight elevation."} Hover a sample point to
           explore other depths.
         </p>
       )}
@@ -634,6 +634,7 @@ function TransectPreview({
           MDL {s.mdl ?? "—"} ng/L · Flag {s.qualifier || "—"}
         </div>
       )}
+      {reading && trip.fallbackLabel(p) && <div>{trip.fallbackLabel(p)}</div>}
       <div className="fpRoute">
         <span>
           {Math.abs(diff) < 1
