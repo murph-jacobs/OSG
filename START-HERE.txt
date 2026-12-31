@@ -1,0 +1,15 @@
+SiteLens V6.1 editing handoff
+Extract selected ZIPs to one directory. Paths are relative to that directory.
+Use the corrected master as visual reference and baseline for small edits:
+https://raw.githubusercontent.com/murph-jacobs/OSG/refs/tags/sitelens-film-v6.1/SiteLens-V6.1.mp4
+
+Original chapter renders (with mixed audio and individual SRTs)
+00:00–01:20 V5A.4  surface, linked views, underground and cross-section
+01:20–02:03 V5B.1a  analysis and PFAS
+02:03–02:56 V5B.2a  Figure Studio
+02:56–03:51 V5B.3b  Report Studio
+03:51–04:20 V5C.1  closing
+These five are the V6 inputs. V6.1 replaces 36 frames in the first segment from 12.0 to 13.5 seconds using V6.1/source.png. Preserve that correction. V6.1/fix.sh processed both web and master copies. Do not rerun it blindly.
+
+sl/ holds recovered production files originally in /tmp/sl. Read v6list, v6meta.py (including subtitle override), chapters6, snd.py, v6sound.py and mux6.sh. V6/SiteLens-V6.srt is the assembled caption track. v6master.m4a is the final mixed audio used by mux6.sh. cut1–5.wav are mixed section audio, not isolated voices. music-56s*.wav is referenced in v6sound.py. Narration WAVs include alternates and pickups. Match against the released audio before substituting. V4 is earlier audition material.
+This is a recovery set, not a turnkey build. Inspect historical scripts for absolute paths (/workspace, /tmp/sl), local app URLs, fonts, dependencies and overwrite flags. Use copies in a fresh directory. Some original steps ran interactively. No need to re-render unaffected portions. Stills and intermediates are optional for scene reconstruction.
