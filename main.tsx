@@ -1,3 +1,4 @@
+import {ChemistryCard, ChemistryPreview, type CardController, type CardHover} from "./ChemistryCard";
 import { HeadOverlay, HeadControls } from "./GroundwaterLayer";
 import { initialHeads, savedHeads, survey } from "./groundwater";
 import {viewLayers, applyLayers} from "./viewLayers";
@@ -254,6 +255,7 @@ type Water = {
 const waterBySite = new Map<string, Water[]>();
 
 function Profile({
+  preview,
   symbols,
   rate,
   eligible,
@@ -264,6 +266,7 @@ function Profile({
   year,
   onPick,
 }: {
+  preview?: CardHover;
   symbols?: IntervalSymbols;
   rate: boolean;
   site: Site;
@@ -274,6 +277,17 @@ function Profile({
   year: string;
   onPick: (s: Site, d: string) => void;
 }) {
+  function cardEvents(s: Site,d:string){
+    return preview ? {
+      onPointerEnter:(e:React.PointerEvent)=>{if(e.pointerType!=="touch")preview(e,s.id,d)},
+      onPointerLeave:()=>preview(),
+      onBlur:()=>preview(),
+      onFocus:(e:React.FocusEvent)=>{if(e.target.matches(":focus-visible")){
+        const r=e.target.getBoundingClientRect();
+        preview({clientX:r.left,clientY:r.top},s.id,d);
+      }},
+    } : {};
+  }
   const neighbors = groups
     .get(String(site.xy))!
     .filter((s) => !eligible || s.intervals.some((d) => eligible.has(d)));
@@ -344,9 +358,9 @@ function Profile({
                 <button
                   key={d}
                   aria-label={s.name + " " + top + " to " + bottom + " ft"}
-                  title={s.name + " · " + top + "–" + bottom + " ft"}
+                  title={preview?undefined:s.name + " · " + top + "–" + bottom + " ft"}
                   aria-pressed={active}
-                  onClick={() => onPick(s, d)}
+                  {...cardEvents(s,d)} onClick={() => {preview?.();onPick(s, d)}}
                   style={{
                     top: (top / floor) * 100 + "%",
                     height: ((bottom - top) / floor) * 100 + "%",
@@ -370,7 +384,7 @@ function Profile({
               key={d || s.id}
               ref={active ? selected : null}
               aria-pressed={active}
-              onClick={() => onPick(s, d)}
+              {...cardEvents(s,d)} onClick={() => {preview?.();onPick(s, d)}}
             >
               <i
                 style={{
@@ -898,14 +912,33 @@ function App() {
       { fromViewer: true },
     );
   }, [split, ready, cut.active, cut.opening]);
-  function choose(s?: Site, fly = false) {
-    select(s?.id || "");
+  function bestInterval(s?: Site) {
     const best = s
       ? filter(s).sort(
           (a, b) => (b.concentration ?? -1) - (a.concentration ?? -1),
         )[0]
       : undefined;
-    setIntervalId(best?.interval_id || "");
+    return best?.interval_id || "";
+  }
+  const title = analyte === "nitrate" ? "Nitrate" : "Chloride";
+  const reporting = panel && tool === "Reports";
+  const [cards,setCards]=useState(true);
+  const cardRef=useRef<CardController["current"]>(null);
+  const previewRef=useRef<CardHover>(()=>{});
+  const cardsOn=cards&&!editing&&!modeling&&!draw&&!reporting&&!trendActive;
+  function cardData(s:Site,d?:string) {
+    return {name:s.name,kind:kinds[s.type],title,interval:d,
+      rows:filter(s).filter(r=>!d||r.interval_id===d),water:waterRecords.get(s.id),color};
+  }
+  previewRef.current=(e,id,d)=>{
+    const s=id?sites.get(id):undefined;
+    if(!cardsOn||!s||!e){cardRef.current?.(null);return}
+    const target=d??bestInterval(s);
+    cardRef.current?.({x:e.clientX,y:e.clientY,data:cardData(s,target||s.intervals.find(i=>!selectable||selectable.has(i)))});
+  };
+  function choose(s?: Site, fly = false) {
+    select(s?.id || "");
+    setIntervalId(bestInterval(s));
     setSearch("");
     if (three && fly && !cut.active)
       camera(
@@ -932,11 +965,12 @@ function App() {
   pickMap.current = (s) => {
     if (editing || modeling || draw) return;
     choose(s);
+    if(cardsOn&&split)inspect(true);
     if (split && linked && !cut.active)
       point({ xy: s.xy, spotlight: !!s.intervals.length });
   };
   function fromGlobe(id: string, d: string) {
-    if (trendActive) inspect(true);
+    if (trendActive || (cardsOn&&split)) inspect(true);
     select(id);
     setIntervalId(d);
     const s = sites.get(id);
@@ -1102,6 +1136,11 @@ function App() {
           "icon-halo-width": ["case", ["get", "inside"], 3, ["get", "stroke"]],
         },
       });
+      m.on("mousemove",["dots","squares"],e=>{
+        if(!e.originalEvent.buttons)previewRef.current(e.originalEvent,e.features?.[0].properties.id);
+      });
+      m.on("mouseleave",["dots","squares"],()=>previewRef.current());
+      m.on("movestart",()=>previewRef.current());
       m.on("click", ["dots", "squares"], (e) =>
         pickMap.current(sites.get(e.features![0].properties.id)!),
       );
@@ -1192,7 +1231,6 @@ function App() {
       );
   }, [ready, hover, active]);
   const selection = useSelection();
-  const reporting = panel && tool === "Reports";
   useEffect(() => {
     if (!ready) return;
     for (const id of ["dots", "squares"])
@@ -1745,9 +1783,10 @@ function App() {
       }
     />
   );
-  const title = analyte === "nitrate" ? "Nitrate" : "Chloride";
+
   return (
     <>
+      {cardsOn&&<ChemistryPreview controller={cardRef} key={layout+analyte+year+depth}/>}
       <header>
         <DatasetIdentity />
         <div className="tabs modes">
@@ -1886,6 +1925,7 @@ function App() {
       >
         <div className="syncbar">
           {chemistry}
+          {!trendActive&&!reporting&&!modeling&&<button className="chip" aria-pressed={cards} onClick={()=>setCards(!cards)}>Sample cards {cards?"✓":"+"}</button>}
           {!visible && (
             <button className="chip" onClick={() => show(true)}>
               Show network
@@ -2121,6 +2161,7 @@ function App() {
               />
               {cut.active && <Cutaway cut={cut} />}
               <Globe
+                preview={cardsOn?previewRef:undefined}
                 heads={heads}
                 cut={cut}
                 labelMode={labelMode}
@@ -2913,9 +2954,11 @@ function App() {
                         )}
                       />
                     )}
+                    {cardsOn&&<ChemistryCard data={cardData(site,depth)}/>}
                     <div className="siteBody">
                       <div>
                         <Profile
+                          preview={cardsOn?previewRef.current:undefined}
                           symbols={intervalSymbols}
                           rate={rate}
                           eligible={

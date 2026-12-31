@@ -1,0 +1,184 @@
+.ncFloat {
+  position: fixed;
+  z-index: 2000;
+  width: min(332px, calc(100vw - 12px));
+  pointer-events: none;
+  filter: drop-shadow(0 12px 18px #00182460);
+}
+.ncCard {
+  overflow: hidden;
+  border: 1px solid #c9dcdf;
+  border-radius: 16px;
+  font: 12px/1.4 system-ui;
+  font-variant-numeric: tabular-nums;
+  color: #123344;
+  background: #f3f7f9;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.ncCard.ncDark,
+.ncTop {
+  background:
+    radial-gradient(ellipse at 100% 0, #125766, transparent 58%), #092738;
+  color: #f1fbff;
+}
+.ncCard.ncDark {
+  margin: 0;
+  border-color: #42707a;
+}
+.ncDark .ncTop {
+  background: none;
+}
+.ncTop {
+  padding: 14px;
+}
+.ncHead,
+.ncHero,
+.ncLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.ncHead {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #88f3df;
+}
+.ncHead span {
+  margin-left: auto;
+  text-transform: none;
+  color: #d3edef;
+}
+.ncName {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+.ncMeta,
+.ncHero {
+  color: #c7e0e9;
+  font-size: 11px;
+  margin-top: 5px;
+}
+.ncHero {
+  margin-top: 12px;
+}
+.ncLabel {
+  font-weight: 650;
+  color: white;
+  font-size: 12px;
+}
+.ncLabel i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid white;
+  margin-right: 5px;
+}
+.ncValue {
+  font-size: 24px;
+  font-weight: 750;
+  color: white;
+}
+.ncRing {
+  flex: 0 0 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ncRing span {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #092738;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font: bold 14px system-ui;
+  color: white;
+}
+.ncRing span small {
+  font: 10px system-ui;
+  color: #bfdae2;
+}
+.ncLine,
+.ncNote,
+.ncWater,
+.ncAction,
+.ncBody details {
+  padding: 7px 12px;
+  border-top: 1px solid #d3e2e7;
+}
+.ncTitles {
+  background: #e4eef2;
+  font-size: 11px;
+  font-weight: 650;
+  color: #45606e;
+}
+.ncTrack {
+  flex: 1;
+  margin: 0 4px;
+  background: #7899a131;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.ncTrack i {
+  display: block;
+  height: 5px;
+}
+.ncLine span:last-child {
+  min-width: 42px;
+  text-align: right;
+  font-weight: 600;
+}
+.ncNote,
+.ncWater {
+  color: #496372;
+  font-size: 11px;
+}
+.ncBody details {
+  background: #edf5f5;
+  font-size: 11px;
+}
+.ncBody summary,
+.ncAction {
+  color: #006960;
+  font-weight: 650;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 3px 0;
+}
+.ncBody details > div {
+  margin-top: 8px;
+}
+.ncHistory {
+  max-height: 190px;
+  overflow: auto;
+}
+.ncHistory .ncLine {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.65fr 1fr;
+  padding: 5px 0;
+  gap: 2px;
+}
+.ncDark .ncBody > * {
+  border-color: #ffffff25;
+}
+.ncDark :is(.ncTitles, .ncNote, .ncWater) {
+  background: none;
+  color: #bfd8e2;
+}
+.ncDark .ncAction {
+  padding: 10px 12px;
+  color: #8cede0;
+}
+@media (max-height: 465px) {
+  .ncFloat .ncBody {
+    display: none;
+  }
+}

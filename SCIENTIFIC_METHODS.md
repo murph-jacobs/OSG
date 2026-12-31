@@ -194,3 +194,9 @@ For each location or coincident depth, use the first class present in legend ord
 Legend counts are samples before the HI category filter, with search, year and depth criteria applied. Split includes the map's samples even if 3D cannot place them. In 3D depth views count only samples with a usable depth and, if required, elevation reference. The toolbar separately counts drawn depth intervals. Apply the class filter to individual samples before grouping. A location can therefore appear in several filtered subsets. Missing components remain unavailable. Click the active class again to clear it.
 
 Saved Views retain the method ID, category, filters, HI cards preference, legend visibility, layout, camera and layers. A method mismatch blocks restore. Legacy views default to enabled cards. Use Map → Explore 15 depths at MA-MIW 211 to test eight above, one unresolved and six at or below 1.
+
+## UX12 · Chemistry cards
+
+In the nitrate/chloride explorer, a 2D location uses the existing click selection (highest filtered detection where available). A 3D interval or profile row selects its own interval. With no interval, the card summarizes matching site records. The header gives the highest detected result and its date, or the most recent reported nondetect when there are no detections. The ring counts detections among matching records. Bars scale the four most recent results to the filtered peak within the card. Nondetects retain their reported bounds without a numeric bar. Expand Limits & sample history for reported results, flags and reporting limits in µmol/L.
+
+Where available, water level is the latest site observation within the selected period in feet NGVD29. Its date is independent of the chemistry sample. Cards do not change the groundwater model, map classification or analytical data.

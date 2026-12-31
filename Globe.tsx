@@ -1,3 +1,4 @@
+import type {CardHover} from "./ChemistryCard";
 import { drawHeads, headPoints } from "./GroundwaterSurface";
 import type { HeadLayer } from "./groundwater";
 import { sampleShape, type Shape } from "./sampleTypes";
@@ -45,6 +46,7 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  preview?: {current:CardHover};
   heads?: HeadLayer;
   cut?: Cut;
   labelMode: string;
@@ -476,17 +478,19 @@ export function Globe(p: Props) {
     });
     const canvas = scene.canvas;
     const hide = () => {
+      p.preview?.current();
       if (tip.current) tip.current.hidden = true;
     };
     let timer: number;
     function hover(e: PointerEvent) {
       clearTimeout(timer);
       hide();
-      if (e.buttons || p.labelMode !== "On hover") return;
+      if (e.buttons || e.pointerType==="touch" || (!p.preview && p.labelMode !== "On hover")) return;
       timer = window.setTimeout(() => {
         if (!tip.current || widget.isDestroyed()) return;
         const s = scene.pick(new C.Cartesian2(e.offsetX, e.offsetY))?.id as
           Screen | undefined;
+        if (p.preview&&s?.site_id){p.preview.current(e,s.site_id,s.interval_id);return}
         if (!s?.interval_id) return;
         const r = p.results.get(s.interval_id);
         if (!r) return;
@@ -514,18 +518,23 @@ export function Globe(p: Props) {
       clearTimeout(timer);
       hide();
     }
+    canvas.addEventListener("pointerdown",leave);
+    canvas.addEventListener("wheel",leave);
     canvas.addEventListener("pointermove", hover);
     canvas.addEventListener("pointerleave", leave);
     return () => {
       leave();
       resize.disconnect();
       stop();
+      canvas.removeEventListener("pointerdown",leave);
+      canvas.removeEventListener("wheel",leave);
       canvas.removeEventListener("pointermove", hover);
       canvas.removeEventListener("pointerleave", leave);
     };
   }, [
     state,
     p.labelMode,
+    p.preview,
     p.trends,
     p.results,
     p.selected,

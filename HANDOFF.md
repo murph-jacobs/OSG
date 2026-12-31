@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX11D.1
+## Current handoff · UX12
+
+UX12 adds nitrate and chloride sample cards in app.html. See [chemistry cards](SCIENTIFIC_METHODS.md#ux12--chemistry-cards). Run `OSG_URL=http://127.0.0.1:4900/OSG/ node checkchemistry.mjs` against a Pages preview, then repeat with the live base URL. Sample cards toggle independently of the PFAS app.
 
 UX11D.1 scopes the light analytical table to the pinned PFAS inspector. Keep the floating preview dark.
 
