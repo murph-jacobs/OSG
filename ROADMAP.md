@@ -2,6 +2,11 @@
 
 ## Current priorities
 
+1. FL6D.2 — One-click demonstration presets and discoverability. Include the chloride transect and side-view curtain.
+2. FL6E — Nitrate interpolation validation. Investigate nondetect handling, spatial holdouts and missed hotspots before enabling any nitrate estimates.
+
+FL7A adds an optional 3D concentration curtain to the fixed-elevation chloride demonstration. The section represents an estimate along one route only.
+
 FL6D.1 refines chloride shading and contour labels in the existing demonstration while retaining the original support mask and cell values.
 
 FL6D adds optional experimental chloride interpolation to the QW2016 demonstration at fixed elevation. Nitrate, PFAS, drawn paths and terrain-following flights remain measured-only pending separate evaluation.

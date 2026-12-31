@@ -94,3 +94,15 @@ for (const level of [500, 1000]) {
   assert(labels.length && path.includes("Q"));
   console.log(level, labels.length, "candidate labels");
 }
+
+import { curtainRuns } from "./chloridePresentation.ts";
+const cover = g.map((r) => new Uint8Array(r.length));
+for (const { i, first, end } of curtainRuns(g)) {
+  for (let j = first; j < end; j++) cover[j][i]++;
+}
+g.forEach((r, j) =>
+  r.forEach((v, i) => assert.equal(cover[j][i], Number(!!v))),
+);
+console.log(
+  "Curtain coverage matches every cell exactly once where supported.",
+);

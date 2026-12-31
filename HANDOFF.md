@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL6D.1
+## Current handoff · FL7A
+
+Choose Chloride → Flight Studio → Demonstration → Elevation → Start flight → 3D chloride curtain. Use `node checkcurtain.mjs` with OSG_URL pointing to the assembled or live root, and `node checkfield.mjs` for cell coverage. Next priorities remain FL6D.2 demonstration presets and FL6E nitrate validation.
+
+## FL6D.1 regression checks
 
 Check the full and following chloride transects around station 217 m. Run `node checkfield.mjs` for the support mask, shading and contour checks, plus the browser workflow below. The original FL6D numerical field remains unchanged.
 

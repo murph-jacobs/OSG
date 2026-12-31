@@ -128,3 +128,21 @@ export function contour(grid: Grid, level: number) {
   }
   return { level, path, labels: labels.sort((a, b) => a.score - b.score) };
 }
+
+// Only supported vertical runs become geometry, independent of texture filtering.
+export function curtainRuns(grid: Grid) {
+  const runs = [];
+  for (let i = 0; i < grid[0].length; i++) {
+    let j = 0;
+    while (j < grid.length) {
+      if (!grid[j][i]) {
+        j++;
+        continue;
+      }
+      const first = j;
+      while (j < grid.length && grid[j][i]) j++;
+      runs.push({ i, first, end: j });
+    }
+  }
+  return runs;
+}

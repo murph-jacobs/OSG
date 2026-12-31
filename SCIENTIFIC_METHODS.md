@@ -272,3 +272,9 @@ FL6C grouped holdouts yielded mean absolute error of 158 µmol/L on 109 supporte
 The field still uses the same 400 × 82 cells. Each supported cell has a 6 × 6 display texture. Color transitions use bilinear blending only within complete four-cell neighborhoods. Elsewhere the original cell color fades inward at the support boundary. Missing cells remain transparent. The opacity fade is a visual edge treatment, not a confidence score.
 
 The 500 and 1,000 µmol/L lines connect crossings only across shared grid edges. Missing corners and ambiguous saddles break the lines. Short quadratic joins round the display within adjacent supported squares. These illustrative lines do not change estimates or add spatial precision. Hover readings use the original cells.
+
+## FL7A · Experimental chloride curtain
+
+The vertical section follows the centerline of the QW2016 fixed-elevation chloride demonstration. The 3D mesh uses the FL6D grid and FL6D.1 shading. Each supported cell spans 2 m along the route and 0.5 m vertically before the same 3× vertical exaggeration as the samples. Contours mark 500 and 1,000 µmol/L. Empty cells have no geometry. The curtain has no interpreted lateral thickness and cannot delineate a plume. Actual samples retain their positions on either side, so perspective can separate them from their projections on the transect.
+
+In side view the map marker and white transect cursor represent route progress. The viewing camera is offset to the right and slightly behind that station. Camera distance, transparency and the independently controlled 2D layer do not change values or eligibility.

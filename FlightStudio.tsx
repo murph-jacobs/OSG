@@ -1,3 +1,5 @@
+import {addCurtain} from "./ChlorideCurtain";
+import {makeField} from "./ChlorideLayer";
 import { paintHalos, type HaloPoint } from "./flightHalos";
 import { FlightTarget, projectTarget } from "./FlightTarget";
 import { FlightRibbon } from "./FlightRibbon";
@@ -396,6 +398,14 @@ function Cockpit({
   position: Tracker;
   back: () => void;
 }) {
+  const canCurtain = !!trip.campaign && title === "Chloride";
+  const [curtain, setCurtain] = useState(false);
+  const [alpha, setAlpha] = useState(55);
+  const [sideDistance,setSideDistance]=useState(170);
+  const offsetRef=useRef(sideDistance);
+  offsetRef.current=sideDistance;
+  const curtainState = useRef(0);
+  curtainState.current = canCurtain && curtain ? alpha : 0;
   const haloCanvas = useRef<HTMLCanvasElement>(null);
   const [halos, setHalos] = useState(false);
   const [intensity, setIntensity] = useState(65);
@@ -644,6 +654,8 @@ function Cockpit({
           }
           return passing;
         }
+        let wall: ReturnType<typeof addCurtain> | undefined;
+        let priorAlpha = 0, priorSide=0;
         let lastStation = -1,
           last = 0,
           priorPick: typeof pinned,
@@ -665,7 +677,9 @@ function Cockpit({
             ));
             if (m === length && running.current) toggle(false);
             const el = host.current!;
+            const opacity=curtainState.current;
             if (
+              opacity!==priorAlpha || (opacity>0 && priorSide!==offsetRef.current) ||
               m !== previous ||
               priorPick !== chosen.current ||
               width !== el.clientWidth ||
@@ -683,7 +697,25 @@ function Cockpit({
                 b[1] - a[1],
               );
               widget.resize();
-              widget.camera.setView({
+              if (!!opacity!==!!priorAlpha) held=undefined;
+              if(opacity && !wall) wall=addCurtain(C,scene,trip,makeField(trip),pos);
+              if(wall){
+                wall.primitive.show=opacity>0;
+                wall.material.uniforms.color.alpha=opacity/100;
+              }
+              priorAlpha=opacity;
+              // A forward camera on the centerline sees only the edge of the section.
+              // Keep stationing on the route and track alongside it in curtain mode.
+              const side=offsetRef.current;
+              priorSide=side;
+              const backtrack=side*.24;
+              const east=side*Math.cos(heading)-backtrack*Math.sin(heading);
+              const north=-side*Math.sin(heading)-backtrack*Math.cos(heading);
+              if(opacity) widget.camera.setView({
+                destination:pos([xy[0]+east/83100,xy[1]+north/111195],-5+side*.09),
+                orientation:{heading:heading-Math.PI/2+.46,pitch:-.23,roll:0},
+              });
+              else widget.camera.setView({
                 destination: pos(xy, trip.altitude(m)),
                 orientation: { heading, pitch: trip.pitch(m), roll: 0 },
               });
@@ -746,7 +778,7 @@ function Cockpit({
               trip.altitude(d).toFixed(1) +
               " m NAVD88"
             : z + " m " + trip.datum}{" "}
-          · 3× vertical
+          · 3× vertical{curtain && " · Side view"}
         </div>
         {(!ready || error) && (
           <div className="flMessage">
@@ -847,6 +879,16 @@ function Cockpit({
           Halos {halos ? "✓" : "+"}
         </button>
         </div>
+        {canCurtain && <>
+          <button className="flCurtain" aria-pressed={curtain} onClick={()=>setCurtain(!curtain)}>3D chloride curtain {curtain?"✓":"+"}</button>
+          {curtain && <div className="flGlowSettings">
+            <label>Curtain opacity<input aria-label="Curtain opacity" type="range" min={10} max={90} value={alpha} onChange={e=>setAlpha(e.target.valueAsNumber)}/><output>{alpha}%</output></label>
+            <label>Side distance<input aria-label="Side distance" type="range" min={90} max={300} step={10} value={sideDistance} onChange={e=>setSideDistance(e.target.valueAsNumber)}/><output>{sideDistance} m</output></label>
+            <div className="clBar"><span>≤100 <i/> ≥1,500 µmol/L</span></div>
+            Experimental estimate · White 500 · Dark 1,000 µmol/L<br/>
+            Route cursor on map · Gaps lack support
+          </div>}
+        </>}
         {halos && <div className="flGlowSettings">
           <label>Intensity
             <input type="range" min="1" max="100" value={intensity}

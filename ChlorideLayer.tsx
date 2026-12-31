@@ -14,7 +14,7 @@ export function makeField(trip: Trip) {
   const wells = [
     ...new Set(trip.near.filter((p) => p.offset <= 25).map((p) => p.station)),
   ];
-  return { grid, lines, wells, elevation: trip.z, url: canvas.toDataURL() };
+  return { canvas, grid, lines, wells, elevation: trip.z, url: canvas.toDataURL() };
 }
 export type Field = ReturnType<typeof makeField>;
 export function ChlorideLayer({
