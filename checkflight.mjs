@@ -80,7 +80,7 @@ try {
     [305, 305],
   ])
     await map.click({ position: { x, y } });
-  await p.locator(".flConfig input").fill("-8");
+  await p.locator(".flConfig input[type=number]").fill("-8");
   console.log(await p.locator(".flStats").innerText());
   await click("Start flight");
   await progress();

@@ -323,3 +323,175 @@
 .flCard .flOffset {
   display: block;
 }
+.flLive {
+  grid-template-columns: 22% minmax(0, 1fr) clamp(336px, 26vw, 414px);
+  grid-template-rows: 100%;
+}
+.flPanel {
+  background: #eef5f7;
+  color: #143649;
+  padding: 13px;
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+}
+.flPanel .flCard {
+  position: static;
+  max-width: none;
+  border-radius: 15px 15px 0 0;
+  font-size: 13px;
+  padding: 16px;
+  box-shadow: none;
+}
+.flPanel .flCard strong {
+  font-size: 12px;
+}
+.flPanel .flCard b {
+  font-size: 17px;
+  margin-top: 6px;
+}
+.flPanel .flCard div:not(.flOffset) {
+  font-size: 32px;
+}
+.flPanel .flAuto {
+  margin: 8px 0;
+  width: 100%;
+}
+.flAnalysis {
+  padding: 14px 12px;
+  border-radius: 0 0 15px 15px;
+  background: white;
+  border: 1px solid #cedfe5;
+}
+.flAnalysis p {
+  margin: 4px 0 10px;
+  color: #436175;
+  line-height: 1.35;
+}
+.flStack,
+.flHistory {
+  max-height: 205px;
+  overflow: auto;
+  scrollbar-width: thin;
+  position: relative;
+  margin: 5px 0 13px;
+}
+.fl .flStack button,
+.flCol {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: 105px minmax(0, 1fr) 55px;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px !important;
+  padding: 7px 4px !important;
+  text-align: left;
+  border: 0 !important;
+  border-bottom: 1px solid #dbe7ed !important;
+  border-radius: 3px !important;
+}
+.flCol {
+  font-size: 11px !important;
+  color: #4f6676;
+}
+.flStack span:nth-child(2) {
+  background: #d9e6ed;
+  border-radius: 3px;
+}
+.flStack i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+}
+.flStack b,
+.flCol span:last-child {
+  text-align: right;
+}
+.flHistory table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  text-align: right;
+}
+.flHistory th,
+.flHistory td {
+  padding: 5px 3px;
+  border-bottom: 1px solid #dbe7ed;
+}
+.flHistory th {
+  position: sticky;
+  top: 0;
+  background: #edf6f6;
+}
+.flHistory :is(th, td):first-child {
+  text-align: left;
+}
+.flVelocity {
+  position: absolute;
+  top: 61px;
+  left: 19px;
+  padding: 6px 12px;
+  font-weight: bold;
+  font-size: 12px;
+  border-radius: 8px;
+  background: #0d3d4bdf;
+  color: #78ffdf;
+  pointer-events: none;
+}
+.flConfig select {
+  width: auto;
+}
+.flLibrary {
+  margin: 15px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #d2dfe5;
+}
+.flLibrary .flRow {
+  margin-top: 8px;
+}
+.flLibrary input {
+  width: 58%;
+}
+.flLibrary .flRow button {
+  overflow-wrap: anywhere;
+}
+.flLibrary button[aria-label^="Delete"] {
+  flex: 0;
+}
+.flLibrary [role="status"] {
+  color: #006a65;
+}
+.flScene canvas {
+  cursor: crosshair;
+}
+@media (max-width: 1040px) {
+  .flLive {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: 27% 73%;
+  }
+  .flPanel {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+}
+@media (max-width: 720px) {
+  .flLive {
+    grid-template-columns: 100%;
+    grid-template-rows: 18% 45% 37%;
+  }
+  .flPanel {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .flVelocity {
+    top: 39px;
+    left: 8px;
+  }
+  .flPanel .flAuto {
+    margin: 4px 0;
+  }
+  .flControls {
+    bottom: 19px;
+  }
+}

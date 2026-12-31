@@ -13,11 +13,24 @@ import {
 import { load, type Screen } from "./Globe";
 import { projectPoints, type XY } from "./sectionData";
 import "./flight.css";
+import { FlightLibrary } from "./FlightLibrary";
+import { useLand, ensureLand, elevation } from "./Land";
+import { ft, intervalHeight } from "./vertical";
+type Reading = {
+  sampled: string;
+  sample_time: string | null;
+  sample_id: string;
+  reported: string;
+  qualifier: string | null;
+  reporting_limit: number | null;
+  concentration: number | null;
+};
 
 type Observation = Screen & {
   name: string;
   color: string;
-  sample: { sampled: string; reported: string; concentration: number | null };
+  sample: Reading;
+  history: Reading[];
 };
 type Props = {
   title: string;
@@ -28,23 +41,47 @@ const demoRoute: XY[] = [
   [-70.5391042, 41.635544],
   [-70.5464701, 41.6401725],
 ];
-const midpoint = (s: Screen) => (s.top_m_ngvd29 + s.bottom_m_ngvd29) / 2;
-function route(path: XY[], data: Observation[], z: number) {
+
+// Round only interior corners. Use the same sampled path for display, stationing and flight.
+function roundedPath(vertices: XY[]): XY[] {
+  const mix = (a: XY, b: XY, t: number): XY => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+  ];
+  return vertices.flatMap((p, i): XY[] => {
+    const prev = vertices[i - 1],
+      next = vertices[i + 1];
+    if (!prev || !next) return [p];
+    const dist = (q: XY) =>
+      maplibre.LngLat.convert(p).distanceTo(maplibre.LngLat.convert(q));
+    const radius = Math.min(35, dist(prev) * 0.35, dist(next) * 0.35);
+    if (!radius) return [p];
+    const a = mix(p, prev, radius / dist(prev)),
+      b = mix(p, next, radius / dist(next));
+    return Array.from({ length: 13 }, (_, j) => {
+      const t = j / 12;
+      return mix(mix(a, p, t), mix(p, b, t), t);
+    });
+  });
+}
+function route(
+  vertices: XY[],
+  data: Observation[],
+  value: number,
+  depth: boolean,
+  smooth: boolean,
+) {
+  const path = smooth ? roundedPath(vertices) : vertices;
   const { length, rows } = projectPoints(path, data);
-  const near = rows.filter((p) => p.offset <= 100);
-  const choices = near
-    .filter((p) => p.offset <= 25 && Math.abs(midpoint(p) - z) <= 2)
-    .sort(
-      (a, b) =>
-        Math.abs(midpoint(a) - z) - Math.abs(midpoint(b) - z) ||
-        a.offset - b.offset,
-    );
-  const unique = new Map<string, (typeof choices)[number]>();
-  for (const p of choices) {
-    const key = p.longitude + "," + p.latitude;
-    if (!unique.has(key)) unique.set(key, p);
-  }
-  const stops = [...unique.values()].sort((a, b) => a.station - b.station);
+  const level = (xy: XY) =>
+    depth ? (elevation(...xy) ?? NaN) - value * ft : value;
+  const covered = path.every((xy) => Number.isFinite(level(xy)));
+  const height = (p: Screen) =>
+    depth ? (intervalHeight(p)?.top ?? NaN) : p.top_m_ngvd29;
+  const center = (p: Screen) =>
+    height(p) + (p.bottom_m_ngvd29 - p.top_m_ngvd29) / 2;
+  const gap = (p: Screen) =>
+    Math.abs(center(p) - level([p.longitude, p.latitude]));
   let total = 0;
   const nodes = path.map((xy, i) => {
     if (i)
@@ -65,7 +102,41 @@ function route(path: XY[], data: Observation[], z: number) {
       a.xy[1] + f * (b.xy[1] - a.xy[1]),
     ];
   }
-  return { length, near, stops, at, path, z };
+
+  const near = rows.filter(
+    (p) => p.offset <= 100 && Number.isFinite(center(p)),
+  );
+  const delta = (p: (typeof near)[number]) =>
+    Math.abs(center(p) - level(at(p.station)));
+  const choices = covered
+    ? near
+        .filter((p) => p.offset <= 25 && delta(p) <= 2)
+        .sort((a, b) => delta(a) - delta(b) || a.offset - b.offset)
+    : [];
+  const unique = new Map<string, (typeof choices)[number]>();
+  for (const p of choices) {
+    const key = p.longitude + "," + p.latitude;
+    if (!unique.has(key)) unique.set(key, p);
+  }
+  const stops = [...unique.values()].sort((a, b) => a.station - b.station);
+
+  const altitude = (m: number) => level(at(m));
+  return {
+    length,
+    vertices,
+    near,
+    stops,
+    at,
+    path,
+    z: value,
+    depth,
+    covered,
+    altitude,
+    center,
+    height,
+    gap,
+    nodes,
+  };
 }
 type Trip = ReturnType<typeof route>;
 function fit(map: maplibre.Map, path: XY[]) {
@@ -188,25 +259,23 @@ function Plan({
     points.setData({
       type: "FeatureCollection",
       features: [...data]
-        .sort(
-          (a, b) =>
-            Math.abs(midpoint(b) - trip.z) - Math.abs(midpoint(a) - trip.z),
-        )
-        .map((s) => ({
+        .map((s) => ({ s, gap: trip.gap(s) }))
+        .sort((a, b) => b.gap - a.gap)
+        .map(({ s }) => ({
           type: "Feature",
           properties: { color: s.color },
           geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
         })),
     });
-    const labels = path.map((xy, i) => {
+    const labels = trip.vertices.map((xy, i) => {
       const el = document.createElement("div");
       el.className = "flPin";
       el.textContent =
-        i === 0 ? "A" : i === path.length - 1 ? "B" : String(i + 1);
+        i === 0 ? "A" : i === trip.vertices.length - 1 ? "B" : String(i + 1);
       return new maplibre.Marker({ element: el }).setLngLat(xy).addTo(map);
     });
     map.resize();
-    if (!draw) fit(map, path);
+    if (!draw || path.some((p) => !map.getBounds().contains(p))) fit(map, path);
     const refit = () => {
       if (!draw) fit(map, path);
     };
@@ -263,7 +332,15 @@ function Cockpit({
   title,
   position,
   back,
+  slow,
+  cruise,
+  setCruise,
+  setSlow,
 }: {
+  slow: boolean;
+  cruise: number;
+  setCruise: (v: number) => void;
+  setSlow: (v: boolean) => void;
   trip: Trip;
   title: string;
   position: Tracker;
@@ -274,14 +351,30 @@ function Cockpit({
     [error, fail] = useState(false);
   const running = useRef(true),
     distance = useRef(0),
-    speed = useRef(10);
+    speed = useRef(cruise);
+  const auto = useRef(slow);
+  speed.current = cruise;
+  auto.current = slow;
+  const [pinned, pin] = useState<Trip["near"][number]>();
+  const chosen = useRef(pinned);
+  function select(p?: typeof pinned) {
+    chosen.current = p;
+    pin(p);
+  }
+  function inspect(p: Trip["near"][number]) {
+    toggle(false);
+    select(p);
+  }
+
   const [playing, play] = useState(true),
     [d, update] = useState(0);
   const toggle = (on: boolean) => {
+    if (on) select();
     running.current = on;
     play(on);
   };
   const seek = (m: number) => {
+    select();
     distance.current = m;
     update(m);
   };
@@ -290,14 +383,42 @@ function Cockpit({
     toggle(true);
   };
   const { length, at, z, stops } = trip;
+
   const upcoming = (m: number) =>
     stops.find(
       (p, i) =>
         p.station +
           Math.min(7, ((stops[i + 1]?.station ?? Infinity) - p.station) / 2) >=
-          m && p.station - m <= 56,
+        m,
     );
-  const card = upcoming(d);
+  const nearest = (m: number) =>
+    stops.reduce(
+      (best, p) => Math.min(best, Math.abs(p.station - m)),
+      Infinity,
+    );
+  const factor = (m: number) =>
+    Math.min(1, 0.3 + Math.max(0, nearest(m) - 10) * 0.035);
+  const card = pinned ?? upcoming(d);
+  const current = stops.findIndex(
+    (p) => p.longitude === card?.longitude && p.latitude === card?.latitude,
+  );
+  const nextIndex =
+    card && current < 0
+      ? stops.findIndex((p) => p.station > card.station)
+      : current + 1;
+  const previousIndex =
+    current >= 0
+      ? current - 1
+      : nextIndex < 0 || !card
+        ? stops.length - 1
+        : nextIndex - 1;
+  function jump(index: number) {
+    const p = stops[index];
+    if (!p) return;
+    toggle(false);
+    seek(Math.max(0, p.station - 24));
+    select(p);
+  }
   useEffect(() => {
     let cancelled = false,
       frame = 0,
@@ -343,7 +464,10 @@ function Cockpit({
           const key = [p.longitude, p.latitude].join(",");
           bottoms.set(
             key,
-            Math.min(bottoms.get(key) ?? Infinity, p.bottom_m_ngvd29),
+            Math.min(
+              bottoms.get(key) ?? Infinity,
+              trip.height(p) + p.bottom_m_ngvd29 - p.top_m_ngvd29,
+            ),
           );
         }
         for (const p of trip.near) {
@@ -353,15 +477,16 @@ function Cockpit({
             wells.add(key);
             line(
               [
-                pos(xy, p.top_m_ngvd29 + p.top_ft * 0.3048),
+                pos(xy, trip.height(p) + p.top_ft * ft),
                 pos(xy, bottoms.get(key)!),
               ],
               "#81b2c588",
               2,
             );
           }
-          const xyz = pos(xy, midpoint(p));
+          const xyz = pos(xy, trip.center(p));
           points.add({
+            id: p,
             position: xyz,
             color: color(p.color),
             outlineWidth: 1,
@@ -377,21 +502,40 @@ function Cockpit({
           outlineColor: color("#64ffe3"),
           disableDepthTestDistance: Infinity,
         });
+        const pick = new C.ScreenSpaceEventHandler(scene.canvas);
+        pick.setInputAction(
+          ({ position }: { position: import("cesium").Cartesian2 }) => {
+            const hit = scene
+              .drillPick(position, 5)
+              .find((o) => o.id?.interval_id)?.id;
+            if (hit?.interval_id) inspect(hit);
+          },
+          C.ScreenSpaceEventType.LEFT_CLICK,
+        );
+        dispose = () => {
+          pick.destroy();
+          widget.destroy();
+        };
+        const marks = new Set(trip.nodes.map((n) => n.at));
+        if (trip.depth) for (let m = 0; m < length; m += 3) marks.add(m);
+        const levels = Array.from(marks).sort((a, b) => a - b);
         line(
-          trip.path.map((x) => pos(x, z - 1.3)),
+          levels.map((m) => pos(at(m), trip.altitude(m) - 1.3)),
           "#62eddb",
           3,
         );
+        const floor =
+          levels.reduce((v, m) => Math.min(v, trip.altitude(m)), Infinity) - 4;
         for (let m = 0; m < length; m += 10)
           points.add({
-            position: pos(at(m), z - 1.3),
+            position: pos(at(m), trip.altitude(m) - 1.3),
             color: C.Color.WHITE,
             pixelSize: m % 50 ? 4 : 8,
           });
         // A faint reference grid below the route provides motion cues in gaps.
         const origin = trip.path[0];
         const grid = (x: number, y: number) =>
-          pos([origin[0] + x / 83100, origin[1] + y / 111200], z - 4);
+          pos([origin[0] + x / 83100, origin[1] + y / 111200], floor);
         const xs = trip.path.map(
             (q) => Math.round(((q[0] - origin[0]) * 83100) / 20) * 20,
           ),
@@ -407,6 +551,7 @@ function Cockpit({
         for (let y = y0; y < y1; y += 20)
           line([grid(x0, y), grid(x1, y)], "#33779068", 1);
         let last = 0,
+          priorPick: typeof pinned,
           previous = -1,
           width = 0,
           height = 0;
@@ -417,16 +562,22 @@ function Cockpit({
             const m = (distance.current = Math.min(
               length,
               distance.current +
-                (running.current && !document.hidden ? dt * speed.current : 0),
+                (running.current && !document.hidden
+                  ? dt *
+                    speed.current *
+                    (auto.current ? factor(distance.current) : 1)
+                  : 0),
             ));
             if (m === length && running.current) toggle(false);
             const el = host.current!;
             if (
               m !== previous ||
+              priorPick !== chosen.current ||
               width !== el.clientWidth ||
               height !== el.clientHeight
             ) {
               previous = m;
+              priorPick = chosen.current;
               width = el.clientWidth;
               height = el.clientHeight;
               const xy = at(m),
@@ -438,13 +589,13 @@ function Cockpit({
               );
               widget.resize();
               widget.camera.setView({
-                destination: pos(xy, z),
+                destination: pos(xy, trip.altitude(m)),
                 orientation: { heading, pitch: -0.07, roll: 0 },
               });
-              const p = upcoming(m);
+              const p = chosen.current ?? upcoming(m);
               ring.show = !!p;
               if (p)
-                ring.position = pos([p.longitude, p.latitude], midpoint(p));
+                ring.position = pos([p.longitude, p.latitude], trip.center(p));
               widget.render();
               position.current?.(xy, p);
               update(m);
@@ -467,79 +618,113 @@ function Cockpit({
     };
   }, [trip]);
   return (
-    <div className="flCockpit">
-      <div ref={host} className="flScene" />
-      <div className="flBadge">{z} m NGVD29 · 3× vertical</div>
-      {(!ready || error) && (
-        <div className="flMessage">
-          {error
-            ? "3D unavailable. Check WebGL or reload."
-            : "Preparing underground view…"}
+    <>
+      <div className="flCockpit">
+        <div ref={host} className="flScene" />
+        <div className="flBadge">
+          {trip.depth
+            ? z +
+              " ft below terrain · " +
+              trip.altitude(d).toFixed(1) +
+              " m NAVD88"
+            : z + " m NGVD29"}{" "}
+          · 3× vertical
         </div>
-      )}
-      {ready && card && (
-        <div className="flCard" key={card.interval_id}>
-          <strong>
-            <Crosshair size={14} />
-            {title} ·{" "}
-            {card.sample.concentration === null
-              ? "Latest nondetect"
-              : "Peak detection"}
-          </strong>
-          <b>{card.name}</b>
-          <div>
-            <i style={{ background: card.color }} />
-            {card.sample.reported} <small>µmol/L</small>
+        {(!ready || error) && (
+          <div className="flMessage">
+            {error
+              ? "3D unavailable. Check WebGL or reload."
+              : "Preparing underground view…"}
           </div>
-          {card.sample.sampled} · {card.top_ft}–{card.bottom_ft} ft below land
-          <div className="flOffset">
-            {Math.round(card.offset)} m off route ·{" "}
-            {card.station > d
-              ? Math.round(card.station - d) + " m ahead"
-              : "Passing"}
-          </div>
+        )}
+        <div className="flVelocity">
+          {playing
+            ? (cruise * (slow ? factor(d) : 1)).toFixed(1) + " m/s"
+            : "Paused"}
+          {playing && slow && factor(d) < 1 ? " · Slowing near well" : ""}
         </div>
-      )}
-      <div className="flControls">
-        <button onClick={back}>Edit route</button>
-        <button aria-label="Restart flight" onClick={restart}>
-          <RotateCcw size={16} />
-        </button>
-        <button
-          className="flPrimary"
-          aria-label={playing ? "Pause flight" : "Play flight"}
-          onClick={() => (d === length ? restart() : toggle(!playing))}
-        >
-          {playing ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-        <input
-          aria-label="Flight distance"
-          type="range"
-          min="0"
-          max={length}
-          step="any"
-          value={d}
-          onChange={(e) => {
-            toggle(false);
-            seek(+e.target.value);
-          }}
-        />
-        <span>
-          {Math.round(d)} / {Math.round(length)} m
-        </span>
-        <select
-          aria-label="Flight speed"
-          defaultValue="10"
-          onChange={(e) => (speed.current = +e.target.value)}
-        >
-          {[5, 10, 20].map((v) => (
-            <option key={v} value={v}>
-              {v} m/s
-            </option>
-          ))}
-        </select>
+        <div className="flControls">
+          <button onClick={back}>Edit route</button>
+          <button aria-label="Restart flight" onClick={restart}>
+            <RotateCcw size={16} />
+          </button>
+          <button
+            className="flPrimary"
+            aria-label={playing ? "Pause flight" : "Play flight"}
+            onClick={() => (d === length ? restart() : toggle(!playing))}
+          >
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <input
+            aria-label="Flight distance"
+            type="range"
+            min="0"
+            max={length}
+            step="any"
+            value={d}
+            onChange={(e) => {
+              toggle(false);
+              seek(+e.target.value);
+            }}
+          />
+          <span>
+            {Math.round(d)} / {Math.round(length)} m
+          </span>
+          <select
+            aria-label="Flight speed"
+            value={cruise}
+            onChange={(e) => setCruise(+e.target.value)}
+          >
+            {[5, 10, 20].map((v) => (
+              <option key={v} value={v}>
+                {v} m/s
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
-    </div>
+      <aside className="flPanel">
+        <div className="flRow">
+          <button
+            disabled={!stops[previousIndex]}
+            onClick={() => jump(previousIndex)}
+          >
+            ← Previous
+          </button>
+          <button
+            disabled={!card || !stops[nextIndex]}
+            onClick={() => jump(nextIndex)}
+          >
+            Next →
+          </button>
+        </div>
+        <button
+          className="flAuto"
+          aria-pressed={slow}
+          onClick={() => setSlow(!slow)}
+        >
+          Slow near wells {slow ? "✓" : "+"}
+        </button>
+        {card ? (
+          <Inspector
+            key={card.interval_id}
+            trip={trip}
+            card={card}
+            title={title}
+            d={d}
+            inspect={inspect}
+            pinned={!!pinned}
+            index={current}
+          />
+        ) : (
+          <p>
+            {stops.length
+              ? "Last stop passed. Use Previous to revisit it."
+              : "No stops in this corridor. Try another depth or click a point."}
+          </p>
+        )}
+      </aside>
+    </>
   );
 }
 export function FlightStudio({ title, observations, close }: Props) {
@@ -548,19 +733,31 @@ export function FlightStudio({ title, observations, close }: Props) {
     [custom, set] = useState<XY[]>([]),
     [flying, fly] = useState(false),
     [height, elevate] = useState("-5");
+  const [depth, follow] = useState(false),
+    [smooth, round] = useState(false),
+    [slow, setSlow] = useState(true),
+    [cruise, setCruise] = useState(10);
+  const land = useLand();
+  useEffect(() => {
+    if (depth) ensureLand();
+  }, [depth]);
   const position = useRef<Tracker["current"]>(undefined);
   const data = useMemo(() => observations(demo), [demo]);
   const path = demo ? demoRoute : custom;
   const trip = useMemo(
-    () => route(path, data, Number(height)),
-    [path, data, height],
+    () => route(path, data, Number(height), depth, !demo && smooth),
+    [path, data, height, depth, smooth, land.ready],
   );
   useEffect(() => {
     const el = dialog.current!;
     el.showModal();
     return () => el.close();
   }, []);
-  const valid = height !== "" && Number(height) >= -100 && Number(height) <= 0;
+  const valid =
+    height !== "" &&
+    (depth
+      ? Number(height) >= 1 && Number(height) <= 500
+      : Number(height) >= -100 && Number(height) <= 0);
   return createPortal(
     <dialog
       ref={dialog}
@@ -603,6 +800,10 @@ export function FlightStudio({ title, observations, close }: Props) {
             position={position}
             trip={trip}
             back={() => fly(false)}
+            slow={slow}
+            setSlow={setSlow}
+            cruise={cruise}
+            setCruise={setCruise}
           />
         ) : (
           <div className="flConfig">
@@ -621,7 +822,7 @@ export function FlightStudio({ title, observations, close }: Props) {
             <p>
               {demo
                 ? "Cape Cod · Northwest traverse. Uses the QW2016 campaign for this analyte, independent of map filters."
-                : "Click two or more points in travel order. Uses the current analyte and analytical filters. Short legs can turn sharply."}
+                : "Click two or more points in travel order. Uses the current analyte and analytical filters. Round turns bends the path inside corners."}
             </p>
             {!demo && (
               <div className="flRow">
@@ -629,24 +830,75 @@ export function FlightStudio({ title, observations, close }: Props) {
                   Undo point
                 </button>
                 <button onClick={() => set([])}>Clear path</button>
+                <button aria-pressed={smooth} onClick={() => round(!smooth)}>
+                  Round turns {smooth ? "✓" : "+"}
+                </button>
               </div>
             )}
+            <div className="flRow">
+              <button
+                aria-pressed={!depth}
+                onClick={() => {
+                  follow(false);
+                  elevate("-5");
+                }}
+              >
+                Elevation
+              </button>
+              <button
+                aria-pressed={depth}
+                onClick={() => {
+                  follow(true);
+                  elevate("100");
+                }}
+              >
+                Below ground
+              </button>
+            </div>
             <label>
-              Flight elevation · m NGVD29
+              {depth
+                ? "Depth below terrain · ft"
+                : "Flight elevation · m NGVD29"}
               <input
                 type="number"
                 value={height}
-                min="-100"
-                max="0"
-                step="1"
+                min={depth ? 1 : -100}
+                max={depth ? 500 : 0}
+                step="any"
                 onChange={(e) => elevate(e.target.value)}
               />
             </label>
-            <p>
-              {valid
-                ? "Fixed elevation, independent of terrain. Vertical distances shown at 3×."
-                : "Enter an elevation from −100 to 0 m."}
+            <p role="status">
+              {!valid
+                ? depth
+                  ? "Enter 1 to 500 ft."
+                  : "Enter −100 to 0 m."
+                : !depth
+                  ? "Constant elevation · 3× vertical"
+                  : land.error
+                    ? "Terrain unavailable. Use elevation mode."
+                    : !land.ready
+                      ? "Loading USGS terrain…"
+                      : !trip.covered
+                        ? "Outside terrain coverage. Shorten the path or use elevation mode."
+                        : "Follows USGS terrain (NAVD88), including mapped water surfaces · 3× vertical."}
             </p>
+            <div className="flRow">
+              <button aria-pressed={slow} onClick={() => setSlow(!slow)}>
+                Slow near wells {slow ? "✓" : "+"}
+              </button>
+              <select
+                aria-label="Cruise speed"
+                value={cruise}
+                onChange={(e) => setCruise(+e.target.value)}
+              >
+                {[5, 10, 20].map((v) => (
+                  <option key={v} value={v}>
+                    {v} m/s
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="flStats">
               <b>
                 {Math.round(trip.length)} m<small>Route length</small>
@@ -660,24 +912,191 @@ export function FlightStudio({ title, observations, close }: Props) {
               Cards highlight one interval per location within 25 m of the route
               and ±2 m of flight elevation. The grid is a visual guide.
             </p>
-            {trip.length >= 10 && !trip.stops.length && (
-              <p role="status">
-                No nearby cards. Try another route or elevation.
-              </p>
-            )}
+            {valid &&
+              trip.covered &&
+              trip.length >= 10 &&
+              !trip.stops.length && (
+                <p role="status">
+                  No nearby cards. Try another route or elevation.
+                </p>
+              )}
             <button
               className="flPrimary"
-              disabled={!valid || trip.length < 10}
+              disabled={!valid || !trip.covered || trip.length < 10}
               onClick={() => fly(true)}
             >
               <Play size={16} />
               Start flight
             </button>
             {trip.length < 10 && <p>Draw at least 10 m to begin.</p>}
+            <FlightLibrary
+              settings={{
+                demo,
+                path,
+                height: Number(height),
+                depth,
+                slow,
+                speed: cruise,
+                smooth: !demo && smooth,
+              }}
+              valid={valid && trip.covered && trip.length >= 10}
+              restore={(s) => {
+                mode(s.demo);
+                if (!s.demo) set(s.path);
+                follow(s.depth);
+                elevate(String(s.height));
+                round(s.smooth === true);
+                setSlow(s.slow);
+                setCruise(s.speed);
+              }}
+            />
           </div>
         )}
       </div>
     </dialog>,
     document.body,
+  );
+}
+
+type Point = Trip["near"][number];
+function Inspector({
+  trip,
+  card,
+  title,
+  d,
+  inspect,
+  pinned,
+  index,
+}: {
+  trip: Trip;
+  card: Point;
+  title: string;
+  d: number;
+  inspect: (p: Point) => void;
+  pinned: boolean;
+  index: number;
+}) {
+  const rows = useMemo(
+    () =>
+      trip.near
+        .filter(
+          (p) => p.longitude === card.longitude && p.latitude === card.latitude,
+        )
+        .sort((a, b) => a.top_ft - b.top_ft),
+    [trip, card],
+  );
+  const max = Math.max(0.001, ...rows.map((p) => p.sample.concentration ?? 0));
+  const history = useMemo(
+    () =>
+      [...card.history].sort((a, b) =>
+        (b.sampled + (b.sample_time ?? "")).localeCompare(
+          a.sampled + (a.sample_time ?? ""),
+        ),
+      ),
+    [card],
+  );
+  const sample = card.sample;
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el?.parentElement)
+      el.parentElement.scrollTop =
+        el.offsetTop - el.parentElement.clientHeight / 2 + 16;
+  }, [card]);
+  const diff = card.station - d;
+  return (
+    <>
+      <div className="flCard">
+        <strong>
+          <Crosshair size={16} />
+          {title} · {pinned ? "Pinned" : index + 1 + " / " + trip.stops.length}
+        </strong>
+        <b>{card.name}</b>
+        <div>
+          <i style={{ background: card.color }} />
+          {sample.reported} <small>µmol/L</small>
+        </div>
+        {sample.concentration === null ? "Latest nondetect" : "Peak detection"}{" "}
+        · {sample.sampled} {sample.sample_time}
+        <br />
+        {card.top_ft}–{card.bottom_ft} ft below land
+        <div className="flOffset">
+          {Math.round(card.offset)} m off route ·{" "}
+          {Math.abs(diff) < 1
+            ? "Passing"
+            : Math.round(Math.abs(diff)) +
+              " m " +
+              (diff > 0 ? "ahead" : "behind")}
+        </div>
+      </div>
+      <div className="flAnalysis">
+        <b>Depth profile · {rows.length} intervals</b>
+        <p>
+          Click a point or row to pause. Bars compare peaks at this location.
+        </p>
+        <div className="flCol">
+          <span>Depth · ft</span>
+          <span>Peak or bound</span>
+          <span>µmol/L</span>
+        </div>
+        <div className="flStack">
+          {rows.map((p) => (
+            <button
+              key={p.interval_id}
+              aria-pressed={p === card}
+              ref={p === card ? ref : null}
+              onClick={() => inspect(p)}
+              title={p.name + " · " + p.sample.sampled}
+            >
+              <span>
+                {p.top_ft}–{p.bottom_ft}
+              </span>
+              <span>
+                <i
+                  style={{
+                    background: p.color,
+                    width: (100 * (p.sample.concentration ?? 0)) / max + "%",
+                  }}
+                />
+              </span>
+              <b>{p.sample.reported}</b>
+            </button>
+          ))}
+        </div>
+        <b>Sample history · {history.length} results</b>
+        <p>
+          {history.filter((r) => r.concentration !== null).length} detected ·{" "}
+          {history.filter((r) => r.concentration === null).length} nondetects
+        </p>
+        <div className="flHistory">
+          <table>
+            <thead>
+              <tr>
+                <th>Collected</th>
+                <th>µmol/L</th>
+                <th>Flag</th>
+                <th>RL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((r) => (
+                <tr key={r.sample_id}>
+                  <td>
+                    {r.sampled} {r.sample_time}
+                  </td>
+                  <td>{r.reported}</td>
+                  <td>{r.qualifier || "—"}</td>
+                  <td>{r.reporting_limit ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          RL = reporting limit in µmol/L. &lt; marks a nondetect. — means
+          unavailable or unflagged.
+        </p>
+      </div>
+    </>
   );
 }

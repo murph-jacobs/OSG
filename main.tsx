@@ -98,6 +98,7 @@ type Row = {
   site_id: string;
   interval_id: string | null;
   sample_id: string;
+  sample_time: string | null;
   event_id: string;
   sampled: string;
   analyte_id: string;
@@ -1801,8 +1802,8 @@ function App() {
             const value = peak(rows);
             if (!rows.length || (!demo && active !== null && legend.index(value) !== active)) return [];
             const sample = rows.slice().sort((a,b) =>
-              (b.concentration ?? -1) - (a.concentration ?? -1) || b.sampled.localeCompare(a.sampled))[0];
-            return [{ ...screen, name: s.name, color: color(value), sample }];
+              (b.concentration ?? -1) - (a.concentration ?? -1) || (b.sampled+(b.sample_time??"")).localeCompare(a.sampled+(a.sample_time??"")))[0];
+            return [{ ...screen, name: s.name, color: color(value), sample, history: rows }];
           })}
         />
       )}

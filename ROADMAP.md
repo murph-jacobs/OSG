@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-FL1 adds an experimental underground flight for nitrate and chloride. Gather feedback on the QW2016 demonstration and custom paths before extending flight modes.
+FL2 adds fixed depth below terrain, optional slowdown at qualifying stops, rounded custom routes, saved paths and an interactive interval profile in the nitrate/chloride Flight Studio. Evaluate the demonstration before extending to other datasets.
 
 UX12 extends the dark hover and hybrid inspector to nitrate and chloride in 2D, 3D and Split, including the depth profile.
 
