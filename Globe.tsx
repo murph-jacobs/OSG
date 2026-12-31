@@ -1,3 +1,5 @@
+import { drawHeads, headPoints } from "./GroundwaterSurface";
+import type { HeadLayer } from "./groundwater";
 import { sampleShape, type Shape } from "./sampleTypes";
 import type { Cut } from "./Cutaway";
 import { contains, dimensions } from "./cutGeometry";
@@ -43,6 +45,7 @@ export type Screen = {
   site_type: string;
 };
 type Props = {
+  heads?: HeadLayer;
   cut?: Cut;
   labelMode: string;
   story?: { chapter: number; playing: boolean; loaded: (v: boolean) => void };
@@ -52,7 +55,7 @@ type Props = {
   split: boolean;
   corridor?: Set<string>;
   transect: [number, number][];
-  aim?: { xy: [number, number]; zoomFactor?: number; spotlight?: boolean };
+  aim?: { xy: [number, number]; zoomFactor?: number; survey?: boolean; spotlight?: boolean };
   analyte: string;
   clearFocus: () => void;
   surfaceSites: { type: string; id: string; xy: [number, number] }[];
@@ -563,6 +566,10 @@ export function Globe(p: Props) {
     );
     return fadeSurface(scene, p.opacity);
   }, [state, p.opacity]);
+  useEffect(() => {
+    if (!state || !p.heads?.enabled || p.story) return;
+    return drawHeads(state.C, state.widget.scene, state.g.offsets, p.scale, p.heads);
+  }, [state, p.scale, p.heads, p.story]);
   useEffect(() => {
     if (!state) return;
     const { C, g, widget } = state,
@@ -1093,8 +1100,9 @@ export function Globe(p: Props) {
           id === p.site,
         );
       }
+    const framingHeads = p.heads?.enabled && p.aim?.survey && p.labelMode === "Selected only";
     const clearNotes =
-      !p.story && p.labelMode !== "On hover" && host.current
+      !framingHeads && !p.story && p.labelMode !== "On hover" && host.current
         ? annotate(C, scene, host.current, p.labelMode, notes, () => undefined)
         : undefined;
     const unpin =
@@ -1117,6 +1125,8 @@ export function Globe(p: Props) {
   }, [
     state,
     p.scale,
+    p.heads?.enabled,
+    p.aim?.survey,
     p.labelMode,
     p.trends,
     p.results,
@@ -1282,8 +1292,19 @@ export function Globe(p: Props) {
       canvas.removeEventListener("wheel", stop);
       restore.current = null;
     };
-    followMap.current = ({ xy, zoomFactor, spotlight }, screen, scale = 1) => {
+    followMap.current = ({ xy, zoomFactor, spotlight, survey }, screen, scale = 1) => {
       stop();
+      if (survey) {
+        const sphere = C.BoundingSphere.fromPoints(headPoints(C, g.offsets, scale));
+        center = sphere.center;
+        pitch = -0.56;
+        heading = 0.32;
+        const frustum = camera.frustum as Engine.PerspectiveFrustum;
+        const half = Math.atan(Math.tan(frustum.fovy! / 2) * Math.min(1, canvas.clientWidth / canvas.clientHeight));
+        distance = sphere.radius * 1.06 / Math.sin(half);
+        draw();
+        return;
+      }
       if (spotlight && screen) {
         if (!restore.current) {
           const saved = { center, heading, pitch, distance };
@@ -1609,7 +1630,9 @@ export function Globe(p: Props) {
       <div className="identify" ref={tip} hidden />
       <div className="orientation">
         {p.story && p.split && "3D · " + p.view}
-        {!p.story && (
+        {p.heads?.enabled && !p.story ? (
+          <small className="headKey">27 Sep 1995 · Estimated head · {p.heads.step} ft contours · NGVD 29</small>
+        ) : !p.story && (
           <small className="cameraHint">
             Drag to pan · Right-drag to orbit
           </small>

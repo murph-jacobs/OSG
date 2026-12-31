@@ -52,3 +52,14 @@ assert.deepEqual(lengths, [
 console.log(
   "Nine survey readings, support limits, contour lengths and legacy defaults verified",
 );
+const retained = faces.filter((f) => f.longest <= 500);
+assert.equal(new Set(retained.flatMap((f) => f.ids)).size, 9);
+for (const { level, segments } of headLines(1)) {
+  for (const { a, b, t } of segments.flat()) {
+    assert.ok(t > 0 && t < 1);
+    assert.ok(Math.abs(a.head + t * (b.head - a.head) - level) < 1e-10);
+  }
+}
+assert.equal(savedHeads({ enabled: true }).opacity, 55);
+assert.equal(savedHeads({ opacity: 120 }).opacity, 90);
+assert.equal(savedHeads({ opacity: 75 }).opacity, 75);

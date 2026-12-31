@@ -460,6 +460,7 @@ function App() {
   const [aim, point] = useState<{
     xy: [number, number];
     zoomFactor?: number;
+    survey?: boolean;
     spotlight?: boolean;
   }>();
   const [scale, stretch] = useState(6),
@@ -514,6 +515,11 @@ function App() {
       return;
     }
     camera(name === "Overview" ? "Network" : name);
+  }
+  function frameSurvey() {
+    camera("Oblique");
+    fade(15);
+    point({ xy: [survey[0].xy[0], survey[0].xy[1]], survey: true });
   }
   function camera(v: string) {
     if (combined(view) && !combined(v)) setLand({ terrain: false });
@@ -1339,7 +1345,7 @@ function App() {
     const bounds = new maplibre.LngLatBounds();
     for (const w of survey) bounds.extend([w.xy[0], w.xy[1]]);
     const pad = Math.min(55, m.getContainer().clientWidth / 6, m.getContainer().clientHeight / 7);
-    m.fitBounds(bounds, { duration: 0, padding: { top: pad, bottom: pad*2, left: pad, right: pad }, maxZoom: 17 });
+    m.fitBounds(bounds, { duration: 0, padding: { top: pad, bottom: pad*2, left: pad, right: pad }, maxZoom: 17 }, { fromViewer: true });
     locate(undefined);
   }, [locateSurvey, ready, planar]);
   const [homeFocus, setHomeFocus] = useState(-1);
@@ -1773,6 +1779,10 @@ function App() {
                   }
                   warn("");
                   mode(v);
+                  if (heads.enabled && v !== "2D") {
+                    frameSurvey();
+                    if (v === "Split") locate("survey");
+                  }
                 }
               }}
             >
@@ -2111,6 +2121,7 @@ function App() {
               />
               {cut.active && <Cutaway cut={cut} />}
               <Globe
+                heads={heads}
                 cut={cut}
                 labelMode={labelMode}
                 bookmark={globe}
@@ -2142,7 +2153,7 @@ function App() {
                 view={view}
                 focus={focus}
                 home={homeFocus === focus}
-                aim={split || aim?.spotlight ? aim : undefined}
+                aim={split || aim?.survey || aim?.spotlight ? aim : undefined}
                 split={split}
                 onUndergroundMove={split && linked ? (center, zoomDelta) => {
                   const m = map.current;
@@ -2179,14 +2190,18 @@ function App() {
             heads={{
               active: heads.enabled,
               clear: () => setHeads(initialHeads),
-              controls: <HeadControls value={heads} set={setHeads} planar={planar}
+              controls: <HeadControls value={heads} set={setHeads} three={three}
                 zoom={(id) => {
-                  if (!planar) mode("2D");
+                  if (three && !id) frameSurvey();
+                  if (three && id) {
+                    const w = survey.find(w => w.id === id)!;
+                    point({xy:[w.xy[0],w.xy[1]], spotlight:true});
+                  }
                   if (id) {
                     select(id);
                     setIntervalId(sites.get(id)?.intervals[0] ?? "");
                   }
-                  locate(id ?? "survey");
+                  if (planar) locate(id ?? "survey");
                   if (innerWidth <= 760) {
                     toggle(false);
                     // A docked inspector would cover the southern survey wells.

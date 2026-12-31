@@ -8,12 +8,12 @@ export function HeadControls({
   value,
   set,
   zoom,
-  planar,
+  three,
 }: {
   value: HeadLayer;
   set: (v: HeadLayer) => void;
   zoom: (id?: string) => void;
-  planar: boolean;
+  three: boolean;
 }) {
   return (
     <div className="gwPanel">
@@ -29,14 +29,30 @@ export function HeadControls({
         />
         <div>
           <strong>Groundwater elevation contours</strong>
-          <small>27 Sep 1995 · Nine wells · 2D preview</small>
+          <small>27 Sep 1995 · Nine wells · Contours + 3D surface</small>
         </div>
       </label>
       {value.enabled && (
         <div className="gwOptions">
           <button type="button" onClick={() => zoom()}>
-            {planar ? "Zoom to survey" : "View survey in 2D"}
+            Zoom to survey
           </button>
+          {three && (
+            <label>
+              Surface opacity · {value.opacity}%
+              <input
+                type="range"
+                aria-label="Groundwater surface opacity"
+                min="10"
+                max="90"
+                step="5"
+                value={value.opacity}
+                onChange={(e) =>
+                  set({ ...value, opacity: Number(e.target.value) })
+                }
+              />
+            </label>
+          )}
           <label>
             Contour interval
             <select

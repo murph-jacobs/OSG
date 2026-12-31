@@ -5,17 +5,23 @@ export type HeadLayer = {
   enabled: boolean;
   step: 1 | 2;
   measurements: boolean;
+  opacity: number;
 };
 export const initialHeads: HeadLayer = {
   enabled: false,
   step: 2,
   measurements: true,
+  opacity: 55,
 };
 export function savedHeads(v?: HeadLayer): HeadLayer {
   return {
     enabled: v?.enabled === true,
     step: v?.step === 1 ? 1 : 2,
     measurements: v?.measurements !== false,
+    opacity:
+      v && Number.isFinite(v.opacity)
+        ? Math.max(10, Math.min(90, v.opacity))
+        : initialHeads.opacity,
   };
 }
 
@@ -29,7 +35,7 @@ export const faces = data.triangles.map((ids) => {
       Math.hypot(a.meters[0] - b.meters[0], a.meters[1] - b.meters[1]),
     ),
   );
-  return { edges, longest };
+  return { ids, edges, longest };
 });
 export function headLines(step: 1 | 2) {
   const lines = [];
@@ -49,7 +55,13 @@ export function headLines(step: 1 | 2) {
             function lerp(x: number[], y: number[]): [number, number] {
               return [x[0] + t * (y[0] - x[0]), x[1] + t * (y[1] - x[1])];
             }
-            return { xy: lerp(a.xy, b.xy), meters: lerp(a.meters, b.meters) };
+            return {
+              a,
+              b,
+              t,
+              xy: lerp(a.xy, b.xy),
+              meters: lerp(a.meters, b.meters),
+            };
           });
         return hits.length === 2 ? [hits] : [];
       });

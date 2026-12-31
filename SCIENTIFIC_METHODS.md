@@ -152,10 +152,17 @@ These comparisons cannot establish source, exposure or a trend.
 
 ## UX10C · Groundwater elevation preview
 
-In **Cape Cod · Nitrate / Chloride → Map → Layers**, enable **Groundwater elevation contours**. The map fits the nine-well survey. Choose 2 ft for 44 and 46 ft, or 1 ft for 43 through 47 ft. White rings and decimal labels mark measurements. Dark tags label interpolated elevations. Open **Survey readings** for all nine values, well zoom controls and USGS links. Labels are suppressed where space is limited. Use **Zoom to survey** to return. Switching on the layer from 3D opens 2D. Split shows it on the map side only. Saved Views records visibility, spacing and measurement display. Old views default to off.
+In **Cape Cod · Nitrate / Chloride → Map → Layers**, enable **Groundwater elevation contours**. The map fits the nine-well survey. Choose 2 ft for 44 and 46 ft, or 1 ft for 43 through 47 ft. White rings and decimal labels mark measurements. Dark tags label interpolated elevations. Open **Survey readings** for all nine values, well zoom controls and USGS links. Labels are suppressed where space is limited. Use **Zoom to survey** to return. Saved Views records visibility, spacing, measurement display and surface opacity. Old views default to off.
 
 The [nine primary wells](WELL_QUALIFICATION.md) represent 27 September 1995 only. Chemistry and inspector dates may differ. The lines do not respond to analyte, sampling year or depth filters. Reported elevations are feet NGVD 29, distinct from depth below land and the inspector’s NAVD 88 conversion. Treat the surface as exploratory. Never infer a continuous plume, flow direction or current water table from these lines.
 
 [Model inputs](head1995.json) retain USGS IDs, coordinates, NGVD 29 heads and [UX10B](GROUNDWATER_MODEL.md) Delaunay connectivity in Massachusetts Mainland meters (EPSG 26986). Each line crosses triangle edges at the corresponding fractional elevation. Rendering uses that fraction between geographic endpoints (under 5 mm discrepancy at these crossings). No smoothing or extrapolation. The [trial mask](SURFACE_QUALIFICATION.md) removes three of eleven triangles with an edge longer than 500 m. Gaps and short fragments are intentional. The distance rule has limited validation. Keep the Quashnet data separate.
 
 Run `node checkgroundwater.mjs` after setup and build. Run `node checkgroundwater-ui.mjs` with OSG_URL pointing to the Pages preview for switching, filtering, Saved Views and dataset isolation.
+
+
+## UX10D · Historical groundwater surface
+
+In 3D and Split, enabling the same layer or choosing **Zoom to survey** frames an oblique view at 15% terrain opacity. Adjust **Surface opacity** independently. White lines follow the selected interval, cyan edges delimit coverage and rings mark observations. Split shows numeric labels on the map. Turning off the layer keeps the camera and terrain settings. Use Home to reset the scene.
+
+The mesh uses eight supported faces with no gap filling. Each vertex uses the reported head in feet times 0.3048 plus the same per-site VERTCON 3.0 and GEOID18 offset as the well screens. Apply the scene's vertical exaggeration about its shared pivot. Contours use the 2D head crossing fractions along the resulting Cartesian edges. This display exaggerates slopes at depth scales above 1×. Read original values from Survey readings. The footprint and measurements remain fixed when chemistry filters hide wells.

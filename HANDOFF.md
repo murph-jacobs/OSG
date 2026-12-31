@@ -1,10 +1,12 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10C.1
+## Current handoff · UX10D
+
+UX10D extends the same historical survey to 3D and Split with a translucent surface. Preserve the shared triangulation and [vertical calibration](VERTICAL.md). Run `node checksurface3d.mjs` with OSG_URL set to the Pages preview and inspect the two screenshots.
 
 UX10C.1 links Underground pan and zoom in both directions in nitrate/chloride Split. Keep MapLibre echo suppression and independent orbit. PFAS shares navigation automatically. Run `node checkunderground-link.mjs` with OSG_URL set to the Pages preview.
 
-[UX10C](SCIENTIFIC_METHODS.md#ux10c--groundwater-elevation-preview) adds optional 27 September 1995 nine-well contours to the nitrate/chloride 2D map and the map side of Split. Preserve the mask, survey date, original NGVD 29 values and independent chemistry filters. Quashnet stays separate. A future 3D surface needs its own review and [VERTCON 3.0](VERTICAL.md) placement.
+[UX10C](SCIENTIFIC_METHODS.md#ux10c--groundwater-elevation-preview) adds optional 27 September 1995 nine-well contours to the nitrate/chloride 2D map and the map side of Split. Preserve the mask, survey date, original NGVD 29 values and independent chemistry filters. Quashnet stays separate.
 
 Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
 
