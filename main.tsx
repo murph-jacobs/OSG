@@ -1807,7 +1807,7 @@ function App() {
             if (!rows.length || (!demo && active !== null && legend.index(value) !== active)) return [];
             const sample = rows.slice().sort((a,b) =>
               (b.concentration ?? -1) - (a.concentration ?? -1) || (b.sampled+(b.sample_time??"")).localeCompare(a.sampled+(a.sample_time??"")))[0];
-            return [{ ...screen, name: s.name, color: color(value), sample, history: rows }];
+            return [{ ...screen, name: s.name, band: legend.index(value), color: color(value), sample, history: rows }];
           })}
         />
       )}

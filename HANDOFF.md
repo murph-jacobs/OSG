@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL5
+## Current handoff · FL6A
+
+In either flight, toggle Halos beside Slow near wells. Intensity starts at 65% and lasts for the current flight. Run `node checkhalos.mjs` with OSG_URL pointing at the assembled or published root with a trailing slash. Check both datasets with halos enabled and disabled.
+
+## FL5 regression checks
 
 Flight Studio shows a collapsible horizontal concentration scale in the transect header. Run `node checkflightlegend.mjs` with OSG_URL set to the assembled or live site root with a trailing slash. It checks PFOS, nitrate and chloride across four widths. The scale reuses the existing concentration classes. ND means nondetect. The browser remembers explicit legend visibility under `sitelens.flight.legend`.
 

@@ -252,3 +252,9 @@ Within 25 m laterally, prefer measured results within ±2 m vertically of the fl
 
 During the last 75 m of a fallback approach, the camera eases its pitch by at most 0.22 radians toward the sample and returns to normal by the station. This leaves heading, path and elevation intact. Automatic selection retains the earliest eligible forward stop until passed or outside the usable viewport, including the control margins. A later stop may appear before crossing when the earlier point leaves view. There is no fixed five-metre early release for PFAS.
  Closest elevation wins per coordinate with source order breaking exact ties. The gold readout follows the actual inspector sample. The white cursor marks camera station. Distances ahead or behind are measured along the route. Manual pinning pauses the flight and can intentionally inspect a past or off-screen point. PFAS paths and selected compounds are stored separately from nitrate/chloride paths.
+
+## FL6A · Experimental concentration halos
+
+Flight Studio can highlight detected sample points with a soft glow in the 3D viewport. Hue follows the point color. Halo width and opacity increase with the ordinal concentration class, with a midpoint strength for a single class. The slider scales the opacity of the entire overlay. Nondetects never emit a glow.
+
+The radius is in display pixels and varies with viewing distance. Overlapping glows depend on sample density and perspective. They do not estimate concentrations between samples, physical dimensions, risk, or plume boundaries. Use the legend and inspector for concentrations and reporting limits.

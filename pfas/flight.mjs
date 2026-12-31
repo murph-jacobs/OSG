@@ -54,6 +54,7 @@ export function flightData(data, sampleHeight) {
           bottom_m_ngvd29: +s.altitude * 0.3048,
           name: s.name.replace(/\s+/g, " "),
           color,
+          band: scale.findIndex(b => b.color === color),
           sample,
           history: [sample],
         },

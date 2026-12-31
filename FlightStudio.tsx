@@ -1,3 +1,4 @@
+import { paintHalos, type HaloPoint } from "./flightHalos";
 import { FlightTarget, projectTarget } from "./FlightTarget";
 import { FlightRibbon } from "./FlightRibbon";
 import { useEffect, useRef, useState, useMemo } from "react";
@@ -33,6 +34,7 @@ type Observation = Screen & {
   navd?: number;
   name: string;
   color: string;
+  band: number;
   sample: Reading;
   history: Reading[];
 };
@@ -393,6 +395,9 @@ function Cockpit({
   position: Tracker;
   back: () => void;
 }) {
+  const haloCanvas = useRef<HTMLCanvasElement>(null);
+  const [halos, setHalos] = useState(false);
+  const [intensity, setIntensity] = useState(65);
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false),
     [error, fail] = useState(false);
@@ -502,6 +507,8 @@ function Cockpit({
             width,
             material: C.Material.fromType("Color", { color: color(css) }),
           });
+        const glowPoints: HaloPoint[] = [];
+        let painted: HTMLCanvasElement | null = null;
         const wells = new Set<string>();
         const bottoms = new Map<string, number>();
         for (const p of trip.near) {
@@ -529,6 +536,12 @@ function Cockpit({
             );
           }
           const xyz = pos(xy, trip.center(p));
+          glowPoints.push({
+            world: xyz,
+            color: p.color,
+            strength: p.sample.concentration == null ? null :
+              scale.length > 2 ? p.band / (scale.length - 2) : 0.5,
+          });
           points.add({
             id: p,
             position: xyz,
@@ -674,6 +687,7 @@ function Cockpit({
                 orientation: { heading, pitch: trip.pitch(m), roll: 0 },
               });
               widget.render();
+              painted = null;
               if (
                 m !== lastStation &&
                 (m < lastStation || m - lastStation > 3.01 || !running.current)
@@ -698,6 +712,11 @@ function Cockpit({
                 setReady(true);
               });
             }
+            const canvas = haloCanvas.current;
+            if (canvas && canvas !== painted) {
+              paintHalos(canvas, scene, glowPoints);
+              painted = canvas;
+            }
             frame = requestAnimationFrame(tick);
           } catch {
             fail(true);
@@ -718,6 +737,7 @@ function Cockpit({
     <>
       <div className="flCockpit">
         <div ref={host} className="flScene" />
+        {halos && <canvas className="flGlow" aria-hidden="true" ref={haloCanvas} style={{opacity: intensity / 100}} />}
         <div className="flBadge">
           {trip.depth
             ? z +
@@ -812,6 +832,7 @@ function Cockpit({
             Next →
           </button>
         </div>
+        <div className="flRow">
         <button
           className="flAuto"
           aria-pressed={slow}
@@ -819,6 +840,20 @@ function Cockpit({
         >
           Slow near wells {slow ? "✓" : "+"}
         </button>
+        <button aria-pressed={halos} aria-label="Concentration halos"
+          title="Experimental · Highlight detected concentrations"
+          onClick={() => setHalos(!halos)}>
+          Halos {halos ? "✓" : "+"}
+        </button>
+        </div>
+        {halos && <div className="flGlowSettings">
+          <label>Intensity
+            <input type="range" min="1" max="100" value={intensity}
+              aria-label="Halo intensity" onChange={e => setIntensity(e.target.valueAsNumber)} />
+            <output>{intensity}%</output>
+          </label>
+          Experimental · Detection highlights only. No plume extent inferred.
+        </div>}
         {card ? (
           <Inspector
             key={card.interval_id}

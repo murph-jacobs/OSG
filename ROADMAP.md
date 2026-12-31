@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL6A adds optional detection halos with adjustable intensity in both flight datasets. Interpolation remains future work.
+
 FL5 adds a collapsible concentration legend to both flight transects. It leaves sample classification and flight progression unchanged.
 
 FL4B.1 keeps visible PFAS stops in route order and flags the nearest measured fallback within ±5 m when no sample qualifies within ±2 m.
