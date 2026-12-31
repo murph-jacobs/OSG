@@ -490,7 +490,11 @@ export async function depthScene(host, change, select) {
     camera();
     change(patch);
   }
+  let hoverTimer;
+  const clearHover=()=>{clearTimeout(hoverTimer);state?.hover?.current?.()};
+  canvas.onpointerleave=clearHover;
   canvas.onpointerdown = (e) => {
+    clearHover();
     if (!e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
     drag = {
@@ -503,6 +507,14 @@ export async function depthScene(host, change, select) {
     canvas.style.cursor = "grabbing";
   };
   canvas.onpointermove = (e) => {
+    if(!drag && state?.hover && e.pointerType!=="touch"){
+      clearHover();
+      const {offsetX,offsetY,clientX,clientY}=e;
+      hoverTimer=setTimeout(()=>{
+        const hit=scene.pick(new C.Cartesian2(offsetX,offsetY))?.id;
+        if(hit?.group)state.hover?.current?.({clientX,clientY},hit.rows[0],hit.rows.length);
+      },120);
+    }
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
@@ -532,6 +544,7 @@ export async function depthScene(host, change, select) {
     canvas.style.cursor = "grab";
   };
   canvas.onwheel = (e) => {
+    clearHover();
     e.preventDefault();
     const zoom = Math.max(
       7,
@@ -750,6 +763,7 @@ export async function depthScene(host, change, select) {
       }
     },
     destroy() {
+      clearTimeout(hoverTimer);
       cancelAnimationFrame(frame);
       cancelFade?.();
       clearNotes?.();

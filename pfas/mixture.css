@@ -1,0 +1,188 @@
+.hiFloat {
+  position: fixed;
+  z-index: 2000;
+  width: min(338px, calc(100vw - 12px));
+  pointer-events: none;
+  filter: drop-shadow(0 12px 18px #00182460);
+}
+.hiCard {
+  --accent: #64edce;
+  color: #f1fbff;
+  background:
+    radial-gradient(ellipse at 100% 0, #125766, transparent 58%), #092738;
+  border: 1px solid #42707a;
+  border-radius: 16px;
+  padding: 14px;
+  font: 12px/1.4 system-ui;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+.hiCard.above {
+  --accent: #ffa88e;
+}
+.hiCard.unresolved {
+  --accent: #ffcf70;
+}
+.hiHead,
+.hiMain,
+.hiAxis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hiHead {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  gap: 5px;
+  color: #88f3df;
+}
+.hiHead span {
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  margin-left: auto;
+  color: #d3edef;
+}
+.hiSite {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.hiMeta,
+.hiNote,
+.hiAxis,
+.hiTitles {
+  color: #b9d5de;
+  font-size: 11px;
+}
+.hiMeta {
+  margin-top: 4px;
+}
+.hiMain {
+  margin: 12px 0;
+  gap: 6px;
+  font-size: 11px;
+  color: #cee9ef;
+}
+.hiMain b {
+  color: var(--accent);
+  font-size: 13px;
+}
+.hiNumber {
+  color: white;
+  letter-spacing: -0.5px;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.25;
+  margin: 3px 0;
+}
+.hiRing {
+  flex: 0 0 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.hiRing span {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #092738;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font: bold 16px system-ui;
+  color: white;
+}
+.hiRing small {
+  font: 10px system-ui;
+  color: #bfdae2;
+}
+.hiScale {
+  position: relative;
+  background: #345060;
+  height: 7px;
+  border-radius: 3px;
+}
+.hiScale div,
+.hiScale i,
+.hiScale b {
+  position: absolute;
+  height: 100%;
+  background: var(--accent);
+}
+.hiScale i {
+  background: repeating-linear-gradient(
+    115deg,
+    var(--accent) 0 2px,
+    transparent 2px 4px
+  );
+}
+.hiScale b {
+  background: white;
+  width: 2px;
+  height: 15px;
+  top: -4px;
+}
+.hiAxis {
+  margin: 6px 0 10px;
+}
+.hiRow {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 0.77fr;
+  text-align: right;
+  gap: 4px;
+  align-items: center;
+  padding: 5px 0;
+  border-top: 1px solid #ffffff20;
+}
+.hiRow span:first-child {
+  text-align: left;
+}
+.hiRow span:first-child i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.hiRow span:last-child i {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  margin: 2px 0 0 auto;
+}
+.hiRow sup {
+  color: #ffdc94;
+}
+.hiNote,
+.hiPrompt,
+.hiCard details,
+.hiCard details > div {
+  margin-top: 8px;
+}
+.hiPrompt,
+.hiCard summary,
+.pfWorkspace .hiCard details a {
+  font-weight: 650;
+  color: #8cede0;
+  font-size: 12px;
+}
+.hiCard summary {
+  cursor: pointer;
+}
+.pfInspect .hiCard {
+  margin: 12px 0;
+  padding: 12px;
+}
+.pfWorkspace .syncbar .hiToggle[aria-pressed="true"] {
+  background: #0d4754;
+  color: white;
+}
+@media (max-height: 425px) {
+  .hiFloat .hiRow,
+  .hiFloat .hiNote {
+    display: none;
+  }
+}

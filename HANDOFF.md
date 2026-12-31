@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX11B
+## Current handoff · UX11C
 
-[UX11B](SCIENTIFIC_METHODS.md#ux11b--pfas-mixture-screening) provides a validated standalone groundwater screen. No UI integration yet. UX11C should offer compact hover and keyboard previews with a pinnable sample card, contribution bars, dated method, uncertainty and expandable lab limits. Recheck regulatory status first. Additional Quashnet surfaces are deferred.
+[UX11C](SCIENTIFIC_METHODS.md#ux11c--pfas-sample-cards) adds groundwater Hazard Index cards on the map, 3D points and depth profile. Run `node checkmixture.mjs` with OSG_URL pointing to the Pages preview. UX11D map coloring, filtering and Saved Views integration remain pending. Additional Quashnet surfaces are deferred.
 
 UX10D extends the same historical survey to 3D and Split with a translucent surface. Preserve the shared triangulation and [vertical calibration](VERTICAL.md). Run `node checksurface3d.mjs` with OSG_URL set to the Pages preview and inspect the two screenshots.
 

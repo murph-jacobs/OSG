@@ -44,7 +44,7 @@ export function planar(host,change,select,initial){
    }else if(Math.abs(c.lng-v.xy[0])+Math.abs(c.lat-v.xy[1])>1e-7||Math.abs(map.getZoom()-v.zoom)>1e-5)
      map.jumpTo({center:v.xy,zoom:v.zoom},{shared:true});
    if(v.report)v.report.current.map=map;
-   if(last&&v.symbols===last.symbols&&v.visible===last.visible&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
+   if(last&&v.hover===last.hover&&v.symbols===last.symbols&&v.visible===last.visible&&v.report===last.report&&v.groups===last.groups&&v.key===last.key&&v.mode===last.mode)return;
    last=v;
    marks.forEach(m=>m.remove());
    marks=(v.visible?v.groups:[]).map(g=>{
@@ -66,7 +66,18 @@ export function planar(host,change,select,initial){
     }
     button.title=g.rows[0].name+" · "+labelsByShape[shape]+" · "+label+" · "+g.rows.length+" samples";
     button.setAttribute("aria-label",button.title);
-    button.onclick=()=>v.report?v.report.current.toggle?.(g):select(g);
+    if(v.hover){
+      button.removeAttribute("title");
+      const preview=e=>v.hover.current?.(e,g.rows[0],g.rows.length);
+      button.onpointerenter=preview;
+      button.onfocus=e=>{if(button.matches(":focus-visible"))preview(e)};
+      button.onblur=button.onpointerleave=()=>v.hover.current?.();
+    }
+    button.onclick=()=>{
+      if(v.report)return v.report.current.toggle?.(g);
+      v.hover?.current?.();
+      select(g,v.hover?g.rows[0]:undefined);
+    };
     button.dataset.coord=g.key;
     return new Marker({element:button}).setLngLat(g.xy).addTo(map);
    });

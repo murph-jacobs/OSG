@@ -1,3 +1,4 @@
+import {Preview} from "./Mixture.jsx";
 import {Views} from "../Explore";
 import {viewLayers,applyLayers} from "../viewLayers";
 import {GeoSection} from "../GeoSection";
@@ -74,6 +75,7 @@ function View({deep,view,change,select}){
 // Identify a sample without persisting laboratory results or relying on CSV order.
 const sampleKey=s=>JSON.stringify([s.id,s.date,s.time,s.depth,s.type,s.lab]);
 function Explorer({data,upload,error}){
+ const [mixture,setMixture]=useState(true), hover=useRef(null);
  const [options,set]=useState(defaults);
  const [layout,display]=useState("2D"), [camera,move]=useState(home);
  const [panel,open]=useState(location.hash==="#report"?"Reports":""), [sample,pick]=useState(null);
@@ -148,7 +150,8 @@ function Explorer({data,upload,error}){
   adjust(v.stretch);
   open("");
  }
- const view={pendingPose,borings:land.borings,cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
+ const cards=mixture&&water&&panel!=="Reports";
+ const view={hover:cards?hover:null,pendingPose,borings:land.borings,cut,labelMode,setLabelMode,compound,rule,symbols:basemap.points,deepScene,visible:visible||panel==="Reports",pending:land.terrain&&land.loading,terrain,stretch,adjust,overlay:!!land.url,...visual,aligned,twin,relief:land.ready&&land.terrain,display:style3D,exaggerate,hasPhoto:basemap.active!=="none"&&basemap.opacity>0,report:panel==="Reports"?report:null,...camera,scale,groups,points,mode,sample,key:selected?.key};
  const kind=view.shot?.kind;
  const perspective=twin||(view.terrain?"Surface":kind==="Focus"?"Underground":["Overview","Underground"].includes(kind)?kind:"Oblique");
  function choose(name){
@@ -233,6 +236,7 @@ function Explorer({data,upload,error}){
  const years=[...new Set(data.samples.map(s=>s.date.slice(0,4)))].sort();
  const changed=search||min||max||year||filter||!water||compound||rule!==criteria[0]||mode!=="Status";
  return <>
+  {cards&&<Preview key={layout+panel+medium+mode+year+compound+filter} controller={hover}/>}
   <header className="pfHeader">
    <DatasetIdentity pfas/>
    <div className="tabs modes">{["2D","3D","Split"].map(v=><button key={v} className={layout===v?"active":""}
@@ -245,6 +249,7 @@ function Explorer({data,upload,error}){
   <main className={"workspace pfWorkspace"+(panel?" hasPanel":"")+(selected?" inspecting":"")}>
    <div className="syncbar">
     <select aria-label="Medium" value={medium} onChange={e=>update({medium:e.target.value})}><option value="GW">Groundwater</option><option value="RV">River</option><option value="LK">Lake</option></select>
+    {water&&<button className="chip hiToggle" aria-pressed={mixture} onClick={()=>setMixture(!mixture)} title="Preview a single sample on hover. Map colors stay unchanged.">Hazard Index {mixture?"✓":"+"}</button>}
     <select aria-label="Compound" value={compound} onChange={e=>update({compound:e.target.value})}>
      {water&&<option value="">All screened · 13</option>}
      {[...data.compounds].sort().map(n=><option key={n}>{n}</option>)}
@@ -335,7 +340,7 @@ function Explorer({data,upload,error}){
      </>}
     </div>
    </div>
-   {selected&&panel!=="Views"&&<Inspector key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
+   {selected&&panel!=="Views"&&<Inspector hover={cards?hover:null} key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
     compounds={data.compounds} close={()=>pick(null)} focus={()=>select(selected,sample)} onPick={pick}/>}
   </main>
  </>;
