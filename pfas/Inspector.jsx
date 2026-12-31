@@ -1,3 +1,4 @@
+import {hiLabel} from "./hiMap.mjs";
 import {Mixture} from "./Mixture.jsx";
 import {reading,labLimit} from "./reading.mjs";
 import {QualifierGuide} from "../QualifierGuide";
@@ -9,7 +10,7 @@ import {criteria,cas,screen} from "./core.mjs";
 import {depthOf,colors} from "./model.mjs";
 
 const fmt=date=>date.slice(0,4)+"-"+date.slice(4,6)+"-"+date.slice(6);
-function Profile({hover,group,sample,onPick,compound,rule}){
+function Profile({hi,hover,group,sample,onPick,compound,rule}){
  const [choice,setChoice]=useState("PFOS");
  const name=compound||choice;
  const rows=group.rows.filter(s=>s.date===sample.date&&depthOf(s)!==null).sort((a,b)=>depthOf(a)-depthOf(b));
@@ -17,24 +18,24 @@ function Profile({hover,group,sample,onPick,compound,rule}){
  const max=Math.max(1,...rows.map(s=>Number(s.results[name]?.[0]||0)));
  return <div className="pfPlot">
   <strong>Depth profile · {fmt(sample.date)}</strong>
-  {!compound&&<select aria-label="Profile compound" value={name} onChange={e=>setChoice(e.target.value)}>
+  {!hi&&!compound&&<select aria-label="Profile compound" value={name} onChange={e=>setChoice(e.target.value)}>
    {Object.keys(rule.limits).map(c=><option key={c}>{c}</option>)}
   </select>}
-  <p>Feet below land · {name} (ng/L)</p>
+  <p>Feet below land · {hi?"Hazard Index class":name+" (ng/L)"}</p>
   {rows.map(s=>{
-   const t=s.results[name],status=screen(s,name,rule);
+   const t=hi?null:s.results[name],status=hi?hiLabel(s):screen(s,name,rule);
    const ink=colors[status==="Non-detect"?"At or below":status]||colors["Not screened"];
    return <button key={s.id+s.time} aria-pressed={sample===s} onPointerEnter={e=>hover?.current?.(e,s)} onPointerLeave={()=>hover?.current?.()} onFocus={e=>{if(e.target.matches(":focus-visible"))hover?.current?.(e,s)}} onBlur={()=>hover?.current?.()} onClick={()=>{hover?.current?.();onPick(s)}} title={hover?undefined:s.name+" · "+status+(t?" · "+labLimit(t):"")}>
     <span>{s.depth}</span>
-    <span className="pfTrack">{t&&<i style={{width:Math.max(.7,100*Number(t[0])/max)+"%",background:t[1]?"transparent":ink,borderRight:"2px solid "+ink}}/>}</span>
-    <span>{reading(t)}</span>
+    <span className="pfTrack">{hi&&<i style={{width:"100%",background:ink}}/>}{t&&<i style={{width:Math.max(.7,100*Number(t[0])/max)+"%",background:t[1]?"transparent":ink,borderRight:"2px solid "+ink}}/>}</span>
+    <span>{hi?status:reading(t)}</span>
    </button>;
   })}
-  <p>Depths ordered shallow to deep. Bars show detections. A tick with &lt; shows a limit. Colors show EPA screening status.</p>
+  {!hi&&<p>Depths ordered shallow to deep. Bars show detections. A tick with &lt; shows a limit. Colors show EPA screening status.</p>}
  </div>;
 }
 
-export function Inspector({hover,group,sample,onPick,compound,rule,compounds,close,focus}){
+export function Inspector({hi,hover,group,sample,onPick,compound,rule,compounds,close,focus}){
  const scroll=React.useRef(null);
  React.useLayoutEffect(()=>{if(hover)scroll.current.scrollTop=0},[sample,hover]);
  const [all,setAll]=useState(false);
@@ -53,7 +54,8 @@ export function Inspector({hover,group,sample,onPick,compound,rule,compounds,clo
     </select>
    </label>
    {hover&&<Mixture sample={sample}/>}
-   {water&&<div className="pfSummary" style={{borderColor:colors[group.status]}}>
+   {hi&&<p>Selected sample · HI {hiLabel(sample)}. Grouped markers prioritize above, unresolved, at or below, then unavailable.</p>}
+   {water&&!hi&&<div className="pfSummary" style={{borderColor:colors[group.status]}}>
     <strong>{group.status==="Above"?group.above.length+(group.above.length===1?" compound above":" compounds above"):group.status}</strong>
     {group.above.length>0&&<p>{group.above.join(", ")}</p>}
     {group.unknown.length>0&&<p>Unresolved limits for {group.unknown.join(", ")}.</p>}
@@ -65,7 +67,7 @@ export function Inspector({hover,group,sample,onPick,compound,rule,compounds,clo
    {water&&<HeightCard value={sampleHeight(sample,group.xy)} bottom={sample.bottomCm}/>}
    {water&&depthOf(sample)===null&&<p>No land depth. This sample appears in 2D only.</p>}
    <button className="pfAction" onClick={focus}>Center on location</button>
-   {water&&<Profile {...{hover,group,sample,onPick,compound,rule}}/>}
+   {water&&<Profile {...{hi,hover,group,sample,onPick,compound,rule}}/>}
    <h3>Selected sample · ng/L</h3>
    <p>{water?"EPA tapwater · HQ "+rule.hq+" · "+rule.date:"No EPA tapwater comparison for surface water."}</p>
    <QualifierGuide pfas/>

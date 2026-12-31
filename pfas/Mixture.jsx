@@ -137,7 +137,7 @@ export function Mixture({ sample: s, count = 1, preview = false }) {
       </div>
       {preview ? (
         <div className="hiPrompt">
-          Select for details · Map colors unchanged →
+          Select for limits and method →
         </div>
       ) : (
         <details>
@@ -167,7 +167,7 @@ export function Mixture({ sample: s, count = 1, preview = false }) {
             to the exclusive upper limit. Qualified detections are included.
           </div>
           <div>
-            Unitless, single sample. Independent of map colors and tapwater
+            Unitless, single sample. Independent of tapwater
             RSLs. Regulatory revisions proposed.
           </div>
           <a href={method.source} target="_blank" rel="noreferrer">

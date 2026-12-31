@@ -1,12 +1,14 @@
+import {HI,hiLevels,hiLabel,hiOrder} from "./hiMap.mjs";
 import {screen,position} from "./core.mjs";
 
 export const colors = {
+  "Above 1":"#c62246","At or below 1":"#087753",Unavailable:"#646e82",
   Above:"#c62246", Unresolved:"#cb7000", "At or below":"#087753","Not screened":"#646e82",
   "Over 1000×":"#762699","100–1000×":"#b82049","10–100×":"#d05b17","1–10×":"#936500",
   "≥100 ng/L":"#ad1457","10–<100":"#c85418","1–<10":"#087a78","<1 detected":"#424ba9","Non-detect":"#63778c","No result":"#646e82"
 };
 export const labels = ["Above","Unresolved","At or below","Not screened"];
-export const levels = mode=>mode==="Status"?labels:mode==="Magnitude"?
+export const levels = mode=>mode===HI?hiLevels:mode==="Status"?labels:mode==="Magnitude"?
  ["Over 1000×","100–1000×","10–100×","1–10×",...labels.slice(1)]:
  ["≥100 ng/L","10–<100","1–<10","<1 detected","Non-detect","No result"];
 
@@ -36,6 +38,7 @@ export function classify(rows, compound, rule) {
    missing:rows.length*names.length-compared};
 }
 export function category(info,mode){
+ if(mode===HI)return hiLabel(info.rows[0]);
  if(mode==="Concentration"){
   const v=info.peak;
   return v===null?(info.limit===null?"No result":"Non-detect"):v>=100?"≥100 ng/L":v>=10?"10–<100":v>=1?"1–<10":"<1 detected";
@@ -46,10 +49,11 @@ export function category(info,mode){
 }
 export const depthOf=s=>s.type==="GW" && s.depth!=="" && Number.isFinite(+s.depth)?Number(s.depth):null;
 export const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ");
-export function locations(samples,{compound,rule,medium,year,search,min,max}){
+export function locations(samples,{compound,rule,medium,year,search,min,max,mode,filter}){
  const groups=new Map(), query=norm(search);
  for(const s of samples){
   if(s.type!==medium||!s.date.startsWith(year)||!norm(s.name+" "+s.id).includes(query)) continue;
+  if(mode===HI&&filter&&hiLabel(s)!==filter)continue;
   const z=depthOf(s);
   if(medium==="GW"&&((min!==""&&(z===null||z<+min))||(max!==""&&(z===null||z>+max))))continue;
   const xy=position(s),key=xy.join(",");
@@ -58,6 +62,7 @@ export function locations(samples,{compound,rule,medium,year,search,min,max}){
  }
  return Array.from(groups.values(),g=>{
   g.rows.sort((a,b)=>b.date.localeCompare(a.date)||(depthOf(a)??Infinity)-(depthOf(b)??Infinity));
+  if(mode===HI)g.rows.sort(hiOrder);
   return {...g,...classify(g.rows,compound,rule)};
  });
 }

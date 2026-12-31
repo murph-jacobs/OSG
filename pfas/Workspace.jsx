@@ -1,3 +1,5 @@
+import {HI,hiLabel} from "./hiMap.mjs";
+import {method} from "./hazard.mjs";
 import {Preview} from "./Mixture.jsx";
 import {Views} from "../Explore";
 import {viewLayers,applyLayers} from "../viewLayers";
@@ -90,9 +92,20 @@ function Explorer({data,upload,error}){
  const [stretch,adjust]=useState(6);
  const [legend,expand]=useState(innerWidth>760);
  const {rule,compound,mode,medium,filter,min,max,search,year}=options;
- const water=medium==="GW";
+ const water=medium==="GW", hi=water&&mode===HI;
  const supported=water&&(!compound||Object.hasOwn(rule.limits,compound));
  const all=useMemo(()=>locations(data.samples,options),[data,options]);
+ const hiCounts=useMemo(()=>{
+  if(!hi)return {};
+  const counts={};
+  const eligible=filter?locations(data.samples,{...options,filter:""}):all;
+  for(const g of eligible)for(const row of g.rows){
+   if(layout==="3D"&&!terrain&&(depthOf(row)===null||(aligned&&!sampleHeight(row,g.xy))))continue;
+   const label=hiLabel(row);
+   counts[label]=(counts[label]??0)+1;
+  }
+  return counts;
+ },[hi,filter,data,options,all,layout,terrain,aligned]);
  const mapGroups=useMemo(()=>all.filter(g=>!filter||category(g,mode)===filter),[all,filter,mode]);
  const byInterval=layout!=="2D"&&!terrain;
  const intervals=useMemo(()=>{
@@ -116,6 +129,7 @@ function Explorer({data,upload,error}){
    ? matchingDepths(intervals,mode,filter,compound,rule)
    : {groups:mapGroups,points:intervals},
    [byInterval,filter,intervals,mode,compound,rule,mapGroups]);
+ const locationCount=new Set(points.map(p=>p.group.key)).size;
  const selected=groups.find(g=>g.rows.includes(sample))??(layout==="Split"?mapGroups.find(g=>g.rows.includes(sample)):undefined);
  const missing=all.reduce((n,g)=>n+g.rows.filter(s=>depthOf(s)===null).length,0);
  const report=useRef({});
@@ -125,18 +139,20 @@ function Explorer({data,upload,error}){
  function captureView(){
   return {
    layout, camera, pose:layout==="2D"?undefined:deepScene.current?.capture(),
-   analyte:compound||"All screened",year,options:{...options,rule:rule.id},
+   mixture,hiMethod:hi?method.id:undefined,analyte:hi?HI:compound||"All screened",year,options:{...options,rule:rule.id},
    context:viewLayers(land,basemap,cut),visual,twinMode,scale,stretch,labelMode,visible,legend,
    sampleKey:selected?sampleKey(sample):null,
   };
  }
  function restoreView(v){
+  if(v.options.mode===HI&&v.hiMethod!==method.id){alert("This Hazard Index method is unavailable.");return}
   const rule=criteria.find(r=>r.id===v.options.rule&&r.units==="ng/L");
   if(!rule){alert("This view's screening criteria are unavailable.");return}
   // The usual auto-fit on changed groups would overwrite the saved camera.
   restoring.current=true;
   pendingPose.current=v.pose;
   applyLayers(v.context,cut);
+  setMixture(v.mixture??true);
   set({...v.options,rule});
   display(v.layout);
   move(v.camera);
@@ -203,7 +219,8 @@ function Explorer({data,upload,error}){
   change({xy:g.xy,zoom:Math.max(camera.zoom,17),shot:{kind:"Focus"}});
  }
  function update(patch){
-  const next={...options,filter:"",...patch};
+  const next={...options,filter:hi&&!patch.mode&&!patch.medium?filter:"",...patch};
+  if(patch.mode===HI){next.compound="";expand(true);setMixture(true)}
   if(next.medium!=="GW"){
    display("2D");next.min=next.max="";
   }
@@ -216,7 +233,7 @@ function Explorer({data,upload,error}){
  }
  function show(v){
   if(panel==="Reports"&&v!=="2D")open("");
-  if(v!=="2D")expand(false);
+  if(v!=="2D"&&!hi)expand(false);
   display(v);
   if(v!=="2D"&&selected&&depthOf(sample)===null)pick(selected.rows.find(s=>depthOf(s)!==null)??sample);
  }
@@ -224,12 +241,12 @@ function Explorer({data,upload,error}){
   setVisible(true);
   setTwin("");
   setLand({terrain:false});
-  const scenario={...defaults,search:"MA-MIW 211-M01",year:"2022"};
+  const scenario={...defaults,mode:hi?HI:"Status",search:"MA-MIW 211-M01",year:"2022"};
   const target=locations(data.samples,scenario)[0];
   if(!target)return;
   set(scenario);
   display("Split");
-  expand(false);
+  expand(hi);
   select(target,target.rows.find(r=>r.depth==="76.32")??target.rows[0]);
  }
  const controls=[["Map",Layers],["Filters",SlidersHorizontal],["Analysis",Waves],["Reports",FileText],["Sites",MapPin],["Views",Bookmark]];
@@ -249,9 +266,9 @@ function Explorer({data,upload,error}){
   <main className={"workspace pfWorkspace"+(panel?" hasPanel":"")+(selected?" inspecting":"")}>
    <div className="syncbar">
     <select aria-label="Medium" value={medium} onChange={e=>update({medium:e.target.value})}><option value="GW">Groundwater</option><option value="RV">River</option><option value="LK">Lake</option></select>
-    {water&&<button className="chip hiToggle" aria-pressed={mixture} onClick={()=>setMixture(!mixture)} title="Preview a single sample on hover. Map colors stay unchanged.">Hazard Index {mixture?"✓":"+"}</button>}
-    <select aria-label="Compound" value={compound} onChange={e=>update({compound:e.target.value})}>
-     {water&&<option value="">All screened · 13</option>}
+    {water&&<button className="chip hiToggle" aria-pressed={mixture} onClick={()=>setMixture(!mixture)} title="Toggle sample previews. Choose Hazard Index under Map meaning to color the map.">HI cards {mixture?"✓":"+"}</button>}
+    <select disabled={hi} aria-label="Compound" value={compound} onChange={e=>update({compound:e.target.value})}>
+     {water&&<option value="">{hi?"HI mixture · 4":"All screened · 13"}</option>}
      {[...data.compounds].sort().map(n=><option key={n}>{n}</option>)}
     </select>
     <select aria-label="Year" value={year} onChange={e=>update({year:e.target.value})}>
@@ -260,14 +277,15 @@ function Explorer({data,upload,error}){
     <select aria-label="Map meaning" value={mode} onChange={e=>update({mode:e.target.value,compound:e.target.value==="Concentration"&&!compound?"PFOS":compound})}>
      {supported&&<><option value="Status">Screening status</option><option value="Magnitude">Exceedance magnitude</option></>}
      <option>Concentration</option>
+     {water&&<option>{HI}</option>}
     </select>
     {!view.visible&&<button className="chip" onClick={()=>setVisible(true)}>Show network</button>}
-    <button className="chip" onClick={()=>{pick(null);open("Analysis")}}>{supported?"EPA · HQ "+rule.hq+(compound?" · "+rule.limits[compound]+" ng/L":""):"No applicable RSL"}</button>
+    {hi?<small>EPA 2024 · Sample screening</small>:<button className="chip" onClick={()=>{pick(null);open("Analysis")}}>{supported?"EPA · HQ "+rule.hq+(compound?" · "+rule.limits[compound]+" ng/L":""):"No applicable RSL"}</button>}
     {(min||max)&&<button className="chip" onClick={()=>update({min:"",max:""})}>{min||0}–{max||"∞"} ft ×</button>}
     {filter&&<button className="chip" onClick={()=>update({filter:""})}>{filter} ×</button>}
     {changed&&<button className="resetAll" onClick={()=>{set(defaults);pick(null)}}>Clear all</button>}
     <SampleKey codes={view.visible&&(groups.length||(layout==="Split"&&mapGroups.length))&&(layout!=="2D"||basemap.points.shape==="type")?[medium]:[]} borings={land.borings&&(layout!=="3D"||cut.active)}/>
-    {byInterval&&<small>{points.length} intervals · {new Set(points.map(p=>p.group.key)).size} locations</small>}
+    {byInterval&&<small>{points.length} {points.length===1?"interval":"intervals"} · {locationCount} {locationCount===1?"location":"locations"}</small>}
     {layout!=="2D"&&terrain&&<small>LiDAR · {stretch}× relief · Surface locations only</small>}
     {layout!=="2D"&&!terrain&&!aligned&&<small>{missing} without depth omitted · {layout==="Split"?"Linked · ":""}local land = 0 {visual.units}</small>}
     {layout!=="2D"&&!terrain&&aligned&&<small>Elevation · NAVD88 ({visual.units}) · {points.reduce((n,p)=>n+(p.ref.source.endsWith("depth")?p.rows.length:0),0)} calculated · {points.reduce((n,p)=>n+(p.ref.estimated?p.rows.length:0),0)} estimated · {all.reduce((n,g)=>n+g.rows.length,0)-intervals.reduce((n,p)=>n+p.rows.length,0)} omitted</small>}
@@ -278,11 +296,12 @@ function Explorer({data,upload,error}){
     <div className="panelHead">{panel==="Map"?"Map Studio":panel==="Views"?"Saved views":panel}<button aria-label="Close panel" onClick={()=>open("")}><X/></button></div>
     {panel==="Reports"?<PFStudio {...{data,groups,report,rule,options,layout}} reset={()=>{set(defaults);display("2D")}} fit={gs=>move(extent(gs))}/>:<div className={panel==="Map"?"msWrap":"toolScroll"}>
      {panel==="Views"&&<Views pfas capture={captureView} restore={restoreView}/>}
+     {panel==="Analysis"&&water&&<><button className="pfAction" onClick={()=>{update({mode:hi?"Status":HI});open("")}}>{hi?"Return to RSL screening":"Color map by Hazard Index"}</button><p>EPA 2024 mixture · Single groundwater samples. Independent of the RSL choices below.</p></>}
      {panel==="Analysis"&&<Analysis rule={rule} choose={rule=>update({rule})}/>}
-     {panel==="Map"&&<MapStudio profile={<GeoSection caption={`PFAS · ${compound||"All screened"} · ${year||"All years"} · ${supported?"EPA HQ "+rule.hq:"No screening level"}`} read={()=>groups.flatMap(g=>g.rows.flatMap(s=>{
+     {panel==="Map"&&<MapStudio profile={<GeoSection caption={hi?`PFAS · Hazard Index · ${year||"All years"}`:`PFAS · ${compound||"All screened"} · ${year||"All years"} · ${supported?"EPA HQ "+rule.hq:"No screening level"}`} read={()=>groups.flatMap(g=>g.rows.flatMap(s=>{
  const d=depthOf(s);if(d===null||d<0)return [];
- const result=classify([s],compound,rule),label=category(result,mode);
- return [{name:s.name+" · "+s.date.replace(/^(....)(..)(..)$/,"$1-$2-$3"),longitude:g.xy[0],latitude:g.xy[1],top:d,bottom:d,ref:sampleHeight(s,g.xy),keyLabel:label==="Above"?"Above screening level":label,color:colors[label],detail:(label==="Above"?"Above screening level":label)+(result.above.length?" · "+result.above.join(", "):"")}]
+ const result=classify([s],compound,rule),label=hi?hiLabel(s):category(result,mode);
+ return [{name:s.name+" · "+s.date.replace(/^(....)(..)(..)$/,"$1-$2-$3"),longitude:g.xy[0],latitude:g.xy[1],top:d,bottom:d,ref:sampleHeight(s,g.xy),keyLabel:label==="Above"?"Above screening level":label,color:colors[label],detail:(label==="Above"?"Above screening level":label)+(!hi&&result.above.length?" · "+result.above.join(", "):"")}]
  }))}/>} clearSelection={()=>pick(null)} cut={cut} dataset="pfas" sceneStyle={{layout,perspective,scale:terrain?stretch:scale,opacity:terrain?visual.landOpacity:visual.surface,grid:visual.grid,units:visual.units,contrast:visual.contrast,aligned:visual.aligned}}
       present={()=>{expand(false);open("")}}
       applyScene={s=>{
@@ -294,7 +313,7 @@ function Explorer({data,upload,error}){
         style3D({[surface?"landOpacity":"surface"]:s.opacity,grid:s.grid,units:s.units,contrast:s.contrast,aligned:!!s.aligned});
         change({shot:{kind:surface?"Reset":s.layout==="2D"?"Oblique":s.perspective}});
       }}
-      title={"PFAS · "+(water?"Groundwater":medium==="LK"?"Lake":"River")} description={(mode==="Status"?"Screening status":mode==="Magnitude"?"Highest ratio":"Concentration")+" · "+groups.length+" locations"}
+      title={"PFAS · "+(water?"Groundwater":medium==="LK"?"Lake":"River")} description={(hi?HI:mode==="Status"?"Screening status":mode==="Magnitude"?"Highest ratio":"Concentration")+" · "+groups.length+" locations"}
       visible={visible} toggle={()=>setVisible(!visible)} three={layout!=="2D"} underground={!!points.length} disabled={!water} perspective={perspective} choose={choose} leave={()=>{if(layout!=="2D")choose("Oblique")}}
       shortcut={<button className="pfAction" onClick={demo}>Explore 15 depths at MA-MIW 211</button>}
       focus={()=>move({xy:[-70.51145,41.638],zoom:14,shot:{kind:"Keep"}})}
@@ -312,8 +331,8 @@ function Explorer({data,upload,error}){
       <a href="https://doi.org/10.5066/P145WXTD">Data and qualifiers ↗</a><p>Open another local copy of this release</p><input aria-label="Open results CSV" type="file" accept=".csv" onChange={upload}/>{error&&<p role="alert">{error}</p>}
      </MapStudio>}
      {panel==="Filters"&&<>
-      <h3>{byInterval?"Filter 3D intervals":"Filter locations"}</h3>
-      <select aria-label={byInterval?"Interval category":"Location category"} value={filter} onChange={e=>update({filter:e.target.value})}><option value="">{byInterval?"All intervals":"All locations"}</option>{levels(mode).map(x=><option key={x}>{x}</option>)}</select>
+      <h3>{hi?"Filter HI samples":byInterval?"Filter 3D intervals":"Filter locations"}</h3>
+      <select aria-label={hi?"Hazard Index category":byInterval?"Interval category":"Location category"} value={filter} onChange={e=>update({filter:e.target.value})}><option value="">{hi?"All samples":byInterval?"All intervals":"All locations"}</option>{levels(mode).map(x=><option key={x}>{x}</option>)}</select>
       {water&&<><h3>Feet below land</h3>
        {["min","max"].map(k=><label key={k}>{k==="min"?"From":"To"}<input type="number" min="0" step="any" value={options[k]} onChange={e=>update({[k]:e.target.value})}/></label>)}
        <p>{min&&max&&+min>+max?"From must not exceed To.":"A depth range excludes samples without measured depth."}</p></>}
@@ -330,17 +349,17 @@ function Explorer({data,upload,error}){
     <button className="pfFit" onClick={fit} aria-label="Fit visible locations"><LocateFixed/></button>
     {!byInterval&&!groups.length&&<div className="pfEmpty">No matching locations</div>}
     <div className="pfLegend">
-     <button onClick={()=>expand(!legend)} aria-expanded={legend}>{mode==="Status"?"EPA screening":mode==="Magnitude"?"Highest ratio":"Peak · ng/L"} {legend?"−":"+"}</button>
+     <button onClick={()=>expand(!legend)} aria-expanded={legend}>{hi?HI:mode==="Status"?"EPA screening":mode==="Magnitude"?"Highest ratio":"Peak · ng/L"} {legend?"−":"+"}</button>
      {legend&&<>
-      {byInterval&&<small>3D intervals by depth</small>}
+      {hi?<small>EPA 2024 · Samples before HI filter</small>:byInterval&&<small>3D intervals by depth</small>}
       {levels(mode).map(label=><button key={label} aria-pressed={label===filter} onClick={()=>update({filter:filter===label?"":label})}>
-       <i style={{background:colors[label]}}/>{label}<b>{(byInterval?intervals:all).filter(g=>category(g,mode)===label).length}</b>
+       <i style={{background:colors[label]}}/>{label}<b>{hi?(hiCounts[label]??0):(byInterval?intervals:all).filter(g=>category(g,mode)===label).length}</b>
       </button>)}
-      <small>{mode==="Status"?"Red = above. Number = distinct compounds above in 2D. Orange = limit too high.":mode==="Magnitude"?"Result ÷ EPA level, not risk.":"Highest detection per point."} {byInterval?(layout==="Split"?"Counts use 3D intervals. 2D filters by location, so wells may differ.":"Each depth is classified separately."):"Counts include all matching locations, even those without depth."}</small>
+      {hi?<small>Each dot uses the first class present in legend order. Select a class to filter samples. Unresolved spans 1.</small>:<small>{mode==="Status"?"Red = above. Number = distinct compounds above in 2D. Orange = limit too high.":mode==="Magnitude"?"Result ÷ EPA level, not risk.":"Highest detection per point."} {byInterval?(layout==="Split"?"Counts use 3D intervals. 2D filters by location, so wells may differ.":"Each depth is classified separately."):"Counts include all matching locations, even those without depth."}</small>}
      </>}
     </div>
    </div>
-   {selected&&panel!=="Views"&&<Inspector hover={cards?hover:null} key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
+   {selected&&panel!=="Views"&&<Inspector hi={hi} hover={cards?hover:null} key={selected.key} group={selected} sample={sample} compound={compound} rule={rule}
     compounds={data.compounds} close={()=>pick(null)} focus={()=>select(selected,sample)} onPick={pick}/>}
   </main>
  </>;

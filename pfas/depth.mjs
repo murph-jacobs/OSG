@@ -1,3 +1,4 @@
+import { HI, hiLabel } from "./hiMap.mjs";
 import { reading, labLimit } from "./reading.mjs";
 import { columns, logRange } from "../geology";
 import { groundAt, overviewPitch, obliquePitch, obliqueHeading } from "../twin";
@@ -357,8 +358,8 @@ export async function depthScene(host, change, select) {
           position,
           id: { group, rows: group.rows },
           pixelSize: group.key === v.key ? 14 : 8,
-          color: color(group.key === v.key ? "#ffdd53" : "#ffffff"),
-          outlineColor: color("#07394a"),
+          color: color(v.mode === HI ? colors[category(group, HI)] : group.key === v.key ? "#ffdd53" : "#ffffff"),
+          outlineColor: color(v.mode === HI ? (group.key === v.key ? "#74ffff" : "#ffffff") : "#07394a"),
           outlineWidth: 2,
           disableDepthTestDistance: Infinity,
         });
@@ -413,7 +414,7 @@ export async function depthScene(host, change, select) {
           const info = classify([sample], v.compound, v.rule);
           const tuple = v.compound && sample.results[v.compound];
           const n = info.above.length;
-          const status = n
+          const status = v.mode === HI ? "HI · " + hiLabel(sample) : n
             ? n + " compound" + (n === 1 ? "" : "s") + " above screening level"
             : info.status === "At or below"
               ? "At or below screening level"
@@ -440,7 +441,7 @@ export async function depthScene(host, change, select) {
               " below land",
             ...(tuple ? [v.compound + " · " + reading(tuple) + " ng/L", labLimit(tuple)] : []),
             status,
-            ...(n && info.unknown.length
+            ...(v.mode !== HI && n && info.unknown.length
               ? [info.unknown.length + " unresolved"]
               : []),
           ];

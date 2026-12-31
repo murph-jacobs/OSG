@@ -184,3 +184,13 @@ On the PFAS groundwater toolbar, **Hazard Index** toggles sample cards independe
 A location preview uses the first matching sample in date-descending, then shallowest-first order. A grouped 3D point uses its first matching row. A depth profile row represents its own sample. The [index](#ux11b--pfas-mixture-screening) always uses the four components from that single sample regardless of the selected map compound. Map colors and marker counts retain their existing meanings. A red location can therefore have a sample with unresolved HI.
 
 The white tick indicates 1 on a linear scale that resizes per sample. The solid length represents the detected sum and the hatched extension shows the potential contribution below reporting bounds. The ring and share column describe detected contributions only. No percentage is assigned to a nondetect. See [EPA's proposed revision](https://www.federalregister.gov/d/2026-10085). The dated formula remained in [40 CFR 141.61 on December 28, 2026](https://www.ecfr.gov/on/2026-12-28/title-40/section-141.61). These cards do not determine compliance.
+
+## UX11D · Hazard Index map
+
+Choose **Groundwater → Map meaning → Hazard Index** or use **Analysis → Color map by Hazard Index**. **HI cards** independently controls previews and inspector cards. Existing maps keep their original classifications. This optional map uses the four [UX11B](#ux11b--pfas-mixture-screening) components for each sample separately. No drinking water compliance assessment or spatial interpolation is performed.
+
+For each location or coincident depth, use the first class present in legend order (above 1, unresolved, at or below 1, unavailable). Within class retain newest date then shallowest depth first. The first sample supplies the preview. Selecting another reading in the inspector shows its own result. A grouped marker may represent other depths or dates.
+
+Legend counts are samples before the HI category filter, with search, year and depth criteria applied. Split includes the map's samples even if 3D cannot place them. In 3D depth views count only samples with a usable depth and, if required, elevation reference. The toolbar separately counts drawn depth intervals. Apply the class filter to individual samples before grouping. A location can therefore appear in several filtered subsets. Missing components remain unavailable. Click the active class again to clear it.
+
+Saved Views retain the method ID, category, filters, HI cards preference, legend visibility, layout, camera and layers. A method mismatch blocks restore. Legacy views default to enabled cards. Use Map → Explore 15 depths at MA-MIW 211 to test eight above, one unresolved and six at or below 1.
