@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL3C.1 adds well identifiers, measured readings, a gold inspector column and three transect heights to Flight Studio.
+
 FL3B limits automatic flight cards to upcoming stops visible in Cesium. Manual inspection retains directional cues.
 
 FL3A.1 connects the flight inspector to the selected sample with a gold reticle or directional cue while preserving camera motion and analytical colors.

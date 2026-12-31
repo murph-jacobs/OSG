@@ -107,3 +107,76 @@
     grid-area: 4/1/5/2;
   }
 }
+.fr {
+  container-type: inline-size;
+}
+.frHead {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fl .fr .frHead select {
+  width: auto;
+  height: 30px;
+  min-width: 0;
+  cursor: pointer;
+  background: #153747;
+  color: #edfaff;
+  border: 1px solid #416678;
+  border-radius: 6px;
+  padding: 5px;
+  font: inherit;
+}
+.frHead .frValue {
+  white-space: nowrap;
+}
+.frHead .frValue strong {
+  font-weight: 600;
+}
+.frHead .frValue[data-side="Featured"] :is(span, strong, b) {
+  color: #ffd87a;
+}
+.frWell rect {
+  fill: #143746;
+  stroke: #365866;
+}
+.frWell text {
+  fill: #c4dce4;
+  font-weight: 600;
+}
+.frWell text:last-child {
+  fill: white;
+  font-size: 13px;
+  font-weight: 750;
+}
+.frWell[data-active="true"] rect {
+  fill: #443e2b;
+  stroke: #ffda76;
+}
+.frWell[data-active="true"] text {
+  fill: #ffda76;
+}
+.frWell:hover rect {
+  stroke: white;
+}
+@container (max-width:1080px) {
+  .frValue strong {
+    display: none;
+  }
+}
+@container (max-width:810px) {
+  .frValue span:last-child {
+    display: none;
+  }
+  .frHead {
+    gap: 1px;
+  }
+}
+@container (max-width:640px) {
+  .frHead .frValue {
+    order: 2;
+  }
+  .frFoot {
+    font-size: 10px;
+    line-height: 13px;
+  }
+}

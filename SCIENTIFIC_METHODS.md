@@ -221,7 +221,7 @@ Round turns replaces each interior corner with a sampled quadratic curve trimmed
 
 The ribbon plots observed interval midpoints within 25 m horizontally of the flight route. Its horizontal coordinate is distance along the route to the closest projection. The vertical coordinate is elevation in metres NGVD29 for elevation flights or NAVD88 for terrain-relative flights. The vertical range stays fixed throughout each flight. The white cursor marks camera station and elevation. The dashed line represents the camera path. Gaps have no inferred concentrations.
 
-Solid points show interval peak detections for the flight selection. Open points indicate intervals with only nondetects and retain the latest reported bound. The Behind and Ahead readings refer to the nearest qualifying FL2 stops strictly before and after the camera along the entire route. The distances are along-route separations. These readings can fall outside the moving 300 m window. Full route displays the entire cross-section.
+Solid points show interval peak detections for the flight selection. Open points indicate intervals with only nondetects and retain the latest reported bound. The Previous and Next stop readings refer to the nearest qualifying FL2 stops strictly before and after the camera along the entire route. The distances are along-route separations. These readings can fall outside the moving 300 m window. Full route displays the entire cross-section.
 
 Select a point or reading to pause and pin that observation without moving the camera. The gold ring tracks the inspector selection when visible in the section. Select the chart background to move the camera to that distance. The side profile separates observations that overlap in projection.
 
@@ -229,3 +229,7 @@ Select a point or reading to pause and pin that observation without moving the c
 ## FL3B · Forward-looking cards
 
 Automatic selection evaluates the existing depth-qualified stops up to 400 m ahead along the route. Cesium projects each interval midpoint after the camera moves. The selector excludes points behind the eye, inside the near clip, within 24 pixels of the view edge or covered by flight controls and badges. It favors nearby, centered intervals, giving the current sample up to four seconds of preference while comfortably in view. Dense clusters may be skipped. Scanning distance refers to the next qualified route stop, whose visibility can change on approach. Use Previous, Next, the ribbon or direct picking to inspect other intervals. Slowdown still uses all qualified stops.
+
+## FL3C.1 · Labeled analytical transect
+
+Analytical and Expanded modes label sampling columns with shortened identifiers. The label shows the existing qualified stop reading at that coordinate, or a dash when none qualifies. The gold column always represents the inspector interval, including manually pinned intervals at other depths. Featured follows the inspector, while Previous and Next stop follow route order. Crowded labels are suppressed in favor of the inspector and nearest stops. The observations remain on the chart. Hover for full identifiers and select a reading to inspect its interval. Compact removes column labels. Changing height does not alter the data, camera path or stop rules.

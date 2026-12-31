@@ -19,7 +19,7 @@ p.on("console", (e) => {
 });
 const shot = (name) =>
   p.screenshot({
-    path: (process.env.SHOTS || "/tmp/") + "FL3A-" + name + ".jpg",
+    path: (process.env.SHOTS || "/tmp/") + "FL3C1-" + name + ".jpg",
   });
 const click = (name) =>
   p.getByRole("button", { name, exact: true }).first().click();
@@ -83,7 +83,7 @@ async function sync() {
 try {
   await p.goto(
     (process.env.OSG_URL || "http://127.0.0.1:4791/OSG/") +
-      "app.html?release=fl3a",
+      "app.html?release=fl3c1",
     { waitUntil: "domcontentloaded" },
   );
   await open();
@@ -135,6 +135,40 @@ try {
   assert.match(await side("Ahead").innerText(), /< 2/);
   await sync();
   await shot("terrain");
+  await p.setViewportSize({ width: 1906, height: 900 });
+  await jump(455);
+  const mode = p.getByLabel("Transect height");
+  const target = p.locator('.frWell[data-active="true"]');
+  console.log(await p.locator(".frHead").innerText());
+  await shot("analytical");
+  assert.match(await target.textContent(), /31.6/);
+  assert.match(await side("Ahead").innerText(), /13.1/);
+  assert.match(await side("Behind").innerText(), /19.2/);
+  for (const size of ["Compact", "Expanded", "Analytical"]) {
+    await mode.selectOption(size);
+    await p.waitForTimeout(400);
+    await sync();
+    if (size === "Compact") assert.equal(await target.count(), 0);
+    else {
+      const xs = await p
+        .locator(".frWell rect")
+        .evaluateAll((list) =>
+          list.map((e) => e.getBoundingClientRect().left).sort((a, b) => a - b),
+        );
+      assert(xs.length >= 4 && xs.every((x, i) => !i || x - xs[i - 1] >= 88));
+      assert.match(await target.textContent(), /31.6/);
+    }
+    if (size === "Expanded") await shot("expanded");
+  }
+  await target.click();
+  assert.match(await p.locator(".flCard").innerText(), /Pinned/i);
+  await p.setViewportSize({ width: 390, height: 850 });
+  await p.waitForTimeout(500);
+  await shot("small");
+  assert(
+    await p.locator(".fr").evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+  );
+
   await p.locator(".frHead button").first().click();
   assert.equal(await p.locator(".frPlot").count(), 0);
   await click("Exit flight");
