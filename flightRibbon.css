@@ -341,3 +341,41 @@
   margin-inline: auto;
   flex-basis: 100%;
 }
+.clBar,.clBar label,.clBar span {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.clBar {
+  padding:4px 10px;
+  flex-wrap:wrap;
+  gap:5px 20px;
+  background:#123548;
+  border-radius:6px;
+  font-size:11px;
+  color:#d1e6ed;
+}
+.clBar b,.clTip b {color:#76f6e0}
+.clBar i {width:90px;height:8px;border-radius:3px;background:linear-gradient(90deg,#20447b,#4b5d7d,#81817c,#c5ad5f,#ffe647)}
+.clBar input {accent-color:#55ebd1;width:auto}
+.clBar input[type=range] {width:96px}
+.clTip {
+  position:fixed;
+  z-index:30;
+  pointer-events:none;
+  width:min(264px,96vw);
+  padding:14px;
+  border:1px solid #52969e;
+  background:linear-gradient(130deg,#092535,#105260);
+  box-shadow:0 8px 22px #03131c77;
+  border-radius:13px;
+  color:#eefbff;
+  font:12px/1.5 Inter,system-ui;
+}
+.clTip strong {display:block;font-size:23px}
+.clTip div {border-top:1px solid #ffffff44;margin-top:7px;padding-top:6px}
+.fl .fr .clBar label {
+  color: #e0f5ff;
+  font: 600 12px Inter, system-ui;
+  margin: 0;
+}

@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL6D adds optional experimental chloride interpolation to the QW2016 demonstration at fixed elevation. Nitrate, PFAS, drawn paths and terrain-following flights remain measured-only pending separate evaluation.
+
 FL6A adds optional detection halos with adjustable intensity in both flight datasets. Interpolation remains future work.
 
 FL5 adds a collapsible concentration legend to both flight transects. It leaves sample classification and flight progression unchanged.

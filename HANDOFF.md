@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL6A
+## Current handoff · FL6D
+
+Choose Chloride → Flight Studio → demonstration → Elevation → Start flight. In the open transect click Interpolation +. Try Expanded and Full route, hover between dots, then compare a measured dot and the unsupported right edge (high route station). Run `node checkfield.mjs` and `node checkchloridetransect.mjs` with OSG_URL set to the assembled or live root. See SCIENTIFIC_METHODS.md for scope.
+
+## FL6A regression checks
 
 In either flight, toggle Halos beside Slow near wells. Intensity starts at 65% and lasts for the current flight. Run `node checkhalos.mjs` with OSG_URL pointing at the assembled or published root with a trailing slash. Check both datasets with halos enabled and disabled.
 

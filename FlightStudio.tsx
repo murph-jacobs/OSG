@@ -164,6 +164,7 @@ function route(
     return -0.07 + 0.22 * Math.max(-1, Math.min(1, bias));
   }
   return {
+    campaign: vertices === demoRoute && !depth ? rows : null,
     pitch,
     fallbackLabel,
     length,

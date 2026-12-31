@@ -1,3 +1,4 @@
+import { makeField, ChlorideLayer } from "./ChlorideLayer";
 import { createPortal } from "react-dom";
 import { FlaskConical } from "lucide-react";
 import { useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
@@ -57,13 +58,25 @@ function section(trip: Trip) {
   return { path, samples, step, bottom, top };
 }
 
-function FlightScale({ scale, narrow }: { scale: Props["scale"]; narrow: boolean }) {
+function FlightScale({
+  scale,
+  narrow,
+}: {
+  scale: Props["scale"];
+  narrow: boolean;
+}) {
   const key = "sitelens.flight.legend";
   const [choice, setChoice] = useState(() => {
-    try { return localStorage.getItem(key); } catch { return null; }
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   });
   const visible = choice === null ? !narrow : choice === "open";
-  const action = visible ? "Hide concentration legend" : "Show concentration legend";
+  const action = visible
+    ? "Hide concentration legend"
+    : "Show concentration legend";
   return (
     <button
       className="frScale"
@@ -74,18 +87,22 @@ function FlightScale({ scale, narrow }: { scale: Props["scale"]; narrow: boolean
       onClick={() => {
         const next = visible ? "closed" : "open";
         setChoice(next);
-        try { localStorage.setItem(key, next); } catch { /* Session only */ }
+        try {
+          localStorage.setItem(key, next);
+        } catch {
+          /* Session only */
+        }
       }}
     >
       {!visible && "Legend"}
       <span className="frBands">
         {scale.map(({ label, color }, i) => (
-          <span key={i} style={{borderColor: color}} aria-label={label}>
+          <span key={i} style={{ borderColor: color }} aria-label={label}>
             {visible && (label === "Nondetect" ? "ND" : label)}
           </span>
         ))}
       </span>
-      {visible ? <ChevronUp size={13}/> : <ChevronDown size={13}/>}
+      {visible ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
     </button>
   );
 }
@@ -103,6 +120,20 @@ export function FlightRibbon({
     () => window.innerHeight >= 650 && window.innerWidth > 720,
   );
   const [mode, setMode] = useState("Analytical");
+  const available = !!trip.campaign && title === "Chloride";
+  const [enabled, enable] = useState(false);
+  const [opacity, fade] = useState(78);
+  const [contours, outline] = useState(true);
+  const [probe, probeAt] = useState<{
+    u: number;
+    z: number;
+    cx: number;
+    cy: number;
+  }>();
+  const field = useMemo(
+    () => (available && enabled ? makeField(trip) : null),
+    [available, enabled, trip],
+  );
   const labeled = mode !== "Compact";
   const extra = mode === "Expanded" ? 88 : 0;
   const band = labeled ? 48 : 0;
@@ -239,6 +270,10 @@ export function FlightRibbon({
       )}
     </button>
   );
+  const pointer = field && open && probe && !hover ? probe : null;
+  const col = pointer ? Math.round((start + pointer.u * span) / 2) : 0;
+  const row = pointer ? Math.round((14.5 - pointer.z) * 2) : 0;
+  const cell = pointer ? field?.grid[row]?.[col] : null;
   const ticks = width < 600 ? 2 : 4;
   return (
     <div
@@ -261,6 +296,7 @@ export function FlightRibbon({
         <button
           aria-expanded={open}
           onClick={() => {
+            probeAt(undefined);
             expand(!open);
             show(undefined);
           }}
@@ -291,7 +327,76 @@ export function FlightRibbon({
             {full ? "Follow" : "Full route"}
           </button>
         )}
+        {available && open && (
+          <button
+            className="frZoom"
+            aria-pressed={enabled}
+            onClick={() => {
+              probeAt(undefined);
+              enable(!enabled);
+            }}
+          >
+            Interpolation {enabled ? "✓" : "+"}
+          </button>
+        )}
       </div>
+      {open && field && (
+        <div className="clBar">
+          <b>Estimated chloride</b>
+          <span>
+            ≤100 <i /> ≥1,500 µmol/L
+          </span>
+          <label>
+            Opacity{" "}
+            <input
+              type="range"
+              min={10}
+              max={100}
+              value={opacity}
+              onChange={(e) => fade(e.target.valueAsNumber)}
+            />
+            {opacity}%
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={contours}
+              onChange={(e) => outline(e.target.checked)}
+            />{" "}
+            Contours
+          </label>
+          <span>Dots = measured · Blank = insufficient support</span>
+        </div>
+      )}
+      {pointer && (
+        <div
+          className="clTip"
+          role="tooltip"
+          style={{
+            left: Math.max(6, Math.min(innerWidth - 272, pointer.cx - 130)),
+            top: Math.max(4, pointer.cy - 165),
+          }}
+        >
+          <b>◇ ESTIMATED CHLORIDE</b>
+          <strong>
+            {cell
+              ? Math.round(cell.value).toLocaleString("en-US") + " µmol/L"
+              : "No estimate"}
+          </strong>
+          Station {col * 2} m · {14.5 - row / 2} m NGVD29
+          <div>
+            {cell ? (
+              <>
+                {cell.ids.length} supporting groups · Nearest{" "}
+                {cell.distance.toFixed(1)} m<br />
+                Log IDW · QW2016
+              </>
+            ) : (
+              "Insufficient spatial support"
+            )}
+          </div>
+        </div>
+      )}
       {open && (
         <>
           <svg
@@ -301,7 +406,29 @@ export function FlightRibbon({
             height={height}
             width="100%"
             aria-label="Elevation by route distance"
-            onMouseLeave={() => show(undefined)}
+            onMouseMove={
+              field
+                ? (e) => {
+                    const box = e.currentTarget.getBoundingClientRect();
+                    const u = (e.clientX - box.left - left) / (right - left),
+                      f = (e.clientY - box.top - band - 10) / (90 + extra);
+                    probeAt(
+                      u >= 0 && u <= 1 && f >= 0 && f <= 1
+                        ? {
+                            u,
+                            z: top - f * (top - bottom),
+                            cx: e.clientX,
+                            cy: e.clientY,
+                          }
+                        : undefined,
+                    );
+                  }
+                : undefined
+            }
+            onMouseLeave={() => {
+              show(undefined);
+              probeAt(undefined);
+            }}
             onClick={(e) => {
               const px =
                 e.clientX - e.currentTarget.getBoundingClientRect().left;
@@ -345,7 +472,9 @@ export function FlightRibbon({
                   {shortName(p)}
                 </text>
                 <text textAnchor="middle" y={32}>
-                  {reading ? p.sample.reported + (trip.fallbackLabel(p) ? "*" : "") : "—"}
+                  {reading
+                    ? p.sample.reported + (trip.fallbackLabel(p) ? "*" : "")
+                    : "—"}
                 </text>
               </g>
             ))}
@@ -364,6 +493,17 @@ export function FlightRibbon({
                 height={102 + extra}
                 fill="#123d4b"
               />
+              {field && (
+                <ChlorideLayer
+                  field={field}
+                  left={left}
+                  width={right - left}
+                  opacity={opacity}
+                  contours={contours}
+                  x={x}
+                  y={y}
+                />
+              )}
               {Array.from(
                 { length: Math.round((top - bottom) / step) + 1 },
                 (_, i) => bottom + step * i,
@@ -439,6 +579,22 @@ export function FlightRibbon({
                     />
                   </g>
                 ))}
+              {cell &&
+                view
+                  .filter(({ p }) => cell.ids.includes(p.interval_id))
+                  .map(({ p, h }) => (
+                    <circle
+                      key={p.interval_id}
+                      className="clContributor"
+                      cx={x(p.station)}
+                      cy={y(h)}
+                      r={7}
+                      stroke="white"
+                      strokeWidth={2}
+                      fill="none"
+                      pointerEvents="none"
+                    />
+                  ))}
               {view.map(({ p, h }) => (
                 <circle
                   key={p.interval_id}
@@ -497,7 +653,9 @@ export function FlightRibbon({
             </g>
           </svg>
           <div className="frFoot">
-            Elevation · m {trip.datum}　|　±25 m corridor　·　● {trip.pfas ? "Detected" : "Peak"}　○ Nondetect　<span>┄ Flight path</span>
+            Elevation · m {trip.datum}　|　±25 m corridor　·　●{" "}
+            {trip.pfas ? "Detected" : "Peak"}　○ Nondetect　
+            <span>┄ Flight path</span>
             　|　
             {labeled
               ? trip.pfas
@@ -661,8 +819,10 @@ function TransectPreview({
         </>
       ) : (
         <p>
-          {trip.pfas ? "No qualifying result within 5 m of flight elevation." : "No qualifying result at flight elevation."} Hover a sample point to
-          explore other depths.
+          {trip.pfas
+            ? "No qualifying result within 5 m of flight elevation."
+            : "No qualifying result at flight elevation."}{" "}
+          Hover a sample point to explore other depths.
         </p>
       )}
       {trip.pfas && reading && (

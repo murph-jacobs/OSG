@@ -258,3 +258,11 @@ During the last 75 m of a fallback approach, the camera eases its pitch by at mo
 Flight Studio can highlight detected sample points with a soft glow in the 3D viewport. Hue follows the point color. Halo width and opacity increase with the ordinal concentration class, with a midpoint strength for a single class. The slider scales the opacity of the entire overlay. Nondetects never emit a glow.
 
 The radius is in display pixels and varies with viewing distance. Overlapping glows depend on sample density and perspective. They do not estimate concentrations between samples, physical dimensions, risk, or plume boundaries. Use the legend and inspector for concentrations and reporting limits.
+
+## FL6D · Experimental chloride transect
+
+Only the fixed-elevation QW2016 chloride demonstration is eligible. The field is independent of camera height. Its 400 × 82 cells sample the route centerline every 2 m from 0 to 798 m and every 0.5 m from −26 to 14.5 m NGVD29. This is display spacing. White rings on hover indicate contributing samples in view. Measured dots are projected from a ±25 m corridor and can differ from the centerline estimate.
+
+Use interval midpoints and the highest detected result per interval, with 10 m single-linkage groups across the campaign. Use local distances of 83,100 and 111,195 m per degree of longitude and latitude. Require horizontal separation ≤150 m, station difference ≤100 m and vertical separation ≤3 m. Rank by horizontal distance squared plus 100 times elevation difference squared. Keep one closest measurement per group and up to four groups. Require three groups and stations on both sides. Average log(1 + chloride in µmol/L) with inverse squared anisotropic distance weights and invert with expm1. Preserve an exact hit after support checks. Nearest contributor distance is unscaled 3D distance. Contours at 500 and 1,000 µmol/L skip missing corners and ambiguous saddles.
+
+FL6C grouped holdouts yielded mean absolute error of 158 µmol/L on 109 supported samples from eight groups. Adjacent-pair holdouts matched the original display bands on only 52% of 56 supported samples across two folds. Support is geometric, not a confidence guarantee. Estimates can miss hotspots or suggest false connections. These multi-date observations cannot establish plume boundaries or compliance.
