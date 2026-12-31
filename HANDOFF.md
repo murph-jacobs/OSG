@@ -1,10 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL6D.2
+## Current handoff · FL6E
+
+Keep nitrate measurement-only. See SCIENTIFIC_METHODS.md for grouped validation. No public app changes.
+
+## FL6D.2
 
 Open Flight Studio and choose a one-click demo above the manual planner. Standard flight and Concentration halos use 10 m/s. Sample inspection uses 5 m/s. These use the current analyte for QW2016 at −5 m NGVD29 or the planner compound for PFAS 2022 groundwater at 0 m NAVD88. The two additional QW2016 buttons switch temporarily to chloride at 5 m/s. Chloride transect shows the full section. 3D chloride curtain follows the flight from the side. Both use the existing masked estimates. Edit route restores the manual plan. Smaller screens use the analytical ribbon height.
 
-Run `node checkpresets.mjs` with OSG_URL set to the assembled or live root ending in /OSG/. Next up is FL6E nitrate validation.
+Run `node checkpresets.mjs` with OSG_URL set to the assembled or live root ending in /OSG/.
 
 ## FL7A regression checks
 

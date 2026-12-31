@@ -278,3 +278,9 @@ The 500 and 1,000 µmol/L lines connect crossings only across shared grid edges.
 The vertical section follows the centerline of the QW2016 fixed-elevation chloride demonstration. The 3D mesh uses the FL6D grid and FL6D.1 shading. Each supported cell spans 2 m along the route and 0.5 m vertically before the same 3× vertical exaggeration as the samples. Contours mark 500 and 1,000 µmol/L. Empty cells have no geometry. The curtain has no interpreted lateral thickness and cannot delineate a plume. Actual samples retain their positions on either side, so perspective can separate them from their projections on the transect.
 
 In side view the map marker and white transect cursor represent route progress. The viewing camera is offset to the right and slightly behind that station. Camera distance, transparency and the independently controlled 2D layer do not change values or eligibility.
+
+## FL6E · Nitrate interpolation validation
+
+QW2016 nitrate had 268 unique intervals in the demonstration corridor, including 32 below 2 µmol/L. Applying the FL6D geometry and weights at projected stations after withholding entire 10 m groups supported 109 intervals in eight of 14 groups. With a test-only midpoint of 1 for nondetect inputs, display bands matched 83% but only one of seven supported measurements ≥100 µmol/L was recovered. Eleven more highs lacked holdout support. Removing adjacent nonoverlapping pairs supported 56 intervals in two folds and recovered zero of three highs. These are display thresholds. Depths within groups are correlated.
+
+Using 0 or the reporting limit as sensitivity bounds, dropping nondetect inputs, or varying vertical weights did not improve high recovery. Nearest, local median and untransformed inverse distance recovered at most three of seven. Keep nitrate measurement-only in both displays. The 3D curtain shares the transect field.

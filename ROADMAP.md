@@ -2,7 +2,7 @@
 
 ## Current priorities
 
-1. FL6E — Nitrate interpolation validation. Investigate nondetect handling, spatial holdouts and missed hotspots before enabling any nitrate estimates.
+FL6E completed. Keep nitrate transects measurement-only. Consider numeric peak labels and outlines for elevated measured intervals. Revisit interpolation with denser independent profiles.
 
 FL6D.2 adds temporary one-click flight presets to both planners, including the chloride transect and side-view curtain in QW2016.
 
