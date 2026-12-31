@@ -196,15 +196,15 @@
 .pfInspect .hiCard > :is(.hiRow, .hiNote, details) {
   margin: 0 -12px;
   padding: 7px 12px;
-  background: #fff;
+  background: #f3f7f9;
   color: #123344;
 }
 .pfInspect .hiCard .hiRow {
-  border-top-color: #e0ebed;
+  border-top-color: #d3e2e7;
 }
 .pfInspect .hiCard .hiTitles {
   color: #45606e;
-  background: #eff6f7;
+  background: #e4eef2;
   font-weight: 650;
 }
 .pfInspect .hiRow i {
@@ -219,8 +219,8 @@
   padding-bottom: 11px;
 }
 .pfInspect .hiCard > details {
-  border-top: 1px solid #d9e8ea;
-  background: #f5fafa;
+  border-top: 1px solid #cbdfe1;
+  background: #edf5f5;
   padding-block: 11px;
 }
 .pfInspect .hiCard summary,
