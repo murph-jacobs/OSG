@@ -1,3 +1,4 @@
+import { Science } from "./Science";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MapGL } from "maplibre-gl";
@@ -436,6 +437,7 @@ export function Plumes(p: Props) {
     );
   return (
     <div className={"plume" + (grid ? " built" : "")}>
+        <Science label="Interpolation method" topic="plume" context={p.analyte+" · "+p.year+" · "+inputs.length+" inputs · "+radius+" m radius · Power "+power}/>
       {!ready && (
         <>
           <p>

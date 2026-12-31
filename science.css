@@ -1,0 +1,268 @@
+body button.smTrigger,
+.fl .flHead button.smTrigger:not(.maplibregl-ctrl-group button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  margin: 5px 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid #b4d9d6;
+  background: #eff9f6;
+  color: #006963;
+  font:
+    650 12px/1.35 "Inter Variable",
+    system-ui;
+  cursor: pointer;
+  white-space: nowrap;
+}
+body header button.smTrigger {
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 13px;
+}
+body .fl .flHead button.smTrigger:not(.maplibregl-ctrl-group button) {
+  margin-left: auto;
+  background: #104352;
+  color: #89f5e0;
+  border-color: #40707d;
+}
+.flHead .smTrigger span {
+  color: inherit;
+  margin: 0;
+}
+.fl .flHead .smTrigger + button {
+  margin-left: 0;
+}
+body button.smTrigger[aria-expanded="true"],
+body button.smTrigger:hover {
+  background: #076e6e;
+  color: white;
+}
+.smTrigger:focus-visible,
+.smPopup :focus-visible {
+  outline: 3px solid #e79c27;
+  outline-offset: 2px;
+}
+div.smPopup {
+  position: fixed;
+  z-index: 2147483500;
+  width: min(354px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  box-shadow:
+    0 18px 50px #021c3070,
+    0 3px 8px #00111e38;
+  border-radius: 16px;
+  border: 1px solid #7ba6ac;
+  background: #f2f8f9;
+  color: #173949;
+  text-align: left;
+  font:
+    480 13px/1.52 "Inter Variable",
+    system-ui;
+  animation: smReveal 0.16s ease-out;
+}
+@keyframes smReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  div.smPopup {
+    animation: none;
+  }
+}
+.smPopup .smHero {
+  padding: 12px 17px 18px;
+  background:
+    radial-gradient(ellipse at right bottom, #14616a, transparent 75%), #082637;
+  color: white;
+}
+.smType,
+.smFeature,
+.smLimit,
+.smTerms,
+.smPopup a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.smPopup .smType {
+  font-weight: 730;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #7bf4df;
+}
+.smSpace {
+  flex: 1;
+}
+body .smPopup .smType button[aria-label] {
+  padding: 4px;
+  display: flex;
+  border: 0;
+  border-radius: 50%;
+  color: #dbfbff;
+  background: #ffffff18;
+  cursor: pointer;
+}
+.smFeature {
+  justify-content: space-between;
+  font-size: 16px;
+  line-height: 1.33;
+  font-weight: 700;
+  margin-top: 11px;
+}
+body .smPopup .smFeature > svg {
+  width: 82px !important;
+  height: 84px !important;
+  flex: none;
+}
+.smFact {
+  color: #82f6e4;
+  font-size: 23px;
+  letter-spacing: -0.7px;
+  margin: 5px 0;
+}
+.smCaption {
+  font-size: 12px;
+  font-weight: 500;
+  color: #d0e9f0;
+}
+.smBody {
+  padding: 14px 17px 16px;
+}
+.smContext {
+  font-size: 12px;
+  font-weight: 700;
+  color: #006662;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #c3dee0;
+  overflow-wrap: anywhere;
+}
+.smLimit {
+  align-items: flex-start;
+  background: #fff6e4;
+  color: #654312;
+  padding: 10px;
+  font-size: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.smLimit svg {
+  flex: none;
+  color: #96530d;
+}
+.smTerms {
+  justify-content: space-between;
+  font-size: 11px;
+  color: #426375;
+}
+.smTerms > div > div {
+  font-size: 16px;
+  font-weight: 750;
+  color: #135765;
+}
+.smUnits {
+  font-size: 11px;
+  color: #496977;
+  margin: 3px 0 10px;
+}
+.smPopup .smBody a {
+  color: #006864;
+  text-decoration: none;
+  font-weight: 750;
+  width: fit-content;
+}
+.smPopup a:hover {
+  text-decoration: underline;
+}
+body .smPopup .smBody select {
+  font:
+    600 12px "Inter Variable",
+    system-ui;
+  width: 100%;
+  border-radius: 7px;
+  padding: 8px;
+  border: 1px solid #b7d1d6;
+  color: #1a4355;
+  background: white;
+  margin-top: 12px;
+}
+@media (max-width: 1150px) {
+  body header button.smTrigger span {
+    display: none;
+  }
+  body header button.smTrigger {
+    padding: 7px;
+  }
+  #root > header:has(.smTrigger) {
+    gap: 9px;
+    padding-inline: 9px;
+  }
+  #root > header:has(.smTrigger) .search input {
+    min-width: 0;
+  }
+}
+@media (max-width: 760px) {
+  .flHead button.smTrigger span {
+    display: none;
+  }
+  #root > header:has(.smTrigger) {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  #root > header:has(.smTrigger) .brand span {
+    display: none;
+  }
+}
+@media (max-width: 450px) {
+  #root > header:has(.smTrigger) .brand {
+    display: none;
+  }
+  #root > header:has(.smTrigger) .modes button {
+    padding-inline: 4px;
+    min-width: 0;
+  }
+  #root > header:has(.smTrigger) button.smTrigger {
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .smPopup,
+  body button.smTrigger {
+    display: none !important;
+  }
+}
+
+.smWells {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #075e61;
+  font-weight: 650;
+}
+.smWells summary {
+  cursor: pointer;
+}
+.smWells > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #d7e7e6;
+  font-variant-numeric: tabular-nums;
+  padding: 3px;
+  color: #284756;
+}
+@media (max-width: 760px) {
+  body .fl .flHead button.smTrigger:not(.maplibregl-ctrl-group button) {
+    padding: 7px;
+  }
+}

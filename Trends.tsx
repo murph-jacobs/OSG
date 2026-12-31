@@ -1,3 +1,4 @@
+import { Science } from "./Science";
 import * as maplibre from "maplibre-gl";
 import { useMemo, useEffect, useRef, useState } from "react";
 import type { Trend, Observation } from "./trends";
@@ -219,6 +220,7 @@ export function Trends({
   const tested = results?.filter((r) => r.estimate).length;
   return (
     <div className="trends">
+        <Science label="Trend method" topic="trends" context={analyte+" · "+(results?tested+" of "+results.length+" intervals tested":"Full history")}/>
       <p>
         All groundwater intervals in range, regardless of map year or legend
         filters.

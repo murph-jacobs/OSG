@@ -1,8 +1,12 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · SM1–SM7
+## Current handoff · SM8
 
-See [Methods release notes and capability audit](methods/README.md). The public methods/ section and 21-page PDF share a source. After every Pages build for methods, run the print step before staging. Verify the CSV, PDF, guide and landing links. The lab remains a public historical demonstration. SM8 application cards and SM9 project architecture are separate future work.
+Both application headers and Flight Studio include Methods. Hover the flask or select it to pin. Escape dismisses the card first. Local buttons explain inspector results, groundwater, trend and plume controls. Links open the existing methods chapters in a new tab. Keep HI sample previews independent from Map meaning. Run node checkscience.mjs with OSG_URL pointing at the assembled Pages root including /OSG/ and optional SHOTS ending with a slash. No model, screen, dataset or save schema changed. SM9 remains future work.
+
+## SM1–SM7
+
+See [Methods release notes and capability audit](methods/README.md). The public methods/ section and 21-page PDF share a source. After every Pages build for methods, run the print step before staging. Verify the CSV, PDF, guide and landing links. The lab remains a public historical demonstration. SM8 follows this edition.
 
 ## FL6E
 

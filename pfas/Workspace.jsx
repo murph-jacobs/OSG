@@ -1,3 +1,4 @@
+import { Science } from "../Science";
 import {FlightStudio} from "../FlightStudio";
 import {flightData} from "./flight.mjs";
 import {Plane} from "lucide-react";
@@ -266,6 +267,10 @@ function Explorer({data,upload,error}){
     disabled={!water&&v!=="2D"} title={!water?"Depth views require groundwater":v}
     onClick={()=>show(v)}>{v}</button>)}</div>
    <MapHome recover={recoverMap}/>
+        <Science pfas key={medium+mode} topic={hi?"mixture":mode==="Concentration"?"concentration":"screen"}
+    context={[hi?"Groundwater HI":compound||"All screened",year||"All years",
+      hi ? layout : mode==="Concentration" ? ({GW:"Groundwater",RV:"River",LK:"Lake"})[medium]
+      : "HQ "+rule.hq+(compound?" · "+rule.limits[compound]+" ng/L":"")].join(" · ")}/>
    <button className="pfFlight" aria-label="Flight Studio" title="Flight Studio" onClick={()=>setFlight(true)}><Plane size={16}/> <span>Flight Studio</span></button>
    <div className="search"><Search/><input type="search" aria-label="Find site" placeholder="Search site name or ID" value={search} onChange={e=>update({search:e.target.value})}
     onKeyDown={e=>{if(e.key==="Enter"&&groups.length)select(groups[0])}}/></div>

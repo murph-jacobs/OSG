@@ -1,3 +1,4 @@
+import { Science } from "./Science";
 import {FlightPresets,presets,type Preset} from "./FlightPresets";
 import {addCurtain} from "./ChlorideCurtain";
 import {makeField} from "./ChlorideLayer";
@@ -986,6 +987,7 @@ export function FlightStudio({
         <span>
           {title} · {pfas ? "2022 · Multiple dates" : useDemo ? "QW2016" : "Map selection"}
         </span>
+        <Science flight pfas={pfas} topic={!pfas&&useDemo&&title==="Nitrate"?"nitrate":trip.campaign && title==="Chloride"?"curtain":"flight"} context={title+" · "+(pfas?"2022 groundwater":useDemo?"QW2016":"Map selection")}/>
         <button onClick={close} aria-label="Exit flight">
           <X size={18} /> Exit
         </button>

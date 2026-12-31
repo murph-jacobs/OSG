@@ -1,3 +1,4 @@
+import { Science } from "./Science";
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Map as GLMap } from "maplibre-gl";
@@ -34,6 +35,7 @@ export function HeadControls({
       </label>
       {value.enabled && (
         <div className="gwOptions">
+        <Science label="Surface method" topic="water" context={value.step+" ft contours · Historical survey"}/>
           <button type="button" onClick={() => zoom()}>
             Zoom to survey
           </button>

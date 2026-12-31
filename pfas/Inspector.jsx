@@ -1,3 +1,4 @@
+import { Science } from "../Science";
 import {hiLabel} from "./hiMap.mjs";
 import {Mixture} from "./Mixture.jsx";
 import {reading,labLimit} from "./reading.mjs";
@@ -54,6 +55,7 @@ export function Inspector({hi,hover,group,sample,onPick,compound,rule,compounds,
     </select>
    </label>
    {hover&&<Mixture sample={sample}/>}
+        <Science pfas label={water&&(hover||hi)?"Mixture method":"Lab results & limits"} topic={water&&(hover||hi)?"mixture":"lab"} context={sample.name+" · "+fmt(sample.date)+(water&&(hover||hi)?" · "+hiLabel(sample):"")}/>
    {hi&&<p>Selected sample · HI {hiLabel(sample)}. Grouped markers prioritize above, unresolved, at or below, then unavailable.</p>}
    {water&&!hi&&<div className="pfSummary" style={{borderColor:colors[group.status]}}>
     <strong>{group.status==="Above"?group.above.length+(group.above.length===1?" compound above":" compounds above"):group.status}</strong>

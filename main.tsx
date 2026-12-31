@@ -1,3 +1,4 @@
+import { Science } from "./Science";
 import { FlightStudio } from "./FlightStudio";
 import {ChemistryCard, ChemistryPreview, type CardController, type CardHover} from "./ChemistryCard";
 import { HeadOverlay, HeadControls } from "./GroundwaterLayer";
@@ -631,6 +632,7 @@ function App() {
   const intervalSymbols = trendActive ? symbols : undefined;
   const modeling =
     tool === "Analysis" && !trending && (panel || quiet) && planar;
+  const showTrendMethod=trendActive || (tool==="Analysis" && panel && trending);
   function activate(next: typeof tool) {
     setQuiet(false);
     setTool(next);
@@ -1860,6 +1862,10 @@ function App() {
           ))}
         </div>
         <MapHome recover={recoverMap} />
+        <Science topic={showTrendMethod ? "trends" : modeling ? "plume" : heads.enabled ? "water" : "map"}
+          context={heads.enabled && !showTrendMethod && !modeling
+            ? layout+" · "+heads.step+" ft contours"
+            : title+" · "+layout+" · "+(showTrendMethod ? "Full history" : year)} />
         <div className="search">
           <Search />
           <input
@@ -2988,6 +2994,7 @@ function App() {
                       />
                     )}
                     {cardsOn&&<ChemistryCard data={cardData(site,depth)}/>}
+        <Science label="Lab results & limits" topic="lab" context={site.name+" · "+title+" · µmol/L"} />
                     <div className="siteBody">
                       <div>
                         <Profile
