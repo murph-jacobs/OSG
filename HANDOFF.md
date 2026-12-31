@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX11D
+## Current handoff · UX11D.1
+
+UX11D.1 scopes the light analytical table to the pinned PFAS inspector. Keep the floating preview dark.
 
 [UX11C](SCIENTIFIC_METHODS.md#ux11c--pfas-sample-cards) adds groundwater Hazard Index cards on the map, 3D points and depth profile. Run `node checkmixture.mjs` with OSG_URL pointing to the Pages preview. The [UX11D map](SCIENTIFIC_METHODS.md#ux11d--hazard-index-map) adds coloring, sample filtering, legend counts and Saved Views. Run `node checkhi-map.mjs` against the assembled Pages release and live PFAS route via OSG_URL.
 

@@ -186,3 +186,50 @@
     display: none;
   }
 }
+
+/* Pinned inspector only. The floating preview keeps its dark treatment. */
+.pfInspect .hiCard {
+  border-color: #c9dcdf;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.pfInspect .hiCard > :is(.hiRow, .hiNote, details) {
+  margin: 0 -12px;
+  padding: 7px 12px;
+  background: #fff;
+  color: #123344;
+}
+.pfInspect .hiCard .hiRow {
+  border-top-color: #e0ebed;
+}
+.pfInspect .hiCard .hiTitles {
+  color: #45606e;
+  background: #eff6f7;
+  font-weight: 650;
+}
+.pfInspect .hiRow i {
+  filter: saturate(1.35) brightness(.69);
+}
+.pfInspect .hiRow sup {
+  color: #854907;
+  font-weight: 700;
+}
+.pfInspect .hiCard > .hiNote {
+  color: #496372;
+  padding-bottom: 11px;
+}
+.pfInspect .hiCard > details {
+  border-top: 1px solid #d9e8ea;
+  background: #f5fafa;
+  padding-block: 11px;
+}
+.pfInspect .hiCard summary,
+.pfInspect .hiCard details a {
+  color: #006960;
+}
+.pfInspect .hiCard details > .hiRow {
+  margin-top: 0;
+}
+.pfInspect .hiCard details > .hiTitles {
+  margin-top: 10px;
+}
