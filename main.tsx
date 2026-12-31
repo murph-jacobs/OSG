@@ -1,3 +1,5 @@
+import { HeadOverlay, HeadControls } from "./GroundwaterLayer";
+import { initialHeads, savedHeads, survey } from "./groundwater";
 import {viewLayers, applyLayers} from "./viewLayers";
 import { QualifierGuide } from "./QualifierGuide";
 import { SampleKey } from "./SampleKey";
@@ -470,6 +472,8 @@ function App() {
   );
   const lastSurface = useRef(53);
   const landSettings = useLand();
+  const [heads, setHeads] = useState(initialHeads);
+  const [locateSurvey, locate] = useState<string>();
   function leaveSurface() {
     const old = previousLand.current;
     if (old) {
@@ -1324,6 +1328,21 @@ function App() {
       pending.current = undefined;
     }
   }, [ready, restores]);
+  useEffect(() => {
+    const m = map.current;
+    if (!locateSurvey || !ready || !planar || !m) return;
+    const target = survey.find(w => w.id === locateSurvey);
+    if (target) {
+      m.jumpTo({ center: [target.xy[0], target.xy[1]], zoom: 17.5 });
+      locate(undefined);
+      return;
+    }
+    const bounds = new maplibre.LngLatBounds();
+    for (const w of survey) bounds.extend([w.xy[0], w.xy[1]]);
+    const pad = Math.min(55, m.getContainer().clientWidth / 6, m.getContainer().clientHeight / 7);
+    m.fitBounds(bounds, { duration: 0, padding: { top: pad, bottom: pad*2, left: pad, right: pad }, maxZoom: 17 });
+    locate(undefined);
+  }, [locateSurvey, ready, planar]);
   const [homeFocus, setHomeFocus] = useState(-1);
   function recoverMap() {
     // Navigation only. In particular, leave class isolation, criteria,
@@ -1390,6 +1409,7 @@ function App() {
           }
         : undefined,
       display: {
+        heads,
         context: viewLayers(landSettings, baseState, cut),
         visible, grayBase, levels, markers, grid, gridMode, labelMode,
         pathMode, measured, width, alpha, missing, censored,
@@ -1399,6 +1419,8 @@ function App() {
   }
   function restoreView(v: BookmarkView) {
     if (v.layout === "3D" || !planar) loaded(false);
+    locate(undefined);
+    setHeads(savedHeads(v.display?.heads));
     pending.current = v.map;
     globe.current.pending = v.pose;
     refresh((n) => n + 1);
@@ -1972,7 +1994,7 @@ function App() {
                 onClick={() => activate(name)}
               >
                 <Icon />
-                {name === "Map" && <OverlayBadge />}
+                {name === "Map" && <OverlayBadge heads={heads.enabled} />}
                 {name === "Filters" && (count > 0 || paused) && (
                   <b aria-hidden className="filterBadge">
                     {count || "Ⅱ"}
@@ -1998,6 +2020,10 @@ function App() {
           style={{ "--ratio": ratio + "%" } as React.CSSProperties}
         >
           {planar && <div id="map" />}
+          {planar && ready && map.current && heads.enabled && (
+            <HeadOverlay map={map.current} value={heads} light={!sat}
+              markers={visible ? coordinates.map(c => c.best.s.xy) : []} />
+          )}
           {split && (
             <>
               <div className="mapBadge">
@@ -2144,6 +2170,27 @@ function App() {
             </button>
           </div>
           <MapStudio
+            heads={{
+              active: heads.enabled,
+              clear: () => setHeads(initialHeads),
+              controls: <HeadControls value={heads} set={setHeads} planar={planar}
+                zoom={(id) => {
+                  if (!planar) mode("2D");
+                  if (id) {
+                    select(id);
+                    setIntervalId(sites.get(id)?.intervals[0] ?? "");
+                  }
+                  locate(id ?? "survey");
+                  if (innerWidth <= 760) {
+                    toggle(false);
+                    // A docked inspector would cover the southern survey wells.
+                    if (!id && !split) {
+                      select("");
+                      setIntervalId("");
+                    }
+                  }
+                }} />,
+            }}
             profile={profileButton()}
             clearSelection={() => choose()}
             cut={cut}

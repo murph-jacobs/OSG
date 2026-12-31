@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · UX10B.3
+## Current handoff · UX10C
 
-UX10B.3 uses [VERTCON 3.0](VERTICAL.md) in both datasets. The [reconciliation study](DATUM_RECONCILIATION.md) records the prior trial. Next is the [nine-well 2D preview](SURFACE_QUALIFICATION.md) in NGVD 29. Quashnet remains measurement-only. No new contours shipped.
+[UX10C](SCIENTIFIC_METHODS.md#ux10c--groundwater-elevation-preview) adds optional 27 September 1995 nine-well contours to the nitrate/chloride 2D map and the map side of Split. Preserve the mask, survey date, original NGVD 29 values and independent chemistry filters. Quashnet stays separate. A future 3D surface needs its own review and [VERTCON 3.0](VERTICAL.md) placement.
 
 Preserve the [interactive CSM vision](PRODUCT_VISION.md#interactive-3d-conceptual-site-models) and [planned architecture](ARCHITECTURE.md#planned-csm-architecture) when making design decisions. The roadmap is provisional.
 

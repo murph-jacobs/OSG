@@ -42,6 +42,7 @@ import type { Cut } from "./Cutaway";
 const tabs = ["Layers", "Basemap", "Terrain", "3D"] as const;
 const shots = perspectives;
 type Props = ThemeProps & {
+  heads?: { active: boolean; controls: ReactNode; clear: () => void };
   profile: ReactNode;
   cut: Cut;
   clearSelection: () => void;
@@ -70,9 +71,9 @@ function overlays(a: ReturnType<typeof useLand>) {
     Number(a.style !== "Off")
   );
 }
-export function OverlayBadge() {
+export function OverlayBadge({ heads = false }: { heads?: boolean }) {
   const a = useLand(),
-    count = overlays(a);
+    count = overlays(a) + Number(heads);
   return count ? (
     <b aria-hidden className="filterBadge">
       {count}
@@ -110,9 +111,10 @@ export function MapStudio(p: Props) {
     setTab(t);
     if (ref.current) ref.current.scrollTop = 0;
   };
-  const count = overlays(a) + Number(p.visible);
+  const count = overlays(a) + Number(p.visible) + Number(!!p.heads?.active);
   const match = (name: string, on: boolean) =>
     (!only || on) && name.toLowerCase().includes(query.trim().toLowerCase());
+  const heads = p.heads && match("Groundwater elevation contours survey water table heads", p.heads.active);
   const data = match(
     p.title + " " + p.description + " monitoring locations",
     p.visible,
@@ -211,6 +213,7 @@ export function MapStudio(p: Props) {
                 Active only
               </label>
             </div>
+            {heads && p.heads?.controls}
             {data && (
               <>
                 <h4>Monitoring data</h4>
@@ -339,7 +342,7 @@ export function MapStudio(p: Props) {
               </div>
             )}
             {lines && contour}
-            {!surface && !logs && !data && !env.length && !relief && !lines && (
+            {!heads && !surface && !logs && !data && !env.length && !relief && !lines && (
               <p>
                 No matching layers.{" "}
                 <button
@@ -491,11 +494,12 @@ export function MapStudio(p: Props) {
             </>
           ))}
         {(tab === "Layers" || tab === "Terrain") &&
-          (a.terrain || overlays(a) > 0) && (
+          (a.terrain || overlays(a) > 0 || p.heads?.active) && (
             <button
               className="msLink"
               onClick={() => {
                 if (a.terrain) p.leave();
+                p.heads?.clear();
                 setLand(empty);
               }}
             >

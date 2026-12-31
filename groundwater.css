@@ -1,0 +1,118 @@
+.gwOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: inline-size;
+  --ink: #062e49;
+  --line: #71f5ff;
+}
+.gwLight {
+  --ink: white;
+  --line: #00578a;
+}
+.gwOverlay path {
+  fill: none;
+  stroke-linecap: round;
+}
+.gwHalo {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  opacity: 0.9;
+}
+.gwStroke {
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.gwOverlay rect {
+  fill: #053b56;
+  stroke: #71f5ff;
+}
+.gwOverlay text {
+  font: bold 12px system-ui;
+  text-anchor: middle;
+  fill: white;
+}
+.gwReading rect {
+  fill: white;
+  stroke: #07334a;
+}
+.gwReading text {
+  fill: #07334a;
+  font-size: 11px;
+}
+.gwKey {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 7px;
+  padding: 6px 10px;
+  background: #082d40ed;
+  color: white;
+  display: grid;
+  gap: 1px;
+  font: 11px/1.3 system-ui;
+  white-space: nowrap;
+  box-shadow: 0 1px 5px #0003;
+}
+.gwKey span:first-of-type {
+  color: #84faff;
+}
+.gwPanel {
+  background: #f1f8fa;
+  border: 1px solid #cce5ea;
+  border-radius: 8px;
+  padding: 5px 9px;
+  margin: 8px 0;
+}
+.ms .gwPanel small {
+  display: block;
+  margin-top: 3px;
+}
+.gwOptions {
+  font: 12px/1.4 system-ui;
+  color: #324f60;
+  padding: 4px 0;
+}
+.ms .gwOptions label,
+.gwOptions details div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.ms .gwOptions select,
+.gwOptions details b {
+  margin-left: auto;
+  width: auto;
+}
+.ms .gwOptions button {
+  border: 1px solid #08746f;
+  background: white;
+  color: #006861;
+  border-radius: 6px;
+  font-weight: 600;
+  width: 100%;
+  padding: 7px;
+}
+.gwOptions p {
+  margin: 6px 0;
+}
+.gwOptions summary,
+.gwOptions a {
+  color: #006963;
+  cursor: pointer;
+}
+@container (max-width:300px) {
+  .gwKey {
+    font-size: 10px;
+    padding: 4px;
+  }
+}
+.ms .gwOptions details button {
+  width: auto;
+  font-size: 12px;
+  padding: 4px 6px;
+}

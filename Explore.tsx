@@ -123,6 +123,7 @@ export type Pose = {
 export type CameraLink = RefObject<{ capture?: () => Pose; pending?: Pose }>;
 export type BookmarkView = {
   display?: {
+    heads?: import("./groundwater").HeadLayer;
     context: ReturnType<typeof import("./viewLayers").viewLayers>;
     visible: boolean;
     grayBase: boolean;

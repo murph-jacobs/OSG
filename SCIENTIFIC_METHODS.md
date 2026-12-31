@@ -149,3 +149,13 @@ deduplicated coordinates. A shared peak requires both detected maxima on
 one record. Unknown depths contribute to chemistry but not depth plots.
 Prepared language and human edits are separate from the underlying results.
 These comparisons cannot establish source, exposure or a trend.
+
+## UX10C · Groundwater elevation preview
+
+In **Cape Cod · Nitrate / Chloride → Map → Layers**, enable **Groundwater elevation contours**. The map fits the nine-well survey. Choose 2 ft for 44 and 46 ft, or 1 ft for 43 through 47 ft. White rings and decimal labels mark measurements. Dark tags label interpolated elevations. Open **Survey readings** for all nine values, well zoom controls and USGS links. Labels are suppressed where space is limited. Use **Zoom to survey** to return. Switching on the layer from 3D opens 2D. Split shows it on the map side only. Saved Views records visibility, spacing and measurement display. Old views default to off.
+
+The [nine primary wells](WELL_QUALIFICATION.md) represent 27 September 1995 only. Chemistry and inspector dates may differ. The lines do not respond to analyte, sampling year or depth filters. Reported elevations are feet NGVD 29, distinct from depth below land and the inspector’s NAVD 88 conversion. Treat the surface as exploratory. Never infer a continuous plume, flow direction or current water table from these lines.
+
+[Model inputs](head1995.json) retain USGS IDs, coordinates, NGVD 29 heads and [UX10B](GROUNDWATER_MODEL.md) Delaunay connectivity in Massachusetts Mainland meters (EPSG 26986). Each line crosses triangle edges at the corresponding fractional elevation. Rendering uses that fraction between geographic endpoints (under 5 mm discrepancy at these crossings). No smoothing or extrapolation. The [trial mask](SURFACE_QUALIFICATION.md) removes three of eleven triangles with an edge longer than 500 m. Gaps and short fragments are intentional. The distance rule has limited validation. Keep the Quashnet data separate.
+
+Run `node checkgroundwater.mjs` after setup and build. Run `node checkgroundwater-ui.mjs` with OSG_URL pointing to the Pages preview for switching, filtering, Saved Views and dataset isolation.
