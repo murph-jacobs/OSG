@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL6E
+## Current handoff · SM1–SM7
+
+See [Methods release notes and capability audit](methods/README.md). The public methods/ section and 21-page PDF share a source. After every Pages build for methods, run the print step before staging. Verify the CSV, PDF, guide and landing links. The lab remains a public historical demonstration. SM8 application cards and SM9 project architecture are separate future work.
+
+## FL6E
 
 Keep nitrate measurement-only. See SCIENTIFIC_METHODS.md for grouped validation. No public app changes.
 

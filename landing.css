@@ -646,3 +646,7 @@ footer {
   }
 }
 @media(max-width:760px){nav a[href="#capabilities"]{display:none}} @media(max-width:400px){nav a[href="#gallery"]{display:none}}
+@media(max-width:950px){nav.wrap{gap:16px}}
+@media(max-width:810px){nav.wrap a[href="#sources"]{display:none}}
+@media(max-width:560px){nav.wrap a[href="#gallery"],nav.wrap .git{display:none}}
+@media(max-width:400px){nav.wrap{gap:10px;font-size:11px}}

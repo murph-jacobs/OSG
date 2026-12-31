@@ -2,7 +2,7 @@
 
 [Orientation](CODEX_START_HERE.md) · [Deployment](DEPLOYMENT.md) · [Guide architecture and checks](docs/README.md)
 
-The public build has separate entry points for the landing page, app.html, pfas/ and docs/. The guide combines Quick Start with chapters.js, analysis.js, studio.js and reports.js through docs/topics.js. Its web interface lives in docs/web.jsx. Shared build chunks can change across entries. Preserve the published assets outside main.
+The public build has separate entry points for the landing page, app.html, pfas/, docs/ and methods/. The [methods edition](methods/README.md) imports the HI calculator and historical heads, reads public interval tests and uses the same chapters for print. The guide combines Quick Start with chapters.js, analysis.js, studio.js and reports.js through docs/topics.js. Its web interface lives in docs/web.jsx. Shared build chunks can change across entries. Preserve the published assets outside main.
 
 MapThemes.tsx composes display snapshots and validates stored themes per dataset. Land.tsx draws ordered layer styles into a shared overlay. liveBasemap.ts applies imagery adjustments to MapLibre and Cesium. Nitrate 2D symbols use circle and signed-distance square layers, and PFAS uses HTML markers. No theme service or API key is required.
 

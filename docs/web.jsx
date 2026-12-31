@@ -335,6 +335,7 @@ function Guide() {
               ))}
               <div className="resources">
                 <small>Resources</small>
+                <a href="../methods/"><ArrowUpRight />Scientific methods</a>
                 <a href={pdf} download>
                   <Download />
                   Quick Start PDF

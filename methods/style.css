@@ -1,0 +1,551 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 90px;
+  background: #f2f6f7;
+  color: #14374a;
+  font:
+    16px/1.58 "Inter Variable",
+    Arial,
+    sans-serif;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+header,
+.links,
+.layout,
+.survey,
+.pick,
+.metric,
+.logo {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: 66px;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid #d1dee1;
+  padding: 0 max(calc(50% - 624px), 4%);
+  gap: 25px;
+  font-size: 14px;
+}
+a {
+  color: #006c68;
+  font-weight: 650;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.logo {
+  margin-right: auto;
+  letter-spacing: -1px;
+  color: #103444;
+  font-size: 25px;
+  font-weight: 800;
+}
+.logo span {
+  color: #007d77;
+}
+.logo img {
+  width: 32px;
+  margin-right: 7px;
+}
+.pdf,
+.links a {
+  background: #006e6b;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 7px;
+}
+.layout {
+  max-width: 1248px;
+  margin: 32px auto;
+  align-items: flex-start;
+  width: 92%;
+  gap: 32px;
+}
+aside {
+  position: sticky;
+  top: 95px;
+  flex: 0 0 266px;
+}
+aside label,
+.tag {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #00736d;
+  font-weight: 750;
+}
+nav {
+  margin-top: 12px;
+  max-height: calc(100vh - 155px);
+  overflow: auto;
+  position: relative;
+}
+nav a {
+  display: flex;
+  gap: 10px;
+  color: #345064;
+  font-weight: 530;
+  font-size: 13px;
+  padding: 9px;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+nav span {
+  color: #397775;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+nav a[aria-current] {
+  background: #d5eee9;
+  color: #075253;
+  font-weight: 700;
+}
+main {
+  min-width: 0;
+  flex: 1;
+}
+article,
+#cover {
+  background: white;
+  border: 1px solid #d9e4e7;
+  padding: clamp(24px, 4vw, 64px);
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+#cover {
+  background: linear-gradient(120deg, #092333, #0b4051);
+  color: white;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+#cover .tag {
+  color: #72efdc;
+}
+h1,
+h2 {
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 14px 0;
+}
+h1 {
+  font-size: clamp(32px, 4.3vw, 62px);
+}
+#cover p {
+  max-width: 570px;
+  color: #d0e4ed;
+  font-size: 18px;
+}
+.links {
+  gap: 14px;
+  margin-top: 24px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.links a {
+  background: #6ee6d3;
+  color: #103242;
+}
+.links a + a {
+  background: transparent;
+  border: 1px solid #7fb2bc;
+  color: white;
+}
+#art {
+  display: block;
+  width: 120%;
+  margin: 14px -10% 0;
+}
+h2 {
+  font-size: clamp(28px, 3vw, 42px);
+}
+.lead {
+  color: #3e6073;
+  font-size: 1.13em;
+  margin-bottom: 22px;
+}
+h3 {
+  font-size: 1.1em;
+  margin: 22px 0 4px;
+  color: #08384b;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+  font-size: 0.9em;
+  margin: 20px 0;
+}
+th,
+td {
+  padding: 11px 10px;
+  text-align: left;
+  border-bottom: 1px solid #dae5e7;
+  vertical-align: top;
+}
+th {
+  background: #103c50;
+  color: white;
+}
+tr:nth-child(odd) {
+  background: #f2f7f8;
+}
+td:first-child {
+  font-weight: 650;
+}
+.note,
+.tool,
+.survey,
+#checks {
+  background: #eaf7f4;
+  padding: 20px;
+  border-radius: 9px;
+  margin: 22px 0;
+}
+.note {
+  border-left: 4px solid #00857c;
+  font-size: 0.94em;
+}
+b,
+output {
+  color: #005f59;
+}
+.note b,
+output {
+  display: block;
+  margin-bottom: 5px;
+}
+.refs,
+footer,
+figcaption {
+  font-size: 13px;
+  color: #506b7b;
+}
+.refs a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+}
+.eq,
+pre {
+  background: #0d3548;
+  color: #a1f3e5;
+  border-radius: 8px;
+  padding: 16px 18px;
+  font-weight: 550;
+  margin: 18px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.eq {
+  font-variant-numeric: tabular-nums;
+}
+pre {
+  font-size: 14px;
+}
+.survey {
+  gap: 15px;
+}
+.survey div {
+  flex: 1;
+  min-width: 0;
+}
+.survey h3 {
+  margin: 0;
+}
+.survey svg {
+  width: 49%;
+}
+figure img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  background: #e8f1f1;
+  border-radius: 8px;
+}
+#checks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+label {
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+input {
+  accent-color: #00756f;
+  vertical-align: middle;
+  width: 16px;
+  height: 16px;
+}
+select {
+  font: inherit;
+  font-size: 14px;
+  color: #123a4e;
+  border: 1px solid #adcacd;
+  background: white;
+  padding: 9px;
+  border-radius: 5px;
+  max-width: 100%;
+  margin: 6px 0;
+}
+#count,
+output {
+  font-weight: 700;
+}
+output {
+  margin: 8px 0;
+}
+.pick,
+.metric {
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.bar {
+  height: 11px;
+  background: #cfdee2;
+  margin: 5px 0 14px;
+  border-radius: 10px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: #007f78;
+  border-radius: 10px;
+}
+.bar:nth-child(4) i {
+  background: #b05218;
+}
+#plot {
+  margin: 18px 0;
+}
+#jump,
+.printonly {
+  display: none;
+}
+@media screen and (max-width: 960px) {
+  .layout,
+  .survey {
+    display: block;
+  }
+  .layout {
+    margin-top: 0;
+  }
+  aside {
+    top: 66px;
+    background: #f2f6f7;
+    z-index: 2;
+    padding: 6px 0;
+  }
+  aside label,
+  nav {
+    display: none;
+  }
+  #jump {
+    display: block;
+    width: 100%;
+  }
+  html {
+    scroll-padding-top: 135px;
+  }
+  .survey svg {
+    width: 100%;
+  }
+}
+@media screen and (max-width: 620px) {
+  header {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .logo {
+    font-size: 19px;
+  }
+  .logo img {
+    width: 24px;
+  }
+  .pdf {
+    padding: 8px;
+  }
+  .pdf span {
+    display: none;
+  }
+  html {
+    font-size: 15px;
+  }
+  article,
+  #cover {
+    padding: 18px;
+  }
+  #cover {
+    padding-bottom: 0;
+  }
+  #checks {
+    grid-template-columns: 1fr;
+    padding: 10px;
+  }
+  table {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  th,
+  td {
+    padding: 7px 4px;
+  }
+  .links {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .links a {
+    padding: 9px;
+  }
+  .metric {
+    font-size: 14px;
+  }
+  .tool {
+    padding: 12px;
+  }
+  select {
+    width: 100%;
+  }
+  .pick label {
+    width: 100%;
+  }
+}
+@page {
+  size: A4;
+  margin: 19mm 17mm 18mm;
+  @top-left {
+    content: "SiteLens    /    SCIENTIFIC METHODS     +     VALIDATION";
+    font: 700 9pt Arial;
+    color: #006d69;
+  }
+  @bottom-left {
+    content: "CAPE COD     /     SM1 – SM7                                       TECHNICAL MANUAL      •      01";
+    font: 8pt Arial;
+    color: #536e7b;
+  }
+  @bottom-right {
+    content: counter(page);
+    font: 700 10pt Arial;
+    color: #00736d;
+  }
+}
+@media print {
+  html {
+    background: white;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    print-color-adjust: exact;
+  }
+  header,
+  footer,
+  aside,
+  .web,
+  #matrixTable,
+  .links {
+    display: none !important;
+  }
+  .printonly {
+    display: block;
+  }
+  .layout,
+  main {
+    margin: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+  article,
+  #cover {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    break-before: page;
+  }
+  #cover {
+    break-before: auto;
+    padding: 16mm 11mm 8mm;
+  }
+  #cover h1 {
+    font-size: 35pt;
+  }
+  #cover .printonly {
+    font-size: 10pt;
+    margin: 12px 0;
+  }
+  #art {
+    margin: 26px -10% 12px;
+  }
+  h2 {
+    font-size: 24pt;
+  }
+  h3 {
+    margin-top: 14px;
+  }
+  .lead {
+    margin-bottom: 14px;
+  }
+  .refs,
+  figcaption {
+    font-size: 9pt;
+  }
+  .note,
+  .eq,
+  pre,
+  .survey {
+    margin: 13px 0;
+    padding: 13px;
+  }
+  table {
+    margin: 12px 0;
+    font-size: 9.6pt;
+  }
+  th,
+  td {
+    padding: 7px;
+  }
+  #matrix table {
+    font-size: 9pt;
+  }
+  #matrix th,
+  #matrix td {
+    padding: 5px;
+  }
+  figure img {
+    max-height: 205px;
+  }
+  pre {
+    font-size: 9pt;
+  }
+  #contents {
+    columns: 2;
+    column-gap: 20px;
+    font-size: 9pt;
+    margin-top: 22px;
+  }
+  #contents a {
+    display: block;
+    break-inside: avoid;
+    padding: 4px 0;
+    border-bottom: 1px solid #d5e6e6;
+  }
+}

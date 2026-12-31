@@ -36,6 +36,8 @@ git -C "$pages" status -sb
 - Keep lp/film.mp4 and lp/gallery/SiteLens-Figure.pdf and SiteLens-Report.pdf intact. The [V6.1 master](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-film-v6.1) is separate from the web copy. Preserve captions and download links. PM1 editable marketing files were not tracked in main at D2. Locate originals before editing.
 - Stage only intended paths in the Pages worktree. Review `git -C "$pages" diff --cached --stat` and `git -C "$pages" diff --cached --check`. Commit there and run `git -C "$pages" push origin HEAD:gh-pages`. If rejected, fetch and reconcile concurrent changes. Never force-push.
 
+For a methods release follow [methods/README.md](methods/README.md). Generate the manual after the final build. Include the complete dist/methods/ directory and the new entry dependencies. Keep the existing application entries and unrelated content intact.
+
 ## Verify production
 
 Compare the Pages commit with `gh api repos/murph-jacobs/OSG/pages/builds/latest --jq '[.commit,.status]'`. Wait for the matching build to be built. If unavailable, check the public entry and its new hashed assets directly. Confirm the intended behavior in a fresh browser session. A successful HTTP response alone can still be an old page.

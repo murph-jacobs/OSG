@@ -1,5 +1,7 @@
 # SiteLens | One site. Multiple perspectives.
 
+[Scientific Methods & Validation](https://murph-jacobs.github.io/OSG/methods/) · [Technical manual](https://murph-jacobs.github.io/OSG/methods/SiteLens-Methods.pdf) · [Audit and reproduction](methods/README.md)
+
 [Resume development in Codex](CODEX_START_HERE.md) · [Product vision](PRODUCT_VISION.md) · [Publishing](DEPLOYMENT.md)
 
 [SiteLens home and film](https://murph-jacobs.github.io/OSG/) · [Explore Cape Cod](https://murph-jacobs.github.io/OSG/app.html) · [Explore PFAS](https://murph-jacobs.github.io/OSG/pfas/) · [Install locally](DEVELOPER_SETUP.md) · [Reuse a feature](DEVELOPER_GUIDE.md)

@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+SM1–SM7 documents the two public snapshots, scientific choices, validation results and implementation review. See [Scientific Methods & Validation](https://murph-jacobs.github.io/OSG/methods/). Future options include in-app explanations (SM8) and a private project architecture (SM9).
+
 FL6E completed. Keep nitrate transects measurement-only. Consider numeric peak labels and outlines for elevated measured intervals. Revisit interpolation with denser independent profiles.
 
 FL6D.2 adds temporary one-click flight presets to both planners, including the chloride transect and side-view curtain in QW2016.
