@@ -1,5 +1,9 @@
 # SiteLens product vision
 
+## Demonstration and discovery
+
+Let environmental teams try a real question before expanding infrastructure. Make concentration changes readable with numeric labels, outlines and synchronized highlights as well as color. Keep dark analytical hover cards, restrained hybrid detail panels and consistent SiteLens typography across new surfaces. Explain what a team can see from observations, which analyses require separate scientific review and what remains aspirational.
+
 A project manager should be able to point to a well, ask what happened below ground and follow the evidence into a figure and a report. An environmental scientist should be able to check the sample, units, depth, date, qualifier and comparison behind the answer.
 
 SiteLens is an independent public demonstration for GIS practitioners, hydrogeologists, remediation teams, project leaders and developers evaluating reusable components. Use public data, independent SiteLens branding and appropriate attribution. Keep employer materials, private data and internal deployments separate.

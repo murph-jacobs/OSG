@@ -1,5 +1,19 @@
 # SiteLens handoff for Remediation Experiment
 
+## Current handoff · After SM9.2
+
+Start with [orientation](CODEX_START_HERE.md). The last product release was SM9.2, source `7013196` and Pages `392e5e7`. This continuity refresh changes repository documentation only. Fetch current tips before starting. The entries below describe earlier releases and their proposals at the time.
+
+**No implementation milestone is approved.** SM9.3 compatibility adapters and automated reconciliation are deferred. The owner wants to weigh real demand before building further infrastructure. Recommend demonstrating the public proof of concept, gathering feedback and identifying a candidate pilot. Ask what the audience needs before proposing more development. UG4 and a short enterprise walkthrough remain optional ideas.
+
+### What to carry forward
+
+- Karin’s feedback shaped UX1–UX12. Preserve the clear links between intervals, concentration colors, legends, hover cards and the hybrid inspector. Home preserves analytical filters. UX13A was an assessment.
+- Flight Studio supports both datasets. Show the chloride demonstration preset for the supported QW2016 transect and experimental curtain, then the 799 m PFOS route. Keep nitrate and PFAS measurement-only in flight. Halos emphasize detections. The chloride curtain is a section with no inferred lateral thickness. Keep the nine-well 1995 surface separate from Quashnet.
+- SM1–SM8 cover scientific methods, validation and in-app explanations. SM9 through SM9.2 cover the reference design, visual redesign, migration assessment and RC2. Review [training](https://murph-jacobs.github.io/OSG/docs/), [methods](https://murph-jacobs.github.io/OSG/methods/) and [implementation](https://murph-jacobs.github.io/OSG/model/). The two technical PDFs serve different purposes from the pending complete user manual.
+- SM9.1 found that station-only PFAS joins inflated 28,853 results to 64,692. RC2 reconstructed 28,853 PFAS and 31,888 nitrate/chloride mapped results once each. Counts establish reference-load integrity only. Preserve raw numeric strings and datum metadata. A PFOS test changed 315 observations to 318 after string normalization and to zero without altitude metadata. See [elevation review](https://murph-jacobs.github.io/OSG/model/#elevations).
+- The public readers still consume the original exports. Enterprise access, durable source IDs, adapters and side-by-side application validation remain open. No private EQuIS report or Fabric Gold schema was assessed.
+
 ## SM9.2 · Canonical reference 1.0 RC2
 
 Run python scripts/canonical.py with Graphviz and pinned exports before the SM9.0.1 build and print steps. Six ERDs cover 30 tables. RC2 changes keys and requires a fresh isolated load. Use mapped_result for batch-safe maps. No production reader uses this schema. Future adapter work must test exact display strings, sample IDs, flight order and elevations against the original readers. Never infer a datum or treat demo lab groups as enterprise test IDs.
@@ -12,9 +26,9 @@ Source in model/ shares methods/style.css. SQL and standalone vectors remain in 
 
 See public/model/ and run python scripts/canonical.py with Graphviz after snapshot setup. Both reference loads run in memory. Application adapters and private source contracts remain pending.
 
-## Current handoff · SM8
+## Historical handoff · SM8
 
-Both application headers and Flight Studio include Methods. Hover the flask or select it to pin. Escape dismisses the card first. Local buttons explain inspector results, groundwater, trend and plume controls. Links open the existing methods chapters in a new tab. Keep HI sample previews independent from Map meaning. Run node checkscience.mjs with OSG_URL pointing at the assembled Pages root including /OSG/ and optional SHOTS ending with a slash. No model, screen, dataset or save schema changed. SM9 remains future work.
+Both application headers and Flight Studio include Methods. Hover the flask or select it to pin. Escape dismisses the card first. Local buttons explain inspector results, groundwater, trend and plume controls. Links open the existing methods chapters in a new tab. Keep HI sample previews independent from Map meaning. Run node checkscience.mjs with OSG_URL pointing at the assembled Pages root including /OSG/ and optional SHOTS ending with a slash. No model, screen, dataset or save schema changed. SM9 followed this release.
 
 ## SM1–SM7
 
@@ -124,7 +138,7 @@ UX1.1 replaces the UX1 raster bands with [5 m vector contours](TERRAIN.md) in bo
 
 Start with [Codex orientation](CODEX_START_HERE.md). D2 documents continuity and publishing only. The last website milestone was UG3D (source 1201df6, Pages fb7656b). Fetch current tips before relying on these historical references.
 
-The online guide covers exploration, analysis, Figure Studio and Report Studio. Only Quick Start has a printable guide. **UG4 is proposed, awaiting direction.** Reuse the guide content for a separate printable manual with linked contents, readable annotations and consistent pagination. Preserve online layouts and existing downloads.
+The online guide covers exploration, analysis, Figure Studio and Report Studio. Only Quick Start has a printable guide. UG4 remains in the backlog. Reuse the guide content for a separate printable manual with linked contents, readable annotations and consistent pagination. Preserve online layouts and existing downloads.
 
 For a report regression check select all three PFAS areas, default screening and filters, Full investigation, Project manager, briefing enabled and shallowest standard maps. Expect 71 locations, 381 samples, 13 compounds and 23 pages including three landscape sheets. See [training checks](docs/README.md).
 

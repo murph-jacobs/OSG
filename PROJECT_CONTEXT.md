@@ -1,5 +1,11 @@
 # SiteLens in Remediation Experiment
 
+## Enterprise context after SM9.2
+
+The envisioned routes are EQuIS EIA report exports into Fabric or Azure, and curated warehouse views in Fabric Gold. The export format is flexible. Determine which feed owns each domain and check overlapping chemistry. The shared contract could be implemented as governed views. A separate database is optional. Any pilot belongs in private infrastructure.
+
+For demonstrations, distinguish measurements from calculations and reviewed interpretations. Record what the viewer tried, where the evidence became unclear, what they would need for their site and which decisions justify further work. Keep identifying client details out of public Git.
+
 SiteLens began as Open Source Geospatial (OSG). The goal is to demonstrate what open-source mapping can do for environmental remediation teams. The project owner works in digital delivery and demonstrates SiteLens to scientists and GIS practitioners. Explain environmental assumptions and invite technical review.
 
 ## A demonstration worth preserving

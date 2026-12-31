@@ -1,16 +1,28 @@
 # SiteLens roadmap
 
+## Current direction · Demonstrate and listen
+
+SM9.2 is the latest delivered milestone. No development is queued for automatic execution. Recommended next step is to show SiteLens to environmental SMEs, GIS practitioners and project leads. Collect questions, a concrete decision they want to make and a potential pilot site.
+
+- **Deferred** — SM9.3 compatibility adapters. Revisit with owner approval when a pilot or technical review warrants it. Follow with isolated scientific and spatial comparisons before discussing migration. The public demo can continue using its existing readers.
+- **Optional** — A short illustrated implementation walkthrough or UG4 complete printable user manual if audience feedback warrants either.
+- **Longer term** — Reviewed lithology, aquifers and 3D conceptual site models. See [vision](PRODUCT_VISION.md).
+
+## SM9.1 · Compatibility assessment
+
+In-memory checks retained 60,741 results and reproduced PFAS screening classes. Spatial identity, source fidelity and survey provenance drove RC2. See [handoff](HANDOFF.md) for migration risks.
+
 ## SM9.2 · Enterprise readiness
 
-RC2 adds explicit sample positions, source lineage, laboratory test revisions, original elevation fields, transformation review and water survey membership. Both reference releases reconcile. Next proposed work is isolated compatibility adapters and side-by-side validation before any application migration.
+RC2 adds explicit sample positions, source lineage, laboratory test revisions, original elevation fields, transformation review and water survey membership. Both reference releases reconcile. Compatibility adapters are deferred.
 
 ## SM9.0.1 · Data model documentation
 
 Shared Scientific Methods styling, interactive source flow, three SQL-backed relationship diagrams, audience paths and printable implementation guide. Enterprise integration and compatibility testing remain future work.
 
-## Current priorities
+## Scientific methods and Flight Studio history
 
-SM1–SM7 documents the two public snapshots, scientific choices, validation results and implementation review. See [Scientific Methods & Validation](https://murph-jacobs.github.io/OSG/methods/). SM8 adds contextual science cards for both applications and Flight Studio. SM9 introduces a reference canonical model. Next validate real EIA and Gold mappings privately and build parity adapters.
+SM1–SM7 documents the two public snapshots, scientific choices, validation results and implementation review. See [Scientific Methods & Validation](https://murph-jacobs.github.io/OSG/methods/). SM8 adds contextual science cards for both applications and Flight Studio. SM9 introduces a reference canonical model. Private EIA and Gold validation remains a future pilot task.
 
 FL6E completed. Keep nitrate transects measurement-only. Consider numeric peak labels and outlines for elevated measured intervals. Revisit interpolation with denser independent profiles.
 

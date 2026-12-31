@@ -4,7 +4,21 @@ SiteLens is a working public environmental investigation product. OSG is the rep
 
 ## Message for a new thread
 
-> Resume SiteLens from https://github.com/murph-jacobs/OSG.git on main. Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md. Follow the orientation checklist, verify both datasets and the live GitHub Pages deployment, and report back before editing or publishing. For future approved changes, follow DEPLOYMENT.md. I review website changes on GitHub Pages.
+~~~text
+Resume SiteLens, our open-source environmental remediation and geospatial visualization platform.
+
+Repository https://github.com/murph-jacobs/OSG.git
+Branch main
+Live website https://murph-jacobs.github.io/OSG/
+
+Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md in order. Complete the orientation checklist and read the linked project documentation. Confirm the latest GitHub branches, restore the local environment, verify both Cape Cod datasets and review the live site, both applications, Flight Studio, training, Scientific Methods and the data model guide.
+
+We completed SM9.2, Canonical Data Model Refinement and Enterprise Readiness. SiteLens is a public demonstration. The RC2 model is an isolated reference design. SM9.3 is deferred. I want to consider stakeholder demonstrations, feedback and potential pilot needs before investing in more integration work.
+
+Preserve the scientific safeguards, visual consistency and existing application behavior. I review approved website and application changes on live GitHub Pages. Follow DEPLOYMENT.md for future commits, pushes, publishing and live verification.
+
+First summarize the product, architecture, delivered capabilities, scientific limits, deployment workflow, verification results, access gaps and recommended next steps. Stop after orientation. Do not implement, commit or publish anything yet.
+~~~
 
 ## Orientation checklist
 
@@ -24,8 +38,19 @@ npm run build:pages
 ```
 
 4. Review [architecture](ARCHITECTURE.md), [feature boundaries](DEVELOPER_GUIDE.md), [scientific methods](SCIENTIFIC_METHODS.md) and [training instructions](docs/README.md). For data work follow [ingestion](INGESTION.md), [PFAS](PFAS.md), [vertical references](VERTICAL.md), [terrain](TERRAIN.md) and [geology](GEOLOGY.md).
-5. Follow [deployment checks](DEPLOYMENT.md) without publishing. Compare the live routes with the build. Check GitHub access separately from public read access. Report missing permissions or unavailable WebGL honestly. A successful fetch alone cannot prove write access.
-6. Summarize branch tips, local changes, data and build results, live routes tested, how the workspaces fit together, current training and next proposed milestone. Flag discrepancies and wait for direction when onboarding.
+5. Review [Methods release notes](methods/README.md), the [live model guide](https://murph-jacobs.github.io/OSG/model/) and the RC2 boundary in ARCHITECTURE.md. Inspect both flight planners, the scientific cards and documentation downloads. Run the following baseline checks where supported. The model generator writes tracked artifacts and is unnecessary for orientation.
+
+~~~sh
+node checkvertical.mjs
+node checkgroundwater.mjs
+node checkfield.mjs
+node checkpfasflightdata.mjs
+node checkreportqa.mjs
+python -B scripts/check-hazard.py
+~~~
+
+6. Follow [deployment checks](DEPLOYMENT.md) without publishing. Compare the live routes with the build. Check GitHub access separately from public read access. Report missing permissions or unavailable WebGL honestly. A successful fetch alone cannot prove write access.
+7. Summarize branch tips, local changes, data and build results, live routes tested, how the workspaces fit together, current training, deferred work and suggested next steps. Flag discrepancies and wait for direction when onboarding.
 
 ## Maintaining continuity
 

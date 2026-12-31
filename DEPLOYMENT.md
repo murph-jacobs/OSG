@@ -1,5 +1,9 @@
 # Publishing SiteLens
 
+## Implementation guide releases
+
+For approved model changes, regenerate affected reference artifacts with `python scripts/canonical.py` using Graphviz and the pinned demo files. Review the diff. After the final Pages build, serve dist under /OSG/ as below. Run `node scripts/check-model.mjs http://127.0.0.1:4791/OSG/ --print` against that preview. Check desktop and mobile layout, ERD selection and rendered PDF pages. Include dist/model/ and required dependencies. Clean builds remove generated manuals, so preserve the separate Methods manual and unrelated published assets. Repeat `node scripts/check-model.mjs https://murph-jacobs.github.io/OSG/` after publishing and verify the live SQL, diagrams and PDF. Repository-only continuity updates follow the Markdown rule below.
+
 The public repository is [murph-jacobs/OSG](https://github.com/murph-jacobs/OSG). Source lives on main. GitHub Pages serves the root of gh-pages at https://murph-jacobs.github.io/OSG/. A push to main alone does not publish the site. Never publish from a corporate mirror to the public demo.
 
 | Change | Destination |

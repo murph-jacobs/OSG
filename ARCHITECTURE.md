@@ -1,8 +1,14 @@
 # Current implementation
 
+## Reference model boundary
+
+The [implementation guide](https://murph-jacobs.github.io/OSG/model/) uses model/index.html, model/model.js and model/model.css with the shared Methods stylesheet. Its six interactive ERDs read public/model/model.sql. The RC2 generator scripts/canonical.py writes SQL and vectors and tests both public loads in memory. Run regeneration in an isolated checkout when assessing reproducibility.
+
+The 30-table reference design is independent of both runtime data readers. The mapped_result view binds a sample to its specific position. Retain batch and station checks, raw depth and coordinate text, lab limits, event membership and source provenance. Preserve existing saved identifiers and flight ordering in any future adapter. Demo composite keys and lab groupings need replacement with governed identifiers for refreshes.
+
 [Orientation](CODEX_START_HERE.md) · [Deployment](DEPLOYMENT.md) · [Guide architecture and checks](docs/README.md)
 
-The public build has separate entry points for the landing page, app.html, pfas/, docs/ and methods/. The [methods edition](methods/README.md) imports the HI calculator and historical heads, reads public interval tests and uses the same chapters for print. The guide combines Quick Start with chapters.js, analysis.js, studio.js and reports.js through docs/topics.js. Its web interface lives in docs/web.jsx. Shared build chunks can change across entries. Preserve the published assets outside main.
+The public build has separate entry points for the landing page, app.html, pfas/, docs/, methods/ and model/. The [methods edition](methods/README.md) imports the HI calculator and historical heads, reads public interval tests and uses the same chapters for print. The guide combines Quick Start with chapters.js, analysis.js, studio.js and reports.js through docs/topics.js. Its web interface lives in docs/web.jsx. Shared build chunks can change across entries. Preserve the published assets outside main.
 
 Science.tsx renders contextual method summaries via portals in the active dialog or document, with references to the public chapters. The groundwater illustration and list use head1995.json. Cards consume context from the workspace and never write to the scientific engines or saved configurations.
 

@@ -1,5 +1,9 @@
 # Working on SiteLens
 
+## New-thread continuity
+
+Read AGENTS.md, the top of HANDOFF.md and CODEX_START_HERE.md in that order. Use the latest handoff and current roadmap direction to interpret historical notes. During orientation, report findings and wait for the owner’s assignment. Keep proposed work distinct from approved work. Refresh these records when priorities change, including decisions to pause.
+
 For a new thread use [CODEX_START_HERE.md](CODEX_START_HERE.md) after the handoff. Follow [product priorities](PRODUCT_VISION.md) and [publishing instructions](DEPLOYMENT.md). The owner reviews public changes on GitHub Pages. Advice requests and onboarding do not authorize implementation.
 
 Read [HANDOFF.md](HANDOFF.md) first. Check branch, recent commits and working tree before editing. Preserve unrelated work. The repository is OSG and the product is SiteLens.
