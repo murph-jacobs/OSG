@@ -1,3 +1,4 @@
+import { FlightRibbon } from "./FlightRibbon";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import * as maplibre from "maplibre-gl";
@@ -138,7 +139,7 @@ function route(
     nodes,
   };
 }
-type Trip = ReturnType<typeof route>;
+export type Trip = ReturnType<typeof route>;
 function fit(map: maplibre.Map, path: XY[]) {
   if (path.length < 2) return;
   const bounds = new maplibre.LngLatBounds();
@@ -683,6 +684,7 @@ function Cockpit({
           </select>
         </div>
       </div>
+      <FlightRibbon trip={trip} distance={d} title={title} card={card} inspect={inspect} scrub={(m)=>{toggle(false);seek(m)}} />
       <aside className="flPanel">
         <div className="flRow">
           <button

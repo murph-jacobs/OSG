@@ -1,6 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · FL2
+## Current handoff · FL3A
+
+The nitrate/chloride [analytical flight ribbon](SCIENTIFIC_METHODS.md#fl3a--analytical-flight-ribbon) reads the flight camera distance. Test the assembled Pages tree and the live release using `OSG_URL` with `node checkribbon.mjs`. The chart starts collapsed on narrow or short screens.
 
 Flight Studio in app.html opens an isolated Cesium scene and MapLibre route planner. Test the nitrate QW2016 demo and a drawn chloride path with `OSG_URL=http://127.0.0.1:4791/OSG/ node checkflight.mjs` and repeat on Pages. See [flight methods](SCIENTIFIC_METHODS.md#fl1--underground-flight). Run checkflight2.mjs with the same base URL for terrain following, speed changes, point selection and saved route reloads. Saved paths use the browser key sitelens.cape.flights.1 and are separate from Saved Views.
 

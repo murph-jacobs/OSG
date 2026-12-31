@@ -2,6 +2,8 @@
 
 ## Current priorities
 
+FL3A adds a synchronized analytical cross-section, numeric readings ahead and behind the camera, and point inspection to both Flight Studio vertical modes.
+
 FL2 adds fixed depth below terrain, optional slowdown at qualifying stops, rounded custom routes, saved paths and an interactive interval profile in the nitrate/chloride Flight Studio. Evaluate the demonstration before extending to other datasets.
 
 UX12 extends the dark hover and hybrid inspector to nitrate and chloride in 2D, 3D and Split, including the depth profile.
