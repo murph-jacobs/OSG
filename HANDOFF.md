@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.12 and PM2.13
+## Current handoff · PM2.14
+
+The [evidence explorer](evidence/) compares two public Cape Cod sites and illustrates internal QW2016 holdout tests. Run node evidence/extract.mjs to compare the snapshot with both readers’ input files. Use --write only after reviewing source changes. The aerial map uses USGS National Map Imagery Only tiles at zoom 15, x 9961–9966, y 12207–12209. The validation view reads the existing methods/holdouts.csv and links the methods guide. No model or screening rules changed.
+
+## PM2.12 and PM2.13
 
 Under the Hood links the architecture explorer. The current flow follows MIW 346. Enterprise choices are alternatives. EQuIS EIA reports would enter Microsoft Fabric in Azure, or the internal warehouse would feed Fabric Gold views. Both would map to the canonical SiteLens model. Neither route is implemented. No adapters or private data were added.
 

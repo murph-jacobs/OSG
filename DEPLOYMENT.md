@@ -51,6 +51,7 @@ Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspec
 | Surface | Checks |
 | --- | --- |
 | Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Include the dynamic landingScene asset and updated lp/gallery/ files. Play the film, open six samples and verify demo links. |
+| Environmental evidence | Publish homepage, dist/evidence/ and linked assets including shared Guide dependencies. Preserve methods/holdouts.csv. Run node checkevidence.mjs with OSG_URL locally and live. |
 | Architecture explorer | Include dist/architecture/, homepage, shared illustration module, styles and dynamic landingScene asset. Run node checkarchitecture.mjs with OSG_URL against the assembled and live sites. |
 | Explore capability | Run node checkexplore.mjs with OSG_URL. Include dist/capabilities/explore/, dist/explore/, the homepage and their linked assets. |
 | Analyze capability | Run node checkanalyze.mjs with OSG_URL. Include dist/capabilities/analyze/, dist/capabilities/explore/, dist/analyze/, the homepage and linked assets. |

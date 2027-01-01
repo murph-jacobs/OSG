@@ -1,0 +1,342 @@
+nav,
+.tools,
+.key,
+.scores {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+nav {
+  margin: 0 0 18px;
+  font-size: 14px;
+}
+a:not(.brand),
+h1 span {
+  color: var(--mint);
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 3px solid #ffce77;
+  outline-offset: 4px;
+}
+h1 {
+  font-size: clamp(42px, 5vw, 76px);
+}
+section {
+  padding: 48px 0;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin: 20px 0;
+}
+.split > * {
+  min-width: 0;
+}
+article,
+.plot,
+.register a {
+  padding: clamp(16px, 2vw, 30px);
+  background: linear-gradient(125deg, #103748, #081e30);
+  border: 1px solid #376070;
+  border-radius: 18px;
+}
+.split,
+.register {
+  font-variant-numeric: tabular-nums;
+}
+article {
+  box-shadow: 0 20px 45px #00132055;
+}
+article h3 {
+  font-size: clamp(20px, 1.85vw, 28px);
+  margin: 12px 0;
+}
+article p,
+.fine,
+.register p {
+  font-size: 15px;
+}
+article a {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.amount {
+  font-size: clamp(42px, 4vw, 64px);
+  font-weight: 670;
+  letter-spacing: -0.04em;
+}
+.amount span {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+article strong {
+  color: #ffca80;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  font-size: 14px;
+}
+dt,
+dd {
+  margin: 0;
+  padding: 11px 0;
+  border-top: 1px solid #ffffff26;
+}
+dt {
+  color: #b5d1dd;
+}
+dd {
+  text-align: right;
+}
+.aerial {
+  aspect-ratio: 2;
+  position: relative;
+  border-radius: 17px;
+  overflow: hidden;
+  background:
+    linear-gradient(#04233633, #02233744),
+    url("/evidence/cape.webp") center/cover;
+}
+.aerial span,
+.aerial b {
+  position: absolute;
+  font-size: 13px;
+  white-space: nowrap;
+  background: #041c2ef2;
+  color: white;
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+.aerial span {
+  left: 12px;
+  top: 12px;
+}
+.aerial button {
+  position: absolute;
+  border: 2px solid white;
+  transform: translate(-50%, -50%);
+  background: #ffbc65;
+  width: 17px;
+  height: 17px;
+  border-radius: 100%;
+}
+.aerial b {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 28px;
+  border: 1px solid #91afc1;
+}
+.aerial button[aria-pressed="true"] {
+  background: var(--mint);
+  box-shadow:
+    0 0 0 9px #60ebd74d,
+    0 0 0 15px #60ebd71a,
+    0 0 24px var(--mint);
+}
+.aerial button[aria-pressed="true"] b {
+  color: var(--mint);
+  border-color: currentColor;
+}
+.depths button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 130px 1fr 58px;
+  gap: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+}
+.depths b {
+  text-align: right;
+}
+.depths button:is(:hover, [aria-pressed="true"]) {
+  background: #103a49;
+  border-color: var(--mint);
+}
+.depths i,
+.bars div div {
+  height: 8px;
+  background: #254652;
+  border-radius: 8px;
+}
+.depths em,
+.bars i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #419ece, #60ebd7);
+}
+.depths [aria-pressed="true"] em,
+.bars > div + div i {
+  background: #ffbe74;
+}
+.tools .switch {
+  margin: 0;
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.plot path {
+  stroke: #95b8c544;
+  fill: none;
+}
+.plot text {
+  fill: #cae6ea;
+  font-size: 16px;
+}
+.plot circle {
+  cursor: pointer;
+}
+.plot circle:hover {
+  stroke: white;
+  stroke-width: 2;
+}
+.key {
+  font-size: 12px;
+  gap: 8px 13px;
+}
+.key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+input {
+  width: 100%;
+  margin: 24px 0;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+.scores {
+  font-size: 13px;
+  color: #bcd6e1;
+}
+.scores div {
+  flex: 1;
+}
+.scores b {
+  display: block;
+  color: var(--mint);
+  font-size: clamp(20px, 2.25vw, 32px);
+}
+.bars > div {
+  margin: 18px 0;
+  color: #c6dbe4;
+}
+.bars b {
+  float: right;
+  color: white;
+}
+.bars div div {
+  margin-top: 10px;
+  height: 12px;
+}
+.fine {
+  overflow-wrap: anywhere;
+  color: #acccda;
+}
+.register {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.register a:hover {
+  border-color: var(--mint);
+  text-decoration: none;
+}
+.register p {
+  margin-bottom: 0;
+}
+@media (max-width: 980px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .register {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .register {
+    grid-template-columns: 1fr;
+  }
+  .depths button {
+    grid-template-columns: 110px 1fr 40px;
+    gap: 5px;
+    padding: 10px 4px;
+    font-size: 12px;
+  }
+  dl {
+    font-size: 12px;
+  }
+  .aerial b,
+  .aerial span {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .aerial span {
+    top: auto;
+    bottom: 6px;
+    left: 6px;
+  }
+  .plot svg {
+    min-width: 520px;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  .key {
+    padding-top: 8px;
+  }
+  .scores {
+    gap: 8px;
+  }
+}
+.limitChart {
+  font-size: 13px;
+  color: #d4e7f1;
+  margin: 20px 0;
+}
+.track {
+  margin: 11px 0;
+  height: 13px;
+  position: relative;
+  background: #365265;
+  border-radius: 4px;
+}
+.threshold {
+  position: absolute;
+  top: -5px;
+  height: 23px;
+  border-left: 3px solid #ffca80;
+}
+.hatched,
+.solid {
+  background: var(--mint);
+  height: 100%;
+  border-radius: 4px;
+}
+.hatched {
+  background: repeating-linear-gradient(
+    115deg,
+    #68efdf 0 3px,
+    transparent 3px 7px
+  );
+}
+.limitChart b {
+  float: right;
+  color: #ffca80;
+}
