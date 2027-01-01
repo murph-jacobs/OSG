@@ -45,6 +45,17 @@ export function study() {
       first: samples[0].depth,
       last: samples.at(-1).depth,
       peak: record(max),
+      ...([211, 214, 215].includes(number) && {
+        profile: samples.map((s) => ({
+          ...record(s),
+          results: Object.fromEntries(
+            (number === 214 ? ["PFOS", "PFOA", "PFHxS"] : ["PFOS"]).map((k) => [
+              k,
+              s.results[k],
+            ]),
+          ),
+        })),
+      }),
       depths: samples.map((s) => s.depth),
       ...(number === 215 && { sequence: samples.slice(4, 10).map(record) }),
     };

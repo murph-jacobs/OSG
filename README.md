@@ -12,7 +12,7 @@
 
 SiteLens is an experimental environmental investigation workspace. Explore groundwater in linked MapLibre and Cesium views, examine chemistry by interval, compare screening results and produce annotated figures and printable reports.
 
-Reporting Reimagined starts with [PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/), a public preview of the first two chapters. Compare peak depths and inspect five monitoring locations from September 2022. Read the [PFAS at depth manuscript](RR1_PFAS_REPORT.md), [investigation and design notes](RR1_REPORT_DESIGN.md), [environmental writing guide](REPORT_NARRATIVE_GUIDE.md) and [worked examples](RR0_PFAS_NARRATIVES.md). This demonstration remains an editorial draft.
+Reporting Reimagined starts with [PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/), a public preview through the depth profiles in chapter 4. Compare peak depths and inspect five monitoring locations from September 2022. Read the [PFAS at depth manuscript](RR1_PFAS_REPORT.md), [investigation and design notes](RR1_REPORT_DESIGN.md), [environmental writing guide](REPORT_NARRATIVE_GUIDE.md) and [worked examples](RR0_PFAS_NARRATIVES.md). This demonstration remains an editorial draft.
 
 ## First run
 

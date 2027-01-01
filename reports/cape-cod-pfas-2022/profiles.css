@@ -1,0 +1,386 @@
+@media (min-width: 901px) and (max-width: 1170px) {
+  header .preview {
+    display: none;
+  }
+  header nav {
+    gap: 16px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  header nav.open {
+    max-height: calc(100dvh - 65px);
+    overflow: auto;
+  }
+}
+.exhibit {
+  padding: 64px 0;
+}
+#compounds {
+  background: white;
+}
+.exhibit h2 {
+  max-width: 29ch;
+}
+.plate {
+  margin: 32px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.plateHead,
+.labTop {
+  background:
+    radial-gradient(ellipse at 100% 100%, #10545c, transparent 72%), #092336;
+  color: white;
+  padding: 30px 4%;
+}
+.plateHead .eyebrow,
+.labTop .eyebrow {
+  color: var(--mint);
+  font-size: 13px;
+  gap: 10px;
+}
+.choices,
+.readouts,
+.ends {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.choices {
+  margin: 22px 0;
+}
+.choices button {
+  padding: 10px 18px;
+  border: 1px solid #ffffff59;
+  border-radius: 8px;
+  font-weight: 610;
+  min-height: 44px;
+}
+.choices button:hover,
+.readouts button:hover {
+  background: #ffffff20;
+}
+.choices [aria-pressed="true"],
+.choices [aria-pressed="true"]:hover {
+  background: var(--mint);
+  color: var(--navy);
+  box-shadow: 0 3px white;
+}
+.readouts button {
+  flex: 1 1 130px;
+  text-align: left;
+  border-left: 2px solid #76daca;
+  padding: 0 15px;
+  color: #d8e9ef;
+  font-size: 15px;
+}
+.readouts strong,
+.labValue {
+  display: block;
+  font-size: clamp(26px, 3vw, 43px);
+  font-weight: 740;
+  color: white;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+}
+.readouts small,
+.labValue small {
+  font-size: 16px;
+  color: var(--mint);
+  letter-spacing: 0;
+}
+.plateBody {
+  padding: 22px 4%;
+}
+.interpret {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-weight: 560;
+  max-width: 90ch;
+}
+.plotGuide {
+  font-size: 14px;
+  color: var(--sub);
+  margin: 12px 0;
+}
+.band {
+  display: grid;
+  grid-template-columns: 75px repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  border-bottom: 1px solid #dee8ea;
+  font-size: 15px;
+}
+.paired .band {
+  grid-template-columns: 1fr 1fr;
+}
+.band > span {
+  font-weight: 550;
+}
+.legendRow {
+  background: #edf4f6;
+  padding: 9px 0;
+  text-align: center;
+  font-size: 14px;
+}
+.assay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-left: 1px solid var(--line);
+  font-size: 15px;
+}
+.assay > span:first-child:not(.rail) {
+  width: 58px;
+  text-align: left;
+}
+.assay b {
+  width: 52px;
+  text-align: right;
+}
+.rail {
+  flex: 1;
+  position: relative;
+  height: 10px;
+  border-radius: 4px;
+  background: #edf2f5;
+}
+.rail span {
+  display: block;
+  height: 100%;
+  background: #396b89;
+  border-radius: 4px;
+  position: relative;
+}
+.rail span:after,
+.rail:empty:after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  right: -4px;
+  top: -2px;
+  border-radius: 50%;
+  background: #193f56;
+  border: 2px solid white;
+}
+.rail:empty {
+  background: none;
+}
+.rail:empty:after {
+  border-color: #647886;
+  background: white;
+  left: 0;
+}
+.picked {
+  background: #ddf6ef;
+  color: #005854;
+  font-weight: 700;
+  box-shadow: inset 3px 0 #008778;
+}
+.picked .rail span {
+  background: #008478;
+}
+.picked .rail span:after {
+  background: #005650;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.assay:hover,
+.assay:focus-visible {
+  background: #14374a;
+  color: white;
+  z-index: 1;
+}
+.assay:hover .rail:not(:empty) {
+  background: #ffffff38;
+}
+.gap {
+  height: 88px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    #edf3f5,
+    #edf3f5 1px,
+    #f9fbfc 1px,
+    #f9fbfc 8px
+  );
+  font-weight: 600;
+  font-size: 14px;
+}
+.lab {
+  border: none;
+  border-radius: 20px;
+  width: min(460px, 94%);
+  padding: 0;
+  color: var(--ink);
+  max-height: 92dvh;
+  box-shadow: 0 24px 95px #06182455;
+}
+.lab::backdrop {
+  background: #061824aa;
+  backdrop-filter: blur(4px);
+}
+body:has(.lab[open]) {
+  overflow: hidden;
+}
+.labTop,
+.labBody {
+  padding: 25px 7%;
+}
+.labTop button {
+  float: right;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+}
+.labTop h3 {
+  margin: 19px 0 5px;
+  font-size: 22px;
+}
+.labValue {
+  font-size: 48px;
+  color: var(--mint);
+}
+.ruler {
+  height: 4px;
+  background: #bcd2d9;
+  position: relative;
+  margin: 20px 0 10px;
+}
+.ruler span {
+  position: absolute;
+  height: 12px;
+  width: 3px;
+  top: -4px;
+  background: #486878;
+}
+.ruler .here {
+  background: #006c68;
+  transform: rotate(45deg);
+  width: 13px;
+  margin-left: -5px;
+  outline: 2px solid white;
+}
+.ends {
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.lab dl {
+  font-size: 14px;
+}
+.lab .note {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .exhibit {
+    padding: 42px 0;
+  }
+  .plateHead,
+  .plateBody {
+    padding: 18px 12px;
+  }
+  .plateHead .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .choices {
+    gap: 6px;
+    margin: 16px 0;
+  }
+  .choices button {
+    font-size: 13px;
+    padding: 7px 10px;
+    flex: auto;
+  }
+  .readouts button {
+    font-size: 12px;
+    flex-basis: 40%;
+    padding: 0 6px;
+  }
+  .readouts strong {
+    font-size: 24px;
+  }
+  .readouts small {
+    font-size: 12px;
+  }
+  .interpret {
+    font-size: 16px;
+  }
+  .plotGuide {
+    font-size: 13px;
+  }
+  .band {
+    font-size: 12px;
+    grid-template-columns: 46px repeat(var(--cols), minmax(0, 1fr));
+  }
+  .assay {
+    position: relative;
+    padding: 4px 7px 13px;
+    justify-content: space-between;
+    font-size: 13px;
+    gap: 0;
+  }
+  .assay b {
+    width: auto;
+    margin-left: auto;
+  }
+  .assay > span:first-child:not(.rail) {
+    width: auto;
+  }
+  .rail {
+    position: absolute;
+    bottom: 6px;
+    left: 9px;
+    right: 9px;
+    height: 5px;
+  }
+  .rail span:after,
+  .rail:empty:after {
+    width: 6px;
+    height: 6px;
+    top: -2px;
+  }
+  .lab dl {
+    font-size: 12px;
+  }
+  .labTop,
+  .labBody {
+    padding: 18px 5%;
+  }
+  .labTop .eyebrow {
+    font-size: 10px;
+  }
+}
+.plateHead button:focus-visible,
+.labTop button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.exhibit:focus {
+  outline: none;
+  box-shadow: none;
+}
+.plateHead .readouts button:hover {
+  border-color: white;
+}
+@media (min-width: 901px) and (max-width: 1170px) {
+  header .header .preview {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab[open] {
+    animation: arrive 0.2s ease-out;
+  }
+  .assay,
+  .choices button,
+  .readouts button {
+    transition: background-color 0.17s;
+  }
+}

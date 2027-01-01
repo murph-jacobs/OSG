@@ -1,3 +1,4 @@
+import Profiles, { exhibitAnchor } from "./Profiles.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -22,6 +23,8 @@ const chapters = {
   findings: "Findings",
   study: "Study area",
   results: "Results",
+  profiles: "Profiles",
+  lower: "Depths",
   sources: "Sources",
 };
 const fromHash = () =>
@@ -398,6 +401,14 @@ function Findings({ view, setView }) {
           {deeper ? "Explore the study area" : "What happened at 215?"}{" "}
           <ArrowRight size={18} />
         </a>
+        <p>
+          <a href={deeper ? "#lower-full" : "#profiles"}>
+            {deeper
+              ? "Explore all 13 depths at 215"
+              : "Explore both depth profiles"}{" "}
+            →
+          </a>
+        </p>
       </article>
       <div className="paper evidence">
         <div className="switch" aria-label="Executive findings" role="group">
@@ -635,7 +646,7 @@ function App() {
       if (sequence || id === "findings" || id === "overview")
         setView(sequence ? id : "findings");
       const target = document.getElementById(
-        next ? "locations" : sequence ? "findings" : id,
+        next ? "locations" : sequence ? "findings" : exhibitAnchor(id) || id,
       );
       if (!target) return;
       requestAnimationFrame(() => {
@@ -672,6 +683,7 @@ function App() {
         <Cover />
         <Findings view={view} setView={setView} />
         <Study site={site} choose={choose} />
+        <Profiles />
         <section id="sources">
           <div className="wrap">
             <div className="eyebrow">Sources and scope</div>
@@ -702,7 +714,7 @@ function App() {
               </a>
             </div>
             <p className="meta">
-              SL-CC-2022-09 · Demonstration report · Chapters 1–2
+              SL-CC-2022-09 · Demonstration report · Chapters 1–4
               <br />
               Prepared with AI assistance using public data. No agency
               endorsement is implied.

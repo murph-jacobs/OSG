@@ -1,6 +1,12 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR2 · Reporting Reimagined
+## Current handoff · RR3 · Reporting Reimagined
+
+The public report now includes chapter 3 and the depth investigation in chapter 4. Compare [211 and 214](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#profiles), inspect [the qualified detection](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#profiles-97), compare [three compounds](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#compounds) and explore [all 13 samples at 215](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#lower-full). Each result opens a laboratory card. The figures use local depth, explicit upper bounds and n qualifiers. The longer space at 215 represents the final 30.13 ft sampling gap.
+
+Run checkrr2.mjs and checkrr3.mjs with OSG_URL after the Pages build and on the assembled and live sites. See [deployment](DEPLOYMENT.md). Retain the original snapshot and the 213 methods note. Await owner feedback before RR4, the proposed measured section and guided underground views. Screening, follow-up, formal review, PDF and homepage integration remain separate work.
+
+## RR2 · Opening chapters
 
 **[PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) is a public preview for owner review.** Draft 01, SL-CC-2022-09, includes the cover, navigation, executive summary, study area, Table 1 and sources. Use the direct link. The homepage remains at PM2.15 and the two applications, Report Studio and V7 are unchanged. SM9.3 remains deferred.
 

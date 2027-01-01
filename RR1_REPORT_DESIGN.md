@@ -4,7 +4,7 @@
 
 [Read the manuscript](RR1_PFAS_REPORT.md) · [Writing standard](REPORT_NARRATIVE_GUIDE.md) · [Evidence and reproduction](RR0_PFAS_NARRATIVES.md#evidence-for-reviewers) · [Product principles](DESIGN_PRINCIPLES.md)
 
-RR1 defines the study, narrative, evidence and reading experience. The [RR2 preview](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) implements the opening chapters. The full design below remains a proposal for review.
+RR1 defines the study, narrative, evidence and reading experience. The [RR3 preview](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) extends through the interactive depth profiles. The full design below remains a proposal for review.
 
 ## The decision this report informs
 
@@ -103,6 +103,6 @@ JS
 - Test whether a reader can explain the peak-depth difference, find the two deeper detections and identify why a mixture classification is unresolved. Distinguish a misunderstanding of the text from a difficulty operating the figure.
 - Before release, reconcile the approved manuscript, static tables, interactive selections, eventual PDF and supporting data. Verify desktop and mobile, keyboard, print and fallback states. Require independent technical review, a current benchmark review and release approval. Neither the draft nor the storyboard is a client deliverable.
 
-## RR2 implementation boundary
+## RR2 and RR3 implementation boundary
 
-RR2 delivered the publication shell, cover, executive summary and study area at `/OSG/reports/cape-cod-pfas-2022/`. Use only working navigation and actions. Keep later interactions and downloads out of the published interface until available. Follow [deployment](DEPLOYMENT.md) for live review. See [the roadmap](ROADMAP.md) for subsequent phases.
+RR2 delivered the publication shell, cover, executive summary and study area at `/OSG/reports/cape-cod-pfas-2022/`. RR3 added three linked analytical figures and sample cards. Use only working navigation and actions. Keep later interactions and downloads out of the published interface until available. Follow [deployment](DEPLOYMENT.md) for live review. See [the roadmap](ROADMAP.md) for subsequent phases.
