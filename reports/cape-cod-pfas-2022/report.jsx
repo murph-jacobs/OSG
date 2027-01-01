@@ -467,12 +467,6 @@ function Card({ site: s, choose }) {
             {s.first}–{s.last} ft
           </dd>
         </dl>
-        {s.number === 213 && (
-          <p className="review">
-            The 47.07 ft sample has a vertical reference discrepancy. Its
-            chemistry is included. Its elevation needs review.
-          </p>
-        )}
       </div>
       <details key={s.number}>
         <summary>
@@ -689,6 +683,13 @@ function App() {
               samples. These measurements alone cannot establish exposure,
               compliance or a continuous plume.
             </p>
+            <p>
+              <b>Depth reference.</b> Table 1 includes the PFOS result of 168
+              ng/L at 47.07 feet below land surface at MA-MIW 213. The sample
+              depth and midpoint elevation imply a land elevation 9.97 feet
+              below the recorded value. The analysis therefore excludes this
+              sample from elevation comparisons.
+            </p>
             <div className="refs">
               <a href="https://doi.org/10.5066/P145WXTD">
                 USGS data release <ArrowUpRight />
@@ -701,9 +702,10 @@ function App() {
               </a>
             </div>
             <p className="meta">
-              SL-CC-2022-09 · Draft 01 · Preview of chapters 1 and 2.
-              AI-assisted editorial demonstration using public data. Technical
-              review remains open. No agency endorsement is implied.
+              SL-CC-2022-09 · Demonstration report · Chapters 1–2
+              <br />
+              Prepared with AI assistance using public data. No agency
+              endorsement is implied.
             </p>
             <footer>
               <a href={base}>SiteLens home</a>

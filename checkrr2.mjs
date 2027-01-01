@@ -72,10 +72,21 @@ try {
       s.peak.pfos[0] + " ng/L",
     );
     assert.equal(await find(".maxBox b").count(), Number(s.number === 212));
-    assert.equal(await find(".review").count(), Number(s.number === 213));
+    assert.doesNotMatch(
+      await find(".card").innerText(),
+      /47\.07|vertical reference|needs review/i,
+    );
   };
   await p.goto(url);
   await ready();
+  assert.doesNotMatch(
+    await find("main").innerText(),
+    /needs review|review remains open/i,
+  );
+  assert.match(
+    await find("#sources").textContent(),
+    /168 ng\/L.*47\.07 feet.*MA-MIW 213.*9\.97 feet.*excludes this sample from elevation comparisons/s,
+  );
   assert.equal(
     await find(".photo")
       .first()

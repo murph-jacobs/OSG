@@ -489,8 +489,7 @@ h3 {
   line-height: 1.55;
   margin: 8px 0;
 }
-.note,
-.review {
+.note {
   background: #e4f5f2;
   border-radius: 11px;
   padding: 16px 19px;
@@ -762,11 +761,6 @@ dl {
 dd {
   font-weight: 670;
   text-align: right;
-}
-.review {
-  font-size: 14px;
-  background: #fff5e1;
-  color: #604313;
 }
 details {
   margin-top: 20px;
