@@ -156,17 +156,17 @@ function Hazard() {
         <div>
           <Intro />
           <Switch
-            label="Sample location"
-            labels={["MIW 346", "MIW 213", "FSW 722"]}
+            label="Screening outcome"
+            labels={["Above benchmark", "Below benchmark", "Unresolved limits"]}
             value={i}
             set={set}
           />
           <p aria-live="polite">
             {
               [
-                "Two nondetects leave a range that crosses the benchmark of 1. The result is unresolved.",
-                "All four compounds were detected. PFHxS alone contributes 68, above the benchmark of 1.",
-                "Even the upper bound is below 1, despite two nondetects.",
+                "At MIW 340, PFHxS and PFNA each contribute about half of the detected total. The index exceeds 13 times the benchmark of 1.",
+                "At FSW 722, even the upper bound is below 1, despite two nondetects.",
+                "At MIW 346, two nondetects leave a range that crosses the benchmark of 1. The result is unresolved.",
               ][i]
             }
           </p>

@@ -322,3 +322,11 @@ footer small {
 dialog button {
   z-index: 1;
 }
+#root[data-feature="mixture"] .switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#root[data-feature="mixture"] .switch button {
+  padding: 10px 2px;
+  text-wrap: balance;
+}

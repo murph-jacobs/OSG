@@ -52,8 +52,20 @@ try {
       await p.locator(".switch button").last().click();
       assert.match(await p.locator(".reading").innerText(), /997/);
     } else if (i === 1) {
-      for (const [j, expected] of ["0.852", "68.7375", "0.1959"].entries()) {
-        await p.locator(".switch button").nth(j).click();
+      const choices = p.locator(".switch button");
+      assert.deepEqual(await choices.allTextContents(), [
+        "Above benchmark",
+        "Below benchmark",
+        "Unresolved limits",
+      ]);
+      assert.equal(await choices.first().getAttribute("aria-pressed"), "true");
+      for (const [j, expected] of ["13.1029", "0.1959", "0.852"].entries()) {
+        await choices.nth(j).click();
+        assert(
+          (await p.locator(".sample small").first().innerText()).includes(
+            ["340-M01-03RT", "722-M01-01PT", "346-M02-15W"][j],
+          ),
+        );
         assert((await p.locator(".hiNumber").innerText()).includes(expected));
       }
       await p.locator("summary").click();
