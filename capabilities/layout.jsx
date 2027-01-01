@@ -5,7 +5,7 @@ import "./layout.css";
 
 const routes = [
   ["Explore", "../explore/"],
-  ["Analyze", "../../pfas/"],
+  ["Analyze", "../analyze/"],
   ["Deliver", "../../pfas/#report"],
 ];
 export function Layout({ active, children }) {
@@ -33,7 +33,11 @@ export function Layout({ active, children }) {
       <main>{children}</main>
       <footer>
         <small>Continue exploring</small>
-        <a href="../../features/flight-studio/">Flight Studio →</a>
+        {active === "Analyze" ? (
+          <a href="../../features/hazard-index/">PFAS Hazard Index →</a>
+        ) : (
+          <a href="../../features/flight-studio/">Flight Studio →</a>
+        )}
         <a href="../../features/chloride-curtain/">3D chloride curtain →</a>
         <a href="../../docs/">User guide →</a>
       </footer>

@@ -1,10 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.6.1
+## Current handoff · PM2.7
+
+[Analyze](capabilities/analyze/) pairs a V7 excerpt with interactive nitrate interpolation, three time series and individual PFAS screening alongside the mixture index. Run `node checkanalyze.mjs` to compare the snapshot with the application calculations and check responsive interactions.
+
+## PM2.6.1
 
 Explore opens on an isolated 3D sample. The cross-section walkthrough and draggable demonstration show eight pins across four wells. The section uses all-years peak nitrate, distinct from the single-day inspector. Run checkexplore.mjs for the 24 projected intervals, dates, readings and interaction checks.
 
-PM2.5 and PM2.6 introduce [capability navigation and Explore](capabilities/). The inspector compares eight SDW 475 intervals from December 5, 1995. Verify the 16 values against the public snapshot with `node checkexplore.mjs`. The tour and enlarged views are from SiteLens production media. Analyze and Deliver still open the working PFAS and reporting tools. Dedicated pages await approval.
+PM2.5 and PM2.6 introduce [capability navigation and Explore](capabilities/). The inspector compares eight SDW 475 intervals from December 5, 1995. Verify the 16 values against the public snapshot with `node checkexplore.mjs`. The tour and enlarged views are from SiteLens production media. Deliver still opens the reporting tools. Its dedicated page awaits approval.
 
 Start with [orientation](CODEX_START_HERE.md) and fetch current tips. PM2.3 published the five-minute V7 demo (source `beb598b`, Pages `881bda1`). PM2.4 links the homepage to three illustrated showcases in [features](features/) with media in [public/showcase](public/showcase/). The Hazard Index examples use four analytes from three public Cape Cod groundwater samples and the existing Mixture component. Preserve the web film on Pages. The [production archive](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-production-v6.1) covers V6.1. SM9.2 remains the latest model milestone.
 
