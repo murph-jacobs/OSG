@@ -95,8 +95,6 @@ A non-detect describes the result for an individual sample. At 215, the two cons
 
 A section can show where samples were collected and where the laboratory detected PFOS. Between locations, the investigation leaves gaps. The measurements alone cannot establish the extent of a continuous plume, its source or the direction of groundwater flow.
 
-One record at 213 requires additional review. For the sample reported at 47.07 feet, the depth and midpoint elevation imply a land elevation 9.97 feet below the separately recorded land elevation. Table 1 includes the PFOS detection of 168 ng/L. The record is excluded from comparisons that require a verified elevation.
-
 ## 5 · Mixture screening
 
 ### Why did six samples remain unresolved?
@@ -132,4 +130,6 @@ The source is the [USGS Cape Cod PFAS release, version 2.0](https://doi.org/10.5
 
 Each reported depth retains its own result, qualifier and laboratory limits. No value was substituted for a non-detect. The comparisons use discrete samples without spatial interpolation. The [SiteLens methods guide](https://murph-jacobs.github.io/OSG/methods/) describes the screening and vertical reference procedures. The [review records](RR0_PFAS_NARRATIVES.md#evidence-for-reviewers) identify the supporting samples.
 
-*AI-assisted demonstration draft based on public measurements. Technical and regulatory review remain open. The follow-up options are illustrative.*
+**Depth reference.** Table 1 includes the PFOS result of 168 ng/L at 47.07 feet below land surface at MA-MIW 213. The sample depth and midpoint elevation imply a land elevation 9.97 feet below the recorded value. The analysis therefore excludes this sample from elevation comparisons.
+
+*AI-assisted demonstration based on public measurements. The follow-up options are illustrative.*
