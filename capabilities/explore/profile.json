@@ -1,0 +1,58 @@
+[
+  {
+    "name": "MA-SDW 475-0045",
+    "top": "43.18",
+    "bottom": "45.15",
+    "chloride": 1290.0,
+    "nitrate": 1400.0
+  },
+  {
+    "name": "MA-SDW 475-0055",
+    "top": "53.18",
+    "bottom": "55.15",
+    "chloride": 1530.0,
+    "nitrate": 804.0
+  },
+  {
+    "name": "MA-SDW 475-0065",
+    "top": "63.48",
+    "bottom": "65.45",
+    "chloride": 1090.0,
+    "nitrate": 710.0
+  },
+  {
+    "name": "MA-SDW 475-0075",
+    "top": "73.37",
+    "bottom": "75.34",
+    "chloride": 1410.0,
+    "nitrate": 915.0
+  },
+  {
+    "name": "MA-SDW 475-0090",
+    "top": "88.14",
+    "bottom": "90.21",
+    "chloride": 1580.0,
+    "nitrate": 1600.0
+  },
+  {
+    "name": "MA-SDW 475-0106",
+    "top": "103.62",
+    "bottom": "105.59",
+    "chloride": 303.0,
+    "nitrate": 156.0
+  },
+  {
+    "name": "MA-SDW 475-0120",
+    "top": "118.27",
+    "bottom": "120.24",
+    "chloride": 596.0,
+    "nitrate": 38.3
+  },
+  {
+    "name": "MA-SDW 475-0135",
+    "top": "133.52",
+    "bottom": "135.49",
+    "chloride": 141.0,
+    "nitrate": 19.9
+  }
+]

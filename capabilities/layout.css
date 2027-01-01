@@ -1,0 +1,22 @@
+nav {
+  display: flex;
+  gap: clamp(20px, 3vw, 48px);
+  border-top: 1px solid var(--edge);
+  font-size: 14px;
+  color: #b9ceda;
+}
+nav a {
+  padding: 18px 0;
+  border-bottom: 3px solid transparent;
+}
+nav [aria-current] {
+  color: var(--mint);
+  border-color: currentColor;
+}
+:is(a, button):focus-visible {
+  outline: 3px solid #ffce77;
+  outline-offset: 3px;
+}
+.picture {
+  width: 100%;
+}

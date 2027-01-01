@@ -51,6 +51,7 @@ Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspec
 | Surface | Checks |
 | --- | --- |
 | Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Play the film and open samples. |
+| Explore capability | Run node checkexplore.mjs with OSG_URL. Include dist/capabilities/explore/, dist/explore/, the homepage and their linked assets. |
 | Feature showcases | Run node checkshowcase.mjs with OSG_URL. Publish dist/features/, dist/showcase/, linked assets and the homepage together. |
 | app.html and pfas/ | Load observations, select a location, try Split and inspect a depth. Exercise the changed workflow on both affected routes. |
 | docs/ | Run node docs/check-explore.mjs and node checkguide.mjs. Check mobile navigation, image enlargement and PDF download. |

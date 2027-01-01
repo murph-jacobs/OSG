@@ -1,0 +1,106 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import profile from "./capabilities/explore/profile.json" with { type: "json" };
+const results = JSON.parse(fs.readFileSync("public/cape/result.json"));
+const sites = JSON.parse(
+  fs.readFileSync("public/cape/locations.geojson"),
+).features;
+assert.equal(profile.length, 8);
+for (const r of profile) {
+  const id = sites.find(
+    (s) => s.properties.name.replace(/\s+/g, " ") === r.name,
+  ).id;
+  for (const chemical of ["nitrate", "chloride"]) {
+    const measured = results.filter(
+      (v) =>
+        v.interval_id === id + "/" + r.top + "/" + r.bottom &&
+        v.sampled === "1995-12-05" &&
+        v.analyte_id === chemical,
+    );
+    assert.equal(measured.length, 1);
+    assert.equal(measured[0].unit, "µmol/L");
+    assert.equal(measured[0].concentration, r[chemical]);
+  }
+}
+const base = process.env.OSG_URL || "http://127.0.0.1:4866/OSG/";
+const b = await chromium.launch({
+  executablePath: "/usr/bin/chromium",
+  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await b.newPage({
+    ignoreHTTPSErrors: true,
+    reducedMotion: "reduce",
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(base + "#capabilities");
+  await p.locator("#capabilities a").first().click();
+  await p.locator(".lab").waitFor();
+  assert.equal(p.url(), base + "capabilities/explore/");
+  assert.deepEqual(
+    await p.locator("nav a").evaluateAll((as) => as.map((a) => a.href)),
+    [p.url(), base + "pfas/", base + "pfas/#report"],
+  );
+  for (const width of [1440, 1024, 375, 320]) {
+    await p.setViewportSize({ width, height: 850 });
+    await p.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((i) => i.decode()));
+    });
+    await p.screenshot({
+      path: "/tmp/explore" + width + ".jpg",
+      fullPage: true,
+    });
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      String(width),
+    );
+  }
+  await p.locator("video").evaluate((v) => v.play());
+  await p.waitForFunction(
+    () => document.querySelector("video").currentTime > 0.2,
+  );
+  await p.locator("video").evaluate((v) => {
+    v.pause();
+    v.currentTime = 34;
+  });
+  await p.waitForFunction(
+    () => document.querySelector("video").readyState >= 2,
+  );
+  for (let i = 0; i < 3; i++) {
+    await p.locator(".views .switch button").nth(i).click();
+    await p.locator(".views .picture").click();
+    await p.locator("dialog[open] img").evaluate((i) => i.decode());
+    await p.keyboard.press("Escape");
+  }
+  const cards = () => p.locator(".amount").allInnerTexts();
+  assert.deepEqual(await cards(), ["1,600 µmol/L", "156 µmol/L"]);
+  await p.locator(".label button").click();
+  assert.deepEqual(await cards(), ["156 µmol/L", "1,600 µmol/L"]);
+  await p.locator(".chart button").nth(0).click();
+  await p.locator("#profile .switch button").last().click();
+  assert.deepEqual(await cards(), ["1,290 µmol/L", "1,580 µmol/L"]);
+  await p.locator(".picture").last().click();
+  await p.locator("dialog[open] img").evaluate((i) => i.decode());
+  await p.keyboard.press("Escape");
+  assert.deepEqual(errors, []);
+  console.log(
+    "Verified all 16 values, navigation, layouts, tour, image viewer, pinning and compound switch",
+  );
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.locator(".try a").click();
+  await p.getByText("Split", { exact: true }).click();
+  await p.getByPlaceholder("Search site name or ID").fill("475-0090");
+  await p
+    .locator(".search section button")
+    .filter({ hasText: "475-0090" })
+    .first()
+    .waitFor();
+  console.log("Split and SDW 475 search passed");
+} finally {
+  await b.close();
+}
