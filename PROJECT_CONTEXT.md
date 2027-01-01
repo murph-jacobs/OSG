@@ -1,5 +1,9 @@
 # SiteLens in Remediation Experiment
 
+## Reporting Reimagined
+
+The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. See the [RR0 writing standard](REPORT_NARRATIVE_GUIDE.md), [owner review passages](RR0_PFAS_NARRATIVES.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
+
 ## Public demonstration through PM2.15
 
 Use the homepage V7 film and six interactive showcases for stakeholder walkthroughs. Explore, Analyze and Deliver show the workflow. Flight Studio, Hazard Index and the chloride curtain illustrate individual tools. The gallery presents six outputs. Under the hood links evidence, methods, architecture and the reference model. Keep examples distinct from live calculations and explain uncertainty, screening limits and internal validation. See [media recovery](VIDEO_PRODUCTION.md) before changing video assets.

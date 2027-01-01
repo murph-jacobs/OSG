@@ -1,8 +1,16 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.15
+## Current handoff · RR0 · Reporting Reimagined
 
-The last product release was PM2.15 on main `a4ba3fd` and gh-pages `36b6ec4`. Later continuity commits are documentation only. Check current tips. No next milestone is approved. Ask what the owner wants to explore after orientation. SM9.2 remains the isolated RC2 reference. SM9.3 stays deferred.
+**Owner review pending.** RR0 produced the [environmental report writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages with evidence](RR0_PFAS_NARRATIVES.md). The owner wants a natural consulting voice, a focused interactive companion to a fixed PDF and text that leads readers directly to the supporting measurements. Collect editorial feedback and record the agreed wording before moving on. **RR1 is unapproved.** No software, data reader, live AI service, report export or Pages change in RR0.
+
+Reproduce the selection with the read-only check at the end of the review set after [demo setup](DEVELOPER_SETUP.md). September 19–21, 2022, MA-MIW 211–215 M01 only, 71 groundwater samples, 44 PFOS detections, 27 non-detects. Retrospective mixture screening gives 28 above, 37 at or below and 6 unresolved. One vertical reference at 213-M01-03RT needs review before elevation-based interpretation. Do not substitute the 2020 midpoint. Do not reuse the all-date R10E.1 area statistics. Recheck the regulatory context before any public release.
+
+PM2.15 is still the live product release. SM9.2 remains isolated and SM9.3 deferred. See [the roadmap](ROADMAP.md) for proposals. Keep the writing work on main.
+
+## PM2.15 · Last product release
+
+The last product release was PM2.15 on main `a4ba3fd` and gh-pages `36b6ec4`. Later continuity commits are documentation only. Check current tips before starting work.
 
 **Media handoff** · [Film and audio recovery](VIDEO_PRODUCTION.md) maps the published film, six showcase clips, original narration, music, mixes, frames and capture scripts. The [V7 archive](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-production-v7) at `d705e6a` passed a 2,785-file restore and byte-identical master rebuild. The earlier V6.1 archive holds the original scene sources. No archive download is needed for orientation.
 

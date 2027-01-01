@@ -1,6 +1,14 @@
 # SiteLens roadmap
 
-## Current direction · Demonstrate and listen
+## Reporting Reimagined · RR0 editorial review
+
+RR0 delivered [the writing guide and research](REPORT_NARRATIVE_GUIDE.md) and [six draft passages](RR0_PFAS_NARRATIVES.md). Await owner feedback on voice, technical detail and uncertainty. No subsequent milestone is approved.
+
+The concept is a focused, versioned client report paired with a PDF. The author chooses the investigation and findings. A reader can inspect the supporting samples without learning the full workspace. The candidate study covers five multilevel PFAS profiles over three days in September 2022. AI assistance is for drafting before publication, subject to evidence checks and professional review.
+
+**Proposed sequence only.** RR1 would confirm the investigation, narrative and design. RR2–RR4 would cover the publication, linked analytical figures and guided underground views. RR5 would link screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with its PDF. RR7 would present the experience on the website. Consider RR8 repeatable authoring only after feedback. No enterprise adapter is required for this example.
+
+## Product direction · Demonstrate and listen
 
 PM2.2 captured 16 Flight Studio angles. PM2.3 added the V7 film. PM2.4 added Flight Studio, PFAS Hazard Index and chloride curtain showcases. PM2.5–2.6 added capability navigation and an interactive Explore page. PM2.6.1 added focused 3D and a multi-well cross-section demonstration. PM2.7 added interactive interpolation, trends and PFAS screening to Analyze. PM2.8 added Deliver with interactive Figure Studio layout and Report Studio previews. PM2.8.1 added the interactive PFNA color legend and a font-embedded sample PDF. PM2.9 added discovery cues across all six showcases. PM2.10 and PM2.11 connected the demos to a six-example output gallery. PM2.12–13 added Under the Hood, a resource footer and an architecture explorer with two alternative enterprise sources. PM2.14 added interactive source records and model tests. PM2.15 aligned the homepage cards and added compact navigation with all desktop links. The [V7 production backup](VIDEO_PRODUCTION.md) preserves the five-minute master, edit sources and audio separately from the website.
 
