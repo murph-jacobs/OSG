@@ -1,10 +1,16 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR4 · Reporting Reimagined
+## Current handoff · RR5 · Reporting Reimagined
+
+The [Hazard Index figure](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#screening), [follow-up](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#followup) and [data and methods](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#sources) complete the seven interactive chapters. The figure starts with the full range at MA-MIW 211, 106.38 ft. Switch to detected only and back, inspect all six unresolved samples and expand the four contributions. The 2024 historical comparison gives 28 above 1, 37 at or below 1 and six unresolved. Keep the open upper bound and the distinction between screening and compliance. EPA announced proposed rescission in May 2026. Recheck the linked rulemaking before formal issuance.
+
+Use the verified snapshot, python -B scripts/check-hazard.py and checkrr2.mjs through checkrr5.mjs per DEPLOYMENT.md. The study imports the existing hazard engine at build time. Keep the six examples and the explanatory copy in sync with the pinned data. Await feedback before RR6, the companion PDF. Independent technical review and approval for issuance remain separate. Homepage promotion remains proposed for RR7.
+
+## RR4 · Reporting Reimagined
 
 [Figure 04](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section) covers all five September profiles. The measured section follows 211 through 215 in order. Play the guided tour or use [peaks](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-peaks), [shallow contrast](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-shallow), [non-detects](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-limits) and [deeper detections](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-deep). Each point opens the RR3 record dialog. The 212 dilution flag and 213 depth reference note remain in force.
 
-Keep the local-depth convention explicit. The axonometric views use flattened NAIP imagery, discrete results and exaggerated vertical spacing. The grid is a depth guide. No interpolation, verified elevation alignment or flow direction is implied. Run checkrr2.mjs through checkrr4.mjs locally and live per DEPLOYMENT.md. Await owner feedback before RR5 screening, conclusions and limitations. PDF and homepage work remain separate.
+Keep the local-depth convention explicit. The axonometric views use flattened NAIP imagery, discrete results and exaggerated vertical spacing. The grid is a depth guide. No interpolation, verified elevation alignment or flow direction is implied. Run checkrr2.mjs through checkrr4.mjs locally and live per DEPLOYMENT.md. RR5 followed with screening, conclusions and limitations. PDF and homepage work remain separate.
 
 ## RR3 · Reporting Reimagined
 

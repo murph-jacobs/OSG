@@ -153,8 +153,8 @@ try {
       await find(".coverMap .pinLabel").nth(i).click();
       await at("locations");
       await selected(s);
-      await click("summary");
-      assert.deepEqual(await texts("details dd"), [
+      await click(".card summary");
+      assert.deepEqual(await texts(".card details dd"), [
         s.peak.id,
         s.peak.time.slice(0, 2) + ":" + s.peak.time.slice(2),
         s.lab,
@@ -165,7 +165,7 @@ try {
       await fits();
       await click('[aria-label="Next location"]');
       await selected(sites[(i + 1) % 5]);
-      assert.equal(await find("details[open]").count(), 0);
+      assert.equal(await find(".card details[open]").count(), 0);
       await find(".studyMap .pinLabel").nth(i).click();
       await selected(s);
       const row = find("tbody tr").nth(i);

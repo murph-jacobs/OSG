@@ -1,0 +1,285 @@
+@media (min-width: 901px) and (max-width: 1390px) {
+  header .header .preview {
+    display: none;
+  }
+  header .header nav {
+    font-size: 14px;
+    gap: 1.35vw;
+  }
+}
+@media (min-width: 901px) and (max-width: 1040px) {
+  header .header nav {
+    font-size: 12px;
+    gap: 10px;
+  }
+  header .header {
+    gap: 12px;
+  }
+}
+.hi,
+#followup {
+  padding: 64px 0;
+}
+.counts,
+.nextGrid,
+.mixture,
+.parts > div {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.counts {
+  margin: 30px 0;
+}
+.counts > div {
+  background: white;
+  padding: 16px 8%;
+  border-radius: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+}
+.counts strong {
+  font-size: 40px;
+  display: block;
+  line-height: 1.25;
+}
+.counts > div:last-child {
+  background: #103448;
+  color: white;
+  border-bottom: 5px solid var(--mint);
+}
+.mixture {
+  grid-template-columns: 1.2fr 1fr;
+  gap: 0;
+  margin-top: 36px;
+}
+.gauge,
+.meaning,
+.calc.paper,
+.nextGrid article {
+  padding: clamp(22px, 3vw, 46px);
+}
+.gauge {
+  background:
+    radial-gradient(ellipse at top right, #125661, transparent 70%), #071e2f;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.gauge .eyebrow {
+  color: var(--mint);
+}
+.gauge label {
+  display: block;
+  font-size: 14px;
+  margin: 24px 0 18px;
+}
+.gauge select {
+  font: inherit;
+  font-weight: 660;
+  font-size: 16px;
+  margin-top: 6px;
+  width: 100%;
+  border-radius: 8px;
+  padding: 13px;
+  color: white;
+  background: #163c50;
+  border: 1px solid #ffffff70;
+}
+.hiToggle,
+.hiKey {
+  display: flex;
+  gap: 10px;
+}
+.hiToggle button {
+  border: 1px solid #ffffff65;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.hiToggle [aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gauge :focus-visible {
+  outline: 3px solid white;
+}
+.bounds {
+  margin-top: 22px;
+  font-weight: 600;
+}
+.bounds strong {
+  display: block;
+  font-size: clamp(26px, 3vw, 43px);
+  letter-spacing: -0.04em;
+  color: var(--mint);
+}
+.hiAxis {
+  position: relative;
+  height: 18px;
+  margin: 79px 4px 64px;
+  background: #38576a;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.hiAxis > * {
+  position: absolute;
+}
+.known,
+.unknown {
+  height: 100%;
+  background: var(--mint);
+}
+.unknown {
+  background: repeating-linear-gradient(120deg, #ffd18c 0 4px, #775532 4px 8px);
+}
+.threshold {
+  left: 66.66667%;
+  top: -54px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: 700;
+}
+.threshold:after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  height: 61px;
+  width: 2px;
+  background: white;
+  left: calc(50% - 1px);
+  box-shadow: 0 0 0 1px #06182488;
+}
+.startPoint,
+.endPoint {
+  transform: translateX(-50%);
+  top: 34px;
+  font-size: 16px;
+}
+.startPoint:before,
+.endPoint:before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 3px solid white;
+  border-radius: 50%;
+  top: -34px;
+  left: calc(50% - 9px);
+  background: var(--mint);
+  box-shadow: 0 0 0 2px #102f41;
+}
+.endPoint:before {
+  background: #071e2f;
+}
+.zero,
+.end {
+  top: 31px;
+}
+.end {
+  right: 0;
+}
+.hiKey {
+  font-size: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.gauge p {
+  color: #dfedf2;
+  margin-bottom: 0;
+  font-size: 16px;
+}
+.meaning {
+  align-self: center;
+}
+.meaning h3 {
+  margin-top: 18px;
+}
+.calc.paper {
+  padding-block: 12px;
+  margin: 16px 0;
+}
+.calc summary {
+  padding: 0;
+}
+.parts > div {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.parts strong {
+  text-align: right;
+  color: var(--teal);
+}
+#followup {
+  background: white;
+}
+.nextGrid {
+  margin-top: 32px;
+}
+.nextGrid article {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+}
+.nextGrid p {
+  font-size: 16px;
+}
+.nextGrid a {
+  margin-top: auto;
+  color: var(--teal);
+  font-weight: 650;
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .mixture,
+  .nextGrid {
+    grid-template-columns: 1fr;
+  }
+  .counts {
+    gap: 6px;
+  }
+  .counts > div {
+    font-size: 13px;
+  }
+  .counts strong {
+    font-size: 30px;
+  }
+}
+@media (max-width: 500px) {
+  .gauge,
+  .meaning,
+  .calc.paper {
+    padding-inline: 15px;
+  }
+  .hiToggle button,
+  .hiKey,
+  .parts > div {
+    font-size: 12px;
+  }
+  .hiToggle button {
+    padding: 12px 9px;
+    flex: 1;
+  }
+  .parts > div {
+    gap: 2px;
+  }
+  .hiAxis b {
+    font-size: 12px;
+  }
+  .gauge select {
+    font-size: 14px;
+  }
+  .gauge .eyebrow {
+    font-size: 10px;
+  }
+}
+@media (max-width: 550px) {
+  .hiAxis .end,
+  .hiAxis .zero {
+    top: -26px;
+    font-size: 12px;
+  }
+}

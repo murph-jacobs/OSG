@@ -1,3 +1,4 @@
+import { hazardIndex } from "../../pfas/hazard.mjs";
 // Freeze only this review's measurements in the report bundle. No live filters.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -47,6 +48,7 @@ export function study() {
       peak: record(max),
       profile: samples.map((s) => ({
         ...record(s),
+        ...screen(s),
         results: Object.fromEntries(
           (number === 214 ? ["PFOS", "PFOA", "PFHxS"] : ["PFOS"]).map((k) => [
             k,
@@ -71,4 +73,10 @@ export function reportStudy() {
         return "export default " + JSON.stringify(study());
     },
   };
+}
+
+function screen(s) {
+  const hi = hazardIndex(s);
+  if (!hi.components) throw Error("Incomplete mixture record " + s.id);
+  return { status: hi.status, ...(hi.status === "unresolved" && { hi }) };
 }

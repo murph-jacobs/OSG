@@ -1,3 +1,4 @@
+import Screening from "./Screening.jsx";
 import Profiles, { exhibitAnchor } from "./Profiles.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -26,6 +27,8 @@ const chapters = {
   profiles: "Profiles",
   lower: "Depths",
   section: "Section",
+  screening: "Screening",
+  followup: "Follow-up",
   sources: "Sources",
 };
 const fromHash = () =>
@@ -685,9 +688,10 @@ function App() {
         <Findings view={view} setView={setView} />
         <Study site={site} choose={choose} />
         <Profiles />
+        <Screening />
         <section id="sources">
           <div className="wrap">
-            <div className="eyebrow">Sources and scope</div>
+            <div className="eyebrow">07 / Data and methods</div>
             <h2>About this investigation</h2>
             <p>
               SiteLens selected 71 groundwater samples from the U.S. Geological
@@ -703,7 +707,23 @@ function App() {
               below the recorded value. The analysis therefore excludes this
               sample from elevation comparisons.
             </p>
+            <p>
+              <b>Mixture screening.</b> The analysis applies the reference
+              concentrations in EPA’s 2024 four-compound method retrospectively
+              to individual groundwater samples. SiteLens retains reported
+              detections and uses each non-detect’s upper bound to show the
+              range consistent with laboratory reporting. In May 2026, EPA
+              proposed rescinding the mixture regulation. This historical
+              screening exercise cannot establish drinking water compliance,
+              exposure or health risk.
+            </p>
             <div className="refs">
+              <a href="https://www.federalregister.gov/documents/2024/04/26/2024-07773/pfas-national-primary-drinking-water-regulation">
+                2024 EPA rule <ArrowUpRight />
+              </a>
+              <a href="https://www.epa.gov/sdwa/proposed-pfas-rescission-rule">
+                EPA rulemaking <ArrowUpRight />
+              </a>
               <a href="https://doi.org/10.5066/P145WXTD">
                 USGS data release <ArrowUpRight />
               </a>
@@ -715,7 +735,7 @@ function App() {
               </a>
             </div>
             <p className="meta">
-              SL-CC-2022-09 · Demonstration report · Chapters 1–4
+              SL-CC-2022-09 · Demonstration report · Chapters 1–7
               <br />
               Prepared with AI assistance using public data. No agency
               endorsement is implied.

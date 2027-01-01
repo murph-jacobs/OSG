@@ -445,8 +445,8 @@ export default function Section({ inspect }) {
           detected concentration. The section follows the five locations in
           order. Imagery USDA NAIP via USGS The National Map.
         </p>
-        <a className="action" href="#sources">
-          Sources and methods <ArrowRight />
+        <a className="action" href="#screening">
+          Explore mixture screening <ArrowRight />
         </a>
       </div>
     </section>
