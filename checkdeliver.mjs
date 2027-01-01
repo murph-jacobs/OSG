@@ -42,7 +42,7 @@ try {
     await card.press("ArrowRight");
     assert((await card.boundingBox()).x > old.x);
     await p.getByText("Move opposite").click();
-    assert(await card.evaluate(el=>el.offsetTop > 100));
+    assert(await card.evaluate((el) => el.offsetTop > 100));
     await p.getByText("Reset layout").click();
     const line = p.locator("polyline").first();
     const path = await line.getAttribute("points");
@@ -80,6 +80,56 @@ try {
           fs.readFileSync("public/lp/gallery/" + download.suggestedFilename()),
         ),
     );
+  }
+  // Verify the direct link, filter counts and values against the USGS snapshot.
+  await p.goto(base + "capabilities/deliver/#legend");
+  await p.reload();
+  await p.locator(".keyView").waitFor();
+  for (const width of [1440, 375, 320]) {
+    await p.setViewportSize({ width, height: 920 });
+    await p
+      .locator(".keyView")
+      .screenshot({ path: "/tmp/key" + width + ".jpg" });
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  const samples = JSON.parse(
+    fs.readFileSync("public/pfas/samples.json"),
+  ).samples;
+  const wells = JSON.parse(fs.readFileSync("capabilities/deliver/wells.json"));
+  for (const [j, count] of [12, 2, 5, 4, 1].entries()) {
+    await p.locator(".ranges button").nth(j).click();
+    assert.equal(await p.locator(".keyMap button:enabled").count(), count);
+    for (const btn of await p.locator(".keyMap button:enabled").all()) {
+      await btn.click();
+      const n = +(await btn.locator("b").innerText());
+      const w = wells[n - 1];
+      const [value, flag] = samples.find(
+        (s) => s.id === w.id && s.date === w.date.replaceAll("-", ""),
+      ).results.PFNA;
+      assert.equal(w.value, flag + value);
+      assert(
+        (await p.locator(".keyView article").innerText()).includes(
+          w.value + " ng/L",
+        ),
+      );
+      const band =
+        flag === "<"
+          ? "Non-detect"
+          : +value >= 100
+            ? "100+"
+            : +value >= 10
+              ? "10–<100"
+              : "1–<10";
+      assert.equal(w.band, band);
+      assert.equal(
+        await p.locator(".keyMap circle").last().getAttribute("fill"),
+        w.color,
+      );
+    }
   }
   assert.deepEqual(errors, []);
   console.log(

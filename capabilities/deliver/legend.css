@@ -1,0 +1,136 @@
+.keyView {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 18px 4%;
+  padding: clamp(14px, 2vw, 32px);
+  border-radius: 18px;
+  border: 1px solid #315969;
+  background: linear-gradient(135deg, #103343, #061b29);
+  font-variant-numeric: tabular-nums;
+  align-items: center;
+}
+.keyView figure {
+  grid-area: 1/2/3;
+  align-self: center;
+}
+.keyView h3 {
+  margin: 9px 0;
+  font-size: clamp(19px, 1.8vw, 28px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.keyView p,
+.keyView article div {
+  font-size: 15px;
+  color: #c3d8e5;
+}
+.keyMap {
+  position: relative;
+  container-type: inline-size;
+}
+.keyMap svg {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.keyMap button,
+.ranges button {
+  display: flex;
+  align-items: center;
+  background: #061e2ef5;
+  border: 1px solid #628899;
+  border-radius: 10px;
+  font-weight: 650;
+  gap: 10px;
+  padding: 9px 14px;
+}
+.ranges {
+  display: grid;
+  gap: 6px;
+}
+.ranges i {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #ffffffad;
+  border-radius: 50%;
+}
+.ranges b {
+  margin-left: auto;
+  color: var(--mint);
+}
+.keyMap button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28%;
+  height: 9.6%;
+  padding: 0 1.4%;
+  gap: 2cqw;
+  font-size: clamp(11px, 3.65cqw, 21px);
+  box-shadow: 0 4px 12px #011a2659;
+}
+.keyMap b {
+  display: grid;
+  place-items: center;
+  width: 6.6cqw;
+  height: 6.6cqw;
+  border-radius: 50%;
+  border: 1px solid #ffffffad;
+  font-size: clamp(10px, 3cqw, 18px);
+}
+.keyMap button:disabled {
+  opacity: 0.18;
+  cursor: default;
+}
+.keyView button:is([aria-pressed="true"], :enabled:hover) {
+  background: #10444c;
+  border-color: var(--mint);
+  box-shadow: 0 0 0 1px var(--mint);
+}
+.keyView article {
+  padding: 16px;
+  background: #031a27;
+  border-radius: 12px;
+  border-left: 3px solid var(--mint);
+}
+.keyView article h3 {
+  font-size: 17px;
+}
+.keyView strong {
+  font-size: 32px;
+}
+.keyView strong span {
+  font-size: 14px;
+  color: var(--mint);
+}
+@media (max-width: 900px) {
+  .keyView {
+    grid-template-columns: 100%;
+  }
+  .keyView figure {
+    grid-area: auto;
+  }
+  .ranges {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ranges button:first-child {
+    grid-column: 1/-1;
+  }
+  .ranges button {
+    padding: 9px 6px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .ranges button {
+    font-size: 11px;
+  }
+  .ranges i {
+    width: 10px;
+    height: 10px;
+  }
+  .keyMap button {
+    gap: 1cqw;
+  }
+}

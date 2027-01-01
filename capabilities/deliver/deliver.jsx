@@ -1,3 +1,4 @@
+import { Legend } from "./Legend.jsx";
 import React, { useState, useRef, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Layout, Detail } from "../layout.jsx";
@@ -185,37 +186,41 @@ const stops = [
     "At MIW 346, the laboratory reported PFOS at 454 ng/L. Gray shading marks results above the selected screening level.",
   ],
   [
-    "Legend",
+    "Color legend",
     2.55,
     0,
     100,
-    "The sheet records the screening criteria, units and data source. Screening results alone do not establish compliance.",
+    "Colors show PFNA concentrations. Gray table cells mark detections above screening levels. Tables 3 and 11 share a site ID but have different sampling dates and reported coordinates. Screening alone does not establish compliance.",
   ],
 ];
 function Sheet() {
-  const [i, set] = useState(0),
+  const [i, set] = useState(location.hash === "#legend" ? 3 : 0),
     [label, zoom, x, y, caption] = stops[i];
   return (
     <section id="figure">
       <small>02 / Figure Studio · Export review</small>
       <h2>Follow a well to its results.</h2>
-      <div className="switch">
+      <div id="legend" className="switch">
         {stops.map(([name], j) => (
           <button key={name} aria-pressed={i === j} onClick={() => set(j)}>
             {name}
           </button>
         ))}
       </div>
-      <div className="proofZoom">
-        <img
-          alt={"West analytical figure · " + label}
-          src={gallery + "figure.jpg"}
-          style={{
-            transform: "scale(" + zoom + ")",
-            transformOrigin: x + "% " + y + "%",
-          }}
-        />
-      </div>
+      {i === 3 ? (
+        <Legend />
+      ) : (
+        <div className="proofZoom">
+          <img
+            alt={"West analytical figure · " + label}
+            src={gallery + "figure.jpg"}
+            style={{
+              transform: "scale(" + zoom + ")",
+              transformOrigin: x + "% " + y + "%",
+            }}
+          />
+        </div>
+      )}
       <p aria-live="polite">{caption}</p>
       <a className="cta" href={gallery + "SiteLens-Figure.pdf"} download>
         Download figure PDF ↓
