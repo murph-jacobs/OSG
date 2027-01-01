@@ -23,6 +23,41 @@ for (const r of profile) {
     assert.equal(measured[0].concentration, r[chemical]);
   }
 }
+import points from "./capabilities/explore/transect.json" with { type: "json" };
+import { projectSection } from "./sectionData.ts";
+const line = [
+  [-70.5436918, 41.6380417],
+  [-70.5461796, 41.6396031],
+];
+const projected = projectSection(
+  line,
+  JSON.parse(fs.readFileSync("public/cape/screen_interval.json")),
+).rows.filter((r) => r.offset <= 25);
+assert.equal(points.length, 24);
+assert.deepEqual(
+  points.map((r) => r.id),
+  projected.map((r) => r.interval_id),
+);
+for (const [i, r] of projected.entries()) {
+  const peak = results
+    .filter(
+      (s) =>
+        s.interval_id === r.interval_id &&
+        s.analyte_id === "nitrate" &&
+        s.concentration != null,
+    )
+    .sort(
+      (a, b) =>
+        b.concentration - a.concentration || b.sampled.localeCompare(a.sampled),
+    )[0];
+  assert.equal(points[i].value, peak?.reported ?? null);
+  assert.equal(points[i].date, peak?.sampled ?? null);
+  assert.equal(points[i].station, Number(r.station.toFixed(2)));
+  assert.equal(
+    points[i].elevation,
+    Number(((r.top_m_ngvd29 + r.bottom_m_ngvd29) / 2).toFixed(3)),
+  );
+}
 const base = process.env.OSG_URL || "http://127.0.0.1:4866/OSG/";
 const b = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -60,11 +95,11 @@ try {
       String(width),
     );
   }
-  await p.locator("video").evaluate((v) => v.play());
+  await p.locator(".lead video").evaluate((v) => v.play());
   await p.waitForFunction(
     () => document.querySelector("video").currentTime > 0.2,
   );
-  await p.locator("video").evaluate((v) => {
+  await p.locator(".lead video").evaluate((v) => {
     v.pause();
     v.currentTime = 34;
   });
@@ -77,6 +112,34 @@ try {
     await p.locator("dialog[open] img").evaluate((i) => i.decode());
     await p.keyboard.press("Escape");
   }
+  const tags = p.locator(".wellTag");
+  assert.equal(await tags.count(), 8);
+  assert.equal(await p.locator(".sampleDot:enabled").count(), 22);
+  await p.locator("#cross-section video").evaluate((v) => v.play());
+  await p.waitForFunction(
+    () => document.querySelector("#cross-section video").currentTime > 0.15,
+  );
+  await p.locator("#cross-section video").evaluate((v) => v.pause());
+  await p.locator(".sectionTools button").first().click();
+  assert.equal(await tags.count(), 0);
+  await p.locator(".sampleDot").nth(14).click();
+  assert((await tags.innerText()).includes("1600"));
+  await p.locator(".unpin").click();
+  await p.locator(".sectionTools button").last().click();
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.locator(".crossPlot").screenshot({ path: "/tmp/plot261.png" });
+  const grip = p.locator(".grip").first();
+  await grip.press("ArrowRight");
+  assert.equal(await tags.first().evaluate((e) => e.offsetLeft), 30);
+  const pos = await grip.boundingBox();
+  await p.mouse.move(pos.x + 10, pos.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(pos.x + 54, pos.y + 26, { steps: 6 });
+  await p.mouse.up();
+  assert.equal(await tags.first().evaluate((e) => e.offsetLeft), 74);
+  console.log(
+    "Verified section geometry, nitrate peaks, playback, label placement and dragging",
+  );
   const cards = () => p.locator(".amount").allInnerTexts();
   assert.deepEqual(await cards(), ["1,600 µmol/L", "156 µmol/L"]);
   await p.locator(".label button").click();

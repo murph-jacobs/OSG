@@ -1,3 +1,4 @@
+import Transect from "./Transect.jsx";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Layout, Detail } from "../layout.jsx";
@@ -18,8 +19,8 @@ const views = [
   ],
   [
     "3D",
-    "depth",
-    "Follow the highlighted interval underground. Each colored mark represents a sample at depth. Vertical exaggeration separates the intervals.",
+    "focus",
+    "Isolate SDW 475 and focus on the sample near 90 feet. Its peak nitrate concentration was 1,600 µmol/L.",
   ],
 ];
 function Selector({ items, index, set, label }) {
@@ -34,7 +35,7 @@ function Selector({ items, index, set, label }) {
   );
 }
 function Views() {
-  const [i, set] = useState(1);
+  const [i, set] = useState(2);
   return (
     <section className="pair views">
       <div>
@@ -54,8 +55,10 @@ function Views() {
           alt={views[i][0] + " view of the Cape Cod investigation"}
         />
         <figcaption>
-          {i === 2 ? "3D sample view" : "Aerial imagery · Esri"} · USGS
-          groundwater data
+          {i === 2
+            ? "Isolated well · 6× vertical scale"
+            : "Aerial imagery · Esri"}{" "}
+          · USGS groundwater data
         </figcaption>
       </figure>
     </section>
@@ -201,32 +204,13 @@ function Explore() {
       </section>
       <Views />
       <Profile />
-      <section className="pair">
-        <figure>
-          <Detail
-            src={media + "section.webp"}
-            alt="Six locations in cross-section with two nitrate samples pinned at SDW 475"
-          />
-        </figure>
-        <div>
-          <small>03 / Cross-section</small>
-          <h2>Where do the samples sit?</h2>
-          <p>
-            Trace a 270 m line across six monitoring locations. The two pinned
-            cards show the original nitrate comparison at SDW 475. Here the
-            vertical axis shows elevation relative to NGVD29, while the cards
-            give depth below land.
-          </p>
-          <a className="more" href="../../features/flight-studio/">
-            Follow a transect in Flight Studio →
-          </a>
-        </div>
-      </section>
+      <Transect />
       <section className="try">
         <div>
           <h2>Try it in SiteLens</h2>
           <p>
-            Choose Split, then search for 475-0090 to inspect the sample history.
+            Choose Split, then search for 475-0090 to inspect the sample
+            history.
           </p>
         </div>
         <a href="../../app.html" className="cta">
