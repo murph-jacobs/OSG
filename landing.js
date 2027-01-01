@@ -160,3 +160,23 @@ sheet.onpointerdown = (e) => {
 sheet.onlostpointercapture = () => {
   sheet.onpointermove = null;
 };
+
+const toggle = document.querySelector("#navToggle");
+const navigation = toggle.closest("nav");
+const closeNavigation = () => toggle.setAttribute("aria-expanded", "false");
+toggle.addEventListener("click", () => {
+  toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+});
+document.addEventListener("click", (event) => {
+  if (!toggle.contains(event.target)) closeNavigation();
+});
+navigation.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+    closeNavigation();
+    toggle.focus();
+  }
+});
+navigation.addEventListener("focusout", (event) => {
+  if (event.relatedTarget && !navigation.contains(event.relatedTarget)) closeNavigation();
+});
+matchMedia("(max-width: 1050px)").addEventListener("change", closeNavigation);

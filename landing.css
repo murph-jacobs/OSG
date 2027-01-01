@@ -224,7 +224,7 @@ h2 {
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3vw;
+  gap: 26px;
 }
 article {
   display: flex;
@@ -368,9 +368,6 @@ video {
   }
 }
 @media (max-width: 620px) {
-  nav > a[href="#sources"] {
-    display: none;
-  }
   .logo {
     font-size: 23px;
   }
@@ -418,9 +415,6 @@ video {
   }
 }
 @media (max-width: 374px) {
-  nav > a[href="#capabilities"] {
-    display: none;
-  }
   .actions > * {
     padding: 0 8px;
     font-size: 13px;
@@ -624,32 +618,59 @@ footer {
     grid-template-columns: 1fr 1fr;
     row-gap: 32px;
   }
-  nav a[href="#sources"] {
-    display: none;
-  }
 }
 @media (max-width: 640px) {
   .foundation,
   .examples {
     grid-template-columns: 1fr;
   }
-  nav a[href="#capabilities"] {
-    display: none;
-  }
   .tools select {
     max-width: 90%;
   }
 }
-@media (max-width: 460px) {
-  nav .git {
-    display: none;
-  }
+#navLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 38px);
 }
-@media(max-width:760px){nav a[href="#capabilities"]{display:none}} @media(max-width:400px){nav a[href="#gallery"]{display:none}}
-@media(max-width:950px){nav.wrap{gap:16px}}
-@media(max-width:810px){nav.wrap a[href="#sources"]{display:none}}
-@media(max-width:560px){nav.wrap a[href="#gallery"],nav.wrap .git{display:none}}
-@media(max-width:400px){nav.wrap{gap:10px;font-size:11px}}
+#navToggle { display: none; }
+#navLinks a { min-height: 44px; display: flex; align-items: center; }
+main h2, .deck { text-wrap: balance; }
+@media (max-width: 1050px) {
+  nav.wrap { position: relative; z-index: 5; font-size: 15px; }
+  #navToggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    font: inherit;
+    border: 1px solid #397278;
+    border-radius: 10px;
+    background: #082832;
+  }
+  #navToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  #navToggle[aria-expanded="false"] + #navLinks { display: none; }
+  #navLinks {
+    position: absolute;
+    right: 0;
+    top: calc(100% - 6px);
+    width: min(100%, 320px);
+    max-height: calc(100dvh - 90px);
+    overflow: auto;
+    display: grid;
+    gap: 0;
+    padding: 8px;
+    border: 1px solid #397278;
+    border-radius: 14px;
+    background: #092431;
+    box-shadow: 0 16px 40px #010c18aa;
+  }
+  #navLinks a { padding: 0 14px; border-radius: 7px; }
+  #navLinks a:is(:hover, :focus-visible) { background: #103943; }
+  #navLinks .git { border-left: none; color: var(--mint); }
+}
+
 
 .updates {
   display: grid;

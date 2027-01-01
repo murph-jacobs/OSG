@@ -17,7 +17,7 @@ try {
     if (r.url().includes(".mp4")) console.log(r.status(), r.url());
   });
   await p.goto(url);
-  for (const width of [375, 1024, 1440]) {
+  for (const width of [375, 1024, 1051, 1440]) {
     await p.setViewportSize({ width, height: 850 });
     await p.evaluate(() => document.fonts.ready);
     assert(
@@ -25,6 +25,26 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    const menu = p.locator("#navToggle");
+    const links = p.locator("#navLinks");
+    assert.equal(await menu.isVisible(), width <= 1050);
+    if (width <= 1050) {
+      assert(await links.isHidden());
+      await menu.click();
+      assert.equal(await links.locator("a:visible").count(), 7);
+      await p.keyboard.press("Tab");
+      await p.keyboard.press("Escape");
+      assert(await links.isHidden());
+      assert(await menu.evaluate(el => el === document.activeElement));
+      await menu.click();
+      await links.locator('[href="#gallery"]').click();
+      assert.equal(new URL(p.url()).hash, "#gallery");
+      assert(await links.isHidden());
+      await p.evaluate(() => window.scrollTo(0, 0));
+    } else {
+      assert.equal(await links.locator("a:visible").count(), 7);
+      assert(await links.evaluate(el => el.scrollHeight <= el.clientHeight && el.clientHeight <= 48));
+    }
     await p.screenshot({
       path: "/tmp/landing" + width + ".jpg",
       fullPage: true,

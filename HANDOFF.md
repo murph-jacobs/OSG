@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.14
+## Current handoff · PM2.15
+
+Homepage navigation shares seven links across desktop and compact layouts. Run checklanding.mjs against the Pages build to check menu dismissal, section navigation, the desktop breakpoint and playback. The Under the hood link retains #sources for existing bookmarks.
+
+## PM2.14
 
 The [evidence explorer](evidence/) compares two public Cape Cod sites and illustrates internal QW2016 holdout tests. Run node evidence/extract.mjs to compare the snapshot with both readers’ input files. Use --write only after reviewing source changes. The aerial map uses USGS National Map Imagery Only tiles at zoom 15, x 9961–9966, y 12207–12209. The validation view reads the existing methods/holdouts.csv and links the methods guide. No model or screening rules changed.
 
