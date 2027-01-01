@@ -22,7 +22,7 @@ RR6.2 added [customizable analytical boxes](https://murph-jacobs.github.io/OSG/r
 
 RR7 introduced [Reporting Reimagined](https://murph-jacobs.github.io/OSG/#reporting) on the homepage. Five monitoring locations, three compounds and two measured depths per location connect directly to Figure 1A. The section links to the interactive report, Edition 02 PDF, guided section and Hazard Index. Ask readers to switch compounds at 214 and explain which sample had the highest detection.
 
-**Proposed only.** Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
+**Deferred by owner decision.** Revisit the [RR8 repeatable authoring plan](RR8_AUTHORING_PLAN.md) after stakeholder feedback. It covers RR8.0–RR8.7 and the candidate November investigation. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
 
 ## Product direction · Demonstrate and listen
 

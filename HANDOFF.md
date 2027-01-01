@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR7 · Reporting Reimagined on the homepage
+## Current decision · RR8 deferred
+
+The owner chose to pause after RR7. Preserve the live demonstration and gather stakeholder feedback. Read the [RR8 repeatable authoring plan](RR8_AUTHORING_PLAN.md) for the proposed phases, interview questions and candidate second study. No implementation is approved.
+
+## RR7 · Reporting Reimagined on the homepage
 
 The [homepage section](https://murph-jacobs.github.io/OSG/#reporting) follows Capabilities and precedes the gallery. The hero and desktop/mobile navigation jump to it. The main action and footer open [PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/). The companion download is the existing 13-page Edition 02 PDF. The original six interactive showcases and the separate gallery report remain in place.
 
