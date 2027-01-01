@@ -1,0 +1,1 @@
+nav{border-top:1px solid var(--edge);color:#b9ceda;gap:clamp(20px,3vw,48px);font-size:14px;display:flex}nav a{border-bottom:3px solid #0000;padding:18px 0}nav [aria-current]{color:var(--mint);border-color:currentColor}:is(a,button):focus-visible{outline-offset:3px;outline:3px solid #ffce77}.picture{width:100%}
