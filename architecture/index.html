@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture · SiteLens</title>
+    <link rel="icon" href="../sitelens.svg" />
+  </head>
+  <body>
+    <header>
+      <a href="../" class="logo"
+        ><img src="../sitelens.svg" alt="" />Site<span>Lens</span></a
+      ><a href="../#sources">← Under the hood</a>
+    </header>
+    <main>
+      <small>Technology &amp; architecture</small>
+      <h1>Follow the data.</h1>
+      <p>
+        Trace a Cape Cod measurement through the public demo or compare two
+        proposed routes for enterprise data.
+      </p>
+      <nav aria-label="Architecture">
+        <a href="#current">Current demo</a
+        ><a href="#eia">Proposed enterprise</a>
+      </nav>
+      <section id="diagram" aria-label="Interactive data flow">
+        <div
+          id="options"
+          role="group"
+          aria-label="Choose one enterprise source"
+          hidden
+        >
+          <b>Choose one source</b><a href="#eia">EQuIS EIA</a><span>or</span
+          ><a href="#warehouse">Internal warehouse</a>
+        </div>
+        <div class="top">
+          <small id="status"></small><span>Select a stage to inspect it</span>
+        </div>
+        <div id="flow" role="group" aria-label="Data flow stages"></div>
+        <div id="detail" aria-live="polite"></div>
+        <div class="actions">
+          <button id="back" aria-label="Previous stage">←</button
+          ><button id="next">Next stage →</button><a id="more"></a>
+        </div>
+      </section>
+      <p id="boundary"></p>
+    </main>
+    <footer>
+      <a href="../methods/">Scientific methods →</a
+      ><a href="../model/#schema">Reference ERD →</a
+      ><a href="https://github.com/murph-jacobs/OSG">Source code →</a>
+    </footer>
+    <script type="module" src="./flow.js"></script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import "./hood.js";
 import "@fontsource-variable/inter";
 import "./landing.css";
 const dialog = document.querySelector("dialog");

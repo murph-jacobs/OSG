@@ -2,6 +2,8 @@
 
 ## Reference model boundary
 
+The [architecture explorer](architecture/) illustrates the live public flow and two alternatives for a future enterprise deployment. EQuIS EIA reports would pass through Microsoft Fabric in Azure to the canonical model. Alternatively the internal warehouse would feed a Fabric Gold layer mapped to that model. Gold views are specific to the warehouse example. Neither proposed integration operates here.
+
 The [implementation guide](https://murph-jacobs.github.io/OSG/model/) uses model/index.html, model/model.js and model/model.css with the shared Methods stylesheet. Its six interactive ERDs read public/model/model.sql. The RC2 generator scripts/canonical.py writes SQL and vectors and tests both public loads in memory. Run regeneration in an isolated checkout when assessing reproducibility.
 
 The 30-table reference design is independent of both runtime data readers. The mapped_result view binds a sample to its specific position. Retain batch and station checks, raw depth and coordinate text, lab limits, event membership and source provenance. Preserve existing saved identifiers and flight ordering in any future adapter. Demo composite keys and lab groupings need replacement with governed identifiers for refreshes.

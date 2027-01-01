@@ -1,0 +1,137 @@
+#sources {
+  padding: clamp(48px, 6vw, 88px) 0;
+  border-top: 1px solid var(--edge);
+  background: linear-gradient(130deg, #091f2e, #061824);
+}
+#sources h2 {
+  margin-bottom: 18px;
+  line-height: 1.09;
+  text-wrap: balance;
+}
+.hoodGrid,
+.footGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.hoodGrid > div {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid #295065;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #103346, #071c2b);
+}
+.hoodArt,
+.miniModel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  color: var(--mint);
+  background: radial-gradient(#4d7b9038 1px, transparent 1px) 0 0/13px 13px;
+}
+.hoodArt i {
+  display: block;
+  width: 112px;
+  max-width: 28%;
+  filter: drop-shadow(0 0 12px #60ebd733);
+}
+.hoodArt i:only-child {
+  max-width: 100%;
+}
+.hoodArt svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.miniModel {
+  gap: 4px;
+  font-size: 12px;
+}
+.miniModel button {
+  color: white;
+  padding: 10px 5px;
+  border-radius: 6px;
+  background: #143d51;
+  border: 1px solid #4a7985;
+}
+.miniModel button:is(:hover, [aria-pressed="true"]) {
+  background: var(--mint);
+  color: #052530;
+}
+.hoodGrid h3 {
+  font-size: 22px;
+  margin-top: 18px;
+}
+.hoodGrid p {
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+.hoodGrid a {
+  margin-top: auto;
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 650;
+}
+.hoodGrid a:hover,
+.footGrid a:hover {
+  text-decoration: underline;
+}
+.footGrid {
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+}
+.footGrid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 13px;
+}
+.footGrid .logo {
+  font-size: 26px;
+  color: white;
+  gap: 0;
+}
+.footGrid .logo svg {
+  margin-right: 7px;
+}
+@media (max-width: 1190px) {
+  .hoodGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .footGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+}
+@media (max-width: 620px) {
+  .hoodGrid {
+    grid-template-columns: 1fr;
+  }
+  .footGrid > div:first-child {
+    grid-column: 1/-1;
+  }
+}
+.hoodGrid > div,
+.hoodArt i {
+  min-width: 0;
+}
+.hoodArt i {
+  margin: 0 3px;
+}
+@media (max-width: 620px) {
+  .hoodGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 370px) {
+  .miniModel {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .footGrid {
+    grid-template-columns: 1fr;
+  }
+}

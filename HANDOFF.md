@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.10 and PM2.11
+## Current handoff · PM2.12 and PM2.13
+
+Under the Hood links the architecture explorer. The current flow follows MIW 346. Enterprise choices are alternatives. EQuIS EIA reports would enter Microsoft Fabric in Azure, or the internal warehouse would feed Fabric Gold views. Both would map to the canonical SiteLens model. Neither route is implemented. No adapters or private data were added.
+
+## PM2.10 and PM2.11
 
 The homepage links six demos and presents six gallery outputs. The gallery uses two PDF downloads and four analytical JPGs. Run scripts/gallery.mjs against a local OSG_URL preview when recapturing the analytical panels. Review the close-up positions in index.html if the layouts change. Keep the PFNA sheet and report PDFs on Pages.
 
