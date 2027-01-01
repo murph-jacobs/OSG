@@ -2,6 +2,12 @@
 
 ## Current handoff · PM2.15
 
+The last product release was PM2.15 on main `a4ba3fd` and gh-pages `36b6ec4`. Later continuity commits are documentation only. Check current tips. No next milestone is approved. Ask what the owner wants to explore after orientation. SM9.2 remains the isolated RC2 reference. SM9.3 stays deferred.
+
+**Media handoff** · [Film and audio recovery](VIDEO_PRODUCTION.md) maps the published film, six showcase clips, original narration, music, mixes, frames and capture scripts. The [V7 archive](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-production-v7) at `d705e6a` passed a 2,785-file restore and byte-identical master rebuild. The earlier V6.1 archive holds the original scene sources. No archive download is needed for orientation.
+
+**Presentation work** · PM2.2 captured 16 Flight Studio angles. PM2.3 integrated the synchronized chloride transect, halos, inspection cards and separate PFOS sequence into V7. PM2.4–9 delivered six interactive showcases with shared visual guidance. PM2.10–15 improved discovery, gallery, architecture, evidence and navigation. See the sections below for reproduction notes.
+
 Homepage navigation shares seven links across desktop and compact layouts. Run checklanding.mjs against the Pages build to check menu dismissal, section navigation, the desktop breakpoint and playback. The Under the hood link retains #sources for existing bookmarks.
 
 ## PM2.14

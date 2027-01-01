@@ -13,6 +13,8 @@ Live website https://murph-jacobs.github.io/OSG/
 
 Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md in order. Complete the orientation checklist and read the linked project documentation. Confirm the latest GitHub branches, restore the local environment, verify both Cape Cod datasets and review the live site, both applications, Flight Studio, training, Scientific Methods and the data model guide.
 
+We finished PM2.15. Review the V7 film, six showcases, gallery, evidence and architecture diagrams. Read VIDEO_PRODUCTION.md for the archived audio and video sources. Leave the large archives on GitHub unless editing media.
+
 We completed SM9.2, Canonical Data Model Refinement and Enterprise Readiness. SiteLens is a public demonstration. The RC2 model is an isolated reference design. SM9.3 is deferred. I want to consider stakeholder demonstrations, feedback and potential pilot needs before investing in more integration work.
 
 Preserve the scientific safeguards, visual consistency and existing application behavior. I review approved website and application changes on live GitHub Pages. Follow DEPLOYMENT.md for future commits, pushes, publishing and live verification.
@@ -22,7 +24,7 @@ First summarize the product, architecture, delivered capabilities, scientific li
 
 ## Orientation checklist
 
-1. Confirm the checkout with `git remote get-url origin`, `git status -sb`, `git log -1 --oneline` and `git worktree list`. If missing, clone the URL above. Fetch main and gh-pages and compare their tips with the checkout. Fast-forward a clean main with `git merge --ff-only origin/main`. Preserve local changes and investigate divergence. Never assume a workspace, token or previous temporary directory survived.
+1. Confirm the checkout with `git remote get-url origin`, `git status -sb`, `git log -1 --oneline` and `git worktree list`. If missing, use the single-branch main clone in DEVELOPER_SETUP.md to skip archive branches. Run `git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/heads/gh-pages:refs/remotes/origin/gh-pages` and compare their tips with the checkout. Fast-forward a clean main with `git merge --ff-only origin/main`. Preserve local changes and investigate divergence. Never assume a workspace, token or previous temporary directory survived.
 2. Read the current status at the top of [HANDOFF](HANDOFF.md) and [ROADMAP](ROADMAP.md). Older entries record what was true at each release. Check later commits for changes. Read [README](README.md), [product priorities](PRODUCT_VISION.md), [project context](PROJECT_CONTEXT.md) and [design principles](DESIGN_PRINCIPLES.md).
 3. Follow [developer setup](DEVELOPER_SETUP.md) with Node 24.22.x. In a fresh public clone use the commands below in order. If a restored file differs, preserve it and follow the conflict instructions. A clone of main alone lacks the published data snapshot. DuckDB supports data preparation. The published demo needs no running database or AI key.
 
@@ -50,7 +52,8 @@ python -B scripts/check-hazard.py
 ~~~
 
 6. Follow [deployment checks](DEPLOYMENT.md) without publishing. Compare the live routes with the build. Check GitHub access separately from public read access. Report missing permissions or unavailable WebGL honestly. A successful fetch alone cannot prove write access.
-7. Summarize branch tips, local changes, data and build results, live routes tested, how the workspaces fit together, current training, deferred work and suggested next steps. Flag discrepancies and wait for direction when onboarding.
+7. Review the [six demos](https://murph-jacobs.github.io/OSG/#updates), [gallery](https://murph-jacobs.github.io/OSG/#gallery), [evidence](https://murph-jacobs.github.io/OSG/evidence/) and [architecture](https://murph-jacobs.github.io/OSG/architecture/). Read [media recovery](VIDEO_PRODUCTION.md). Confirm tag availability with `git ls-remote origin refs/tags/sitelens-production-v7 refs/tags/sitelens-production-v6.1`. The git tags hold the archives separately from the application.
+8. Summarize branch tips, local changes, data and build results, live routes tested, how the workspaces fit together, current training, deferred work and suggested next steps. Flag discrepancies and wait for direction when onboarding.
 
 ## Maintaining continuity
 

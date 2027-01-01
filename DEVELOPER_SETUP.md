@@ -9,12 +9,14 @@ For a first evaluation, use the published demo snapshot. It includes the nitrate
 Use Git with HTTPS or an approved internal mirror, Node **24.22.x** and bundled npm (tested with Git 2.x, Node 24.22.3 and npm 11.19.1 on Linux). Use current Chrome or Edge with WebGL 2 and hardware acceleration. On Windows use PowerShell and `npm.cmd` if script policy blocks npm.ps1. On macOS and Linux use Terminal. Run commands one at a time and stop on errors.
 
 ```sh
-git clone https://github.com/murph-jacobs/OSG.git
+git clone --single-branch --branch main https://github.com/murph-jacobs/OSG.git
 cd OSG
 git status -sb
 node --version
 npm --version
 ```
+
+The single-branch clone skips the large media archive. Fetch gh-pages explicitly as described in [deployment](DEPLOYMENT.md) when needed. [Video production](VIDEO_PRODUCTION.md) covers separate recovery of the V7 master and audio.
 
 For a corporate import substitute the internal clone URL and directory. Use the D1 revision of `main` or later. Keep local work in a separate checkout. `npm ci` replaces node_modules, Vite refreshes public/cape and public/cesium, and production builds regenerate dist. Keep originals outside those directories.
 

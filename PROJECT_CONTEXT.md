@@ -1,8 +1,12 @@
 # SiteLens in Remediation Experiment
 
+## Public demonstration through PM2.15
+
+Use the homepage V7 film and six interactive showcases for stakeholder walkthroughs. Explore, Analyze and Deliver show the workflow. Flight Studio, Hazard Index and the chloride curtain illustrate individual tools. The gallery presents six outputs. Under the hood links evidence, methods, architecture and the reference model. Keep examples distinct from live calculations and explain uncertainty, screening limits and internal validation. See [media recovery](VIDEO_PRODUCTION.md) before changing video assets.
+
 ## Enterprise context after SM9.2
 
-The envisioned routes are EQuIS EIA report exports into Fabric or Azure, and curated warehouse views in Fabric Gold. The export format is flexible. Determine which feed owns each domain and check overlapping chemistry. The shared contract could be implemented as governed views. A separate database is optional. Any pilot belongs in private infrastructure.
+The envisioned routes are either EQuIS EIA report exports into Microsoft Fabric in Azure or the internal data warehouse feeding Fabric Gold views. Both would map to the canonical model. The export format is flexible. Determine which feed owns each domain and check overlapping chemistry. The shared contract could be implemented as governed views. A separate database is optional. Any pilot belongs in private infrastructure.
 
 For demonstrations, distinguish measurements from calculations and reviewed interpretations. Record what the viewer tried, where the evidence became unclear, what they would need for their site and which decisions justify further work. Keep identifying client details out of public Git.
 
