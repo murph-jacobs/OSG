@@ -1,6 +1,6 @@
 # SiteLens roadmap
 
-See the [technology outlook](TECHNOLOGY_OUTLOOK.md) for research priorities and the proposed public vision story. Discuss that story before planning the 3D conceptual site model in detail. RR8 remains deferred. No implementation is approved.
+[VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) is documented for owner review. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR1 storyboarding awaits approval. No public implementation, scientific model or pilot is authorized. RR8 and SM9.3 remain deferred.
 
 ## Reporting Reimagined · RR7 homepage presentation
 

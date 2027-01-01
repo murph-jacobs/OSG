@@ -1,6 +1,6 @@
 # SiteLens technology outlook
 
-**Research proposals only.** Preserve RR7 as the working demonstration. RR8 and SM9.3 remain deferred. Discuss the public vision story with the owner before developing the detailed 3D conceptual site model roadmap. Neither website nor model implementation is approved.
+**Research proposals only.** Preserve RR7 as the working demonstration. RR8 and SM9.3 remain deferred. See the [VR0 strategy](VR0_BEYOND_THE_SURFACE.md) and [two proposed roadmaps](VISION_ROADMAPS.md) for owner review. Neither website nor model implementation is approved.
 
 ## What already works
 
