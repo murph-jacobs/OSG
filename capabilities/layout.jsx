@@ -6,7 +6,7 @@ import "./layout.css";
 const routes = [
   ["Explore", "../explore/"],
   ["Analyze", "../analyze/"],
-  ["Deliver", "../../pfas/#report"],
+  ["Deliver", "../deliver/"],
 ];
 export function Layout({ active, children }) {
   return (

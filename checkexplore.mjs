@@ -76,7 +76,7 @@ try {
   assert.equal(p.url(), base + "capabilities/explore/");
   assert.deepEqual(
     await p.locator("nav a").evaluateAll((as) => as.map((a) => a.href)),
-    [p.url(), base + "capabilities/analyze/", base + "pfas/#report"],
+    [p.url(), base + "capabilities/analyze/", base + "capabilities/deliver/"],
   );
   for (const width of [1440, 1024, 375, 320]) {
     await p.setViewportSize({ width, height: 850 });

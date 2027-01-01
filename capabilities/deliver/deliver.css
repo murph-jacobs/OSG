@@ -1,0 +1,138 @@
+.lead span {
+  color: var(--mint);
+}
+.cta {
+  display: inline-block;
+  margin-top: 10px;
+}
+video {
+  aspect-ratio: 16/9;
+}
+.sheet {
+  position: relative;
+  height: clamp(480px, 47vw, 630px);
+  margin-top: 32px;
+  background:
+    linear-gradient(#06233342, #06233342),
+    url("/deliver/west.webp") center/cover;
+  border: 1px solid #477684;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.sheet button,
+.target {
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  box-shadow: 0 8px 28px #00182185;
+}
+.sheet button:active {
+  cursor: grabbing;
+}
+.target,
+.joint {
+  display: grid;
+  place-items: center;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #ffce33;
+  color: #031c28;
+  border: 2px solid #042a36;
+}
+.target {
+  box-shadow: 0 0 0 9px #ffd73f55;
+  cursor: default;
+}
+.joint {
+  background: var(--mint);
+  font-size: 22px;
+}
+.resultCard {
+  width: clamp(198px, 22vw, 280px);
+  font-size: clamp(13px, 1.2vw, 17px);
+  background: white;
+  color: #092a36;
+  padding: 0;
+  border: 2px solid #082836;
+  border-radius: 9px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.resultCard strong {
+  display: block;
+  background: #082836;
+  color: white;
+  padding: 9px 0;
+}
+.resultCard span {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 10px;
+  border-top: 1px solid #abbac1;
+  line-height: 1.82;
+}
+.resultCard b {
+  width: 47%;
+  border-left: 1px solid #abbac1;
+}
+.above b {
+  background: #c5c8ce;
+}
+.proofZoom {
+  overflow: hidden;
+  border-radius: 12px;
+  background: white;
+}
+.proofZoom img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3200/2071;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proofZoom img {
+    transition:
+      transform 0.55s,
+      transform-origin 0.55s;
+  }
+}
+.pageView {
+  display: grid;
+  place-items: center;
+  background: #133140;
+  padding: 18px;
+  border-radius: 18px;
+  min-height: 360px;
+}
+.pageView .picture {
+  width: fit-content;
+}
+.pageView button img {
+  max-height: 580px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 8px;
+}
+.pageView .pan {
+  max-height: 88vh;
+}
+.pageView dialog img {
+  max-height: none;
+  min-width: 1080px;
+}
+@media (max-width: 660px) {
+  .sheet {
+    height: 620px;
+  }
+  .resultCard {
+    font-size: 12px;
+  }
+  .pageView {
+    padding: 8px;
+    min-height: 0;
+  }
+}
