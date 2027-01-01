@@ -3,8 +3,8 @@ import "./landing.css";
 const dialog = document.querySelector("dialog");
 const video = dialog.querySelector("video");
 const status = document.querySelector("#status");
-const film = new URL("lp/film.mp4?v=6.1", document.baseURI);
-const hosted = "https://murph-jacobs.github.io/OSG/lp/film.mp4?v=6.1";
+const film = new URL("lp/film.mp4?v=7", document.baseURI);
+const hosted = "https://murph-jacobs.github.io/OSG/lp/film.mp4?v=7";
 document.querySelector("#watch").onclick = () => {
   dialog.showModal();
   status.textContent = "Loading video…";
@@ -20,7 +20,7 @@ video.onerror = () => {
   if (video.src !== hosted) {
     video.src = hosted;
     video.play().catch(() => {});
-  } else status.textContent = "Video unavailable. Try the GitHub download.";
+  } else status.textContent = "Video unavailable. Try downloading the video.";
 };
 document.querySelector("#close").onclick = () => dialog.close();
 dialog.onclick = (e) => {

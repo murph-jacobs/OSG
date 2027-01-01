@@ -33,12 +33,21 @@ try {
   assert(
     !requests.some((r) => /\.mp4|\/cesium\/|\/cape\/|samples.json/.test(r)),
   );
+  assert.equal(await p.locator(".updates a").count(), 3);
   await p.locator("#watch").click();
   const v = p.locator("video");
   await p.waitForFunction(
     () => document.querySelector("video").currentTime > 0.1,
     null,
     { timeout: 15000 },
+  );
+  assert.equal(await v.evaluate((v) => Math.round(v.duration)), 300);
+  await v.evaluate((v) => {
+    v.textTracks[0].mode = "hidden";
+    v.currentTime = 82;
+  });
+  await p.waitForFunction(() =>
+    document.querySelector("video").textTracks[0].activeCues?.[0]?.text.includes("Flight Studio"),
   );
   await v.evaluate((v) => (v.currentTime = 176));
   await p.waitForFunction(

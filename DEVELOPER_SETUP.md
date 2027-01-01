@@ -103,7 +103,7 @@ For PFAS use [PFAS.md](PFAS.md) and the original v2.0 CSV with `node scripts/pac
 
 Serve the project root with a trailing slash. The landing page uses the Cape Cod illustration and stills in public/lp. The illustration selects wells and exaggerates depths for readability. The app entry points stay independent of the film.
 
-Watch demo requests lp/film.mp4 only on demand. The 1080p web copy lives on gh-pages. For local playback without a network connection or before publishing a complete replacement build, copy gh-pages:lp/film.mp4 into public/lp/film.mp4 before building. Keep this file out of main. Without it the player tries the public Pages copy. The release link offers the original master.
+Watch demo requests lp/film.mp4 only on demand. The 1080p web copy lives on gh-pages. For local playback without a network connection or before publishing a complete replacement build, copy gh-pages:lp/film.mp4 into public/lp/film.mp4 before building. Keep this file out of main. Without it the player tries the public Pages copy. The player download link saves the current web copy. Update the duration, captions and versioned URLs together when replacing the film.
 
 The LP4 gallery uses previews in main. Restore the two PDF downloads after fetching gh-pages and before building or testing.
 

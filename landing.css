@@ -650,3 +650,49 @@ footer {
 @media(max-width:810px){nav.wrap a[href="#sources"]{display:none}}
 @media(max-width:560px){nav.wrap a[href="#gallery"],nav.wrap .git{display:none}}
 @media(max-width:400px){nav.wrap{gap:10px;font-size:11px}}
+
+.updates {
+  display: grid;
+  grid-template-columns: auto repeat(3, 1fr);
+  align-items: start;
+  border-top: 1px solid var(--edge);
+  padding: 32px 0 42px;
+}
+.updates h2 {
+  margin: 5px 2.5vw 0 0;
+  white-space: nowrap;
+}
+.updates a {
+  height: 100%;
+  padding: 0 2vw;
+  border-left: 1px solid var(--edge);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pale);
+}
+.updates strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f6fbff;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.updates svg {
+  width: 17px;
+  height: 17px;
+}
+.updates a:is(:hover, :focus-visible) strong {
+  color: var(--mint);
+}
+@media (max-width: 1100px) {
+  .updates {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .updates h2 { grid-column: 1 / -1; }
+  .updates a { padding: 0; border: 0; }
+}
+@media (max-width: 760px) {
+  .updates { grid-template-columns: 1fr; }
+}
