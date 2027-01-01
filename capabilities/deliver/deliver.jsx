@@ -1,3 +1,4 @@
+import { Guide } from "../../features/Guide.jsx";
 import { Legend } from "./Legend.jsx";
 import React, { useState, useRef, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -8,6 +9,7 @@ const gallery = "../../lp/gallery/",
 function Film({ name, title }) {
   return (
     <figure>
+      <Guide />
       <video
         controls
         playsInline
@@ -200,6 +202,7 @@ function Sheet() {
     <section id="figure">
       <small>02 / Figure Studio · Export review</small>
       <h2>Follow a well to its results.</h2>
+      <Guide target="#legend button:nth-child(2)">Zoom in on the sheet or open the color legend.</Guide>
       <div id="legend" className="switch">
         {stops.map(([name], j) => (
           <button key={name} aria-pressed={i === j} onClick={() => set(j)}>
@@ -274,6 +277,7 @@ function Report() {
           </a>
         </div>
       </div>
+      <Guide target="#report .switch button:nth-child(2)">Choose a report page, then enlarge it to read the details.</Guide>
       <div className="switch">
         {pages.map(([n, title], j) => (
           <button key={n} aria-pressed={i === j} onClick={() => set(j)}>
@@ -327,9 +331,9 @@ function Deliver() {
         <small>01 / Figure Studio · Layout</small>
         <h2>Move the table. Keep the connection.</h2>
         <p>
-          Drag the table or the teal handle to route the line around the well.
-          You can also select either one and use the arrow keys.
+          The line stays anchored to the well. You can also move the table or handle with the arrow keys.
         </p>
+        <Guide target=".joint">Drag the table or the teal handle to reshape the leader line.</Guide>
         <Workbench />
         <p>
           Gray cells mark detections above the November 2024 EPA tap water

@@ -1,3 +1,4 @@
+import { Guide } from "../../features/Guide.jsx";
 import Transect from "./Transect.jsx";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -41,6 +42,7 @@ function Views() {
       <div>
         <small>01 / Linked views</small>
         <h2>From the map to the well.</h2>
+        <Guide target=".switch button[aria-pressed=false]">Switch views to follow the same interval.</Guide>
         <Selector
           label="View examples"
           items={views.map((v) => v[0])}
@@ -83,9 +85,9 @@ function Profile() {
       <h2>Eight depths at SDW 475.</h2>
       <p>
         On December 5, 1995, the nitrate reading near 90 feet was more than ten
-        times the reading in the next interval down. Select a row to inspect a
-        sample or pin it to compare with another depth.
+        times the reading in the next interval down.
       </p>
+      <Guide target=".chart button">Pick a depth and pin a reading to compare samples.</Guide>
       <Selector
         label="Compound"
         items={["Nitrate", "Chloride"]}
@@ -190,6 +192,7 @@ function Explore() {
           </a>
         </div>
         <figure>
+          <Guide />
           <video
             aria-label="Map to underground sample comparison at SDW 475"
             muted

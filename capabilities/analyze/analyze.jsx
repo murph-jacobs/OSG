@@ -1,3 +1,4 @@
+import { Guide } from "../../features/Guide.jsx";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { median } from "simple-statistics";
@@ -88,9 +89,9 @@ function Plume() {
       <small>01 / Nitrate plume modeling</small>
       <h2>What happens between wells?</h2>
       <p>
-        Start with 55 measured peaks. Change the search radius to see how far
-        the estimates extend. Select a dot to inspect the sample behind it.
+        Start with 55 measured peaks. See how the search radius changes the extent of the estimates.
       </p>
+      <Guide target=".switch button[aria-pressed=false]">Change the search radius or select a well.</Guide>
       <div className="analysisGrid">
         <div className="instrument">
           <div className="instrumentHead">
@@ -215,7 +216,7 @@ function TrendMap({active, choose}) {
       })}
       <span className="mapSource">USGS · The National Map</span>
     </div>
-    <p className="context">Arrows show nitrate change over time. Depths are in feet below land surface. Select a depth to update the chart and analytical card below.</p>
+    <p className="context">Arrows show nitrate change over time. Depths are in feet below land surface.</p>
   </>
 }
 function History() {
@@ -244,6 +245,7 @@ function History() {
         Nitrate fell at one well and rose at another about 570 metres away.
         At the deeper interval in SDW 473, there was no significant trend.
       </p>
+      <Guide target=".westLabel button">Select a depth on the map to update the chart.</Guide>
       <TrendMap active={i} choose={n=>{set(n);pick(0)}} />
       <Choices
         label="Trend examples"
@@ -311,6 +313,7 @@ function History() {
               {rows.at(-1)[0]}
             </text>
           </svg>
+          <Guide target="input[type=range]">Slide through sampling dates.</Guide>
           <input
             type="range"
             aria-label="Sampling date"
@@ -377,9 +380,9 @@ function Screening() {
       <h2>Which results need a closer look?</h2>
       <p>
         At MIW 340, {above} of the {compounds.length} listed compounds exceeded
-        their EPA tapwater screening levels. Select a compound to compare the
-        laboratory result with its own threshold.
+        their EPA tapwater screening levels.
       </p>
+      <Guide target="button.compound">Choose a compound to compare its result with the threshold.</Guide>
       <div className="analysisGrid">
         <div className="instrument screening">
           <div className="instrumentHead">
@@ -472,6 +475,7 @@ function Analyze() {
           </a>
         </div>
         <figure>
+          <Guide />
           <video
             aria-label="SiteLens analysis walkthrough"
             muted

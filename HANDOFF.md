@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.8.1
+## Current handoff · PM2.9
+
+The six showcases share features/Guide.jsx and guide.css. Pair each interactive cue with a usable control in its section. Retain static labels for reduced motion. Run node checkdiscovery.mjs with OSG_URL plus the four showcase checks in DEPLOYMENT.md.
+
+## PM2.8.1
 
 Deliver #legend uses 12 PFNA results from West sheet 1. For this example, export Sheet SVG with EPA 13, local NAIP and PFNA concentration. Run node scripts/deliver-figure.mjs with the SVG path to embed fonts in the gallery PDF and refresh interactive data. Render the PDF to figure.jpg at 3200 px width and figure.webp at 600 px. Keep the PDF on gh-pages. The general in-app PDF exporter is unchanged.
 

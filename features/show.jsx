@@ -1,3 +1,4 @@
+import { Guide, DetailLabel } from "./Guide.jsx";
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -50,7 +51,7 @@ function Zoom({ src, alt }) {
         aria-label={"Enlarge " + alt}
       >
         <img src={media + src} alt={alt} />
-        <span>Enlarge ↗</span>
+        <DetailLabel />
       </button>
       <dialog ref={ref} aria-label={alt} onClick={() => ref.current.close()}>
         <button autoFocus>Close ×</button>
@@ -73,6 +74,7 @@ function Flight() {
       <section className="lead">
         <Intro />
         <figure>
+          <Guide />
           <video
             controls
             playsInline
@@ -116,8 +118,9 @@ function Flight() {
           <h2>One well, two depths.</h2>
           <p>
             At FSW 567, two samples collected on August 4, 2016 were just over
-            three feet apart. Switch depths to compare their measured chloride.
+            three feet apart.
           </p>
+          <Guide target=".switch button[aria-pressed=false]">Switch depths to compare chloride readings.</Guide>
           <Switch
             labels={["86.11–86.21 ft", "89.12–89.22 ft"]}
             value={depth}
@@ -155,6 +158,7 @@ function Hazard() {
       <section className="lead">
         <div>
           <Intro />
+          <Guide target=".switch button[aria-pressed=false]">Choose a screening outcome to update the card.</Guide>
           <Switch
             label="Screening outcome"
             labels={["Above benchmark", "Below benchmark", "Unresolved limits"]}
@@ -234,6 +238,7 @@ function Curtain() {
       <section className="lead">
         <div>
           <Intro />
+          <Guide target=".switch button[aria-pressed=false]">Switch the curtain on and off to compare estimates with samples.</Guide>
           <Switch
             labels={["Samples only", "With curtain"]}
             value={field}

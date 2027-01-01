@@ -1,3 +1,4 @@
+import { Guide } from "../../features/Guide.jsx";
 import React, { useState } from "react";
 import wells from "./wells.json";
 import "./legend.css";
@@ -27,9 +28,9 @@ export function Legend() {
         <small>West · PFNA in ng/L</small>
         <h3>Which wells fall in each range?</h3>
         <p>
-          Select a range to highlight matching wells. Choose a numbered label to
-          inspect its sample.
+          Choose a numbered label to inspect its sample.
         </p>
+        <Guide target=".ranges button:nth-child(2)">Select a range to highlight wells.</Guide>
         <div className="ranges" role="group" aria-label="PFNA concentration">
           {[null, ...ranges].map((b) => {
             const group = wells.filter((w) => !b || w.band === b);

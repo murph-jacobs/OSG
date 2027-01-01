@@ -1,3 +1,4 @@
+import { DetailLabel } from "../features/Guide.jsx";
 import React, { useRef } from "react";
 import "@fontsource-variable/inter";
 import "../features/show.css";
@@ -54,7 +55,7 @@ export function Detail({ src, alt }) {
         onClick={() => dialog.current.showModal()}
       >
         <img src={src} alt={alt} />
-        <span>Enlarge +</span>
+        <DetailLabel />
       </button>
       <dialog aria-label={alt} ref={dialog}>
         <button autoFocus onClick={() => dialog.current.close()}>

@@ -1,3 +1,4 @@
+import { Guide } from "../../features/Guide.jsx";
 import React, { useState, useRef } from "react";
 import { Detail } from "../layout.jsx";
 import rows from "./transect.json";
@@ -268,7 +269,9 @@ export default function Transect() {
         label into place.
       </p>
       <div className="demoGrid">
-        <video
+        <figure>
+          <Guide />
+          <video
           controls
           muted
           playsInline
@@ -276,7 +279,8 @@ export default function Transect() {
           poster={media + "draw.webp"}
           src={media + "build-section.mp4"}
           aria-label="Silent demonstration of a transect, eight callouts and a label move"
-        />
+          />
+        </figure>
         <div>
           <small>Silent walkthrough · 27 seconds</small>
           <h3>Six locations along 270 metres</h3>
@@ -293,11 +297,10 @@ export default function Transect() {
       </div>
       <h3>Arrange the callouts yourself.</h3>
       <p>
-        Clear the labels to see the underlying section. Select a colored dot to
-        pin or remove a reading. Drag a card by its heading or use the arrow
-        keys. Distances run from A to B. On smaller screens, scroll across the
+        Clear the labels to see the underlying section. Use the arrow keys to move a focused card. Distances run from A to B. On smaller screens, scroll across the
         section.
       </p>
+      <Guide target=".grip">Drag a card by its heading or select a dot to pin a reading.</Guide>
       <Plot />
       <p className="sectionNote">
         USGS Cape Cod · Each dot marks the midpoint of a sampling interval.

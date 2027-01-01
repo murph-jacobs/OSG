@@ -54,6 +54,7 @@ Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspec
 | Explore capability | Run node checkexplore.mjs with OSG_URL. Include dist/capabilities/explore/, dist/explore/, the homepage and their linked assets. |
 | Analyze capability | Run node checkanalyze.mjs with OSG_URL. Include dist/capabilities/analyze/, dist/capabilities/explore/, dist/analyze/, the homepage and linked assets. |
 | Deliver capability | Run node checkdeliver.mjs with OSG_URL. Include dist/deliver/, all three capability entries, homepage and linked assets. For figure updates include lp/gallery/figure.jpg, figure.webp and SiteLens-Figure.pdf. Check both PDF downloads and the interactive legend. |
+| Shared showcase guidance | Publish the six features and capabilities entries with linked assets. Run checkdiscovery.mjs, checkshowcase.mjs, checkexplore.mjs, checkanalyze.mjs and checkdeliver.mjs with OSG_URL locally and live. |
 | Feature showcases | Run node checkshowcase.mjs with OSG_URL. Publish dist/features/, dist/showcase/, linked assets and the homepage together. |
 | app.html and pfas/ | Load observations, select a location, try Split and inspect a depth. Exercise the changed workflow on both affected routes. |
 | docs/ | Run node docs/check-explore.mjs and node checkguide.mjs. Check mobile navigation, image enlargement and PDF download. |
