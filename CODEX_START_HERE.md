@@ -13,7 +13,7 @@ Live website https://murph-jacobs.github.io/OSG/
 
 Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md in order. Complete the orientation checklist and read the linked project documentation. Confirm the latest GitHub branches, restore the local environment, verify both Cape Cod datasets and review the live site, both applications, Flight Studio, training, Scientific Methods and the data model guide.
 
-RR1 defined the Reporting Reimagined investigation, manuscript and design. Read REPORT_NARRATIVE_GUIDE.md, RR1_PFAS_REPORT.md and RR1_REPORT_DESIGN.md with the latest handoff. The owner chose third-person consulting language and especially likes question-led sample C. The public report has not been built. RR2 requires separate approval.
+RR1 defined the Reporting Reimagined investigation, manuscript and design. Read REPORT_NARRATIVE_GUIDE.md, RR1_PFAS_REPORT.md and RR1_REPORT_DESIGN.md with the latest handoff. The owner chose third-person consulting language and especially likes question-led sample C. RR2 added a public preview of chapters 1 and 2. Retain the navy and mint cover, labels and shape cues. Wait for direction before RR3.
 
 We finished PM2.15. Review the V7 film, six showcases, gallery, evidence and architecture diagrams. Read VIDEO_PRODUCTION.md for the archived audio and video sources. Leave the large archives on GitHub unless editing media.
 
@@ -53,7 +53,7 @@ node checkreportqa.mjs
 python -B scripts/check-hazard.py
 ~~~
 
-6. Follow [deployment checks](DEPLOYMENT.md) without publishing. Compare the live routes with the build. Check GitHub access separately from public read access. Report missing permissions or unavailable WebGL honestly. A successful fetch alone cannot prove write access.
+6. Follow [deployment checks](DEPLOYMENT.md) without publishing. Review [PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/), including the two findings and the five study locations. Run `node checkrr2.mjs` with the appropriate OSG_URL. Compare the live routes with the build. Check GitHub access separately from public read access. Report missing permissions or unavailable WebGL honestly. A successful fetch alone cannot prove write access.
 7. Review the [six demos](https://murph-jacobs.github.io/OSG/#updates), [gallery](https://murph-jacobs.github.io/OSG/#gallery), [evidence](https://murph-jacobs.github.io/OSG/evidence/) and [architecture](https://murph-jacobs.github.io/OSG/architecture/). Read [media recovery](VIDEO_PRODUCTION.md). Confirm tag availability with `git ls-remote origin refs/tags/sitelens-production-v7 refs/tags/sitelens-production-v6.1`. The git tags hold the archives separately from the application.
 8. Summarize branch tips, local changes, data and build results, live routes tested, how the workspaces fit together, current training, deferred work and suggested next steps. Flag discrepancies and wait for direction when onboarding.
 

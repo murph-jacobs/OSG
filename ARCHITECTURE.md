@@ -1,5 +1,11 @@
 # Current implementation
 
+## Reporting Reimagined
+
+The [RR2 entry](reports/cape-cod-pfas-2022/) is a standalone Vite page. Its [build module](reports/cape-cod-pfas-2022/study.mjs) checks the RR1 source hash, runs the PFAS validator and selects the five M01 profiles by date, medium and location. It orders the samples by local depth and compiles a small subset into the page. Restore the [demo snapshot](DEVELOPER_SETUP.md) before building. A source revision requires reconciliation with the narrative and tests.
+
+The browser uses fixed editorial copy, local Inter fonts and the same georeferenced aerial raster as the PFAS workspace. The location diagram and table remain available if the image fails. Navigation uses URL fragments for findings and location cards. This entry has no runtime data service, AI call, WebGL requirement or connection to the user's saved reports.
+
 ## Reference model boundary
 
 The [architecture explorer](architecture/) illustrates the live public flow and two alternatives for a future enterprise deployment. EQuIS EIA reports would pass through Microsoft Fabric in Azure to the canonical model. Alternatively the internal warehouse would feed a Fabric Gold layer mapped to that model. Gold views are specific to the warehouse example. Neither proposed integration operates here.

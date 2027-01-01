@@ -1,22 +1,32 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR1 · Reporting Reimagined
+## Current handoff · RR2 · Reporting Reimagined
 
-**RR1 design complete. Await review before RR2.** The owner approved the RR0 editorial approach. Use third-person consulting language throughout, sample A for executive findings, B for technical discussion and especially C for question-led investigations. The [permanent guide](REPORT_NARRATIVE_GUIDE.md) and [worked passages](RR0_PFAS_NARRATIVES.md) reflect that direction.
+**[PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) is a public preview for owner review.** Draft 01, SL-CC-2022-09, includes the cover, navigation, executive summary, study area, Table 1 and sources. Use the direct link. The homepage remains at PM2.15 and the two applications, Report Studio and V7 are unchanged. SM9.3 remains deferred.
+
+The owner chose the storyboard navy and mint. Keep visible labels and distinct symbols. Compare 211 and 214 by depth below each local land surface. Follow [the six samples at 215](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#deeper) from two non-detects to [two deeper detections](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#detections), the question emphasized on storyboard page 3. A map marker or table row opens the same location card. Inspect [212](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#location-212) for the dilution flag and [213](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#location-213) for the vertical reference caution.
+
+After [setup](DEVELOPER_SETUP.md), check the snapshot, build Pages and run `node checkrr2.mjs` with OSG_URL set as in [deployment](DEPLOYMENT.md). The [report build](reports/cape-cod-pfas-2022/study.mjs) verifies the PFAS source hash. The report has fixed narrative and measurements. No live AI or application filters are involved.
+
+**Await feedback.** RR3 linked analytical figures and later phases require separate approval. The full profiles, section, mixture screening chapter, companion PDF and homepage introduction are still proposals. Technical review and a current regulatory review remain open before formal issuance.
+
+## RR1 · Manuscript and design
+
+The owner approved the RR0 editorial approach. Use third-person consulting language throughout, sample A for executive findings, B for technical discussion and especially C for question-led investigations. The [permanent guide](REPORT_NARRATIVE_GUIDE.md) and [worked passages](RR0_PFAS_NARRATIVES.md) reflect that direction.
 
 Read [PFAS at depth](RR1_PFAS_REPORT.md) and the [design, evidence and acceptance criteria](RR1_REPORT_DESIGN.md). Draft 01 pairs the 211 and 214 profiles, changes compounds at 214, examines the two deeper PFOS detections at 215 and explains an unresolved mixture result at 211. All findings must be readable without interaction. Keep the reviewed data revision and PDF consistent when built. Owner approval of the writing style is separate from scientific review and issuance.
 
-The four-page static design study was supplied in the RR1 conversation as SiteLens-RR1-Storyboard.pdf. It is a review export outside Git. The design notes preserve the four views, colors, data source, controls and fallback behavior. No interactive publication, client PDF, homepage change, AI service or application change was implemented. RR2 requires separate approval and future public changes follow [deployment](DEPLOYMENT.md).
+The four-page static design study was supplied in the RR1 conversation as SiteLens-RR1-Storyboard.pdf. It is a review export outside Git. The design notes preserve the four views, colors, data source, controls and fallback behavior. RR1 was a design milestone. The interactive preview followed in RR2.
 
 ## RR0 · Evidence and reproduction
 
 Reproduce the selection with the read-only check at the end of the review set after [demo setup](DEVELOPER_SETUP.md). September 19–21, 2022, MA-MIW 211–215 M01 only, 71 groundwater samples, 44 PFOS detections, 27 non-detects. Retrospective mixture screening gives 28 above, 37 at or below and 6 unresolved. One vertical reference at 213-M01-03RT needs review before elevation-based interpretation. Do not substitute the 2020 midpoint. Do not reuse the all-date R10E.1 area statistics. Recheck the regulatory context before any public release.
 
-PM2.15 is still the live product release. SM9.2 remains isolated and SM9.3 deferred. See [the roadmap](ROADMAP.md) for proposals. Keep the writing work on main.
+See [the roadmap](ROADMAP.md) for proposals. Keep the editorial source on main.
 
-## PM2.15 · Last product release
+## PM2.15 · Homepage release
 
-The last product release was PM2.15 on main `a4ba3fd` and gh-pages `36b6ec4`. Later continuity commits are documentation only. Check current tips before starting work.
+PM2.15 shipped on main `a4ba3fd` and gh-pages `36b6ec4`. Check current tips before starting work.
 
 **Media handoff** · [Film and audio recovery](VIDEO_PRODUCTION.md) maps the published film, six showcase clips, original narration, music, mixes, frames and capture scripts. The [V7 archive](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-production-v7) at `d705e6a` passed a 2,785-file restore and byte-identical master rebuild. The earlier V6.1 archive holds the original scene sources. No archive download is needed for orientation.
 

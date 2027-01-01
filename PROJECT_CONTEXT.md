@@ -2,7 +2,7 @@
 
 ## Reporting Reimagined
 
-The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. The owner chose third-person consulting language and approved A for executive findings, B for technical discussion and especially C for investigation through questions. See the [writing standard](REPORT_NARRATIVE_GUIDE.md), [RR1 manuscript](RR1_PFAS_REPORT.md), [design](RR1_REPORT_DESIGN.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
+The [RR2 preview](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) covers the first two chapters with a focused study of 71 groundwater samples. The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. The owner chose third-person consulting language and approved A for executive findings, B for technical discussion and especially C for investigation through questions. See the [writing standard](REPORT_NARRATIVE_GUIDE.md), [RR1 manuscript](RR1_PFAS_REPORT.md), [design](RR1_REPORT_DESIGN.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
 
 ## Public demonstration through PM2.15
 

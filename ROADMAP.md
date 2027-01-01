@@ -1,12 +1,14 @@
 # SiteLens roadmap
 
-## Reporting Reimagined · RR1 design review
+## Reporting Reimagined · RR2 public preview
 
 RR0 established the [writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages](RR0_PFAS_NARRATIVES.md). The owner approved third-person consulting language throughout and the roles of samples A, B and C. Question-led exploration (C) is a priority.
 
-RR1 defined [PFAS at depth](RR1_PFAS_REPORT.md) and the [investigation and report design](RR1_REPORT_DESIGN.md). The seven chapters follow 71 groundwater samples at five M01 installations over September 19–21, 2022. The central example follows two non-detects at MA-MIW 215 to the deeper detections. The manuscript and storyboard are drafts. No product change or professional sign-off.
+RR1 defined [PFAS at depth](RR1_PFAS_REPORT.md) and the [investigation and report design](RR1_REPORT_DESIGN.md). The seven chapters follow 71 groundwater samples at five M01 installations over September 19–21, 2022. The central example follows two non-detects at MA-MIW 215 to the deeper detections. The manuscript and storyboard are drafts. Technical review remains open.
 
-**Proposed only.** RR2 would build the cover, chapter navigation, executive summary and study area. RR3 would add linked analytical figures. RR4 would present the measured section and guided underground views. RR5 would connect screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with a PDF. RR7 would introduce the experience on the homepage. Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
+RR2 delivered the [interactive preview](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) with a numbered aerial map, two executive findings, the study area, location cards and Table 1. Ask reviewers what the similar maxima at 211 and 214 conceal, and what they can infer after seeing the two non-detects and the next two results at 215.
+
+**Proposed only.** RR3 would add linked analytical figures. RR4 would present the measured section and guided underground views. RR5 would connect screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with a PDF. RR7 would introduce the experience on the homepage. Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
 
 ## Product direction · Demonstrate and listen
 
