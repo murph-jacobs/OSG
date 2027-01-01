@@ -10,11 +10,11 @@
     />
     <link rel="icon" href="./sitelens.svg" />
     <title>SiteLens · See beyond the surface</title>
-    <script type="module" crossorigin src="/OSG/assets/index-CCURNs85.js"></script>
+    <script type="module" crossorigin src="/OSG/assets/index-BgLEfy5G.js"></script>
     <link rel="modulepreload" crossorigin href="/OSG/assets/inter-N7BS3NJG.js">
     <link rel="modulepreload" crossorigin href="/OSG/assets/preload-helper-D-qT4-Y_.js">
     <link rel="stylesheet" crossorigin href="/OSG/assets/inter-D4uH8QuR.css">
-    <link rel="stylesheet" crossorigin href="/OSG/assets/index--r8BAQeA.css">
+    <link rel="stylesheet" crossorigin href="/OSG/assets/index-DLu9SoU1.css">
   </head>
   <body>
     <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
@@ -65,6 +65,9 @@
               >Watch demo <small>5:00</small>
             </button>
           </div>
+          <a class="demoJump" href="#updates"
+            >Explore six interactive demos ↓</a
+          >
         </div>
         <figure>
           <div class="stage">
@@ -95,23 +98,33 @@
       </section>
       <aside id="updates" class="updates wrap" aria-labelledby="updates-title">
         <h2 id="updates-title" class="eyebrow">What’s new</h2>
-        <a href="./features/flight-studio/">
-          <strong>Flight Studio <svg><use href="#arrow" /></svg></strong>
+        <a href="./features/flight-studio/"
+          ><span class="demoBadge">Interactive demo</span>
+          <strong>Flight Studio</strong>
           Follow a transect underground and pause to inspect a sample at depth.
-        </a>
-        <a href="./features/hazard-index/">
-          <strong>PFAS Hazard Index <svg><use href="#arrow" /></svg></strong>
+          <span class="demoAction">Compare two depths →</span></a
+        >
+        <a href="./features/hazard-index/"
+          ><span class="demoBadge">Interactive demo</span>
+          <strong>PFAS Hazard Index</strong>
           See how detection limits affect the index for four PFAS in one sample.
-        </a>
-        <a href="./features/chloride-curtain/">
-          <strong>3D chloride curtain <svg><use href="#arrow" /></svg></strong>
+          <span class="demoAction">Try a screening example →</span></a
+        >
+        <a href="./features/chloride-curtain/"
+          ><span class="demoBadge">Interactive demo</span>
+          <strong>3D chloride curtain</strong>
           Compare measured chloride with experimental estimates between wells.
-        </a>
+          <span class="demoAction">Explore the curtain →</span></a
+        >
       </aside>
       <section id="capabilities">
         <div class="wrap">
           <div class="eyebrow">Capabilities</div>
-          <h2>From the first sample to the final report.</h2>
+          <h2>Explore SiteLens interactively.</h2>
+          <p class="deck">
+            Follow a well underground, investigate changes in water quality and
+            prepare figures using Cape Cod monitoring data.
+          </p>
           <div class="cards">
             <article>
               <div class="well-detail">
@@ -121,13 +134,14 @@
                   alt="PFAS samples at depth in SiteLens"
                 />
               </div>
+              <span class="demoBadge">Interactive demo</span>
               <h3>Explore</h3>
               <p>
                 Pan across an aerial map and follow a well underground. Pin
                 samples along a cross-section to compare depths.
               </p>
               <a href="./capabilities/explore/"
-                >See Explore in action <svg><use href="#arrow" /></svg
+                >Explore linked views <svg><use href="#arrow" /></svg
               ></a>
             </article>
             <article>
@@ -136,13 +150,14 @@
                 loading="lazy"
                 alt="Modeled nitrate plume over aerial imagery"
               />
+              <span class="demoBadge">Interactive demo</span>
               <h3>Analyze</h3>
               <p>
                 Model nitrate plumes, test trends over time, or see which PFAS
                 detections exceed EPA screening levels.
               </p>
               <a href="./capabilities/analyze/"
-                >See Analyze in action <svg><use href="#arrow" /></svg
+                >Try the analytical tools <svg><use href="#arrow" /></svg
               ></a>
             </article>
             <article>
@@ -151,13 +166,14 @@
                 loading="lazy"
                 alt="Numbered PFAS map with analytical callouts"
               />
+              <span class="demoBadge">Interactive demo</span>
               <h3>Deliver</h3>
               <p>
                 Select reporting areas, adjust labels and leader lines, and
                 assemble figures and tables into a draft for technical review.
               </p>
               <a href="./capabilities/deliver/"
-                >See Deliver in action <svg><use href="#arrow" /></svg
+                >Try Figure Studio <svg><use href="#arrow" /></svg
               ></a>
             </article>
           </div>
@@ -166,27 +182,105 @@
       <section id="gallery" class="wrap">
         <div class="eyebrow">Cape Cod · Sample gallery</div>
         <h2>See what SiteLens produces.</h2>
+        <p class="deck">
+          Inspect analytical maps, sample cards and a technical report built
+          from USGS groundwater data. Open any example to zoom in or download
+          it.
+        </p>
         <div class="examples">
-          <button data-example="figure" aria-haspopup="dialog">
-            <img loading="lazy" src="./lp/gallery/figure.webp" alt="" /><strong
+          <button
+            data-example="figure"
+            data-demo="./capabilities/deliver/#legend"
+            data-detail="Table 3"
+            data-focus="0.09,0.16,3.25"
+            aria-haspopup="dialog"
+          >
+            <span class="sampleThumb"
+              ><img loading="lazy" src="./lp/gallery/figure.webp" alt="" /><span
+                class="detailBadge"
+                >⊕ Explore detail</span
+              ></span
+            ><strong
               >PFAS analytical figure<svg><use href="#arrow" /></svg></strong
-            ><small>12 numbered locations · PDF</small></button
-          ><button data-example="report-7" aria-haspopup="dialog">
-            <img
-              loading="lazy"
-              src="./lp/gallery/report-7.webp"
-              alt=""
-            /><strong
+            ><small>12 tables · PFNA color legend · PDF</small></button
+          ><button
+            data-example="report-3"
+            data-demo="./capabilities/deliver/#report"
+            data-detail="Page detail"
+            data-focus="0.5,0.28,2"
+            aria-haspopup="dialog"
+          >
+            <span class="sampleThumb"
+              ><img
+                loading="lazy"
+                src="./lp/gallery/report-3.webp"
+                alt=""
+              /><span class="detailBadge">⊕ Explore detail</span></span
+            ><strong
               >Investigation report<svg><use href="#arrow" /></svg></strong
-            ><small>5 sample pages · Full PDF</small></button
-          ><button data-example="plume" aria-haspopup="dialog">
-            <img loading="lazy" src="./lp/gallery/plume.webp" alt="" /><strong
+            ><small>Five preview pages · 23-page PDF</small></button
+          ><button
+            data-example="section"
+            data-demo="./capabilities/explore/#cross-section"
+            data-detail="Sample cards"
+            data-focus="0.27,0.26,2.6"
+            aria-haspopup="dialog"
+          >
+            <span class="sampleThumb"
+              ><img
+                loading="lazy"
+                src="./lp/gallery/section.webp"
+                alt=""
+              /><span class="detailBadge">⊕ Explore detail</span></span
+            ><strong
+              >Annotated cross-section<svg><use href="#arrow" /></svg></strong
+            ><small>Eight nitrate readings · Four wells</small></button
+          ><button
+            data-example="plume"
+            data-demo="./capabilities/analyze/#plume"
+            data-detail="Peak reading"
+            data-focus="0.79,0.5,2.4"
+            aria-haspopup="dialog"
+          >
+            <span class="sampleThumb"
+              ><img loading="lazy" src="./lp/gallery/plume.webp" alt="" /><span
+                class="detailBadge"
+                >⊕ Explore detail</span
+              ></span
+            ><strong
               >Nitrate plume<svg><use href="#arrow" /></svg></strong
-            ><small>2016 · Modeled concentrations</small></button
-          ><button data-example="section" aria-haspopup="dialog">
-            <img loading="lazy" src="./lp/gallery/section.webp" alt="" /><strong
-              >Cross-section<svg><use href="#arrow" /></svg></strong
-            ><small>Two pinned nitrate samples</small>
+            ><small>2016 estimates · 500 m search radius</small></button
+          ><button
+            data-example="curtain"
+            data-demo="./features/chloride-curtain/"
+            data-detail="Depth profile"
+            data-focus="0.815,0.48,2.6"
+            aria-haspopup="dialog"
+          >
+            <span class="sampleThumb"
+              ><img
+                loading="lazy"
+                src="./lp/gallery/curtain.webp"
+                alt=""
+              /><span class="detailBadge">⊕ Explore detail</span></span
+            ><strong
+              >3D chloride curtain<svg><use href="#arrow" /></svg></strong
+            ><small>Experimental estimates · Pinned sample</small></button
+          ><button
+            data-example="trends"
+            data-demo="./capabilities/analyze/#trends"
+            data-detail="Trend card"
+            data-focus="0.76,0.5,2.1"
+            aria-haspopup="dialog"
+          >
+            <span class="sampleThumb"
+              ><img loading="lazy" src="./lp/gallery/trends.webp" alt="" /><span
+                class="detailBadge"
+                >⊕ Explore detail</span
+              ></span
+            ><strong
+              >Groundwater trends<svg><use href="#arrow" /></svg></strong
+            ><small>Nitrate histories · Three intervals</small>
           </button>
         </div>
       </section>
@@ -239,16 +333,17 @@
       </video>
       <div class="bar">
         <span id="status" role="status"></span
-        ><a
-          href="./lp/film.mp4?v=7" download="SiteLens-V7.mp4"
+        ><a href="./lp/film.mp4?v=7" download="SiteLens-V7.mp4"
           >Download video ↓</a
         >
       </div>
     </dialog>
     <dialog id="viewer" aria-labelledby="example-title">
       <div class="bar">
-        <strong id="example-title"></strong
-        ><button aria-label="Close preview" autofocus>×</button>
+        <button id="previous" aria-label="Previous example">←</button
+        ><strong id="example-title" aria-live="polite"></strong
+        ><button id="next" aria-label="Next example">→</button
+        ><button id="dismiss" aria-label="Close preview" autofocus>×</button>
       </div>
       <div
         id="sheet"
@@ -270,7 +365,8 @@
           <button aria-label="Zoom out">−</button><button id="fit">Fit</button
           ><button aria-label="Zoom in">+</button>
         </div>
-        <a download>Download PDF</a>
+        <button id="detail"></button><a id="tryDemo">Try demo ↗</a
+        ><a id="saveExample" download>Download PDF</a>
       </div>
     </dialog>
   </body>
