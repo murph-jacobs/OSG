@@ -1347,3 +1347,35 @@ footer {
     width: 100%;
   }
 }
+.cover .printLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0 16px;
+  font-weight: 650;
+  color: var(--mint);
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1120px) {
+  .cover .printLink {
+    display: flex;
+    width: fit-content;
+    margin: 10px 0 0;
+  }
+  .cover .stats {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 560px) {
+  footer {
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+}
+@media print {
+  .cover .printLink {
+    display: none;
+  }
+}

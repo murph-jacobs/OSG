@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
+  Download,
   ArrowUp,
   ChevronDown,
   ChevronLeft,
@@ -245,6 +246,9 @@ function Cover() {
           </p>
           <a className="action" href="#findings">
             Compare the two profiles <ArrowRight size={19} />
+          </a>
+          <a className="printLink" download href="./SiteLens-PFAS-at-Depth.pdf">
+            <Download size={18} /> Download PDF
           </a>
           <div className="stats">
             5 locations <i /> 71 samples <i /> 3 days
@@ -741,6 +745,9 @@ function App() {
               endorsement is implied.
             </p>
             <footer>
+              <a download href="./SiteLens-PFAS-at-Depth.pdf">
+                Download PDF <Download size={16} />
+              </a>
               <a href={base}>SiteLens home</a>
               <a href="#overview">
                 Back to top <ArrowUp size={17} />

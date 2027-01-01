@@ -1,10 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR5 · Reporting Reimagined
+## Current handoff · RR6 · Reporting Reimagined
+
+[Edition 01](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf) pairs the seven interactive chapters with 12 US Letter pages, five analytical figures, a sample register and 12 clickable QR codes. The cover and footer offer downloads. Use DEPLOYMENT.md to regenerate after the Pages build. Verify both formats together before changing facts, routes or figures. Keep the PDF on gh-pages only. Technical approval for formal issuance remains separate. Await direction before RR7 homepage presentation.
+
+## RR5 · Reporting Reimagined
 
 The [Hazard Index figure](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#screening), [follow-up](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#followup) and [data and methods](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#sources) complete the seven interactive chapters. The figure starts with the full range at MA-MIW 211, 106.38 ft. Switch to detected only and back, inspect all six unresolved samples and expand the four contributions. The 2024 historical comparison gives 28 above 1, 37 at or below 1 and six unresolved. Keep the open upper bound and the distinction between screening and compliance. EPA announced proposed rescission in May 2026. Recheck the linked rulemaking before formal issuance.
 
-Use the verified snapshot, python -B scripts/check-hazard.py and checkrr2.mjs through checkrr5.mjs per DEPLOYMENT.md. The study imports the existing hazard engine at build time. Keep the six examples and the explanatory copy in sync with the pinned data. Await feedback before RR6, the companion PDF. Independent technical review and approval for issuance remain separate. Homepage promotion remains proposed for RR7.
+Use the verified snapshot, python -B scripts/check-hazard.py and checkrr2.mjs through checkrr5.mjs per DEPLOYMENT.md. The study imports the existing hazard engine at build time. Keep the six examples and the explanatory copy in sync with the pinned data. RR6 subsequently added the companion PDF. Independent technical review and approval for issuance remain separate. Homepage promotion remains proposed for RR7.
 
 ## RR4 · Reporting Reimagined
 

@@ -42,6 +42,19 @@ git -C "$pages" status -sb
 
 For a methods release follow [methods/README.md](methods/README.md). Generate the manual after the final build. Include the complete dist/methods/ directory and the new entry dependencies. Keep the existing application entries and unrelated content intact.
 
+## RR6 companion edition
+
+After the final Pages build, run the following at the source root with a Python virtual environment. The clean build clears the PDF. Keep the generated file together with the report entry and assets on Pages. Use the same unmodified dist copy for live byte comparisons.
+
+```sh
+python -m pip install reportlab fonttools brotli qrcode pymupdf pillow zxing-cpp
+python reports/cape-cod-pfas-2022/edition.py
+python reports/cape-cod-pfas-2022/check_pdf.py dist/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf
+node checkrr6.mjs
+```
+
+Set OSG_URL for the local preview, assembled tree and live checks. Render and inspect all pages and reconcile the manually authored text with study.mjs. Check the two download links, QR destinations, profile values, bounds and qualifiers. QR codes always target the public report.
+
 ## Verify production
 
 Compare the Pages commit with `gh api repos/murph-jacobs/OSG/pages/builds/latest --jq '[.commit,.status]'`. Wait for the matching build to be built. If unavailable, check the public entry and its new hashed assets directly. Confirm the intended behavior in a fresh browser session. A successful HTTP response alone can still be an old page.
