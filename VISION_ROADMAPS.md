@@ -1,13 +1,13 @@
 # Beyond the Surface · Two proposed roadmaps
 
-[VR0](VR0_BEYOND_THE_SURFACE.md) defines the leadership story. VR builds the communication experience. CSM would build and test scientific capabilities. A rendered scene cannot validate a model. Only VR0 documentation has been authorized. Owner review precedes each later milestone. RR8 and SM9.3 remain deferred.
+[VR0](VR0_BEYOND_THE_SURFACE.md) defines the leadership story. VR builds the communication experience. CSM would build and test scientific capabilities. A rendered scene cannot validate a model. The owner approved the revised VR0 narrative. The [VR1 storyboard](VR1_STORYBOARD.md) is ready for review. Owner review precedes each later milestone. RR8 and SM9.3 remain deferred.
 
 ## VR · Vision Roadmap
 
 | Stage | Deliverable and review question |
 |---|---|
-| VR0 · Strategy | Audience, story, objectives and pilot decision documented for review. Is the investment question clear? |
-| VR1 · Storyboard | Desktop and mobile scenes, navigation, visual hierarchy, narration and fallback frames. Can viewers distinguish present from proposed? |
+| VR0 · Strategy | Broader investigation story approved. Pilot remains a proposal. Is the investment question clear? |
+| VR1 · Storyboard | Review the concept illustrations, three-minute sequence, desktop and mobile layouts, navigation and still alternatives. Can viewers distinguish present from proposed? |
 | VR2 · Blender feasibility | One fictional site, source files, camera plan, test render and lightweight browser asset. Review the first cutaway and device performance before producing the rest. |
 | VR3 · Cinematic opening | Surface, geology, groundwater, contamination and remediation controls. Compare coordinated renders with Three.js and GLB. Verify keyboard and still alternatives. |
 | VR4 · Environmental chapters | Build the eight optional investigations in the VR0 brief around the same site. Check every question against its evidence. |

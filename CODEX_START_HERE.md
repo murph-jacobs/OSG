@@ -1,6 +1,6 @@
 # Resume SiteLens
 
-[VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) is documented for owner review. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR1 storyboarding awaits approval. No public implementation, scientific model or pilot is authorized. RR8 and SM9.3 remain deferred.
+The owner approved the broader [VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) narrative. The [VR1 storyboard](VR1_STORYBOARD.md) is ready for owner review. Lead with one fictional industrial landscape and seven themes. Keep the Cape Cod comparison in Reporting Reimagined. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR2, public implementation, scientific modeling and the pilot await separate approval. RR7 remains live. RR8 and SM9.3 remain deferred.
 
 SiteLens is a working public environmental investigation product. OSG is the repository name. A fresh thread can recover the project from Git without the previous chat. Treat the latest user request as the assignment and the roadmap as background.
 
