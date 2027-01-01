@@ -1,8 +1,8 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · After SM9.2
+## Current handoff · PM2.4
 
-Start with [orientation](CODEX_START_HERE.md). The last product release was SM9.2, source `7013196` and Pages `392e5e7`. This continuity refresh changes repository documentation only. Fetch current tips before starting. The entries below describe earlier releases and their proposals at the time.
+Start with [orientation](CODEX_START_HERE.md) and fetch current tips. PM2.3 published the five-minute V7 demo (source `beb598b`, Pages `881bda1`). PM2.4 links the homepage to three illustrated showcases in [features](features/) with media in [public/showcase](public/showcase/). The Hazard Index examples use four analytes from three public Cape Cod groundwater samples and the existing Mixture component. Preserve the web film on Pages. The [production archive](https://github.com/murph-jacobs/OSG/releases/tag/sitelens-production-v6.1) covers V6.1. SM9.2 remains the latest model milestone.
 
 **No implementation milestone is approved.** SM9.3 compatibility adapters and automated reconciliation are deferred. The owner wants to weigh real demand before building further infrastructure. Recommend demonstrating the public proof of concept, gathering feedback and identifying a candidate pilot. Ask what the audience needs before proposing more development. UG4 and a short enterprise walkthrough remain optional ideas.
 

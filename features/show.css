@@ -1,0 +1,324 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #f6fbff;
+  background:
+    radial-gradient(ellipse 70% 600px at 78% 15%, #104451, transparent), #061824;
+  font:
+    500 16px/1.55 "Inter Variable",
+    sans-serif;
+  --mint: #60ebd7;
+  --edge: #ffffff24;
+}
+#root {
+  width: min(89%, 1260px);
+  margin: auto;
+}
+a,
+button {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+a:hover,
+small,
+.brand span,
+figcaption,
+.reading {
+  color: var(--mint);
+}
+header,
+footer,
+.try,
+.try > div + div,
+.brand,
+.row,
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+header,
+.try {
+  justify-content: space-between;
+}
+header {
+  height: 83px;
+  font-size: 14px;
+}
+.brand {
+  font-size: 29px;
+  letter-spacing: -1.45px;
+  font-weight: 770;
+  gap: 0;
+}
+.brand img {
+  width: 38px;
+  filter: brightness(1.9);
+  margin-right: 9px;
+}
+section,
+footer {
+  border-top: 1px solid var(--edge);
+  padding: clamp(44px, 6vw, 94px) 0;
+}
+.lead,
+.pair {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.85fr 1.3fr;
+  gap: 5vw;
+}
+.pair {
+  grid-template-columns: 1.1fr 1fr;
+}
+small,
+figcaption {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+figcaption {
+  margin-top: 14px;
+  color: #b9ceda;
+  letter-spacing: 0.06em;
+}
+h1,
+h2,
+.reading {
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+  font-weight: 660;
+  margin: 20px 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(48px, 5.6vw, 90px);
+}
+h2,
+.reading {
+  font-size: clamp(32px, 3.3vw, 52px);
+}
+p {
+  font-size: clamp(16px, 1.35vw, 20px);
+  color: #b9ceda;
+  max-width: 64ch;
+  line-height: 1.65;
+}
+figure {
+  margin: 0;
+  min-width: 0;
+}
+.picture,
+figure > img,
+video,
+button img,
+dialog img {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+}
+.picture,
+video,
+.panel {
+  border: 1px solid #345766;
+  overflow: hidden;
+  background: #0a2636;
+  padding: 0;
+  position: relative;
+}
+.picture span,
+dialog button {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  border-radius: 20px;
+  background: #061824eb;
+  padding: 5px 14px;
+  font-size: 13px;
+  color: white;
+  border: 1px solid #507683;
+}
+.picture:hover span {
+  color: var(--mint);
+}
+dialog {
+  background: #061824;
+  padding: 0;
+  border: none;
+  width: min(96vw, 1920px);
+  max-width: 96vw;
+}
+dialog::backdrop {
+  background: #010e18ed;
+}
+dialog img {
+  max-height: 89vh;
+  object-fit: contain;
+}
+dialog button {
+  top: 6px;
+  bottom: auto;
+}
+.profile {
+  max-width: 350px;
+  margin: auto;
+}
+.switch {
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 28px 0;
+}
+.switch button,
+.cta {
+  background: #0b3341;
+  border: 1px solid #356775;
+  padding: 11px 15px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.switch button[aria-pressed="true"],
+.cta,
+.cta:hover {
+  color: #052530;
+  background: var(--mint);
+}
+.switch button:hover,
+.cta:hover {
+  border-color: white;
+}
+em {
+  font: 500 21px "Inter Variable";
+  letter-spacing: 0;
+}
+.sample {
+  width: min(100%, 438px);
+  justify-self: center;
+}
+.sample > .hiCard {
+  margin-top: 12px;
+  zoom: 1.27;
+  box-shadow: 0 22px 70px #0004;
+}
+.hiCard a {
+  color: var(--mint);
+}
+.panel {
+  padding: clamp(18px, 3vw, 46px);
+  border-radius: 18px;
+}
+.row {
+  padding: 14px 0;
+  border-top: 1px solid var(--edge);
+  gap: 10px;
+}
+.panel small {
+  display: block;
+  margin-bottom: 18px;
+}
+.row b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.row i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.range {
+  margin: 60px 0 18px;
+  background:
+    linear-gradient(90deg, #60ebd7 75.646%, transparent 75.646%),
+    repeating-linear-gradient(120deg, #ffcf70 0 4px, transparent 4px 8px);
+  height: 22px;
+  position: relative;
+}
+.range b {
+  position: absolute;
+  left: 88.78%;
+  top: -30px;
+  border-left: 2px solid white;
+  height: 58px;
+  padding-left: 5px;
+}
+footer,
+.try,
+.try > div + div {
+  flex-wrap: wrap;
+}
+footer {
+  color: #c1dae5;
+}
+footer small {
+  margin-right: auto;
+}
+@media (max-width: 950px) {
+  .lead,
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .pair figure {
+    order: 2;
+  }
+  .sample {
+    justify-self: start;
+  }
+  .try > div + div,
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .switch button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .picture span {
+    font-size: 11px;
+    padding: 2px 7px;
+    bottom: 4px;
+    right: 4px;
+  }
+}
+@media (max-width: 510px) {
+  .sample > .hiCard {
+    zoom: 1;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand img {
+    width: 29px;
+  }
+  header {
+    font-size: 13px;
+  }
+  .switch {
+    gap: 4px;
+  }
+  .switch button {
+    padding: 9px 7px;
+  }
+  .hiCard {
+    padding: 10px;
+  }
+}
+.hiRing small {
+  letter-spacing: normal;
+  text-transform: none;
+}
+.pan {
+  overflow: auto;
+}
+.pan img {
+  min-width: min(1100px, 145vh);
+  width: 100%;
+}
+dialog button {
+  z-index: 1;
+}

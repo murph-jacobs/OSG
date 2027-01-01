@@ -2,7 +2,7 @@
 
 ## Current direction · Demonstrate and listen
 
-SM9.2 is the latest delivered milestone. No development is queued for automatic execution. Recommended next step is to show SiteLens to environmental SMEs, GIS practitioners and project leads. Collect questions, a concrete decision they want to make and a potential pilot site.
+PM2.3 added the V7 film. PM2.4 added Flight Studio, PFAS Hazard Index and chloride curtain showcases. SM9.2 remains the latest model milestone. No development is queued for automatic execution. Recommended next step is to show SiteLens to environmental SMEs, GIS practitioners and project leads. Collect questions, a concrete decision they want to make and a potential pilot site.
 
 - **Deferred** — SM9.3 compatibility adapters. Revisit with owner approval when a pilot or technical review warrants it. Follow with isolated scientific and spatial comparisons before discussing migration. The public demo can continue using its existing readers.
 - **Optional** — A short illustrated implementation walkthrough or UG4 complete printable user manual if audience feedback warrants either.
