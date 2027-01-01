@@ -10,11 +10,12 @@
     />
     <link rel="icon" href="./sitelens.svg" />
     <title>SiteLens · See beyond the surface</title>
-    <script type="module" crossorigin src="/OSG/assets/index-BgLEfy5G.js"></script>
+    <script type="module" crossorigin src="/OSG/assets/index-P7rLpz7a.js"></script>
     <link rel="modulepreload" crossorigin href="/OSG/assets/inter-N7BS3NJG.js">
+    <link rel="modulepreload" crossorigin href="/OSG/assets/art-16Haw6sB.js">
     <link rel="modulepreload" crossorigin href="/OSG/assets/preload-helper-D-qT4-Y_.js">
     <link rel="stylesheet" crossorigin href="/OSG/assets/inter-D4uH8QuR.css">
-    <link rel="stylesheet" crossorigin href="/OSG/assets/index-DLu9SoU1.css">
+    <link rel="stylesheet" crossorigin href="/OSG/assets/index-wEXUllEA.css">
   </head>
   <body>
     <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
@@ -284,32 +285,96 @@
           </button>
         </div>
       </section>
+      <section id="sources">
+        <div class="wrap">
+          <div class="eyebrow">Under the hood</div>
+          <h2>Open technology. Real data. <span>Transparent science.</span></h2>
+          <p class="deck">
+            Trace a measurement from its public source to the map, check the
+            calculations or explore how SiteLens works.
+          </p>
+          <div class="hoodGrid">
+            <div>
+              <div class="hoodArt"><i data-glyph="water"></i></div>
+              <h3>Environmental data</h3>
+              <p>
+                USGS groundwater samples and elevation, EPA screening levels,
+                MassGIS layers and Esri imagery provide the context for Cape
+                Cod.
+              </p>
+              <a href="./methods/#sources">Review data sources →</a>
+            </div>
+            <div>
+              <div class="hoodArt"><i data-glyph="analysis"></i></div>
+              <h3>Scientific methods</h3>
+              <p>
+                See how SiteLens estimates concentrations between wells, tests
+                for trends and handles laboratory detection limits.
+              </p>
+              <a href="./methods/">Methods and validation →</a>
+            </div>
+            <div>
+              <div class="hoodArt">
+                <i data-glyph="db"></i> → <i data-glyph="map"></i> →
+                <i data-glyph="file"></i>
+              </div>
+              <h3>Technology &amp; architecture</h3>
+              <p>
+                Follow one PFNA result through the public demo or compare two
+                proposed enterprise data routes.
+              </p>
+              <a href="./architecture/">Explore interactive diagrams →</a>
+            </div>
+            <div>
+              <div
+                class="miniModel"
+                role="group"
+                aria-label="Explore reference relationships"
+              >
+                <button aria-pressed="false">Station</button>→<button
+                  aria-pressed="false"
+                >
+                  Sample</button
+                >→<button aria-pressed="false">Result</button>
+              </div>
+              <h3>Canonical data model</h3>
+              <p id="entityNote" aria-live="polite">
+                Select a record above to see how the reference model links a
+                station to its samples and results.
+              </p>
+              <a href="./model/#schema">Open the reference ERD →</a>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer id="sources">
-      <div class="wrap">
-        <div class="foundation">
-          <div>
-            <div class="eyebrow">Under the hood</div>
-            <h2>Open technology.<br />Public data.</h2>
-            <a class="primary" href="./app.html">Enter SiteLens →</a>
-          </div>
-          <div>
-            <strong>How it works</strong>
-            <a href="./model/">Explore the SiteLens data model →</a>
-            <p>
-              MapLibre draws the maps and CesiumJS brings the terrain and wells
-              into 3D. Python and DuckDB prepare the data ahead of time so you
-              can run analyses in your browser.
-            </p>
-            <strong>Data sources</strong>
-            <p>
-              USGS groundwater samples and elevation · EPA regional screening
-              levels · MassGIS environmental layers · Esri World Imagery
-            </p>
-            <a href="https://github.com/murph-jacobs/OSG#readme"
-              >View source and credits on GitHub →</a
-            >
-          </div>
+    <footer>
+      <div class="wrap footGrid">
+        <div>
+          <a class="logo" href="./"
+            ><svg><use href="#mark" /></svg>Site<span>Lens</span></a
+          >
+          <p>
+            Open-source environmental visualization.<br />Public demonstration
+            with Cape Cod data.
+          </p>
+        </div>
+        <div>
+          <strong>Explore</strong><a href="./app.html">Enter SiteLens →</a
+          ><a href="#updates">Interactive demos</a
+          ><a href="#gallery">Output gallery</a>
+        </div>
+        <div>
+          <strong>Resources</strong><a href="./docs/">User guide</a
+          ><a href="./methods/">Scientific methods</a
+          ><a href="./methods/#sources">Data sources</a>
+        </div>
+        <div>
+          <strong>Development</strong><a href="./architecture/">Architecture</a
+          ><a href="./model/">Data model</a
+          ><a href="https://github.com/murph-jacobs/OSG#readme"
+            >GitHub &amp; credits ↗</a
+          >
         </div>
       </div>
     </footer>
