@@ -2,6 +2,8 @@
 
 ## Current handoff · PM2.7
 
+The Analyze trends map uses USGS National Map imagery and interval coordinates. SDW 473 has two depths at one pin. Selecting a depth updates the chart and card.
+
 [Analyze](capabilities/analyze/) pairs a V7 excerpt with interactive nitrate interpolation, three time series and individual PFAS screening alongside the mixture index. Run `node checkanalyze.mjs` to compare the snapshot with the application calculations and check responsive interactions.
 
 ## PM2.6.1

@@ -35,6 +35,7 @@ const examples = [
   assert.equal(series.length, days);
   return {
     id,
+    xy: (({ longitude, latitude }) => [longitude, latitude])(intervals.find(r => r.interval_id === id)),
     name: sites.get(id.split("/")[0]).name,
     status,
     ...estimate,

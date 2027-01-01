@@ -189,7 +189,39 @@ function Plume() {
   );
 }
 const fmt = (n) => Number(n.toPrecision(3)).toString();
+// USGS Imagery Only, zoom 16, tiles x19924–19928 and y24415–24417.
+// The 1152 × 640 crop starts 18 px east and 88 px south of the NW corner.
+function TrendMap({active, choose}) {
+  return <>
+    <div className="trendMap" role="group" aria-label="Cape Cod nitrate trends by sampling depth">
+      <span className="northMark">↑ N</span>
+      {[0,1].map(k=>{
+        const [lon,lat]=examples[k].xy;
+        const x=((lon+180)/360*65536-19924)*256-18;
+        const y=((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*32768-24415)*256-88;
+        return <div key={k} className={'trendPin '+(k?'westLabel':'')} style={{
+          left:`calc(50% + ${x-576} * var(--px))`,
+          top:`calc(50% + ${y-320} * var(--px))`
+        }}>
+          <div className="pinLabel">
+            <b>{examples[k].name.split('-')[1]}</b>
+            {examples.map(({xy,id,status},j)=>String(xy)===String(examples[k].xy) &&
+              <button key={id} aria-pressed={active===j} onClick={()=>choose(j)}>
+                <strong aria-hidden="true">{status==='Increasing'?'↑':status==='Decreasing'?'↓':'–'}</strong>
+                <span>{status}<br/>{id.split('/').slice(1).join('–')} ft</span>
+              </button>)}
+          </div>
+        </div>
+      })}
+      <span className="mapSource">USGS · The National Map</span>
+    </div>
+    <p className="context">Arrows show nitrate change over time. Depths are in feet below land surface. Select a depth to update the chart and analytical card below.</p>
+  </>
+}
 function History() {
+  useEffect(() => {
+    if (location.hash === "#trends") document.getElementById("trends").scrollIntoView();
+  }, []);
   const [i, set] = useState(0),
     [selected, pick] = useState(0);
   const t = examples[i],
@@ -209,9 +241,10 @@ function History() {
       <small>02 / Mann–Kendall trends</small>
       <h2>Is nitrate changing over time?</h2>
       <p>
-        Compare three sampling intervals. Move through the dates to see each
-        day’s median nitrate reading against the estimated rate of change.
+        Nitrate fell at one well and rose at another about 570 metres away.
+        At the deeper interval in SDW 473, there was no significant trend.
       </p>
+      <TrendMap active={i} choose={n=>{set(n);pick(0)}} />
       <Choices
         label="Trend examples"
         items={examples.map((r) => r.status)}

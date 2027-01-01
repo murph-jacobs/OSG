@@ -295,3 +295,50 @@ p.context {
     gap: 14px;
   }
 }
+.trendMap {
+  container-type:size;
+  position:relative;
+  background:linear-gradient(#00172544,#00172555),url('/analyze/trend.webp') center/cover;
+  height:clamp(390px,42vw,540px);
+  border-radius:20px;
+  margin-top:24px;
+}
+.trendPin {
+  --px:max(calc(100cqw / 1152),calc(100cqh / 640));
+  position:absolute;
+  color:white;
+}
+.trendPin:before {
+  content:"";
+  position:absolute;
+  transform:translate(-50%,-50%);
+  width:14px;height:14px;
+  border-radius:50%;
+  background:var(--mint);
+  border:3px solid white;
+  box-shadow:0 0 0 8px #58ffdf55,0 0 26px #45ffe5;
+}
+.pinLabel {
+  position:absolute;left:22px;transform:translateY(-50%);
+  background:#041d29f5;border:1px solid #8dc1cc;
+  padding:6px;border-radius:14px;box-shadow:0 8px 24px #00101cc9;
+  width:178px;font-size:13px;
+}
+.westLabel .pinLabel {left:auto;right:22px}
+.pinLabel b {display:block;padding:4px 8px;letter-spacing:.08em}
+.pinLabel button {
+ display:flex;align-items:center;gap:8px;text-align:left;width:100%;
+ border:1px solid transparent;border-radius:8px;padding:5px;
+ color:white;background:transparent;font:inherit;line-height:1.45;cursor:pointer;
+}
+.pinLabel button:is(:hover,[aria-pressed=true]) {background:#13434b;border-color:var(--mint)}
+.pinLabel strong {font-size:29px;color:var(--mint)}
+.westLabel strong {color:#ffbf76}
+.pinLabel button+button strong {color:#c3ccdf}
+.northMark,.mapSource {position:absolute;right:10px;background:#041d29de;color:white;padding:5px 9px;border-radius:7px}
+.northMark {top:10px;font-weight:bold}
+.mapSource {bottom:10px;font-size:11px}
+@container (width < 360px) {
+ .pinLabel {width:150px;font-size:11px}
+ .pinLabel button {gap:4px;padding:3px}
+}

@@ -49,6 +49,10 @@ try {
   await p.getByText("Show estimates").click();
   await p.locator("select").selectOption("1");
   assert.match(await p.locator("#plume .big").innerText(), /199/);
+  for (const j of [1, 2, 0]) {
+    await p.locator(".trendPin button").nth([0, 2, 1][j]).click();
+    assert.equal(await p.locator("#trends .switch button").nth(j).getAttribute("aria-pressed"), "true");
+  }
   for (const [j, n] of [41, 17, 41].entries()) {
     await p.locator("#trends .switch button").nth(j).click();
     assert.equal(await p.locator("circle").count(), n);
