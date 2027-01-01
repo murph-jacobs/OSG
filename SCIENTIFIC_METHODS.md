@@ -4,6 +4,12 @@
 
 The [R10E.1 investigation](PFAS_INVESTIGATION.md) distinguishes groundwater depth below land in feet from depth below a waterbody bottom in centimeters. Never combine these as one vertical profile without a common elevation reference.
 
+## Figure 1A · September 2022 PFAS report
+
+The analytical map covers 71 samples at MA-MIW 211 through 215. It retains all 28 reported compounds, including 11 with no detections. A peak is the highest detected concentration within one profile. Equal maxima retain every depth. The detections-only control hides bounds without changing the denominator or calculating a substitute value.
+
+Depth comparisons group depths in feet by the nearest multiple of ten, using that number solely to match the field sampling steps across locations. The September subset contains at most one sample per location in each group. All paired depths differ by less than 1.2 feet. The boxes show actual depths below local land surface. The comparison implies neither a common elevation nor interpolation. A detection below another sample’s upper bound does not establish which concentration was greater. Two non-detects cannot be ranked by their bounds.
+
 ## Observations
 
 For nitrate and chloride, retain the reported string, qualifier and laboratory reporting limit (µmol/L) for each result. A depth with only non-detects can have several distinct reported bounds over time. The profile lists these separately.

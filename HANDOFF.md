@@ -1,6 +1,12 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR6.1 · Reporting Reimagined
+## Current handoff · RR6.2 · Reporting Reimagined
+
+[Figure 1A](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map) opens with the five PFOS peaks. Select **Customize figure** to change locations, depths and compounds. The [PFOA comparison near 97 ft](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-depths?compound=PFOA&depth=96.37) distinguishes a detection from an upper bound. Try [five compounds at 211](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-compounds?site=211&show=PFOS,PFOA,PFHxS,PFNA,PFBA&depths=76.32,96.37) or [the three tied PFNA peaks](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map?compound=PFNA&site=211). Share copies the selected figure link. Reset restores the authored view. The 13-page Edition 02 PDF retains the original PFOS map and QR destination. The homepage and apps remain separate.
+
+Use the September subset of the pinned snapshot. All 71 samples have 28 results each. The findings panel uses calculations and third-person text from mapModel.mjs. Keep non-detects, qualifiers and missing reporting levels distinct. Check the original report suite and checkrr62.mjs per DEPLOYMENT.md. Formal issuance remains subject to independent review. Await owner feedback before RR7.
+
+## RR6.1 · Reporting Reimagined
 
 [Figure 1A](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map) follows Table 1 in chapter 2. The numbered study map stays in place. Select a location or peak to examine the September results. [Compare depths](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-depths) at 211 and 214, then [compare three compounds](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-compounds) at 214. Concentrations open the same laboratory records as the profiles. On narrow screens the peak view places the selected box below the map. Preserve the 212 dilution flag and the below-reporting-level detection at 214. All depths use local land surface. Peaks represent different depths.
 

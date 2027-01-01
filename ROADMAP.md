@@ -1,6 +1,6 @@
 # SiteLens roadmap
 
-## Reporting Reimagined · RR6.1 analytical maps
+## Reporting Reimagined · RR6.2 interactive analytical map explorer
 
 RR0 established the [writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages](RR0_PFAS_NARRATIVES.md). The owner approved third-person consulting language throughout and the roles of samples A, B and C. Question-led exploration (C) is a priority.
 
@@ -17,6 +17,8 @@ RR5 completed the seven interactive chapters with the [Hazard Index range](https
 RR6 paired the interactive demonstration with the original companion PDF and direct figure links.
 
 RR6.1 added [Figure 1A](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map) with five peak callouts, paired depths, multiple compounds and access to the laboratory records. [Edition 02](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf#page=4) adds a landscape exhibit on page 4. Ask reviewers whether they can identify where the higher concentration changes sides between 211 and 214 as sample depth increases.
+
+RR6.2 added [customizable analytical boxes](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-compounds), all 28 compounds, selectable pairs of locations and depths, a detections-only display, shareable views and calculated findings in Figure 1A. Ask readers to compare PFOS with PFOA near 97 feet and share the view supporting their interpretation.
 
 **Proposed only.** RR7 would introduce the experience on the homepage. Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
 

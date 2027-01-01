@@ -81,7 +81,7 @@ function Record({ item, dialog }) {
               ],
               ["Laboratory", site.lab],
               ["Method detection limit", limit + " ng/L"],
-              ["Reporting level", level + " ng/L"],
+              ["Reporting level", level ? level + " ng/L" : "Not reported"],
               [
                 "Qualifier",
                 q
@@ -106,7 +106,7 @@ function Record({ item, dialog }) {
                 ? "The laboratory identified " +
                   key +
                   " above the method detection limit. The concentration is less certain below the reporting level."
-                : row === peak(site, key)
+                : +v === +peak(site, key).results[key][0]
                   ? "This sample had the highest " +
                     key +
                     " detection in the September profile at this location."
@@ -170,7 +170,7 @@ const views = [
   ["lower", "lower-deeper", "lower-full"],
 ];
 export function exhibitAnchor(id) {
-  if (mapViews.includes(id)) return "analytical-map";
+  if (mapViews.includes(id.split("?")[0])) return "analytical-map";
   if (stops.some((s) => s.id === id)) return "section";
   return views.find((group) => group.includes(id))?.[0];
 }

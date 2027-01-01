@@ -1,5 +1,5 @@
 import { hazardIndex } from "../../pfas/hazard.mjs";
-// Freeze only this review's measurements in the report bundle. No live filters.
+// Freeze only this review's measurements in the report bundle. No live data service.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { validate } from "../../pfas/core.mjs";
@@ -49,12 +49,7 @@ export function study() {
       profile: samples.map((s) => ({
         ...record(s),
         ...screen(s),
-        results: Object.fromEntries(
-          (number === 214 ? ["PFOS", "PFOA", "PFHxS"] : ["PFOS"]).map((k) => [
-            k,
-            s.results[k],
-          ]),
-        ),
+        results: s.results,
       })),
       depths: samples.map((s) => s.depth),
       ...(number === 215 && { sequence: samples.slice(4, 10).map(record) }),

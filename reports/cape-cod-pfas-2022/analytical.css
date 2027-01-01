@@ -284,15 +284,20 @@
   color: #365767;
 }
 .mode1 .dataSlip {
-  width: clamp(240px, 27cqw, 320px);
+  width: 26%;
+  transform: translate(-50%, -50%);
+  top: 28%;
+  left: 15.5%;
+  bottom: auto;
 }
-.mode1 .slip211 {
-  left: 18.6%;
+.mode1 .dataSlip:last-child {
+  top: 72%;
+  left: 84.5%;
 }
-.mode1 .slip214 {
-  left: 81.4%;
+.mode1 .arrowN {
+  top: 9%;
 }
-.mode2 .slip214 {
+.mode2 .dataSlip {
   left: 3%;
   bottom: auto;
   top: 50%;
@@ -519,5 +524,378 @@ body:has(.mapDialog[open]) {
   }
   .mapHeading {
     font-size: 13px;
+  }
+}
+.explorerBar,
+.compoundSwitch,
+.exploreActions,
+.keyList,
+.fieldRow,
+.figureLegend,
+.copyManual,
+.chosenKeys {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.explorerBar,
+.copyManual,
+.explorerPanel {
+  background: #f5fafb;
+  color: var(--ink);
+  font-size: 14px;
+  padding: 12px 2%;
+  justify-content: space-between;
+}
+.explorerBar,
+.explorerPanel {
+  border-bottom: 1px solid #cbdcde;
+}
+.explorerBar button,
+.allChem,
+.keyList button,
+.filterNotice,
+.copyManual button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #c4d7dc;
+  background: white;
+  font-weight: 660;
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 7px 13px;
+  line-height: 1.28;
+}
+.compoundSwitch {
+  gap: 5px;
+}
+.explorerBar button:hover,
+.allChem:hover,
+.keyList button:hover,
+.copyManual button:hover {
+  border-color: var(--teal);
+  background: #e2f6f3;
+}
+.explorerBar button[aria-pressed="true"],
+.explorerBar .customize[aria-expanded="true"],
+.compoundSwitch:not(:has([aria-pressed="true"])) .allChem {
+  color: white;
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: inset 0 -3px #60ebd7;
+}
+.allChem {
+  position: relative;
+}
+.allChem select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  font: inherit;
+}
+.allChem:focus-within {
+  outline: 3px solid #006c68;
+  outline-offset: 2px;
+}
+.compactTotal {
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #476270;
+}
+.chosenKeys {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.chosenKeys b {
+  color: var(--teal);
+  margin-right: 5px;
+}
+.explorerBar .customize {
+  background: #d7f5ee;
+  color: #005451;
+  border-color: #9adad0;
+}
+.explorerBar .customize:hover {
+  background: #b6eadf;
+}
+.explorerPanel {
+  background: #e7f2f3;
+  padding-block: 17px;
+}
+.fieldRow {
+  align-items: flex-end;
+  gap: 14px;
+}
+.fieldRow label,
+.customKeys,
+.copyManual label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+.customKeys {
+  gap: 9px;
+  padding-bottom: 15px;
+}
+.fieldRow select,
+.keyList select,
+.copyManual input {
+  display: block;
+  background: white;
+  color: #14374a;
+  border: 1px solid #aac5cb;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  padding: 7px;
+  min-height: 40px;
+  max-width: 100%;
+  min-width: 0;
+}
+.copyManual label {
+  flex: 1;
+}
+.keyList button {
+  color: white;
+  background: #133c4d;
+  border-color: transparent;
+}
+.keyList button:hover {
+  color: var(--ink);
+}
+.keyList button:disabled {
+  cursor: default;
+}
+.keyList button:disabled svg {
+  display: none;
+}
+.keyList select {
+  max-width: min(100%, 235px);
+  color: #006c68;
+}
+.editorHint,
+.figureLegend {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.editorHint {
+  margin-top: 12px;
+  color: #436170;
+}
+.fieldRow .hitsOnly {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 5px;
+  cursor: pointer;
+}
+.hitsOnly input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+}
+.filterNotice {
+  margin: 10px 2%;
+  font-size: 13px;
+  color: var(--ink);
+}
+.noPeak strong {
+  display: block;
+  color: #355567;
+  margin: 6px 0;
+  font-size: 18px;
+}
+.tieLink {
+  color: #006c68;
+  text-decoration: underline;
+  font-size: 13px;
+  font-weight: 700;
+  position: relative;
+}
+.peakTag {
+  min-height: 18px;
+}
+.depthLine.slipHead {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  line-height: 1.25;
+}
+.depthLine.slipHead span {
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+}
+.chemLine {
+  grid-template-columns: 36% 32% 32%;
+}
+.chemLine > * {
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+.omitted {
+  color: #5a717b;
+}
+.figureLegend {
+  color: #daedf0;
+  column-gap: 16px;
+}
+.figureLegend span {
+  color: #9cf6e1;
+}
+.finding62 {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 22px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #113347;
+  color: #f0f8fa;
+  border-left: 4px solid var(--mint);
+}
+.findingHeading {
+  display: grid;
+  gap: 5px;
+}
+.findingHeading span {
+  font-weight: 750;
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 11px;
+}
+.findingHeading strong {
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.pairTools {
+  flex-wrap: wrap;
+}
+@container (max-width:1000px) {
+  .compactTotal {
+    display: none;
+  }
+  .chosenKeys {
+    max-width: 53%;
+  }
+}
+@container (max-width:789.99px) {
+  .explorerBar,
+  .explorerPanel {
+    padding: 12px;
+  }
+  .explorerBar {
+    gap: 10px;
+  }
+  .chosenKeys {
+    max-width: 100%;
+  }
+  .exploreActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .compoundSwitch button,
+  .allChem {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .fieldRow {
+    gap: 9px;
+  }
+  .fieldRow label {
+    flex: 1 1 132px;
+    max-width: 100%;
+  }
+  .finding62 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 15px;
+  }
+  .mode1 .dataSlip:last-child {
+    transform: none;
+  }
+  .mode2 .dataSlip {
+    max-width: 475px;
+  }
+}
+@container (max-width:510px) {
+  .compoundSwitch {
+    width: 100%;
+    gap: 4px;
+  }
+  .compoundSwitch button,
+  .allChem {
+    flex: auto;
+    font-size: 12px;
+    padding: 6px 4px;
+    gap: 3px;
+  }
+  .explorerBar {
+    padding: 10px 8px;
+  }
+  .explorerBar .exploreActions button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  .chemLine {
+    font-size: 13px;
+  }
+  .chemLine > * {
+    padding-inline: 4px;
+  }
+  .mode1 .slipHead {
+    min-height: 56px;
+  }
+  .mode1 .slipHead span {
+    padding-inline: 3px;
+  }
+  .findingHeading strong {
+    font-size: 16px;
+  }
+  .compoundSwitch:not(:has([aria-pressed="true"])) .allChem {
+    width: 100%;
+  }
+}
+.buildBox,
+.emptyPeaks {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 10px 13px;
+  border-radius: 8px;
+  color: white;
+  background: #006c68;
+  pointer-events: auto;
+}
+.emptyPeaks {
+  background: white;
+  color: var(--teal);
+}
+.tieLink {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 4px 15px;
+}
+.peakGroup:has(.tieLink) {
+  padding-bottom: 6px;
+}
+@container (min-width:790px) {
+  .emptyPeaks {
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%);
   }
 }

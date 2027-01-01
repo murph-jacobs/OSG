@@ -42,7 +42,7 @@ git -C "$pages" status -sb
 
 For a methods release follow [methods/README.md](methods/README.md). Generate the manual after the final build. Include the complete dist/methods/ directory and the new entry dependencies. Keep the existing application entries and unrelated content intact.
 
-## RR6.1 analytical map and companion edition
+## RR6.2 analytical map and companion edition
 
 After the final Pages build, run the following at the source root with a Python virtual environment. The clean build clears the PDF. Keep the generated file together with the report entry and assets on Pages. Use the same unmodified dist copy for live byte comparisons.
 
@@ -52,9 +52,12 @@ python reports/cape-cod-pfas-2022/edition.py
 python reports/cape-cod-pfas-2022/check_pdf.py dist/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf
 node checkrr6.mjs
 node checkrr61.mjs
+node checkrr62.mjs
 ```
 
 Set OSG_URL for the local preview, assembled tree and live checks. Render and inspect all pages and reconcile the manually authored text with study.mjs. Check the two download links, QR destinations, profile values, bounds and qualifiers. QR codes always target the public report. Edition 02 has 13 pages. Inspect the landscape map on page 4, its five leaders, aerial attribution, scale and dilution flag. Check the QR and panel link to #analytical-map and the #map-depths and #map-compounds web routes.
+
+RR6.2 keeps Edition 02 unchanged. For an interactive-only release compare the rebuilt PDF with the published file. If only binary metadata differs, verify text, links and page renders before retaining the published bytes for download checks. Inspect a shared comparison link after reload, the three tied PFNA records at 211, a non-detect with no reporting level and the five-compound limit. The map control tests use the browser clipboard permission in an isolated Playwright context.
 
 ## Verify production
 

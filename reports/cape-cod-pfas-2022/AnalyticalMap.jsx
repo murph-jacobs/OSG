@@ -13,35 +13,68 @@ import sites from "virtual:cape-cod-pfas-2022";
 import { points, dx, dy, rad } from "./aerial.mjs";
 import "./analytical.css";
 
-export const mapViews = ["analytical-map", "map-depths", "map-compounds"];
+import MapControls from "./MapControls.jsx";
+import {
+  mapModel,
+  mapViews,
+  peaks,
+  reading,
+  band,
+  selectDepths,
+  commonRows,
+} from "./mapModel.mjs";
+export { mapViews };
+const model = mapModel(sites);
 const modes = ["Peak results", "Compare depths", "Multiple compounds"];
-const depthPairs = [
-  ["36.28", "36.77"],
-  ["76.32", "76.85"],
-  ["96.37", "96.94"],
-];
-const compounds = ["PFOS", "PFOA", "PFHxS"];
-const reading = ([v, q, f]) => q + v + (f ? " " + f : "");
-const currentMode = () => mapViews.indexOf(location.hash.slice(1));
-const panels = [[0, 1, 2, 3, 4], [0, 3], [3]];
-const focusDefault = [1, 3, 3];
 
-function Results({ index: i, mode, active, pair, selectPair, focus, inspect }) {
-  const site = sites[i];
-  const pick = (row, key = "PFOS") => {
+function Results({ index: i, state, info, change, focus, inspect, explore }) {
+  const { chemical: k, mode, pair, step, keys, only } = state;
+  const site = sites[i],
+    number = site.number;
+  const top = peaks(site, k);
+  const pick = (row, key = k) => {
     focus(i);
     inspect({ site, row, key });
   };
-  const peak = site.profile.find((r) => r.id === site.peak.id);
-  const number = site.number;
-  const depths =
-    mode === 1
-      ? depthPairs.map((pair) => pair[i === 0 ? 0 : 1])
-      : ["36.77", "56.82"];
-  const rows = depths.map((d) => site.profile.find((r) => r.depth === d));
+  function result(r, key, hit = false) {
+    const value = r.results[key];
+    if (only && value[1])
+      return (
+        <span key={r.id} className="omitted" aria-label="Non-detect hidden">
+          —
+        </span>
+      );
+    return (
+      <button
+        key={r.id}
+        className={"resultLink" + (hit ? " match" : "")}
+        aria-label={
+          "Open " +
+          key +
+          " at " +
+          number +
+          ", " +
+          r.depth +
+          " ft" +
+          (hit ? ", maximum" : "")
+        }
+        onClick={() => {
+          if (mode === 1) change({ step: band(r), focus: i });
+          else focus(i);
+          inspect({ site, row: r, key });
+        }}
+      >
+        {hit ? "◆ " : ""}
+        {reading(value)}
+      </button>
+    );
+  }
+  const rows = info.pairs.map((p) => p[pair.indexOf(i)]);
   return (
     <div
-      className={"dataSlip slip" + number + (active ? " chosen" : "")}
+      className={
+        "dataSlip slip" + number + (state.focus === i ? " chosen" : "")
+      }
       data-location={number}
     >
       <div className="slipTitle">
@@ -49,47 +82,58 @@ function Results({ index: i, mode, active, pair, selectPair, focus, inspect }) {
         <span>Sep {site.day}, 2022</span>
       </div>
       {!mode ? (
-        <button className="peakBtn" onClick={() => pick(peak)}>
-          <span className="peakTag">
-            Peak PFOS <ArrowUpRight size={17} />
-          </span>
-          <span className="peakNumber">
-            {peak.pfos[0]}{" "}
-            <small>ng/L{peak.pfos[2] ? " (" + peak.pfos[2] + ")" : ""}</small>
-          </span>
-          <span className="slipDepth">{peak.depth} ft below surface</span>
-        </button>
+        top.length ? (
+          <div className="peakGroup" key={k}>
+            <button className="peakBtn" onClick={() => pick(top[0])}>
+              <span className="peakTag">
+                Peak {k}
+                <ArrowUpRight size={17} />
+              </span>
+              <span className="peakNumber">
+                {top[0].results[k][0]}{" "}
+                <small>
+                  ng/L
+                  {top[0].results[k][2]
+                    ? " (" + top[0].results[k][2] + ")"
+                    : ""}
+                </small>
+              </span>
+              <span className="slipDepth">{top[0].depth} ft below surface</span>
+            </button>
+            {top.slice(1).map((r) => (
+              <button key={r.id} className="tieLink" onClick={() => pick(r)}>
+                Also at {r.depth} ft <ArrowUpRight size={14} />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button className="peakBtn noPeak" onClick={() => explore(i)}>
+            <span className="peakTag">
+              {k} · {site.count} samples <ArrowUpRight size={16} />
+            </span>
+            <strong>No detections</strong>
+            <span className="slipDepth">Inspect sample limits</span>
+          </button>
+        )
       ) : mode === 1 ? (
         <>
           <div className="depthLine slipHead">
             <span>Depth (ft)</span>
-            <span>PFOS (ng/L)</span>
+            <span>{k} (ng/L)</span>
           </div>
-          {rows.map((r, j) => (
+          {rows.map((r) => (
             <div
               key={r.id}
-              className={"depthLine" + (j === pair ? " match" : "")}
+              className={"depthLine" + (band(r) === step ? " match" : "")}
             >
               <button
                 aria-label={"Highlight " + r.depth + " ft at " + number}
-                aria-pressed={pair === j}
-                onClick={() => {
-                  focus(i);
-                  selectPair(j);
-                }}
+                aria-pressed={band(r) === step}
+                onClick={() => change({ focus: i, step: band(r) })}
               >
                 {r.depth}
               </button>
-              <button
-                className="resultLink"
-                aria-label={"Open PFOS at " + number + ", " + r.depth + " ft"}
-                onClick={() => {
-                  selectPair(j);
-                  pick(r);
-                }}
-              >
-                {reading(r.pfos)}
-              </button>
+              {result(r, k)}
             </div>
           ))}
         </>
@@ -97,43 +141,18 @@ function Results({ index: i, mode, active, pair, selectPair, focus, inspect }) {
         <>
           <div className="chemLine slipHead">
             <span>ng/L</span>
-            {depths.map((d) => (
-              <span key={d}>{d} ft</span>
+            {info.multi.map((r) => (
+              <span key={r.id}>{r.depth} ft</span>
             ))}
           </div>
-          {compounds.map((key) => {
-            const max = Math.max(
-              ...site.profile
-                .filter((r) => !r.results[key][1])
-                .map((r) => +r.results[key][0]),
-            );
-            return (
-              <div key={key} className="chemLine">
-                <strong>{key}</strong>
-                {rows.map((r) => {
-                  const hit = +r.results[key][0] === max;
-                  return (
-                    <button
-                      key={r.id}
-                      className={"resultLink" + (hit ? " match" : "")}
-                      aria-label={
-                        "Open " +
-                        key +
-                        " at " +
-                        r.depth +
-                        " ft" +
-                        (hit ? ", maximum" : "")
-                      }
-                      onClick={() => pick(r, key)}
-                    >
-                      {hit ? "◆ " : ""}
-                      {reading(r.results[key])}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
+          {keys.map((key) => (
+            <div key={key} className="chemLine">
+              <strong>{key}</strong>
+              {info.multi.map((r) =>
+                result(r, key, peaks(site, key).includes(r)),
+              )}
+            </div>
+          ))}
         </>
       )}
     </div>
@@ -141,7 +160,10 @@ function Results({ index: i, mode, active, pair, selectPair, focus, inspect }) {
 }
 
 // Place the HTML slips and SVG leaders on the same pixel grid as the projected wells.
-function Plot({ mode, active, setActive, pair, selectPair, inspect, choose }) {
+function Plot(props) {
+  const { state, focus: setActive } = props;
+  const { mode, focus: active } = state;
+  const panels = [[0, 1, 2, 3, 4], state.pair, [active]];
   const ref = useRef(null);
   const [size, resize] = useState([1000, 650]);
   const [failed, fail] = useState(false);
@@ -158,7 +180,9 @@ function Plot({ mode, active, setActive, pair, selectPair, inspect, choose }) {
     ? w - 78
     : mode === 2
       ? w * 0.5
-      : Math.min(w * 0.68, ((h - (mode === 0 ? 470 : 395)) * dx) / dy);
+      : mode === 1
+        ? w * 0.32
+        : Math.min(w * 0.68, ((h - 470) * dx) / dy);
   const scale = span / dx;
   const x0 =
     (small || mode !== 2 ? (w - span) / 2 : w * 0.42) - points[0].x * scale;
@@ -166,14 +190,47 @@ function Plot({ mode, active, setActive, pair, selectPair, inspect, choose }) {
     h * 0.5 - (!small && !mode ? 14 : 0) - (points[4].y + dy / 2) * scale;
   const pos = points.map((p) => ({ x: x0 + p.x * scale, y: y0 + p.y * scale }));
   const distance = span > 445 ? 100 : 50;
-  const visible = small && !mode ? [active] : panels[mode];
+  const visible = (small && !mode ? [active] : panels[mode]).filter(
+    (i) => mode || !state.only || peaks(sites[i], state.chemical).length,
+  );
+
   const offsets = [0.155, 0.335, 0.5, 0.695, 0.823];
   function leader(i) {
     const { x, y } = pos[i];
-    if (mode === 2) return [x, y, x - 36, y - 36, w * 0.3, y - 36];
-    const down = mode === 1 ? i === 3 : i % 2 === 1;
-    const tx = w * (mode === 1 ? (down ? 0.814 : 0.186) : offsets[i]);
-    const ty = down ? h - (mode === 1 ? 174 : 129) : mode === 1 ? 174 : 129;
+    if (mode === 2) {
+      const ty = Math.min(...pos.slice(0, i + 1).map((p) => p.y)) - 48;
+      return [
+        x,
+        y,
+        x,
+        ty + 14,
+        x - 14,
+        ty,
+        w * 0.39,
+        ty,
+        w * 0.39,
+        h / 2,
+        w * 0.3,
+        h / 2,
+      ];
+    }
+    if (mode === 1) {
+      const side = i === state.pair[0] ? -1 : 1;
+      const ty = side < 0 ? h * 0.28 : h * 0.72;
+      return [
+        x,
+        y,
+        x,
+        ty - side * 14,
+        x + side * 14,
+        ty,
+        w * (side < 0 ? 0.21 : 0.79),
+        ty,
+      ];
+    }
+    const down = i % 2 === 1;
+    const tx = w * offsets[i];
+    const ty = down ? h - 129 : 129;
     const bend = down ? y + 32 : y - 32;
     const turn = tx + (x - tx) * 0.4;
     return [x, y, turn, bend, tx, bend, tx, ty];
@@ -218,9 +275,7 @@ function Plot({ mode, active, setActive, pair, selectPair, inspect, choose }) {
               "wellTag" + (panels[mode].includes(i) ? " included" : "")
             }
             style={{ left: x, top: y }}
-            onClick={() =>
-              panels[mode].includes(i) ? setActive(i) : choose(0, i)
-            }
+            onClick={() => setActive(i)}
           >
             {sites[i].number}
           </button>
@@ -251,17 +306,17 @@ function Plot({ mode, active, setActive, pair, selectPair, inspect, choose }) {
             <ChevronLeft />
           </button>
         )}
+        {!visible.length && (
+          <button
+            className="emptyPeaks"
+            onClick={() => props.change({ only: false })}
+          >
+            No detections{small ? " at " + sites[active].number : ""} · Show
+            sample limits
+          </button>
+        )}
         {visible.map((i) => (
-          <Results
-            key={i + "-" + mode}
-            index={i}
-            mode={mode}
-            active={active === i}
-            pair={pair}
-            focus={setActive}
-            selectPair={selectPair}
-            inspect={inspect}
-          />
+          <Results key={i + "-" + mode} index={i} {...props} />
         ))}
         {small && !mode && (
           <button
@@ -278,27 +333,96 @@ function Plot({ mode, active, setActive, pair, selectPair, inspect, choose }) {
 }
 
 export default function AnalyticalMap({ inspect }) {
-  const initial = Math.max(0, currentMode());
-  const [mode, setMode] = useState(initial),
-    [active, setActive] = useState(focusDefault[initial]),
-    [pair, selectPair] = useState(0);
+  const [state, setState] = useState(() => model.parse(location.hash));
+  const [custom, setCustom] = useState(false);
+  const { mode, chemical } = state;
+  const info = model.describe(state);
+  const lastBox = useRef(null);
+  function change(patch) {
+    const next = { ...state, ...patch };
+    if (next.mode === 2)
+      lastBox.current = {
+        focus: next.focus,
+        keys: next.keys,
+        depths: next.depths,
+      };
+    setState(next);
+    history.replaceState(null, "", model.serialize(next));
+  }
+  function setPair(pair, focus) {
+    const available = commonRows(sites, pair);
+    change({
+      pair,
+      focus,
+      step: available.some(([r]) => band(r) === state.step) ? state.step : 4,
+    });
+  }
+  function focus(i) {
+    if (mode === 1 && !state.pair.includes(i)) {
+      const pair = [...state.pair];
+      pair[pair.indexOf(state.focus)] = i;
+      setPair(
+        pair.sort((a, b) => a - b),
+        i,
+      );
+    } else if (mode === 2 && i !== state.focus) {
+      const site = sites[i];
+      const target = state.depths.map(
+        (d) => site.profile.find((r) => band(r) === band({ depth: d }))?.depth,
+      );
+      change({ focus: i, depths: selectDepths(site, target) });
+    } else change({ focus: i });
+  }
+  function explore(i) {
+    change({
+      mode: 2,
+      focus: i,
+      depths: selectDepths(sites[i], []),
+      keys: [chemical],
+      only: false,
+    });
+    setCustom(true);
+  }
+  function buildBox() {
+    const i = state.focus;
+    change({
+      mode: 2,
+      depths: selectDepths(sites[i], []),
+      keys: [chemical, ...state.keys.filter((k) => k !== chemical).slice(0, 4)],
+    });
+  }
+  function choose(m) {
+    if (m === mode) return;
+    if (m === 2 && lastBox.current) {
+      change({ mode: m, ...lastBox.current });
+      return;
+    }
+    const i = m === 1 ? state.pair[1] : m === 2 ? 3 : 1;
+    change({
+      mode: m,
+      focus: i,
+      depths: selectDepths(sites[i], []),
+      keys:
+        m === 2 && !state.keys.includes(chemical)
+          ? [chemical, ...state.keys.slice(0, 4)]
+          : state.keys,
+    });
+  }
+  function reset() {
+    lastBox.current = null;
+    change(model.initial());
+    setCustom(false);
+  }
   const screen = useRef(null),
     expand = useRef(null);
   const [full, setFull] = useState(false);
-  function choose(m, i = focusDefault[m]) {
-    setMode(m);
-    setActive(i);
-    selectPair(0);
-    history.replaceState(null, "", "#" + mapViews[m]);
-  }
   useLayoutEffect(() => {
     function sync() {
       screen.current.close();
-      const m = currentMode();
-      if (m >= 0) {
-        setMode(m);
-        setActive(focusDefault[m]);
-        selectPair(0);
+      if (mapViews.includes(location.hash.slice(1).split("?")[0])) {
+        lastBox.current = null;
+        setState(model.parse(location.hash));
+        setCustom(false);
       }
     }
     window.addEventListener("hashchange", sync);
@@ -321,11 +445,7 @@ export default function AnalyticalMap({ inspect }) {
           ))}
         </div>
         <div className="mapActions">
-          <button
-            aria-label="Reset map"
-            title="Reset map"
-            onClick={() => choose(0)}
-          >
+          <button aria-label="Reset map" title="Reset map" onClick={reset}>
             <RotateCcw size={18} />
           </button>
           <button
@@ -338,60 +458,77 @@ export default function AnalyticalMap({ inspect }) {
           </button>
         </div>
       </div>
-      <Plot
-        {...{ mode, active, setActive, pair, selectPair, inspect, choose }}
+      <MapControls
+        {...{
+          state,
+          model,
+          info,
+          change,
+          focus,
+          custom,
+          setCustom,
+          setPair,
+          buildBox,
+        }}
       />
-      <div className="mapNote" aria-live="polite">
-        {mode === 0 ? (
-          <>
-            <b>Select a location or open a peak result.</b> Each box shows the
-            highest PFOS detection at that location. The laboratory flagged the
-            result at 212 for dilution (d).
-          </>
-        ) : mode === 1 ? (
-          <>
-            <div className="pairTools">
-              {[37, 76, 97].map((n, j) => (
-                <button
-                  key={n}
-                  aria-pressed={pair === j}
-                  onClick={() => selectPair(j)}
-                >
-                  ≈ {n} ft
-                </button>
-              ))}
-            </div>
-            <b>
-              {
-                [
-                  "Near 37 feet, the higher result came from 214.",
-                  "Near 76 feet, the higher result came from 211.",
-                  "At 214, the laboratory detected PFOS below the reporting level (n).",
-                ][pair]
-              }
-            </b>{" "}
-            Select a depth to compare both locations or a concentration to
-            inspect the record.
-          </>
-        ) : (
-          <>
-            <b>◆ Highest detection for each compound across 15 samples.</b> At
-            214, the PFOA and PFHxS peaks occurred 20.05 feet deeper than the
-            PFOS peak. Select a concentration to inspect its record.
-          </>
+      <Plot {...{ state, info, focus, change, inspect, explore }} />
+      <div className="mapNote">
+        {mode === 1 && (
+          <div className="pairTools">
+            {info.pairs.map(([a, b]) => (
+              <button
+                key={a.id}
+                aria-pressed={state.step === band(a)}
+                onClick={() => change({ step: band(a) })}
+              >
+                ≈{" "}
+                {{ 4: 37, 8: 76, 10: 97 }[band(a)] ??
+                  Math.round((+a.depth + +b.depth) / 2)}{" "}
+                ft
+              </button>
+            ))}
+          </div>
         )}
+        <div className="figureLegend">
+          {mode === 2
+            ? "◆ Highest detection in the location’s full profile"
+            : mode === 1
+              ? "Select a depth to highlight both samples. Select a marker to replace the active location."
+              : model.counts[chemical]
+                ? "Select a peak to inspect its laboratory record."
+                : "Select a location box to compare the reported upper bounds."}
+          {info.flags.map((f) => (
+            <span key={f}>{f}</span>
+          ))}
+        </div>
+        <div className="finding62" aria-live="polite" aria-atomic="true">
+          <div className="findingHeading">
+            <span>What the results show</span>
+            <strong>{info.title}</strong>
+          </div>
+          <div>{info.story}</div>
+        </div>
       </div>
     </div>
   );
   return (
     <section id="analytical-map" className="wrap analytical">
       <div className="eyebrow">02 / Analytical results map</div>
-      <h2>How did PFOS vary across the study area?</h2>
+      <h2>
+        {mode === 2
+          ? "How did the compounds vary with depth?"
+          : "How did " + chemical + " vary across the study area?"}
+      </h2>
       <p>
-        At four of the five locations, peak PFOS concentrations ranged from 173
-        to 343 ng/L. At 212, the peak reached 475 ng/L. The map places each
-        result at its monitoring location and shows how far below land surface
-        the sample came from.
+        {mode === 2
+          ? "The table compares two samples from the selected location. Diamonds mark the highest detected concentration of each compound across the full profile."
+          : mode === 1
+            ? "Each row pairs samples collected at similar depths below local land surface. The highlighted row compares the two locations at the selected depths."
+            : chemical === "PFOS"
+              ? "At four of the five locations, peak PFOS concentrations ranged from 173 to 343 ng/L. At 212, the peak reached 475 ng/L. The laboratory flagged that result for dilution (d)."
+              : "The map shows the highest detection of " +
+                chemical +
+                " at each monitoring location. Where the laboratory reported only upper bounds, the box identifies the samples with no detections."}
       </p>
       {!full ? figure : <div className="mapSpace" />}
       <dialog
