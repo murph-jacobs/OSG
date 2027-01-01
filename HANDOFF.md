@@ -1,8 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR6 · Reporting Reimagined
+## Current handoff · RR6.1 · Reporting Reimagined
 
-[Edition 01](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf) pairs the seven interactive chapters with 12 US Letter pages, five analytical figures, a sample register and 12 clickable QR codes. The cover and footer offer downloads. Use DEPLOYMENT.md to regenerate after the Pages build. Verify both formats together before changing facts, routes or figures. Keep the PDF on gh-pages only. Technical approval for formal issuance remains separate. Await direction before RR7 homepage presentation.
+[Figure 1A](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map) follows Table 1 in chapter 2. The numbered study map stays in place. Select a location or peak to examine the September results. [Compare depths](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-depths) at 211 and 214, then [compare three compounds](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-compounds) at 214. Concentrations open the same laboratory records as the profiles. On narrow screens the peak view places the selected box below the map. Preserve the 212 dilution flag and the below-reporting-level detection at 214. All depths use local land surface. Peaks represent different depths.
+
+[Edition 02](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf#page=4) contains 13 US Letter pages. Page 4 is the landscape exhibit with a QR link to Figure 1A. Generate and verify it after the final Pages build per DEPLOYMENT.md. Run checkrr2.mjs through checkrr6.mjs and checkrr61.mjs on the assembled release and live site. Keep the generated PDF on gh-pages. The report remains a demonstration pending independent technical and regulatory review for formal issuance. Await owner feedback before RR7 homepage work.
+
+## RR6 · Reporting Reimagined
+
+Edition 01 paired the seven interactive chapters with 12 US Letter pages, five analytical figures, a sample register and 12 clickable QR codes. The cover and footer offer downloads. Use DEPLOYMENT.md to regenerate after the Pages build. Verify both formats together before changing facts, routes or figures. Keep the PDF on gh-pages only. Technical approval for formal issuance remains separate. Await direction before RR7 homepage presentation.
 
 ## RR5 · Reporting Reimagined
 

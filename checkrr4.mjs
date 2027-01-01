@@ -77,7 +77,8 @@ try {
       );
       await find(".halo").first().click();
       await find("dialog[open]").waitFor();
-      if (i === 2) assert.match(await find("dialog").innerText(), /Dilution/);
+      if (i === 2)
+        assert.match(await find("dialog.lab[open]").innerText(), /Dilution/);
       await p.keyboard.press("Escape");
     }
     await find(".picks button").last().click();

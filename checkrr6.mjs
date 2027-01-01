@@ -35,6 +35,7 @@ try {
   for (const id of [
     "findings",
     "study",
+    "analytical-map",
     "profiles",
     "compounds",
     "lower-full",

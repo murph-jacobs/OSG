@@ -42,7 +42,7 @@ git -C "$pages" status -sb
 
 For a methods release follow [methods/README.md](methods/README.md). Generate the manual after the final build. Include the complete dist/methods/ directory and the new entry dependencies. Keep the existing application entries and unrelated content intact.
 
-## RR6 companion edition
+## RR6.1 analytical map and companion edition
 
 After the final Pages build, run the following at the source root with a Python virtual environment. The clean build clears the PDF. Keep the generated file together with the report entry and assets on Pages. Use the same unmodified dist copy for live byte comparisons.
 
@@ -51,9 +51,10 @@ python -m pip install reportlab fonttools brotli qrcode pymupdf pillow zxing-cpp
 python reports/cape-cod-pfas-2022/edition.py
 python reports/cape-cod-pfas-2022/check_pdf.py dist/reports/cape-cod-pfas-2022/SiteLens-PFAS-at-Depth.pdf
 node checkrr6.mjs
+node checkrr61.mjs
 ```
 
-Set OSG_URL for the local preview, assembled tree and live checks. Render and inspect all pages and reconcile the manually authored text with study.mjs. Check the two download links, QR destinations, profile values, bounds and qualifiers. QR codes always target the public report.
+Set OSG_URL for the local preview, assembled tree and live checks. Render and inspect all pages and reconcile the manually authored text with study.mjs. Check the two download links, QR destinations, profile values, bounds and qualifiers. QR codes always target the public report. Edition 02 has 13 pages. Inspect the landscape map on page 4, its five leaders, aerial attribution, scale and dilution flag. Check the QR and panel link to #analytical-map and the #map-depths and #map-compounds web routes.
 
 ## Verify production
 

@@ -1,3 +1,4 @@
+import AnalyticalMap, { mapViews } from "./AnalyticalMap.jsx";
 import Section, { stops } from "./Section.jsx";
 import React, { useRef, useState, useEffect } from "react";
 import { X, ArrowUpRight, ArrowRight, Layers, Microscope } from "lucide-react";
@@ -169,6 +170,7 @@ const views = [
   ["lower", "lower-deeper", "lower-full"],
 ];
 export function exhibitAnchor(id) {
+  if (mapViews.includes(id)) return "analytical-map";
   if (stops.some((s) => s.id === id)) return "section";
   return views.find((group) => group.includes(id))?.[0];
 }
@@ -347,6 +349,7 @@ export default function Profiles() {
   }
   return (
     <>
+      <AnalyticalMap inspect={inspect} />
       {figures.map((f, i) => (
         <Exhibit key={f.id} index={i} inspect={inspect} />
       ))}

@@ -6,6 +6,8 @@ The [report entry](reports/cape-cod-pfas-2022/) is a standalone Vite page. Its [
 
 The browser uses fixed editorial copy, local Inter fonts and the same georeferenced aerial raster as the PFAS workspace. The location diagram and table remain available if the image fails. Navigation uses URL fragments for findings, location cards and the 11 guided views in Profiles.jsx. The charts and laboratory dialog use the same result tuples and sample identifiers.
 
+AnalyticalMap.jsx uses aerial.mjs to share the study map’s Web Mercator raster coordinates. Each resize updates the raster crop, numbered markers, scale and leader lines together. Three URL fragments select the peak, depth and compound views. The laboratory dialog accepts the same sample objects as the profiles. The ReportLab generator in edition.py reads study.mjs and projects the same coordinates onto a landscape page for Figure 1A. Only the built edition belongs on Pages.
+
 Screening.jsx shows both detected contributions and strict upper bounds. The report build calls pfas/hazard.mjs on every selected sample and retains component data for the six unresolved results. Counts come from the complete selection. The detected-only display never changes classification.
 
 Section.jsx computes approximate cumulative horizontal distances on a local tangent plane and rotates the five positions with the georeferenced NAIP image for the guided views. HTML sample buttons share the SVG projection. All vertical positions use local depth at two CSS pixels per foot. Camera transitions respect reduced motion. The standalone report uses preset views without loading Cesium or the application flight planner. This entry has no runtime data service, AI call, WebGL requirement or connection to the user's saved reports.

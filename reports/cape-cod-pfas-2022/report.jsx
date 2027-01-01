@@ -1,3 +1,4 @@
+import { points, rad, dx, dy } from "./aerial.mjs";
 import Screening from "./Screening.jsx";
 import Profiles, { exhibitAnchor } from "./Profiles.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -120,16 +121,6 @@ function Header() {
   );
 }
 
-// Same Web Mercator grid as the local print raster in sheetImagery.ts.
-// Calculate the image crop and pin positions together, including on resize.
-const rad = Math.PI / 180,
-  R = 6378137;
-const points = sites.map((s) => ({
-  x: (s.lon * rad * R + 7851300) * 0.75,
-  y: (5108100 - R * Math.asinh(Math.tan(s.lat * rad))) * 0.75,
-}));
-const dx = points[4].x - points[0].x,
-  dy = points[1].y - points[4].y;
 function Aerial({ site, choose }) {
   const cover = !site,
     box = useRef(null);
@@ -637,6 +628,9 @@ function Study({ site, choose }) {
             two samples contained 1.9 ng/L at 36.73 feet and 120 ng/L at 46.74
             feet.
           </p>
+          <a href="#analytical-map" className="action">
+            Explore the analytical map <ArrowRight size={18} />
+          </a>
         </div>
       </div>
     </section>
@@ -739,7 +733,7 @@ function App() {
               </a>
             </div>
             <p className="meta">
-              SL-CC-2022-09 · Demonstration report · Chapters 1–7
+              SL-CC-2022-09 · Demonstration report · Edition 02 · Chapters 1–7
               <br />
               Prepared with AI assistance using public data. No agency
               endorsement is implied.

@@ -110,7 +110,7 @@ def logo(y, dark=False):
 
 
 def link(x, y, w, h, url):
-    c.linkURL(url, (x, 792 - y - h, x + w, 792 - y), relative=0, thickness=0)
+    c.linkURL(url, (x, 792 - y - h, x + w, 792 - y), relative=1, thickness=0)
 
 
 def qr(x, y, slug):
@@ -147,12 +147,12 @@ def page(ch, title, slug, cta):
     txt(
         42,
         761,
-        "SL-CC-2022-09    /    DEMONSTRATION REPORT     •     EDITION 01",
+        "SL-CC-2022-09    /    DEMONSTRATION REPORT     •     EDITION 02",
         8,
         G,
         1,
     )
-    txt(570, 761, f"{n:02}    /    12", 9, T, 1, "r")
+    txt(570, 761, f"{n:02}    /    13", 9, T, 1, "r")
 
 
 def note(y, s):
@@ -184,6 +184,14 @@ def val(r, k="PFOS"):
     return q + v + (" " + flag if flag else "")
 
 
+def xy(s):
+    return (
+        (math.radians(float(s["lon"])) * 6378137 + 7851300) * 0.75,
+        (5108100 - 6378137 * math.asinh(math.tan(math.radians(float(s["lat"])))))
+        * 0.75,
+    )
+
+
 def mapview(y, h):
     # Rectangular crop in the published Web Mercator raster
     c.saveState()
@@ -191,13 +199,6 @@ def mapview(y, h):
     clip.rect(42, 792 - y - h, 528, h)
     c.clipPath(clip, stroke=0)
     scale = 1.20
-
-    def xy(s):
-        return (
-            (math.radians(float(s["lon"])) * 6378137 + 7851300) * 0.75,
-            (5108100 - 6378137 * math.asinh(math.tan(math.radians(float(s["lat"])))))
-            * 0.75,
-        )
 
     x0 = 306 - scale * (xy(a)[0] + xy(f)[0]) / 2
     y0 = y + h / 2 - 9 - scale * (xy(b)[1] + xy(f)[1]) / 2
@@ -251,7 +252,7 @@ txt(42, 725, "Scan or select a code to open the corresponding evidence.", 10, M)
 txt(
     42,
     752,
-    "SITELENS    /    DEMONSTRATION REPORT     •     SL-CC-2022-09     /     01",
+    "SITELENS    /    DEMONSTRATION REPORT     •     SL-CC-2022-09     /     02",
     8,
     W,
 )
@@ -294,12 +295,13 @@ txt(42, 505, "Inside the investigation", 16, I, 1)
 for i, (n, title) in enumerate(
     [
         (3, "Study area and sampling"),
-        (4, "Comparing the profiles"),
-        (6, "Beneath the non-detects"),
-        (8, "Mixture screening"),
-        (9, "Conclusions and follow-up"),
-        (10, "Data and methods"),
-        (11, "Sample appendix"),
+        (4, "Analytical results map"),
+        (5, "Comparing the profiles"),
+        (7, "Beneath the non-detects"),
+        (9, "Mixture screening"),
+        (10, "Conclusions and follow-up"),
+        (11, "Data and methods"),
+        (12, "Sample appendix"),
     ]
 ):
     x = 42 + 267 * (i // 4)
@@ -346,6 +348,114 @@ para(
     size=10,
 )
 c.showPage()
+
+
+def exhibit():
+    # Landscape letter. Keep the portrait helpers' top origin for artwork and links.
+    c.setPageSize((792, 612))
+    c.bookmarkPage("4")
+    c.addOutlineEntry("Figure 1A   /   Analytical results map", "4")
+    c.saveState()
+    c.translate(0, 612 - 792)
+    logo(38)
+    txt(
+        750,
+        37,
+        "PFAS AT DEPTH    /    CAPE COD     +     SEPTEMBER 19–21, 2022",
+        9,
+        G,
+        1,
+        "r",
+    )
+    txt(42, 74, "Peak PFOS concentrations in groundwater", 23, I, 1)
+    txt(750, 73, "FIGURE 1A    /    M01 PROFILES", 10, T, 1, "r")
+    scale = 365 / (xy(f)[0] - xy(a)[0])
+    x0 = 396 - scale * (xy(f)[0] + xy(a)[0]) / 2
+    y0 = 284 - scale * (xy(b)[1] + xy(f)[1]) / 2
+    c.saveState()
+    clip = c.beginPath()
+    clip.rect(36, 792 - 490, 720, 398)
+    c.clipPath(clip, stroke=0)
+    c.drawImage(
+        "public/pfas/naip-aoc.jpg",
+        x0,
+        792 - y0 - 1800 * scale,
+        3000 * scale,
+        1800 * scale,
+    )
+    c.setFillColor(HexColor(N), alpha=0.32)
+    c.rect(36, 792 - 490, 720, 398, stroke=0, fill=1)
+    c.restoreState()
+    for i, site in enumerate(sites):
+        px, py = xy(site)
+        x, y = x0 + px * scale, y0 + py * scale
+        cx = [148, 303, 388, 541, 640][i]
+        top = 386 if i % 2 else 106
+        bend = y + (17 if i % 2 else -17)
+        peak = site["peak"]
+        for color, width in [(N, 3.6), (W, 1.6)]:
+            line(x, y, cx, bend, color, width)
+            line(cx, bend, cx, top + 40, color, width)
+        dot(x, y, 12, N, W)
+        txt(x, y + 3, site["number"], 8.5, M, 1, "c")
+        box(cx - 70, top - 1, 140, 82, W, 6)
+        box(cx - 69, top, 138, 24, N, 5)
+        box(cx - 69, top + 15, 138, 9, N)
+        txt(cx - 61, top + 16, "MA-MIW " + str(site["number"]), 10, W, 1)
+        txt(cx + 61, top + 16, "Sept. " + str(site["day"]), 8, M, 1, "r")
+        txt(cx - 60, top + 50, peak["pfos"][0], 22, T, 1)
+        txt(cx - 12, top + 49, "ng/L" + (" (d)" if peak["pfos"][2] else ""), 10, T, 1)
+        txt(cx - 60, top + 69, peak["depth"] + " ft below land surface", 9, I)
+    txt(731, 265, "N", 10, W, 1, "c")
+    for side in [-1, 1]:
+        line(731, 271, 731 + side * 6, 286, W, 2)
+        line(731, 281, 731 + side * 6, 286, W, 2)
+    box(36, 472, 720, 18, N)
+    txt(
+        48,
+        484,
+        "AERIAL IMAGERY     /     USDA NAIP   ·   USGS THE NATIONAL MAP",
+        7.5,
+        W,
+        1,
+    )
+    left = 742 - 75 * scale / math.cos(math.radians(41.637))
+    line(left, 483, 742, 483, W, 1.5)
+    for xx in [left, 742]:
+        line(xx, 483, xx, 478, W, 1.5)
+    txt(left - 10, 484, "100 m", 8, W, 1, "r")
+    dot(52, 516, 9, N)
+    txt(52, 518.5, "211", 7, M, 1, "c")
+    txt(68, 519, "Monitoring location", 9, I, 1)
+    txt(184, 519, "(d)   Laboratory dilution flag", 9, T, 1)
+    para(
+        540,
+        "Each box shows the highest PFOS detection at one location. Depths are measured below local land surface. The samples represent different depths. No concentrations were estimated between locations.",
+        42,
+        410,
+        9.5,
+    )
+    box(480, 500, 276, 78, P, 8)
+    qr(680, 503, "analytical-map")
+    txt(493, 522, "INTERACTIVE EDITION", 8, T, 1)
+    txt(493, 543, "Explore the analytical map", 12, I, 1)
+    txt(493, 561, "Compare depths and open sample records.", 8.5, G)
+    link(480, 500, 200, 78, base + "#analytical-map")
+    txt(
+        42,
+        591,
+        "SL-CC-2022-09    /    DEMONSTRATION REPORT     •     EDITION 02",
+        8,
+        G,
+        1,
+    )
+    txt(750, 591, "04    /    13", 9, T, 1, "r")
+    c.restoreState()
+    c.showPage()
+    c.setPageSize((612, 792))
+
+
+exhibit()
 
 
 def profiles(cols):
@@ -561,7 +671,7 @@ para(
 )
 para(
     629,
-    "Retrospective 2024 method for individual groundwater samples. See page 10 for limitations.",
+    "Retrospective 2024 method for individual groundwater samples. See page 11 for limitations.",
     size=9,
     col=T,
     bold=True,
@@ -692,7 +802,7 @@ for j, group in enumerate([sites[:3], sites[3:]]):
             txt(x + 10, y + 16, r["hi"]["lower"] + " to <" + r["hi"]["upper"], 10, I, 1)
     para(
         580,
-        "The < symbol gives the upper bound for a non-detect. The laboratory flagged four PFOS detections below the reporting level (n) and one dilution (d). The index ranges on page 12 use the four compounds listed on page 8. PFOS is outside that calculation.",
+        "The < symbol gives the upper bound for a non-detect. The laboratory flagged four PFOS detections below the reporting level (n) and one dilution (d). The index ranges on page 13 use the four compounds listed on page 9. PFOS is outside that calculation.",
         size=10,
     )
     c.showPage()
