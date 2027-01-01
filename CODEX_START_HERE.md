@@ -1,5 +1,7 @@
 # Resume SiteLens
 
+See the [technology outlook](TECHNOLOGY_OUTLOOK.md) for research priorities and the proposed public vision story. Discuss that story before planning the 3D conceptual site model in detail. RR8 remains deferred. No implementation is approved.
+
 SiteLens is a working public environmental investigation product. OSG is the repository name. A fresh thread can recover the project from Git without the previous chat. Treat the latest user request as the assignment and the roadmap as background.
 
 ## Message for a new thread

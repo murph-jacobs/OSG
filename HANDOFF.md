@@ -1,5 +1,7 @@
 # SiteLens handoff for Remediation Experiment
 
+See the [technology outlook](TECHNOLOGY_OUTLOOK.md) for research priorities and the proposed public vision story. Discuss that story before planning the 3D conceptual site model in detail. RR8 remains deferred. No implementation is approved.
+
 ## Current decision · RR8 deferred
 
 The owner chose to pause after RR7. Preserve the live demonstration and gather stakeholder feedback. Read the [RR8 repeatable authoring plan](RR8_AUTHORING_PLAN.md) for the proposed phases, interview questions and candidate second study. No implementation is approved.

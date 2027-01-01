@@ -1,5 +1,7 @@
 # SiteLens roadmap
 
+See the [technology outlook](TECHNOLOGY_OUTLOOK.md) for research priorities and the proposed public vision story. Discuss that story before planning the 3D conceptual site model in detail. RR8 remains deferred. No implementation is approved.
+
 ## Reporting Reimagined · RR7 homepage presentation
 
 RR0 established the [writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages](RR0_PFAS_NARRATIVES.md). The owner approved third-person consulting language throughout and the roles of samples A, B and C. Question-led exploration (C) is a priority.
