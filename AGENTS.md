@@ -6,7 +6,7 @@ Read AGENTS.md, the top of HANDOFF.md and CODEX_START_HERE.md in that order. Use
 
 For a new thread use [CODEX_START_HERE.md](CODEX_START_HERE.md) after the handoff. Follow [product priorities](PRODUCT_VISION.md) and [publishing instructions](DEPLOYMENT.md). The owner reviews public changes on GitHub Pages. Advice requests and onboarding do not authorize implementation.
 
-For environmental report writing, use [the narrative guide](REPORT_NARRATIVE_GUIDE.md) with the scientific methods. Check [the RR0 review set](RR0_PFAS_NARRATIVES.md) for the five-profile example. Keep draft wording and proposed interactions separate from approved report content.
+For environmental report writing, use [the narrative guide](REPORT_NARRATIVE_GUIDE.md) with the scientific methods. Use third-person consulting language throughout. Follow A for executive openings, B for technical evidence and C for question-led exploration. See the [RR1 design](RR1_REPORT_DESIGN.md) and [manuscript](RR1_PFAS_REPORT.md). Keep draft wording and proposed interactions separate from approved report content.
 
 For film, narration, music, captions or capture work, consult [media recovery](VIDEO_PRODUCTION.md). Use tagged archives in separate directories. Keep original masters intact and review new cuts with the owner before replacement. Avoid fetching large production branches during ordinary onboarding.
 

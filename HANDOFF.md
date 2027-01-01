@@ -1,8 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR0 · Reporting Reimagined
+## Current handoff · RR1 · Reporting Reimagined
 
-**Owner review pending.** RR0 produced the [environmental report writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages with evidence](RR0_PFAS_NARRATIVES.md). The owner wants a natural consulting voice, a focused interactive companion to a fixed PDF and text that leads readers directly to the supporting measurements. Collect editorial feedback and record the agreed wording before moving on. **RR1 is unapproved.** No software, data reader, live AI service, report export or Pages change in RR0.
+**RR1 design complete. Await review before RR2.** The owner approved the RR0 editorial approach. Use third-person consulting language throughout, sample A for executive findings, B for technical discussion and especially C for question-led investigations. The [permanent guide](REPORT_NARRATIVE_GUIDE.md) and [worked passages](RR0_PFAS_NARRATIVES.md) reflect that direction.
+
+Read [PFAS at depth](RR1_PFAS_REPORT.md) and the [design, evidence and acceptance criteria](RR1_REPORT_DESIGN.md). Draft 01 pairs the 211 and 214 profiles, changes compounds at 214, examines the two deeper PFOS detections at 215 and explains an unresolved mixture result at 211. All findings must be readable without interaction. Keep the reviewed data revision and PDF consistent when built. Owner approval of the writing style is separate from scientific review and issuance.
+
+The four-page static design study was supplied in the RR1 conversation as SiteLens-RR1-Storyboard.pdf. It is a review export outside Git. The design notes preserve the four views, colors, data source, controls and fallback behavior. No interactive publication, client PDF, homepage change, AI service or application change was implemented. RR2 requires separate approval and future public changes follow [deployment](DEPLOYMENT.md).
+
+## RR0 · Evidence and reproduction
 
 Reproduce the selection with the read-only check at the end of the review set after [demo setup](DEVELOPER_SETUP.md). September 19–21, 2022, MA-MIW 211–215 M01 only, 71 groundwater samples, 44 PFOS detections, 27 non-detects. Retrospective mixture screening gives 28 above, 37 at or below and 6 unresolved. One vertical reference at 213-M01-03RT needs review before elevation-based interpretation. Do not substitute the 2020 midpoint. Do not reuse the all-date R10E.1 area statistics. Recheck the regulatory context before any public release.
 

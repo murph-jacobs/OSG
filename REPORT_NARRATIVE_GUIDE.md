@@ -1,10 +1,10 @@
 # Writing environmental reports for SiteLens
 
-**Reporting Reimagined · RR0**
+**Reporting Reimagined · Established in RR0 · Editorial direction confirmed in RR1**
 
 [Review the Cape Cod passages](RR0_PFAS_NARRATIVES.md) · [Scientific methods](SCIENTIFIC_METHODS.md) · [Vertical references](VERTICAL.md) · [Report Studio documentation](README.md)
 
-Use this guide when drafting, editing or checking environmental narratives, including text prepared with AI. The examples are drafts for owner review. The guide covers editorial practice. It adds no software or regulatory determination.
+Use this guide when drafting, editing or checking environmental narratives, including text prepared with AI. The owner approved the third-person voice and the roles of samples A, B and C. Editorial approval does not confer technical approval on any finding. The guide covers editorial practice. It adds no software or regulatory determination.
 
 ## Start with a question a client would ask
 
@@ -14,13 +14,22 @@ A project manager should be able to answer that question after reading the first
 
 Before drafting, write down the decision the report informs, who will read it, what was sampled, which period it covers and what falls outside the investigation. Establish whether this is a single event, a comparison of rounds, an annual review or a formal response to a regulatory requirement. Use the client's required structure for a formal submittal. A selection from a public dataset must be identified as such. Do not invent a client, site history, regulatory obligation, field protocol or commissioning agency.
 
-### Write for two reading speeds
+### Use third-person consulting language
 
-- **Executive summary.** Lead with the answer and its consequence for the reader. Use one comparison that explains why it matters. Keep the time period, scale and any qualification that changes the conclusion in the paragraph. Round for readability. Leave the full inventory to the methods and tables.
-- **Technical discussion.** Give the location, sampling date, measurement reference, values, units and relevant flags. Account for exceptions. Point to an exhibit or table that lets a reviewer check the comparison. Explain the limits of the inference at the point where someone could overread it.
+Use third person throughout the report, including headings, captions, annotations, conclusions, recommendations and any spoken narration. Name the actor when known. “The laboratory detected PFOS” is clearer than “It was determined that PFOS was present.” Let the evidence carry the sentence when the actor adds little. “The two profiles differ near 97 feet” needs no introductory phrase about the authors.
+
+Avoid first-person narration (“we reviewed”, “our findings”) and direct address to the client. A question can still sound natural. Prefer “What did the deeper samples show?” over “What did we find?” Keep action labels short, such as “Compare profiles”. A control label is separate from the report prose. In recommendations, state the decision and the evidence it would need. “A repeat visit could establish whether the difference persists” keeps a proposed action conditional.
+
+### Combine three approved styles
+
+Use the [Cape Cod examples](RR0_PFAS_NARRATIVES.md) and [RR1 manuscript](RR1_PFAS_REPORT.md) as models for original writing. Match the passage to the reader's question. A, B and C are editorial references, never labels in a client report.
+
+- **A · Executive summary and chapter openings.** Lead with the answer and its consequence for the reader. Use one comparison that explains why it matters. Keep the time period, scale and any qualification that changes the conclusion in the paragraph. Round for readability. Leave the full inventory to the methods and tables.
+- **B · Technical discussion and supporting evidence.** Give the location, sampling date, measurement reference, values, units and relevant flags. Account for exceptions. Point to an exhibit or table that lets a reviewer check the comparison. Explain the limits of the inference at the point where someone could overread it.
+- **C · Question-led investigation.** This is the preferred style for interactive passages. Ask a real question, start with a specific observation, reveal the next piece of evidence and explain how it changes the interpretation. End at the limit of the evidence. At 215, two non-detects invite a question that the next two deeper samples answer. Give the answer in the text even if the reader never selects a control. A reveal can change emphasis, never the set of facts available to the reader.
 - **Captions and callouts.** Identify what is displayed, how values were chosen and any gaps or transformations. Give the reader one thing worth noticing. Use the same sample labels and units as the text. An accessible description should convey the finding even when the graphic is unavailable.
 
-The two accounts must agree. A shorter summary may omit secondary details. It must retain material uncertainty, including a laboratory flag if the flagged result is the headline.
+All three accounts must agree. A shorter summary may omit secondary details. It must retain material uncertainty, including a laboratory flag if the flagged result is the headline.
 
 ## Develop the narrative
 
@@ -94,10 +103,11 @@ Use AI to help find questions, organize evidence and draft original prose. The a
 
 ### Reusable drafting brief
 
-> Write for [audience] answering [one question] from [evidence revision]. Start with the most useful supported finding. Explain it with a specific comparison and the limitation that affects its meaning. Use ordinary professional English. Keep the exact evidence keys and proposed exhibit references in a separate review note. Flag missing facts and plausible overinterpretations for the reviewer. Do not fill gaps. Return a short executive passage and a technical passage that agree.
+> Write for [audience] answering [one question] from [evidence revision]. Start with the most useful supported finding. Explain it with a specific comparison and the limitation that affects its meaning. Use natural third-person consulting language. Keep the exact evidence keys and proposed exhibit references in a separate review note. Flag missing facts and plausible overinterpretations for the reviewer. Do not fill gaps. Return an executive opening (A), a technical passage (B) and, where a reader can learn from a comparison, a question-led passage (C). Keep the three consistent.
 
 ### Before release
 
+- [ ] Headings, prose, captions and recommendations use third person. An interactive question leads to a defensible answer, including in print.
 - [ ] A reader can state the main finding, scope and limitation without interacting.
 - [ ] The evidence supports the wording, qualifiers, units, counts and comparisons in every format.
 - [ ] The text distinguishes measurements, screening, professional interpretation and proposed action.

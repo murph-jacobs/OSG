@@ -2,7 +2,7 @@
 
 ## Reporting Reimagined
 
-The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. See the [RR0 writing standard](REPORT_NARRATIVE_GUIDE.md), [owner review passages](RR0_PFAS_NARRATIVES.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
+The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. The owner chose third-person consulting language and approved A for executive findings, B for technical discussion and especially C for investigation through questions. See the [writing standard](REPORT_NARRATIVE_GUIDE.md), [RR1 manuscript](RR1_PFAS_REPORT.md), [design](RR1_REPORT_DESIGN.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
 
 ## Public demonstration through PM2.15
 

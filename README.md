@@ -12,7 +12,7 @@
 
 SiteLens is an experimental environmental investigation workspace. Explore groundwater in linked MapLibre and Cesium views, examine chemistry by interval, compare screening results and produce annotated figures and printable reports.
 
-For authors, see the [environmental reporting guide](REPORT_NARRATIVE_GUIDE.md) and [Cape Cod writing samples](RR0_PFAS_NARRATIVES.md). These repository materials document the editorial approach for Reporting Reimagined. The samples are drafts.
+Reporting Reimagined is in design review. Read the [PFAS at depth manuscript](RR1_PFAS_REPORT.md), [investigation and design notes](RR1_REPORT_DESIGN.md), [environmental writing guide](REPORT_NARRATIVE_GUIDE.md) and [worked examples](RR0_PFAS_NARRATIVES.md). These repository documents describe a proposed client report.
 
 ## First run
 

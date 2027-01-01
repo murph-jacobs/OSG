@@ -1,12 +1,12 @@
 # SiteLens roadmap
 
-## Reporting Reimagined · RR0 editorial review
+## Reporting Reimagined · RR1 design review
 
-RR0 delivered [the writing guide and research](REPORT_NARRATIVE_GUIDE.md) and [six draft passages](RR0_PFAS_NARRATIVES.md). Await owner feedback on voice, technical detail and uncertainty. No subsequent milestone is approved.
+RR0 established the [writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages](RR0_PFAS_NARRATIVES.md). The owner approved third-person consulting language throughout and the roles of samples A, B and C. Question-led exploration (C) is a priority.
 
-The concept is a focused, versioned client report paired with a PDF. The author chooses the investigation and findings. A reader can inspect the supporting samples without learning the full workspace. The candidate study covers five multilevel PFAS profiles over three days in September 2022. AI assistance is for drafting before publication, subject to evidence checks and professional review.
+RR1 defined [PFAS at depth](RR1_PFAS_REPORT.md) and the [investigation and report design](RR1_REPORT_DESIGN.md). The seven chapters follow 71 groundwater samples at five M01 installations over September 19–21, 2022. The central example follows two non-detects at MA-MIW 215 to the deeper detections. The manuscript and storyboard are drafts. No product change or professional sign-off.
 
-**Proposed sequence only.** RR1 would confirm the investigation, narrative and design. RR2–RR4 would cover the publication, linked analytical figures and guided underground views. RR5 would link screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with its PDF. RR7 would present the experience on the website. Consider RR8 repeatable authoring only after feedback. No enterprise adapter is required for this example.
+**Proposed only.** RR2 would build the cover, chapter navigation, executive summary and study area. RR3 would add linked analytical figures. RR4 would present the measured section and guided underground views. RR5 would connect screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with a PDF. RR7 would introduce the experience on the homepage. Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
 
 ## Product direction · Demonstrate and listen
 

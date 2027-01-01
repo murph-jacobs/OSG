@@ -13,7 +13,7 @@ Live website https://murph-jacobs.github.io/OSG/
 
 Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md in order. Complete the orientation checklist and read the linked project documentation. Confirm the latest GitHub branches, restore the local environment, verify both Cape Cod datasets and review the live site, both applications, Flight Studio, training, Scientific Methods and the data model guide.
 
-RR0 established the Reporting Reimagined writing guide. Read REPORT_NARRATIVE_GUIDE.md and RR0_PFAS_NARRATIVES.md with the latest handoff. The sample passages await owner review. RR1 requires separate approval.
+RR1 defined the Reporting Reimagined investigation, manuscript and design. Read REPORT_NARRATIVE_GUIDE.md, RR1_PFAS_REPORT.md and RR1_REPORT_DESIGN.md with the latest handoff. The owner chose third-person consulting language and especially likes question-led sample C. The public report has not been built. RR2 requires separate approval.
 
 We finished PM2.15. Review the V7 film, six showcases, gallery, evidence and architecture diagrams. Read VIDEO_PRODUCTION.md for the archived audio and video sources. Leave the large archives on GitHub unless editing media.
 

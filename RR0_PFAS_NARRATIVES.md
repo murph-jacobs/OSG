@@ -4,13 +4,13 @@
 
 Reporting Reimagined · RR0 editorial review · [Writing guide](REPORT_NARRATIVE_GUIDE.md) · [USGS data release](https://doi.org/10.5066/P145WXTD)
 
-These original, AI-assisted passages demonstrate a possible reporting voice. SiteLens selected five profiles from public data. This is a draft for discussion, with no agency endorsement or professional sign-off. The passages are alternatives and excerpts, not consecutive sections of an issued report.
+These AI-assisted examples reflect the owner’s approved third-person style. See the [RR1 manuscript](RR1_PFAS_REPORT.md) for the combined narrative. SiteLens selected five profiles from public data. This is a draft for discussion, with no agency endorsement or professional sign-off. The passages are alternatives and excerpts, not consecutive sections of an issued report.
 
 ## A · Executive summary
 
 Two monitoring locations on western Cape Cod had nearly identical peak concentrations of perfluorooctane sulfonic acid (PFOS). At MA-MIW 214, the highest concentration occurred about 37 feet below land surface. At MA-MIW 211, it occurred about 76 feet down. A map showing only the highest value at each location would hide that difference.
 
-We reviewed 71 groundwater samples collected September 19–21, 2022. The laboratory detected PFOS in 44 samples, with at least one detection at each of the five locations. Because the review covers only one visit to each location, we cannot tell whether the differences persisted.
+The review covered 71 groundwater samples collected September 19–21, 2022. The laboratory detected PFOS in 44 samples, with at least one detection at each of the five locations. A single visit to each location leaves open the question of whether the differences persisted.
 
 ## B · Technical discussion of the same finding
 
@@ -26,7 +26,7 @@ Each depth is measured from the local land surface. To compare the elevations of
 
 The laboratory did not detect PFOS in samples collected 76.16 and 86.17 feet below land surface. It reported both results as less than 1.8 ng/L. If sampling had ended there, the profile would have missed two deeper detections. The next two samples contained 9.1 ng/L at 96.18 feet and 3 ng/L at 106.19 feet.
 
-Those four samples illustrate why a pair of non-detects cannot establish the lower boundary of PFOS in groundwater. We know the results at the sampled depths. The concentrations between them remain unknown.
+Those four samples illustrate why a pair of non-detects cannot establish the lower boundary of PFOS in groundwater. The concentrations between the sampled depths remain unknown.
 
 ## D · A figure caption
 
@@ -36,9 +36,9 @@ The shallowest sample, collected at 26.71 feet below land surface, contained 475
 
 ## E · Explaining an unresolved screen
 
-### Why couldn't we classify six samples?
+### Why did six samples remain unresolved?
 
-We applied the 2024 four-compound Hazard Index method retrospectively to the September 2022 samples. The index was above the screening benchmark of 1 in 28 samples and at or below 1 in 37. For six samples, the laboratory results left both outcomes possible.
+The screening analysis applied the 2024 four-compound Hazard Index method retrospectively to the September 2022 samples. The index was above the screening benchmark of 1 in 28 samples and at or below 1 in 37. For six samples, the laboratory results left both outcomes possible.
 
 One of those samples came from 106.38 feet below land surface at MA-MIW 211. Of the four compounds in the index, the laboratory detected only PFHxS. Its contribution to the index was 0.64. The laboratory reported the other three compounds as non-detects. At concentrations below their reported limits, those compounds could still contribute enough to bring the index above 1. Counting them as zero would give a more definite answer than the measurements support.
 
@@ -50,15 +50,15 @@ PFOS is assessed separately from the four compounds in this screen. These screen
 
 A comparison of the highest PFOS results alone would give little reason to distinguish MA-MIW 211 from MA-MIW 214. The depth profiles show why both locations merit a closer look. Near 37 feet, the higher concentration was at MA-MIW 214. Near 76 feet, the higher concentration was at MA-MIW 211.
 
-If the next monitoring round is intended to assess whether that pattern persists, consider sampling both depth intervals at both locations again. Keep the individual sampling points consistent and check that the laboratory methods and reporting limits are comparable. That would allow a direct comparison with September 2022. Establishing a longer-term trend would require additional rounds.
+A repeat visit to both locations could establish whether that pattern persists. A direct comparison with September 2022 would require the same sampling points and comparable laboratory methods and reporting limits. Establishing a longer-term trend would require additional rounds.
 
 ---
 
-## Editorial review
+## Editorial decision
 
-- **A and B** give the reader the same finding at different levels of detail. Does the opening explain the consequence quickly enough? Would the project team prefer the two concentrations in the opening paragraph?
-- **C and D** test a question-led explanation and a short figure caption. C is the proposed tone for guided exploration. D assumes a future figure that displays discrete samples.
-- **A and E** use “we” for the work of the report authors. **F** uses conditional language for a possible action. The report authors performed the reanalysis. They did not collect the field samples.
+- **A and B** give the reader the same finding at different levels of detail. Use A for executive findings and B for precise values and qualifications.
+- **C and D** test a question-led explanation and a short figure caption. C is the preferred model for interactive investigation. D assumes a future figure that displays discrete samples.
+- **E and F** illustrate uncertainty and follow-up. The approved third-person voice applies throughout. Distinguish the public field investigation from the SiteLens reanalysis.
 
 **Proposed interactions for discussion only.** “Compare the profiles” would first show the two maxima, then the pair near 97 feet with the reporting level visible. “Inspect the deeper samples” would mark the four observations at 215 without filling gaps. “Check the calculation” would show the four contributions at 211. A print reader would see the labeled profiles and a calculation table. No interaction is required to understand the passages.
 
