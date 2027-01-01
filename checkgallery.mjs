@@ -28,6 +28,8 @@ try {
       String(width),
     );
   }
+  assert.equal(await p.locator(".demoBadge").count(), 6);
+  assert.equal(await p.locator("[data-example]").count(), 6);
   assert(!loads.some((u) => /gallery\/.*(jpg|pdf)/.test(u)));
   for (const width of [1280, 375]) {
     await p.setViewportSize({ width, height: 840 });
@@ -48,17 +50,25 @@ try {
       await p.mouse.up();
       assert(await sheet.evaluate((e) => e.scrollLeft > 0 || e.scrollTop > 0));
       await p.locator("#fit").click();
+      await p.locator("#detail").click();
+      assert(await sheet.evaluate((el) => el.classList.contains("zoomed")));
+      assert(
+        (await p.locator("#tryDemo").getAttribute("href")).includes(
+          await card.getAttribute("data-demo"),
+        ),
+      );
+      await p.locator("#fit").click();
       if (await p.locator("#viewer select").isVisible()) {
-        for (const value of ["3", "11", "16", "21", "7"]) {
+        for (const value of ["7", "11", "16", "21", "3"]) {
           await p.locator("#viewer select").selectOption(value);
           await ready();
           assert((await img.getAttribute("src")).endsWith(value + ".jpg"));
         }
       }
-      if (width === 1280 && (await p.locator("#viewer a").isVisible())) {
+      if (width === 1280 && (await p.locator("#saveExample").isVisible())) {
         const [file] = await Promise.all([
           p.waitForEvent("download"),
-          p.locator("#viewer a").click(),
+          p.locator("#saveExample").click(),
         ]);
         assert.equal(await file.failure(), null);
         console.log(file.suggestedFilename());
@@ -66,6 +76,13 @@ try {
       await p.keyboard.press("Escape");
     }
   }
+  await p.locator("[data-example]").first().click();
+  await p.locator("#previous").click();
+  await ready();
+  assert.match(await img.getAttribute("src"), /trends.jpg$/);
+  await p.locator("#next").click();
+  await ready();
+  assert.match(await img.getAttribute("src"), /figure.jpg$/);
   assert.deepEqual(errors, []);
   console.log("Gallery passed");
 } finally {

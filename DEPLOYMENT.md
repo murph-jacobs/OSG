@@ -50,7 +50,7 @@ Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspec
 
 | Surface | Checks |
 | --- | --- |
-| Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Play the film and open samples. |
+| Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Include the dynamic landingScene asset and updated lp/gallery/ files. Play the film, open six samples and verify demo links. |
 | Explore capability | Run node checkexplore.mjs with OSG_URL. Include dist/capabilities/explore/, dist/explore/, the homepage and their linked assets. |
 | Analyze capability | Run node checkanalyze.mjs with OSG_URL. Include dist/capabilities/analyze/, dist/capabilities/explore/, dist/analyze/, the homepage and linked assets. |
 | Deliver capability | Run node checkdeliver.mjs with OSG_URL. Include dist/deliver/, all three capability entries, homepage and linked assets. For figure updates include lp/gallery/figure.jpg, figure.webp and SiteLens-Figure.pdf. Check both PDF downloads and the interactive legend. |

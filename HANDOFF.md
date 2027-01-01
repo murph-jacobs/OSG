@@ -1,6 +1,10 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · PM2.9
+## Current handoff · PM2.10 and PM2.11
+
+The homepage links six demos and presents six gallery outputs. The gallery uses two PDF downloads and four analytical JPGs. Run scripts/gallery.mjs against a local OSG_URL preview when recapturing the analytical panels. Review the close-up positions in index.html if the layouts change. Keep the PFNA sheet and report PDFs on Pages.
+
+## PM2.9
 
 The six showcases share features/Guide.jsx and guide.css. Pair each interactive cue with a usable control in its section. Retain static labels for reduced motion. Run node checkdiscovery.mjs with OSG_URL plus the four showcase checks in DEPLOYMENT.md.
 

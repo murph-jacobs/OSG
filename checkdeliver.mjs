@@ -17,7 +17,7 @@ try {
   });
   const base = process.env.OSG_URL || "http://127.0.0.1:4880/OSG/";
   await p.goto(base + "#capabilities");
-  await p.getByText("See Deliver in action").click();
+  await p.getByText("Try Figure Studio").click();
   await p.waitForURL(base + "capabilities/deliver/");
   const sample = JSON.parse(
     fs.readFileSync("public/pfas/samples.json"),

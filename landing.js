@@ -53,8 +53,9 @@ const viewer = document.querySelector("#viewer");
 const sheet = viewer.querySelector("#sheet");
 const preview = sheet.querySelector("img");
 const page = viewer.querySelector("select");
-const download = viewer.querySelector("a");
-const [closePreview, out, fit, inside] = viewer.querySelectorAll("button");
+const download = viewer.querySelector("#saveExample");
+const closePreview = viewer.querySelector("#dismiss");
+const [out, fit, inside, detail] = viewer.querySelectorAll(".tools button");
 let zoom = 1;
 function resizePreview(next = 1) {
   const x = (sheet.scrollLeft + sheet.clientWidth / 2) / sheet.scrollWidth;
@@ -76,7 +77,9 @@ function resizePreview(next = 1) {
 function showExample(key) {
   preview.hidden = true;
   preview.alt = page.hidden
-    ? viewer.querySelector("strong").textContent
+    ? viewer.querySelector("strong").textContent +
+      " · " +
+      examples[selected].querySelector("small").textContent
     : page.selectedOptions[0].text;
   preview.onload = () => {
     preview.hidden = false;
@@ -88,31 +91,60 @@ function showExample(key) {
   };
   preview.src = "./lp/gallery/" + key + ".jpg";
 }
-for (const card of document.querySelectorAll("[data-example]")) {
-  card.onclick = () => {
-    const key = card.dataset.example;
-    viewer.querySelector("strong").textContent =
-      card.querySelector("strong").textContent;
-    page.hidden = key !== "report-7";
-    page.value = "7";
-    download.hidden = page.hidden && key !== "figure";
-    download.href =
-      "./lp/gallery/SiteLens-" + (page.hidden ? "Figure" : "Report") + ".pdf";
-    download.textContent = page.hidden
-      ? "Download PDF"
-      : "Full PDF · 23 pages ↓";
-    viewer.showModal();
-    showExample(key);
-  };
+const examples = [...document.querySelectorAll("[data-example]")];
+let selected = 0;
+function openExample(index) {
+  selected = (index + examples.length) % examples.length;
+  const card = examples[selected];
+  const key = card.dataset.example;
+  const report = key === "report-3";
+  viewer.querySelector("strong").textContent =
+    selected +
+    1 +
+    " / " +
+    examples.length +
+    " · " +
+    card.querySelector("strong").textContent;
+  page.hidden = !report;
+  page.value = "3";
+  const pdf = report || key === "figure";
+  download.href =
+    "./lp/gallery/" +
+    (pdf
+      ? report
+        ? "SiteLens-Report.pdf"
+        : "SiteLens-Figure.pdf"
+      : key + ".jpg");
+  download.textContent = report
+    ? "Full PDF · 23 pages ↓"
+    : pdf
+      ? "Download PDF ↓"
+      : "Download JPG ↓";
+  viewer.querySelector("#tryDemo").href = card.dataset.demo;
+  detail.textContent = card.dataset.detail + " +";
+  if (!viewer.open) viewer.showModal();
+  showExample(key);
 }
+examples.forEach((card, index) => (card.onclick = () => openExample(index)));
+viewer.querySelector("#previous").onclick = () => openExample(selected - 1);
+viewer.querySelector("#next").onclick = () => openExample(selected + 1);
+detail.onclick = () => {
+  if (!preview.naturalWidth) return;
+  const [x, y, k] = examples[selected].dataset.focus.split(",").map(Number);
+  resizePreview(k);
+  sheet.scrollTo(
+    x * preview.width - sheet.clientWidth / 2,
+    y * preview.height - sheet.clientHeight / 2,
+  );
+};
 page.onchange = () => showExample("report-" + page.value);
 closePreview.onclick = () => viewer.close();
 viewer.onclick = (e) => {
   if (e.target === viewer) viewer.close();
 };
 fit.onclick = () => resizePreview();
-out.onclick = () => resizePreview(zoom / 2);
-inside.onclick = () => resizePreview(zoom * 2);
+out.onclick = () => resizePreview(Math.max(1, zoom / 2));
+inside.onclick = () => resizePreview(Math.min(8, zoom * 2));
 new ResizeObserver(() => {
   if (viewer.open && preview.naturalWidth) resizePreview(zoom);
 }).observe(sheet);

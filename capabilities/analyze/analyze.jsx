@@ -221,7 +221,7 @@ function TrendMap({active, choose}) {
 }
 function History() {
   useEffect(() => {
-    if (location.hash === "#trends") document.getElementById("trends").scrollIntoView();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
   const [i, set] = useState(0),
     [selected, pick] = useState(0);

@@ -306,6 +306,9 @@ function Report() {
   );
 }
 function Deliver() {
+  React.useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <Layout active="Deliver">
       <section className="lead">
@@ -347,7 +350,3 @@ function Deliver() {
   );
 }
 createRoot(document.getElementById("root")).render(<Deliver />);
-if (location.hash)
-  requestAnimationFrame(() =>
-    document.getElementById(location.hash.slice(1))?.scrollIntoView(),
-  );
