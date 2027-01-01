@@ -1,10 +1,16 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR3 · Reporting Reimagined
+## Current handoff · RR4 · Reporting Reimagined
+
+[Figure 04](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section) covers all five September profiles. The measured section follows 211 through 215 in order. Play the guided tour or use [peaks](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-peaks), [shallow contrast](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-shallow), [non-detects](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-limits) and [deeper detections](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section-deep). Each point opens the RR3 record dialog. The 212 dilution flag and 213 depth reference note remain in force.
+
+Keep the local-depth convention explicit. The axonometric views use flattened NAIP imagery, discrete results and exaggerated vertical spacing. The grid is a depth guide. No interpolation, verified elevation alignment or flow direction is implied. Run checkrr2.mjs through checkrr4.mjs locally and live per DEPLOYMENT.md. Await owner feedback before RR5 screening, conclusions and limitations. PDF and homepage work remain separate.
+
+## RR3 · Reporting Reimagined
 
 The public report now includes chapter 3 and the depth investigation in chapter 4. Compare [211 and 214](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#profiles), inspect [the qualified detection](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#profiles-97), compare [three compounds](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#compounds) and explore [all 13 samples at 215](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#lower-full). Each result opens a laboratory card. The figures use local depth, explicit upper bounds and n qualifiers. The longer space at 215 represents the final 30.13 ft sampling gap.
 
-Run checkrr2.mjs and checkrr3.mjs with OSG_URL after the Pages build and on the assembled and live sites. See [deployment](DEPLOYMENT.md). Retain the original snapshot and the 213 methods note. Await owner feedback before RR4, the proposed measured section and guided underground views. Screening, follow-up, formal review, PDF and homepage integration remain separate work.
+Run checkrr2.mjs and checkrr3.mjs with OSG_URL after the Pages build and on the assembled and live sites. See [deployment](DEPLOYMENT.md). Retain the original snapshot and the 213 methods note. RR4 followed with the measured section and guided underground views. Screening, follow-up, formal review, PDF and homepage integration remain separate work.
 
 ## RR2 · Opening chapters
 

@@ -1,6 +1,6 @@
 # SiteLens roadmap
 
-## Reporting Reimagined · RR3 public preview
+## Reporting Reimagined · RR4 public preview
 
 RR0 established the [writing guide](REPORT_NARRATIVE_GUIDE.md) and [six sample passages](RR0_PFAS_NARRATIVES.md). The owner approved third-person consulting language throughout and the roles of samples A, B and C. Question-led exploration (C) is a priority.
 
@@ -10,7 +10,9 @@ RR2 delivered the [interactive preview](https://murph-jacobs.github.io/OSG/repor
 
 RR3 delivered [linked analytical figures](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#profiles) with four depth comparisons, three compound profiles at 214, the deeper detections and full profile at 215, and laboratory cards throughout those figures.
 
-**Proposed only.** RR4 would present the measured section and guided underground views. RR5 would connect screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with a PDF. RR7 would introduce the experience on the homepage. Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
+RR4 delivered the [interactive section](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#section) and four guided underground views with linked laboratory cards.
+
+**Proposed only.** RR5 would connect screening, conclusions and limitations to the evidence. RR6 would pair the reviewed revision with a PDF. RR7 would introduce the experience on the homepage. Consider RR8 repeatable authoring only after feedback. No subsequent milestone is approved. No enterprise adapter or runtime AI service is required for the example.
 
 ## Product direction · Demonstrate and listen
 

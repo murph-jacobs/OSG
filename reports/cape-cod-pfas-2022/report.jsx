@@ -25,6 +25,7 @@ const chapters = {
   results: "Results",
   profiles: "Profiles",
   lower: "Depths",
+  section: "Section",
   sources: "Sources",
 };
 const fromHash = () =>

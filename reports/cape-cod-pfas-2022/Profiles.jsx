@@ -1,3 +1,4 @@
+import Section, { stops } from "./Section.jsx";
 import React, { useRef, useState, useEffect } from "react";
 import { X, ArrowUpRight, ArrowRight, Layers, Microscope } from "lucide-react";
 import sites from "virtual:cape-cod-pfas-2022";
@@ -16,11 +17,14 @@ function Record({ item, dialog }) {
   const { site, row, key } = item;
   const result = row.results[key],
     [v, q, f, limit, level] = result;
-  const status = q
-    ? "Not detected"
-    : f
-      ? "Detected below reporting level"
-      : "Detected";
+  const status =
+    f === "d"
+      ? "Detected · Dilution"
+      : q
+        ? "Not detected"
+        : f
+          ? "Detected below reporting level"
+          : "Detected";
   return (
     <dialog
       className="lab"
@@ -81,9 +85,11 @@ function Record({ item, dialog }) {
                 "Qualifier",
                 q
                   ? "< · Upper bound"
-                  : f
-                    ? "n · Below reporting level"
-                    : "None",
+                  : f === "d"
+                    ? "d · Dilution"
+                    : f
+                      ? "n · Below reporting level"
+                      : "None",
               ],
             ].map(([label, text]) => (
               <React.Fragment key={label}>
@@ -95,7 +101,7 @@ function Record({ item, dialog }) {
           <p className="note">
             {q
               ? "The laboratory reported an upper bound. The concentration could be below that bound, including zero."
-              : f
+              : f === "n"
                 ? "The laboratory identified " +
                   key +
                   " above the method detection limit. The concentration is less certain below the reporting level."
@@ -163,6 +169,7 @@ const views = [
   ["lower", "lower-deeper", "lower-full"],
 ];
 export function exhibitAnchor(id) {
+  if (stops.some((s) => s.id === id)) return "section";
   return views.find((group) => group.includes(id))?.[0];
 }
 function Exhibit({ index, inspect }) {
@@ -316,13 +323,13 @@ function Exhibit({ index, inspect }) {
         </div>
         <a
           className="action"
-          href={"#" + (figures[index + 1]?.id || "sources")}
+          href={"#" + (figures[index + 1]?.id || "section")}
         >
           {
             [
               "Compare compounds at 214",
               "Explore deeper samples at 215",
-              "Sources and methods",
+              "Explore the cross-section",
             ][index]
           }
           <ArrowRight size={18} />
@@ -343,6 +350,7 @@ export default function Profiles() {
       {figures.map((f, i) => (
         <Exhibit key={f.id} index={i} inspect={inspect} />
       ))}
+      <Section inspect={inspect} />
       {item && <Record dialog={dialog} item={item} />}
     </>
   );

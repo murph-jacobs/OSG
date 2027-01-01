@@ -50,7 +50,7 @@ Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspec
 
 | Surface | Checks |
 | --- | --- |
-| Reporting Reimagined | Include dist/reports/cape-cod-pfas-2022/index.html and its new dependencies. Verify the existing pfas/naip-aoc.jpg matches the snapshot. Run `node checkrr2.mjs` and `node checkrr3.mjs` with OSG_URL on the preview, assembled tree and live site. Check both findings, location links and the image fallback. Keep the homepage separate until approved. |
+| Reporting Reimagined | Include dist/reports/cape-cod-pfas-2022/index.html and its new dependencies. Verify the existing pfas/naip-aoc.jpg matches the snapshot. Run `node checkrr2.mjs`, `node checkrr3.mjs` and `node checkrr4.mjs` with OSG_URL on the preview, assembled tree and live site. Check both findings, location links and the image fallback. Keep the homepage separate until approved. |
 | Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Include the dynamic landingScene asset and updated lp/gallery/ files. Play the film, open six samples and verify demo links. |
 | Environmental evidence | Publish homepage, dist/evidence/ and linked assets including shared Guide dependencies. Preserve methods/holdouts.csv. Run node checkevidence.mjs with OSG_URL locally and live. |
 | Architecture explorer | Include dist/architecture/, homepage, shared illustration module, styles and dynamic landingScene asset. Run node checkarchitecture.mjs with OSG_URL against the assembled and live sites. |
