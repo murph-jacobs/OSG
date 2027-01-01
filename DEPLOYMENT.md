@@ -67,7 +67,8 @@ Set `export OSG_URL=https://murph-jacobs.github.io/OSG/` for live checks. Inspec
 
 | Surface | Checks |
 | --- | --- |
-| Reporting Reimagined | Include dist/reports/cape-cod-pfas-2022/index.html and its new dependencies. Verify the existing pfas/naip-aoc.jpg matches the snapshot. Run `node checkrr2.mjs`, `node checkrr3.mjs`, `node checkrr4.mjs` and `node checkrr5.mjs` with OSG_URL on the preview, assembled tree and live site. Check both findings, location links and the image fallback. Keep the homepage separate until approved. |
+| Reporting Reimagined | Include dist/reports/cape-cod-pfas-2022/index.html and its new dependencies. Verify the existing pfas/naip-aoc.jpg matches the snapshot. Run `node checkrr2.mjs`, `node checkrr3.mjs`, `node checkrr4.mjs` and `node checkrr5.mjs` with OSG_URL on the preview, assembled tree and live site. Check both findings, location links and the image fallback. After study or figure changes also verify the RR7 homepage preview and shared links. |
+| Homepage report preview | Run `node checkrr7.mjs` with OSG_URL on the preview, assembled tree and live site. Include index.html and its recursive dependencies including the lazy reportPreview, mapModel and landingScene chunks. Keep pfas/naip-aoc.jpg, the report and Edition 02 PDF in place. Check the three map links, chapter links and direct PDF download. |
 | Landing page | checklanding.mjs, checkrotation.mjs, checkgallery.mjs. Include the dynamic landingScene asset and updated lp/gallery/ files. Play the film, open six samples and verify demo links. |
 | Environmental evidence | Publish homepage, dist/evidence/ and linked assets including shared Guide dependencies. Preserve methods/holdouts.csv. Run node checkevidence.mjs with OSG_URL locally and live. |
 | Architecture explorer | Include dist/architecture/, homepage, shared illustration module, styles and dynamic landingScene asset. Run node checkarchitecture.mjs with OSG_URL against the assembled and live sites. |

@@ -1,0 +1,667 @@
+/* Reporting Reimagined · home edition of Figure 1A */
+.heroJumps {
+  display: flex;
+  align-items: baseline;
+  gap: 0 22px;
+  flex-wrap: wrap;
+}
+.heroJumps a {
+  font-size: clamp(12px, 1.04vw, 14px);
+}
+@media (min-width: 1051px) and (max-width: 1240px) {
+  nav.wrap {
+    gap: 16px;
+    font-size: 13px;
+  }
+  nav #navLinks {
+    gap: 1.65vw;
+  }
+  nav .git {
+    padding-left: 15px;
+  }
+}
+@media (max-width: 920px) {
+  .heroJumps {
+    justify-content: center;
+  }
+}
+#reporting {
+  padding: clamp(44px, 5vw, 78px) 0;
+  background:
+    radial-gradient(ellipse at 65% 57%, #0a414b, transparent 65%), #061824;
+  border-block: 1px solid var(--edge);
+}
+.rrIntro,
+.rrActions a,
+.rrToolbar,
+.rrLabel,
+.rrOpen,
+.rrChoices,
+.rrLocation,
+.rrNext,
+.rrNext button,
+.rrBox,
+.rrCaption,
+.rrChapters,
+.rrChapters a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rrIntro {
+  justify-content: space-between;
+  gap: 36px;
+  margin-bottom: 30px;
+}
+.rrIntro h2 {
+  margin: 14px 0;
+}
+.rrIntro .deck {
+  max-width: 65ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+.rrActions {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  flex: none;
+}
+.rrActions a,
+.rrOpen,
+.rrBox,
+.rrChapters a {
+  font-size: 14px;
+  font-weight: 660;
+  min-height: 42px;
+}
+.rrActions a:first-child {
+  font-size: 16px;
+  padding: 0 22px;
+  min-height: 54px;
+  border-radius: 10px;
+  gap: 16px;
+}
+.rrActions a:last-child {
+  color: var(--pale);
+}
+.rrActions a:last-child:hover {
+  color: var(--mint);
+}
+.rrActions a:last-child svg,
+.rrChapters svg,
+.rrOpen svg {
+  width: 17px;
+  height: 17px;
+}
+#reportPreview {
+  --sheet-height: 490px;
+  border-radius: 20px;
+  border: 1px solid #41616f;
+  overflow: hidden;
+  background: #0a2535;
+  box-shadow: 0 20px 55px #01091270;
+  font-variant-numeric: tabular-nums;
+}
+.rrFallback {
+  min-height: calc(var(--sheet-height) + 114px);
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.rrFallback a {
+  color: var(--mint);
+}
+.rrToolbar {
+  padding: 13px 24px;
+  justify-content: space-between;
+  gap: 14px;
+}
+.rrLabel {
+  font-size: 15px;
+  color: var(--mint);
+  font-weight: 690;
+}
+.rrLabel span {
+  color: #d0e1e8;
+  font-size: 14px;
+  font-weight: 540;
+  border-left: 1px solid #41616f;
+  margin-left: 6px;
+  padding-left: 16px;
+}
+.rrOpen {
+  color: var(--mint);
+}
+.rrOpen svg,
+.rrChapters svg {
+  transform: rotate(-45deg);
+}
+.rrOpen:hover,
+.rrBox:hover,
+.rrChapters a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rrChoices {
+  gap: 6px;
+}
+.rrChoices button {
+  font-size: 14px;
+  font-weight: 680;
+  background: #183d4e;
+  padding: 0 22px;
+  border-radius: 8px;
+  min-height: 41px;
+}
+.rrChoices button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #042330;
+  box-shadow: inset 0 -3px white;
+}
+.rrGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(338px, 32%, 420px);
+}
+.rrMap {
+  position: relative;
+  overflow: hidden;
+  min-height: var(--sheet-height);
+  isolation: isolate;
+  background: #224350;
+}
+.rrMap img,
+.rrMap:before,
+.rrLeaders,
+.rrMap button,
+.rrNorth,
+.rrScale,
+.rrCredit {
+  position: absolute;
+}
+.rrMap img {
+  max-width: none;
+  filter: saturate(0.68);
+  z-index: -2;
+  pointer-events: none;
+}
+.rrMap:before {
+  content: "";
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#051b2e70, #0a283233 46%, #071e2bb0 92%, #041823ec),
+    radial-gradient(ellipse, transparent, #06182345);
+}
+.rrLeaders {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rrLeaders polyline {
+  stroke: #031823c7;
+  stroke-width: 5;
+}
+.rrLeaders polyline + polyline {
+  stroke: white;
+  stroke-width: 2;
+}
+.rrLeaders .selected polyline + polyline {
+  stroke: var(--mint);
+  stroke-width: 2.8;
+}
+.rrPoint {
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 760;
+  padding: 0;
+  width: 37px;
+  height: 37px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #06182491,
+    0 4px 10px #00101e66;
+  background: #0a293a;
+  color: white;
+  z-index: 1;
+}
+.rrPoint[aria-pressed="true"] {
+  background: var(--mint);
+  border-color: #09252f;
+  border-radius: 10px;
+  color: #061824;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 9px #60ebd752,
+    0 0 25px #051a2b;
+}
+.rrSlip {
+  width: clamp(135px, 18%, 158px);
+  border-radius: 11px;
+  background: #081f2ef7;
+  border: 1px solid #ffffffae;
+  box-shadow: 0 6px 20px #02162266;
+  text-align: left;
+  transform: translateX(-50%);
+  padding: 10px 13px;
+}
+.rrSlip.rrBelow {
+  transform: translate(-50%, -100%);
+}
+.rrSlip strong,
+.rrSlip small,
+.rrSlip span {
+  display: block;
+}
+.rrSlip strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+.rrSlip small {
+  font-size: 12px;
+  color: #daeaf1;
+}
+.rrSlip span {
+  font-weight: 730;
+  font-size: 23px;
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+}
+.rrSlip em {
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.rrSlip[aria-pressed="true"] {
+  background: var(--mint);
+  color: #062734;
+  box-shadow:
+    0 0 0 2px #082634,
+    0 0 0 4px white,
+    0 8px 25px #041b31ab;
+}
+.rrSlip[aria-pressed="true"] :is(span, small) {
+  color: inherit;
+}
+.rrMap button:hover,
+.rrChoices button:hover {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.rrNorth,
+.rrScale,
+.rrCredit {
+  text-shadow: 0 1px 5px #021523;
+  font-size: 11px;
+  color: white;
+  font-weight: 670;
+}
+.rrNorth {
+  right: 3%;
+  top: 43%;
+  text-align: center;
+}
+.rrNorth svg {
+  color: white;
+  display: block;
+  width: 15px;
+}
+.rrScale {
+  left: 3%;
+  bottom: 12px;
+  text-align: center;
+  line-height: 0;
+  border: 2px solid white;
+  border-top: 0;
+  height: 8px;
+}
+.rrCredit {
+  bottom: 12px;
+  right: 3%;
+}
+.rrSheet {
+  background: #fcfefe;
+  color: #112f42;
+  padding: clamp(20px, 2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.rrLocation,
+.rrCaption {
+  justify-content: space-between;
+}
+.rrKicker,
+.rrChapters strong {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-weight: 740;
+  color: #006c68;
+}
+.rrLocation h3 {
+  font-size: clamp(24px, 2.05vw, 31px);
+  margin: 7px 0 0;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.rrNext {
+  gap: 6px;
+}
+.rrNext button {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #bbd2d9;
+}
+.rrNext button:first-child svg {
+  transform: rotate(180deg);
+}
+.rrSheet svg,
+.rrBox {
+  color: #006c68;
+}
+.rrSheet :is(button, a):focus-visible {
+  outline-color: #006c68;
+  outline-offset: 1px;
+  z-index: 2;
+  position: relative;
+}
+.rrDate,
+.rrKey {
+  color: #475f70;
+  font-size: 13px;
+  margin-top: 8px;
+  line-height: 1.45;
+}
+.rrKey {
+  font-size: 12px;
+}
+.rrTable {
+  margin-top: 20px;
+  border: 1px solid #c7dcde;
+  border-radius: 10px;
+}
+.rrColumns,
+.rrRow {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 28% 36% 36%;
+  align-items: center;
+  text-align: right;
+  padding: 0 12px;
+}
+.rrColumns > :first-child,
+.rrRow strong {
+  text-align: left;
+}
+.rrColumns {
+  border-radius: 9px 9px 0 0;
+  background: #102f40;
+  color: white;
+  font-size: 12px;
+  height: 37px;
+}
+.rrRow {
+  height: 43px;
+  font-size: 14px;
+  border-bottom: 1px solid #dce9ec;
+}
+.rrRow b {
+  font-weight: 600;
+}
+.rrRow:last-child {
+  border: 0;
+  border-radius: 0 0 9px 9px;
+}
+.rrRow[aria-pressed="true"] {
+  box-shadow: inset 4px 0 #007a75;
+  background: #d0f6f1;
+  color: #005952;
+}
+.rrRow:hover,
+.rrNext button:hover {
+  background: #e4f6f3;
+  color: #00635d;
+}
+.rrNote {
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.55;
+  margin: 18px 0 6px;
+  min-height: 6.2em;
+}
+.rrBox {
+  align-self: start;
+  margin-top: auto;
+}
+.rrBox:hover {
+  color: #005752;
+}
+.rrCaption {
+  padding: 14px 24px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rrCaption span {
+  color: #c8dce5;
+}
+.rrFlag {
+  color: white;
+  font-weight: 570;
+}
+.rrChapters {
+  margin-top: 20px;
+  gap: 12px clamp(20px, 3vw, 46px);
+  flex-wrap: wrap;
+}
+.rrChapters strong {
+  color: var(--pale);
+}
+.rrChapters a {
+  font-size: 15px;
+}
+@media (min-width: 921px) and (max-width: 1000px) {
+  .rrGrid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .rrSlip {
+    width: 126px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 970px) {
+  .rrGrid {
+    grid-template-columns: 1fr;
+  }
+  .rrIntro {
+    display: block;
+  }
+  .rrActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 20px;
+  }
+  .rrSheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 26px;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .rrTable {
+    margin: 0;
+    grid-area: 1/2/4/3;
+    align-self: center;
+  }
+  .rrKey {
+    grid-area: 4/2;
+  }
+  .rrNote {
+    min-height: 0;
+  }
+  .rrToolbar {
+    padding: 12px 16px;
+  }
+  .rrLabel span,
+  .rrOpen span {
+    display: none;
+  }
+  .rrCaption {
+    padding: 12px 16px;
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 3px 12px;
+  }
+  .rrChoices button {
+    padding: 0 16px;
+  }
+  .rrFallback {
+    min-height: 850px;
+  }
+}
+@media (max-width: 720px) {
+  .rrSheet {
+    display: flex;
+  }
+  .rrTable {
+    align-self: stretch;
+    margin-top: 18px;
+  }
+  .rrToolbar {
+    flex-wrap: wrap;
+  }
+  .rrChoices {
+    order: 3;
+    width: 100%;
+  }
+  .rrChoices button {
+    flex: 1;
+  }
+  .rrChapters {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .rrChapters strong {
+    margin-bottom: 7px;
+  }
+  .rrActions a:first-child {
+    font-size: 15px;
+  }
+  .rrSlip {
+    width: 125px;
+    padding: 9px;
+  }
+  .rrChapters a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  #reportPreview {
+    --sheet-height: 346px;
+  }
+  .rrSlip {
+    width: 148px;
+    text-align: center;
+  }
+
+  .rrNorth {
+    top: 7%;
+    right: 6%;
+  }
+  .rrPoint {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .rrCredit {
+    font-size: 10px;
+  }
+  .rrOpen,
+  .rrLabel {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rrToolbar {
+    padding: 10px;
+    gap: 8px;
+  }
+  .rrChoices button {
+    padding: 0 8px;
+  }
+  .rrSheet {
+    padding: 18px;
+  }
+  .rrRow {
+    font-size: 13px;
+  }
+  .rrColumns,
+  .rrRow {
+    padding: 0 8px;
+  }
+  .rrNext button {
+    width: 32px;
+    height: 32px;
+  }
+  .rrKicker {
+    font-size: 10px;
+  }
+  .rrLocation h3 {
+    font-size: 22px;
+  }
+  .rrCaption {
+    font-size: 11px;
+  }
+  .rrActions {
+    justify-content: start;
+  }
+  .rrFallback {
+    min-height: 970px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rrSlip,
+  .rrRow,
+  .rrPoint,
+  .rrChoices button {
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s,
+      color 0.2s;
+  }
+  .rrPoint[aria-pressed="true"] {
+    animation: rrFocus 0.3s ease-out;
+  }
+  @keyframes rrFocus {
+    from {
+      scale: 0.92;
+    }
+    to {
+      scale: 1;
+    }
+  }
+}
+
+.rrNote strong {
+  color: #006763;
+}
+@media (max-width: 1100px) {
+  .rrOpen span {
+    display: none;
+  }
+}
+@media (min-width: 971px) and (max-width: 1060px) {
+  .rrSlip {
+    width: 126px;
+    padding-inline: 9px;
+  }
+}
+@media (min-width: 1061px) and (max-width: 1240px) {
+  .rrSlip {
+    width: 138px;
+    padding-inline: 10px;
+  }
+}

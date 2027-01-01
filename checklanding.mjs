@@ -31,7 +31,7 @@ try {
     if (width <= 1050) {
       assert(await links.isHidden());
       await menu.click();
-      assert.equal(await links.locator("a:visible").count(), 7);
+      assert.equal(await links.locator("a:visible").count(), 8);
       await p.keyboard.press("Tab");
       await p.keyboard.press("Escape");
       assert(await links.isHidden());
@@ -42,7 +42,7 @@ try {
       assert(await links.isHidden());
       await p.evaluate(() => window.scrollTo(0, 0));
     } else {
-      assert.equal(await links.locator("a:visible").count(), 7);
+      assert.equal(await links.locator("a:visible").count(), 8);
       assert(await links.evaluate(el => el.scrollHeight <= el.clientHeight && el.clientHeight <= 48));
     }
     await p.screenshot({

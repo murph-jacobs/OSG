@@ -2,6 +2,8 @@
 
 ## Reporting Reimagined
 
+The [homepage preview](reportPreview.js) loads when #reporting approaches the viewport. It shares the report’s study module, projected positions, peak calculation and fragment serialization. It presents five locations and three compounds. The analytical table pairs the PFOS peak with the PFOA and PFHxS peak at 213 and 214. Where all three peaks coincide, the second column shows the sample near 97 feet. Compact layouts retain all five numbered pins and show only the selected callout. Report, chapter and PDF links work independently of preview loading.
+
 The [report entry](reports/cape-cod-pfas-2022/) is a standalone Vite page. Its [build module](reports/cape-cod-pfas-2022/study.mjs) checks the RR1 source hash, runs the PFAS validator and selects the five M01 profiles by date, medium and location. It orders the samples by local depth and compiles a small subset into the page. Restore the [demo snapshot](DEVELOPER_SETUP.md) before building. A source revision requires reconciliation with the narrative and tests.
 
 The browser uses authored chapters, selection-dependent findings, local Inter fonts and the same georeferenced aerial raster as the PFAS workspace. The location diagram and table remain available if the image fails. Navigation uses URL fragments for findings, location cards and the 11 guided views in Profiles.jsx. The charts and laboratory dialog use the same result tuples and sample identifiers.

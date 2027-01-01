@@ -1,6 +1,14 @@
 # SiteLens handoff for Remediation Experiment
 
-## Current handoff · RR6.2 · Reporting Reimagined
+## Current handoff · RR7 · Reporting Reimagined on the homepage
+
+The [homepage section](https://murph-jacobs.github.io/OSG/#reporting) follows Capabilities and precedes the gallery. The hero and desktop/mobile navigation jump to it. The main action and footer open [PFAS at depth](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/). The companion download is the existing 13-page Edition 02 PDF. The original six interactive showcases and the separate gallery report remain in place.
+
+Start with MA-MIW 214. Switch from PFOS to PFOA to see the 20.05-foot difference in peak depth. Select a numbered pin, callout or compound row. Full map transfers the compound and location. Customize this table transfers the two measured depths. Compare depths opens the selected compound near 97 feet at 211 and the selected location, using 214 as the comparison when 211 is selected. The section and screening links open the original guided views.
+
+Use checkrr7.mjs, checklanding.mjs, checkrotation.mjs and checkgallery.mjs per DEPLOYMENT.md. Verify the report links against the assembled Pages tree. The homepage consumes the pinned study and requires the local aerial image. No change to the report, PDF, applications or V7 master was needed. Await feedback before choosing the next milestone. RR8 remains proposed. Keep independent technical review separate from public demonstration.
+
+## RR6.2 · Reporting Reimagined
 
 [Figure 1A](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map) opens with the five PFOS peaks. Select **Customize figure** to change locations, depths and compounds. The [PFOA comparison near 97 ft](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-depths?compound=PFOA&depth=96.37) distinguishes a detection from an upper bound. Try [five compounds at 211](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#map-compounds?site=211&show=PFOS,PFOA,PFHxS,PFNA,PFBA&depths=76.32,96.37) or [the three tied PFNA peaks](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/#analytical-map?compound=PFNA&site=211). Share copies the selected figure link. Reset restores the authored view. The 13-page Edition 02 PDF retains the original PFOS map and QR destination. The homepage and apps remain separate.
 

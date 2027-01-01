@@ -180,3 +180,24 @@ navigation.addEventListener("focusout", (event) => {
   if (event.relatedTarget && !navigation.contains(event.relatedTarget)) closeNavigation();
 });
 matchMedia("(max-width: 1050px)").addEventListener("change", closeNavigation);
+
+// Keep the full report and its imagery off the hero's critical path.
+import "./reportPreview.css";
+const reportPreview = document.querySelector("#reportPreview");
+async function loadPreview() {
+  try {
+    const { mountPreview } = await import("./reportPreview.js");
+    mountPreview(reportPreview);
+  } catch (error) {
+    // The report, PDF and chapter links work independently of the preview.
+    console.error("Could not load the report preview", error);
+  }
+}
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    loadPreview();
+  }, { rootMargin: "500px" });
+  observer.observe(reportPreview);
+} else loadPreview();
