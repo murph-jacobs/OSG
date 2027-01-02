@@ -1,6 +1,12 @@
 # SiteLens handoff for Remediation Experiment
 
-The owner approved the broader [VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) narrative. The [VR1 storyboard](VR1_STORYBOARD.md) is ready for owner review. Lead with one fictional industrial landscape and seven themes. Keep the Cape Cod comparison in Reporting Reimagined. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR2, public implementation, scientific modeling and the pilot await separate approval. RR7 remains live. RR8 and SM9.3 remain deferred.
+## Current direction · Dataset discovery before Blender
+
+The next proposed assignment is [DI0 · Dataset discovery](DATA_INTEGRATION_PLAN.md). The owner identified a candidate package. No data has been provided or assessed. Complete orientation and wait for direction before processing. Keep VR2 paused. DI1–DI5, CSM work and the pilot remain proposals. RR7 is live. RR8 and SM9.3 remain deferred.
+
+[VR1 visual archive](https://github.com/murph-jacobs/OSG/tree/2cd34802be359016371f8961b6f78994d7212d3a) · The separate sitelens-vr1-review branch preserves the PDF, offline HTML, four PNGs, artwork ZIP and checksums. For recovery only, clone that branch separately with --single-branch --depth 1 and run `sha256sum -c SHA256SUMS`. Keep it out of main and Pages.
+
+The owner approved the broader [VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) narrative. The [VR1 storyboard](VR1_STORYBOARD.md) has been reviewed by the owner. Lead with one fictional industrial landscape and seven themes. Keep the Cape Cod comparison in Reporting Reimagined. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR2, public implementation, scientific modeling and the pilot await separate approval. RR7 remains live. RR8 and SM9.3 remain deferred.
 
 ## Current decision · RR8 deferred
 

@@ -9,7 +9,7 @@ The owner approved the [revised VR0 story](VR0_BEYOND_THE_SURFACE.md). This is t
 
 The workspace files `SiteLens-VR1-Storyboard.pdf` and `SiteLens-VR1-Storyboard.html` carry the same 14 boards. The HTML viewer has arrow keys and a board menu. Controls depicted inside the designs are mockups. Boards 1–2 introduce the vision and homepage invitation, 3–9 follow the timed narration, 10–12 show navigation, technology and mobile layouts, and 13–14 frame the review decision. The three-minute target covers boards 3–9 only.
 
-The separate `SiteLens-VR1-Artwork.zip` contains the four uncaptioned PNG references (01 surface, 02 cutaway, 03 layers, 04 remedy) and usage notes. Keep the package with the owner’s review materials outside main. If the workspace is unavailable, use this specification for continuity and request the original review files before reproducing the artwork.
+The separate `SiteLens-VR1-Artwork.zip` contains the four uncaptioned PNG references (01 surface, 02 cutaway, 03 layers, 04 remedy) and usage notes. [VR1 visual archive](https://github.com/murph-jacobs/OSG/tree/2cd34802be359016371f8961b6f78994d7212d3a) · The separate sitelens-vr1-review branch preserves the PDF, offline HTML, four PNGs, artwork ZIP and checksums. For recovery only, clone that branch separately with --single-branch --depth 1 and run `sha256sum -c SHA256SUMS`. Keep it out of main and Pages.
 
 ## Entry and visual direction
 
@@ -83,4 +83,4 @@ Design for a full-width desktop stage and a single column at 320–430 CSS pixel
 
 For review, ask a new viewer to describe the opportunity, explain what remains unknown at the stream, identify the real demonstration and name one claim that would need testing. Ask a technical reviewer to check the proposed well construction, section geometry and barrier depiction before reuse. Evaluate preparation time, retrieval accuracy and whether a second analyst can reconstruct the reasoning under the VR0 pilot rules. Log errors alongside benefits.
 
-**Next gate.** Review the framing, artwork and pace with the owner. VR2 would test one consistent Blender cutaway and a lightweight browser asset. Public integration, any pilot and scientific CSM work require their own approvals. Keep PDF and offline presentation exports outside main.
+**Next gate.** The owner reviewed the concept boards. Consider [DI0](DATA_INTEGRATION_PLAN.md) before Blender work. VR2 would test one consistent Blender cutaway and a lightweight browser asset. Public integration, any pilot and scientific CSM work require their own approvals. Keep PDF and offline presentation exports outside main.

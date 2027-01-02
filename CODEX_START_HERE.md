@@ -1,6 +1,10 @@
 # Resume SiteLens
 
-The owner approved the broader [VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) narrative. The [VR1 storyboard](VR1_STORYBOARD.md) is ready for owner review. Lead with one fictional industrial landscape and seven themes. Keep the Cape Cod comparison in Reporting Reimagined. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR2, public implementation, scientific modeling and the pilot await separate approval. RR7 remains live. RR8 and SM9.3 remain deferred.
+## Current direction · Dataset discovery before Blender
+
+The next proposed assignment is [DI0 · Dataset discovery](DATA_INTEGRATION_PLAN.md). The owner identified a candidate package. No data has been provided or assessed. Complete orientation and wait for direction before processing. Keep VR2 paused. DI1–DI5, CSM work and the pilot remain proposals. RR7 is live. RR8 and SM9.3 remain deferred.
+
+The owner approved the broader [VR0 · Beyond the Surface](VR0_BEYOND_THE_SURFACE.md) narrative. The [VR1 storyboard](VR1_STORYBOARD.md) has been reviewed by the owner. Lead with one fictional industrial landscape and seven themes. Keep the Cape Cod comparison in Reporting Reimagined. Read the [VR and CSM roadmaps](VISION_ROADMAPS.md) and [technology outlook](TECHNOLOGY_OUTLOOK.md). VR2, public implementation, scientific modeling and the pilot await separate approval. RR7 remains live. RR8 and SM9.3 remain deferred.
 
 SiteLens is a working public environmental investigation product. OSG is the repository name. A fresh thread can recover the project from Git without the previous chat. Treat the latest user request as the assignment and the roadmap as background.
 
@@ -8,22 +12,15 @@ SiteLens is a working public environmental investigation product. OSG is the rep
 
 ~~~text
 Resume SiteLens, our open-source environmental remediation and geospatial visualization platform.
-
 Repository https://github.com/murph-jacobs/OSG.git
 Branch main
-Live website https://murph-jacobs.github.io/OSG/
+Production https://murph-jacobs.github.io/OSG/
 
-Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md in order. Complete the orientation checklist and read the linked project documentation. Confirm the latest GitHub branches, restore the local environment, verify both Cape Cod datasets and review the live site, both applications, Flight Studio, training, Scientific Methods and the data model guide.
+Read AGENTS.md, HANDOFF.md and CODEX_START_HERE.md in order. Follow the full orientation checklist and linked documentation. Use the single-branch main setup in DEVELOPER_SETUP.md. Verify GitHub branch tips, both Cape Cod datasets, the live site, applications, Reporting Reimagined, training, scientific methods, canonical model and deployment workflow. Confirm archive availability without downloading media.
 
-RR1 defined the Reporting Reimagined investigation, manuscript and design. Read REPORT_NARRATIVE_GUIDE.md, RR1_PFAS_REPORT.md and RR1_REPORT_DESIGN.md with the latest handoff. The owner chose third-person consulting language and especially likes question-led sample C. RR2 added a public preview of chapters 1 and 2. Retain the navy and mint cover, labels and shape cues. RR3 added interactive figures and laboratory cards. Run checkrr3.mjs alongside checkrr2.mjs. RR4 added the measured section and guided underground views. Include checkrr4.mjs and review the RR5 screening and conclusions with checkrr5.mjs. Review the RR6 PDF and test the downloads with checkrr6.mjs after the PDF build in DEPLOYMENT.md. RR6.1 added Figure 1A and the landscape exhibit on page 4 of Edition 02. Include checkrr61.mjs for the three map views, responsive callouts and full-screen laboratory records. RR6.2 adds the compound selector, editable boxes, findings and share links. Include checkrr62.mjs for all 28 compounds and the expanded controls. RR7 added the Reporting Reimagined homepage section after Capabilities. Review #reporting and run checkrr7.mjs with the landing, rotation and gallery checks. RR8 is deferred by owner decision. Read the [RR8 repeatable authoring plan](RR8_AUTHORING_PLAN.md) and await stakeholder feedback and explicit approval before starting any phase.
+Read DATA_INTEGRATION_PLAN.md, ROADMAP.md, VISION_ROADMAPS.md, TECHNOLOGY_OUTLOOK.md, VR0_BEYOND_THE_SURFACE.md and VR1_STORYBOARD.md. VR1 is complete as concept work. Pause VR2 pending evaluation of a candidate environmental dataset. DI0 discovery is proposed. No package has been assessed. The SM9.2 model is isolated and both enterprise routes are proposals. RR7 remains live. RR8 and SM9.3 remain deferred.
 
-We finished PM2.15. Review the V7 film, six showcases, gallery, evidence and architecture diagrams. Read VIDEO_PRODUCTION.md for the archived audio and video sources. Leave the large archives on GitHub unless editing media.
-
-We completed SM9.2, Canonical Data Model Refinement and Enterprise Readiness. SiteLens is a public demonstration. The RC2 model is an isolated reference design. SM9.3 is deferred. I want to consider stakeholder demonstrations, feedback and potential pilot needs before investing in more integration work.
-
-Preserve the scientific safeguards, visual consistency and existing application behavior. I review approved website and application changes on live GitHub Pages. Follow DEPLOYMENT.md for future commits, pushes, publishing and live verification.
-
-First summarize the product, architecture, delivered capabilities, scientific limits, deployment workflow, verification results, access gaps and recommended next steps. Stop after orientation. Do not implement, commit or publish anything yet.
+Preserve scientific safeguards, accessible navy and mint visuals, third-person consulting language and live Pages review for future approved changes. Summarize continuity, verification results, gaps and the recommended DI0 approach. Stop after orientation and wait for my direction. Do not process new data, implement, commit or publish yet.
 ~~~
 
 ## Orientation checklist

@@ -1,5 +1,9 @@
 # Beyond the Surface · Two proposed roadmaps
 
+## Current direction · Dataset discovery before Blender
+
+The next proposed assignment is [DI0 · Dataset discovery](DATA_INTEGRATION_PLAN.md). The owner identified a candidate package. No data has been provided or assessed. Complete orientation and wait for direction before processing. Keep VR2 paused. DI1–DI5, CSM work and the pilot remain proposals. RR7 is live. RR8 and SM9.3 remain deferred.
+
 [VR0](VR0_BEYOND_THE_SURFACE.md) defines the leadership story. VR builds the communication experience. CSM would build and test scientific capabilities. A rendered scene cannot validate a model. The owner approved the revised VR0 narrative. The [VR1 storyboard](VR1_STORYBOARD.md) is ready for review. Owner review precedes each later milestone. RR8 and SM9.3 remain deferred.
 
 ## VR · Vision Roadmap

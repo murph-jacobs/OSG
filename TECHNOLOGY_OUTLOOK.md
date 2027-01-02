@@ -1,5 +1,9 @@
 # SiteLens technology outlook
 
+## Current direction · Dataset discovery before Blender
+
+The next proposed assignment is [DI0 · Dataset discovery](DATA_INTEGRATION_PLAN.md). The owner identified a candidate package. No data has been provided or assessed. Complete orientation and wait for direction before processing. Keep VR2 paused. DI1–DI5, CSM work and the pilot remain proposals. RR7 is live. RR8 and SM9.3 remain deferred.
+
 **Research proposals only.** Preserve RR7 as the working demonstration. RR8 and SM9.3 remain deferred. See the [VR0 strategy](VR0_BEYOND_THE_SURFACE.md) and [two proposed roadmaps](VISION_ROADMAPS.md) for owner review. Neither website nor model implementation is approved.
 
 ## What already works

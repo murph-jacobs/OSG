@@ -1,8 +1,12 @@
 # SiteLens in Remediation Experiment
 
+## Current direction · Dataset discovery before Blender
+
+The next proposed assignment is [DI0 · Dataset discovery](DATA_INTEGRATION_PLAN.md). The owner identified a candidate package. No data has been provided or assessed. Complete orientation and wait for direction before processing. Keep VR2 paused. DI1–DI5, CSM work and the pilot remain proposals. RR7 is live. RR8 and SM9.3 remain deferred.
+
 ## Reporting Reimagined
 
-The [RR5 preview](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) covers all seven interactive chapters with a focused study of 71 groundwater samples. The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. The owner chose third-person consulting language and approved A for executive findings, B for technical discussion and especially C for investigation through questions. See the [writing standard](REPORT_NARRATIVE_GUIDE.md), [RR1 manuscript](RR1_PFAS_REPORT.md), [design](RR1_REPORT_DESIGN.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
+The [RR7 public report](https://murph-jacobs.github.io/OSG/reports/cape-cod-pfas-2022/) covers all seven interactive chapters with a focused study of 71 groundwater samples. The proposed client deliverable pairs a readable investigation with a fixed PDF. Interactions should explain a finding the author has already established. The owner chose third-person consulting language and approved A for executive findings, B for technical discussion and especially C for investigation through questions. See the [writing standard](REPORT_NARRATIVE_GUIDE.md), [RR1 manuscript](RR1_PFAS_REPORT.md), [design](RR1_REPORT_DESIGN.md) and [latest status](HANDOFF.md). Existing Report Studio behavior is unchanged.
 
 ## Public demonstration through PM2.15
 
