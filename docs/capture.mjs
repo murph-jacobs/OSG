@@ -22,7 +22,7 @@ try {
   p.setDefaultTimeout(60000);
   await p.goto(process.env.OSG_URL || "http://localhost:4791/OSG/");
   await p.locator(".hero .primary").click();
-  await p.getByLabel("Cape Cod dataset").selectOption("pfas");
+  await p.getByLabel("SiteLens dataset").selectOption("pfas");
   await p.locator(".pfMark").first().waitFor();
   await click("Map");
   await shot("start");

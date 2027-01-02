@@ -20,7 +20,7 @@ for (const name of ["LICENSE.md", "ThirdParty.json", "ThirdParty.extra.json"])
   copyFileSync("node_modules/cesium/" + name, "public/cesium/" + name);
 // Keep requests on the system trust store when developing behind a managed proxy.
 export default defineConfig({
-  build: { rollupOptions: { input: ["index.html", "reports/cape-cod-pfas-2022/index.html", "evidence/index.html", "architecture/index.html", "app.html", "capabilities/deliver/index.html", "capabilities/analyze/index.html", "capabilities/explore/index.html", "features/chloride-curtain/index.html", "features/hazard-index/index.html", "features/flight-studio/index.html", "pfas/index.html", "docs/index.html", "methods/index.html", "model/index.html", "SiteLens-Quick-Start.html"] } },
+  build: { rollupOptions: { input: ["index.html", "reports/cape-cod-pfas-2022/index.html", "evidence/index.html", "architecture/index.html", "app.html", "gelman/index.html", "capabilities/deliver/index.html", "capabilities/analyze/index.html", "capabilities/explore/index.html", "features/chloride-curtain/index.html", "features/hazard-index/index.html", "features/flight-studio/index.html", "pfas/index.html", "docs/index.html", "methods/index.html", "model/index.html", "SiteLens-Quick-Start.html"] } },
   plugins: [
     reportStudy(),
     {

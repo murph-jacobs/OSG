@@ -2,7 +2,7 @@
 
 [Developer guide](DEVELOPER_GUIDE.md) · [System architecture](ARCHITECTURE.md) · [Source data rebuild](INGESTION.md) · [PFAS](PFAS.md)
 
-For a first evaluation, use the published demo snapshot. It includes the nitrate/chloride observations, water levels, terrain and PFAS sample browser. The app runs in the browser. No database server, AI key, Python environment or Codex account is needed for this path.
+For a first evaluation, use the published demo snapshot. It includes the nitrate/chloride observations, water levels, terrain, PFAS sample browser and the Gelman 1,4-dioxane investigation. The app runs in the browser. No database server, AI key, Python environment or Codex account is needed for this path.
 
 ## 1. Prepare a clean directory
 
@@ -20,7 +20,7 @@ The single-branch clone skips the large media archive. Fetch gh-pages explicitly
 
 For a corporate import substitute the internal clone URL and directory. Use the D1 revision of `main` or later. Keep local work in a separate checkout. `npm ci` replaces node_modules, Vite refreshes public/cape and public/cesium, and production builds regenerate dist. Keep originals outside those directories.
 
-## 2. Restore the two datasets
+## 2. Restore the two Cape Cod datasets
 
 **Choose one route.** The setup utility uses only Node built-ins and Git for online restoration. It checks the eight SHA-256 values in [demo-snapshot.json](scripts/demo-snapshot.json) before writing missing files, skips matching files and stops on conflicts. It never publishes or installs packages.
 
@@ -53,10 +53,15 @@ node scripts/setup-demo.mjs --from ../SiteLens-data
 
 The directory passed to `--from` must directly contain `cape/` and `pfas/`. The package excludes application source, npm dependencies, original USGS releases and basemap tiles. Use an approved internal npm registry or a populated platform-specific npm cache for isolated installs. The ZIP includes a single NAIP photograph for the PFAS reporting areas. Choose Local NAIP in the report or figure preview to avoid remote basemap calls there. Interactive maps still need tiles. Use a UX10B.3 or later transfer containing terrain-vertcon3.json. The older terrain.json belongs to the legacy conversion. Transfers without the photograph can restore seven current files with a warning. Existing clones can rerun setup to fetch the new file without overwriting the old one. Run setup again with a fresh ZIP to add the photograph before using --check.
 
+### Restore Gelman
+
+Run `npm run setup:gelman` to restore the public DI4 browser snapshot separately. The script checks SHA-256 before writing `public/gelman/snapshot.bin` and refuses to replace a different local file. For offline setup, copy the [published binary](https://murph-jacobs.github.io/OSG/gelman/snapshot.bin) separately and use `npm run setup:gelman -- --from /path/to/snapshot.bin`. It is outside the Cape Cod ZIP. With the original DI3 build and projected Census context directories, `npm run setup:gelman -- --di3 BUILD_DIR CONTEXT_DIR` rebuilds and checks the same bytes. The Pages build requires the verified snapshot.
+
 ## 3. Install and start
 
 ```sh
 node scripts/setup-demo.mjs --check
+npm run setup:gelman -- --check
 npm ci
 node checkidw.mjs
 node checkpfas.mjs
@@ -68,6 +73,8 @@ npm run dev
 Expect six Cape Cod exports, PFAS and local imagery verified. Some tests exit silently on success. Use the localhost URL printed by Vite, usually http://localhost:5173/. Choose Enter SiteLens or open `/app.html` directly for nitrate and chloride. Use `/pfas/` for PFAS. Serve over localhost or HTTPS for browser features including the briefing verification. Opening index.html directly bypasses Vite and asset routing.
 
 ### Acceptance checklist
+
+- [ ] Open `/gelman/` or choose Gelman from either Cape Cod application. Expect 393 stations and MW-96 at 95 ppb. In Split, open Section and compare the three MW-53 completions.
 
 - [ ] Select a Cape Cod location. Switch to Split and check the corresponding 3D interval and chemistry history.
 - [ ] Under Analysis → Plumes, select nitrate, 2016, elevation 0–5 m NGVD29, All, 500 m radius, Standard grid and power 2. Expect 55 eligible coordinates and 7,265 supported nodes.

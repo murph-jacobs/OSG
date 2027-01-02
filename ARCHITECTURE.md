@@ -1,5 +1,13 @@
 # Current implementation
 
+## Gelman Sciences · DI4
+
+The [shared selector](DatasetIdentity.tsx) routes to `app.html`, `pfas/` and `gelman/`. The [Gelman workspace](gelman/main.tsx) reads a checksum-pinned gzip snapshot. Its [exporter](scripts/export-gelman.mjs) checks a read-only DI3 SQLite build, groups independent histories by station and adds local Census roads and water. Only the browser snapshot is deployed. The [setup script](scripts/setup-gelman.mjs) restores that file for development.
+
+The 2025 demonstration selection from [Michigan EGLE](https://www.arcgis.com/home/item.html?id=7b30bbde36384b218f074b6b2c91c6a3) includes 396 location rows grouped as 393 stations, 349 derived screens, 3,736 geological intervals, 22,640 water readings and 25,718 1,4-dioxane observations. Source credits include The Mannik and Smith Group and RockWare. The backdrop uses 2024 U.S. Census Bureau TIGER/Line roads and area water for Washtenaw County.
+
+[MapView](gelman/MapView.tsx) renders Michigan South coordinates in feet (EPSG 2253) and orthographic bore columns. [Analysis](gelman/Analysis.tsx) displays histories, geological intervals, reported screens and a section of two to six stations. Dates can differ across stations. A screen midpoint indicates approximate placement only. Section columns share an elevation scale and use equal spacing with distances labeled. No contacts or plume are inferred.
+
 ## Reporting Reimagined
 
 The [homepage preview](reportPreview.js) loads when #reporting approaches the viewport. It shares the report’s study module, projected positions, peak calculation and fragment serialization. It presents five locations and three compounds. The analytical table pairs the PFOS peak with the PFOA and PFHxS peak at 213 and 214. Where all three peaks coincide, the second column shows the sample near 97 feet. Compact layouts retain all five numbered pins and show only the selected callout. Report, chapter and PDF links work independently of preview loading.

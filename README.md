@@ -6,7 +6,7 @@
 
 [Resume development in Codex](CODEX_START_HERE.md) · [Product vision](PRODUCT_VISION.md) · [Publishing](DEPLOYMENT.md)
 
-[SiteLens home and film](https://murph-jacobs.github.io/OSG/) · [Explore Cape Cod](https://murph-jacobs.github.io/OSG/app.html) · [Explore PFAS](https://murph-jacobs.github.io/OSG/pfas/) · [Install locally](DEVELOPER_SETUP.md) · [Reuse a feature](DEVELOPER_GUIDE.md)
+[SiteLens home and film](https://murph-jacobs.github.io/OSG/) · [Explore Cape Cod](https://murph-jacobs.github.io/OSG/app.html) · [Explore PFAS](https://murph-jacobs.github.io/OSG/pfas/) · [Explore Gelman](https://murph-jacobs.github.io/OSG/gelman/) · [Install locally](DEVELOPER_SETUP.md) · [Reuse a feature](DEVELOPER_GUIDE.md)
 
 [New to SiteLens? Start with the illustrated five-minute guide (PDF)](https://murph-jacobs.github.io/OSG/SiteLens-Quick-Start.pdf) · [Browser edition](https://murph-jacobs.github.io/OSG/docs/)
 
@@ -22,11 +22,12 @@ From a fresh clone with Node 24.22.x and Git, run the following commands from th
 
 ```sh
 node scripts/setup-demo.mjs
+npm run setup:gelman
 npm ci
 npm run dev
 ```
 
-The setup command restores **both datasets** from a pinned Git snapshot. For a corporate mirror containing only main, Windows instructions, a portable data ZIP and troubleshooting, see [Developer setup](DEVELOPER_SETUP.md). No database service or live AI key is needed. Python and DuckDB support the optional [source rebuild](INGESTION.md).
+The two setup commands restore the pinned Cape Cod files and the checksum-verified Gelman snapshot. For a corporate mirror containing only main, Windows instructions, a portable data ZIP and troubleshooting, see [Developer setup](DEVELOPER_SETUP.md). No database service or live AI key is needed. Python and DuckDB support the optional [source rebuild](INGESTION.md).
 
 | I want to… | Start here |
 |---|---|

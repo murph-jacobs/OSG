@@ -77,9 +77,9 @@ try {
   await p.waitForFunction(() => !document.querySelector("video").src);
   await p.locator(".hero").getByText("Enter SiteLens").click();
   await p.getByText("Split", { exact: true }).waitFor();
-  await p.getByLabel("Cape Cod dataset").selectOption("pfas");
+  await p.getByLabel("SiteLens dataset").selectOption("pfas");
   await p.locator(".pfMark").first().waitFor();
-  await p.getByLabel("Cape Cod dataset").selectOption("cape");
+  await p.getByLabel("SiteLens dataset").selectOption("cape");
   await p.waitForURL("**/app.html");
   console.log("Landing page, playback, seek and workspace navigation passed");
 } finally {

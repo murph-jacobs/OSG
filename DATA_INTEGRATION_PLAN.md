@@ -1,10 +1,14 @@
 # Data integration feasibility · Proposed sequence
 
-## Decision before VR2
+## Application review · DI4
+
+Discovery, scientific review and compatibility assessment led to a simplified SQLite demonstration and a repeatable browser export for [Gelman](https://murph-jacobs.github.io/OSG/gelman/). The public release covers the complete selected DI4 dataset. Both Cape Cod readers and the canonical reference remain independent. DI5 and Blender work await separate decisions.
+
+## Original decision before VR2
 
 Can a second environmental data package support a repeatable path from source records to a reviewed site model, existing analysis and client deliverables? Evaluate the package first. Keep the synthetic industrial site as a controlled test for geometry and rendering. A useful data package may support only some of these activities.
 
-The owner reports boring logs, lithology, locations, results and water levels. No source or package has been supplied or evaluated. The next conversation begins with orientation. Obtain the source and confirm authorization for DI0 before analysis. Check ownership, permitted use, redistribution and whether this environment is approved for processing. Keep restricted inputs, identifiers, findings and derivatives out of the public repository and Pages. Preserve originals and work on separate copies.
+For each new package, obtain the source and confirm authorization for DI0 before analysis. Check ownership, permitted use, redistribution and whether this environment is approved for processing. Keep restricted inputs, identifiers, findings and derivatives out of the public repository and Pages. Preserve originals and work on separate copies.
 
 ## DI0 · Discovery deliverable
 

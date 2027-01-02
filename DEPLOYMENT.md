@@ -12,6 +12,10 @@ The public repository is [murph-jacobs/OSG](https://github.com/murph-jacobs/OSG)
 | Online guide or download | Push source to main. Publish the changed guide entry, assets and intended downloads on gh-pages. |
 | Application or landing page | Push tested source to main. Publish the relevant built entries and dependencies on gh-pages. Verify live behavior. |
 
+## DI4 · Three-application releases
+
+Use [developer setup](DEVELOPER_SETUP.md) to restore both Cape Cod datasets and the Gelman snapshot. Run `node checkgelman.mjs` with OSG_URL set to the preview, assembled tree and live base URL in turn. With GELMAN_DB set to the local DI3 SQLite path it also compares each served field with the database. Run the Cape Cod checks below. Include `app.html`, `pfas/index.html`, `gelman/index.html`, `gelman/snapshot.bin` and their referenced assets for shared selector releases. Keep raw databases and internal materials out of both branches. Verify all three live links before handing the review to the owner.
+
 ## Prepare and test
 
 Confirm origin, branch tips, status and Pages settings. With authenticated GitHub CLI use `gh api repos/murph-jacobs/OSG/pages --jq .source`. Check existing workflows before pushing. Avoid new workflows, empty rebuild commits and redundant runs. Previous main documentation releases used `[skip ci]` where no required checks applied. Keep the Pages commit free of skip markers.

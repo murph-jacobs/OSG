@@ -1,8 +1,8 @@
 # SiteLens in Remediation Experiment
 
-## Current direction · Dataset discovery before Blender
+## Current direction · DI4 public application review
 
-The next proposed assignment is [DI0 · Dataset discovery](DATA_INTEGRATION_PLAN.md). The owner identified a candidate package. No data has been provided or assessed. Complete orientation and wait for direction before processing. Keep VR2 paused. DI1–DI5, CSM work and the pilot remain proposals. RR7 is live. RR8 and SM9.3 remain deferred.
+[Gelman Sciences](https://murph-jacobs.github.io/OSG/gelman/) is the third SiteLens application. The owner approved the complete DI4 browser dataset for public review through GitHub Pages. All three applications share a dataset selector. Preserve the Cape Cod readers and isolated SM9.2 reference. See [application architecture](ARCHITECTURE.md), [setup](DEVELOPER_SETUP.md) and [deployment](DEPLOYMENT.md). Keep source archives, database files and internal evaluation material separate. DI5 and VR2 remain paused. RR7 is live. RR8 and SM9.3 remain deferred.
 
 ## Reporting Reimagined
 
